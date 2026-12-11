@@ -15,9 +15,31 @@
 //   - activate deletes every cache that is not the current build's.
 //
 // CACHE carries the build number. Bump it in the same commit as version.json.
-const BUILD = '52';
+const BUILD = '54';
 const CACHE = 'empires-gen' + BUILD;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './version.json'];
+
+// The build writes dist/precache.json: every file it produced. The worker caches all
+// of them at install, so the first visit is enough and the app opens with no network.
+// Caching only the shell was not enough: index.html came back offline but the hashed
+// bundle behind it did not, and the installed app opened blank.
+async function precache(c) {
+    let files = SHELL;
+    try {
+        const res = await fetch(new Request('./precache.json', { cache: 'reload' }));
+        if (res.ok) {
+            const list = await res.json();
+            if (list && Array.isArray(list.files) && list.files.length) files = list.files.concat(SHELL);
+        }
+    } catch {
+        /* no manifest: the shell alone, as before */
+    }
+    await Promise.all(
+        files.map((u) =>
+            c.add(new Request(u, { cache: 'reload' })).catch(() => {}),
+        ),
+    );
+}
 
 // Never cached: the worker itself and the version stamp must always come from
 // the network, or the app cannot notice a new build.
@@ -26,10 +48,7 @@ const BYPASS = /(^|\/)(sw\.js|version\.json)$/;
 self.addEventListener('install', (e) => {
     self.skipWaiting();
     e.waitUntil(
-        caches.open(CACHE).then((c) =>
-            // cache: 'reload' so the install does not pick up a stale HTTP copy.
-            Promise.all(SHELL.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))),
-        ),
+        caches.open(CACHE).then((c) => precache(c)),
     );
 });
 
