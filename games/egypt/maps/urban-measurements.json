@@ -1,0 +1,658 @@
+{
+  "ERI-c1": {
+    "urban_km2": 23.0475,
+    "pixels": 278314,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 38.9251,
+    "y": 15.3229
+  },
+  "ERI-c2": {
+    "urban_km2": 2.1224,
+    "pixels": 25665,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 39.45,
+    "y": 15.6097
+  },
+  "SAU-c1": {
+    "urban_km2": 1001.3093,
+    "pixels": 12837452,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 46.6753,
+    "y": 24.7136
+  },
+  "SAU-c2": {
+    "urban_km2": 583.8878,
+    "pixels": 7308043,
+    "nearest_km": 0.073,
+    "touches_window": true,
+    "x": 39.1925,
+    "y": 21.4858
+  },
+  "SAU-c3": {
+    "urban_km2": 236.0158,
+    "pixels": 2952059,
+    "nearest_km": 0.073,
+    "touches_window": false,
+    "x": 39.8579,
+    "y": 21.3891
+  },
+  "SAU-c4": {
+    "urban_km2": 215.0776,
+    "pixels": 2753275,
+    "nearest_km": 0.255,
+    "touches_window": true,
+    "x": 39.5692,
+    "y": 24.5247
+  },
+  "SAU-c5": {
+    "urban_km2": 490.2979,
+    "pixels": 6376196,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 50.0888,
+    "y": 26.4207
+  },
+  "SAU-c6": {
+    "urban_km2": 128.352,
+    "pixels": 1573710,
+    "nearest_km": 0.073,
+    "touches_window": false,
+    "x": 42.5053,
+    "y": 18.2164
+  },
+  "DJI-c1": {
+    "urban_km2": 23.7799,
+    "pixels": 282714,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 43.14503,
+    "y": 11.58901
+  },
+  "TUR-c1": {
+    "urban_km2": 412.9352,
+    "pixels": 6271867,
+    "nearest_km": 0.067,
+    "touches_window": true,
+    "x": 32.8597,
+    "y": 39.9334
+  },
+  "TUR-c2": {
+    "urban_km2": 409.8475,
+    "pixels": 6325406,
+    "nearest_km": 0.066,
+    "touches_window": true,
+    "x": 28.9784,
+    "y": 41.0082
+  },
+  "TUR-c3": {
+    "urban_km2": 274.355,
+    "pixels": 4078506,
+    "nearest_km": 0.066,
+    "touches_window": true,
+    "x": 27.1428,
+    "y": 38.4237
+  },
+  "TUR-c4": {
+    "urban_km2": 185.0223,
+    "pixels": 2820753,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 29.061,
+    "y": 40.1885
+  },
+  "TUR-c5": {
+    "urban_km2": 182.769,
+    "pixels": 2661694,
+    "nearest_km": 0.068,
+    "touches_window": false,
+    "x": 30.7133,
+    "y": 36.8969
+  },
+  "TUR-c6": {
+    "urban_km2": 152.0907,
+    "pixels": 2217921,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 35.3213,
+    "y": 37
+  },
+  "JOR-c1": {
+    "urban_km2": 457.6203,
+    "pixels": 6280850,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 35.9284,
+    "y": 31.9454
+  },
+  "JOR-c2": {
+    "urban_km2": 144.3822,
+    "pixels": 1995010,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 35.85,
+    "y": 32.5556
+  },
+  "JOR-c3": {
+    "urban_km2": 15.8106,
+    "pixels": 211632,
+    "nearest_km": 0.07,
+    "touches_window": false,
+    "x": 35.0063,
+    "y": 29.5321
+  },
+  "PSE-c1": {
+    "urban_km2": 139.0493,
+    "pixels": 1904972,
+    "nearest_km": 0.073,
+    "touches_window": false,
+    "x": 35.234,
+    "y": 31.777
+  },
+  "PSE-c2": {
+    "urban_km2": 134.4667,
+    "pixels": 1836745,
+    "nearest_km": 0.068,
+    "touches_window": false,
+    "x": 34.4668,
+    "y": 31.5017
+  },
+  "PSE-c3": {
+    "urban_km2": 21.4295,
+    "pixels": 295009,
+    "nearest_km": 0.07,
+    "touches_window": false,
+    "x": 35.2544,
+    "y": 32.2211
+  },
+  "ISR-c1": {
+    "urban_km2": 497.0918,
+    "pixels": 6833022,
+    "nearest_km": 0.068,
+    "touches_window": true,
+    "x": 34.7818,
+    "y": 32.0853
+  },
+  "ISR-c2": {
+    "urban_km2": 196.8466,
+    "pixels": 2727209,
+    "nearest_km": 0.074,
+    "touches_window": false,
+    "x": 34.9896,
+    "y": 32.794
+  },
+  "ISR-c3": {
+    "urban_km2": 131.5319,
+    "pixels": 1791907,
+    "nearest_km": 0.073,
+    "touches_window": true,
+    "x": 34.7915,
+    "y": 31.253
+  },
+  "EGY-c1": {
+    "urban_km2": 1471.6607,
+    "pixels": 19799923,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 31.2357,
+    "y": 30.0444
+  },
+  "EGY-c2": {
+    "urban_km2": 380.2218,
+    "pixels": 5177002,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 29.9187,
+    "y": 31.2001
+  },
+  "EGY-c3": {
+    "urban_km2": 27.1149,
+    "pixels": 345916,
+    "nearest_km": 0.072,
+    "touches_window": false,
+    "x": 32.8998,
+    "y": 24.0889
+  },
+  "EGY-c4": {
+    "urban_km2": 26.2842,
+    "pixels": 357620,
+    "nearest_km": 0.07,
+    "touches_window": false,
+    "x": 33.7983,
+    "y": 31.1316
+  },
+  "EGY-c5": {
+    "urban_km2": 0.0031,
+    "pixels": 39,
+    "nearest_km": 2.714,
+    "touches_window": false,
+    "x": 36.6458,
+    "y": 22.2228
+  },
+  "EGY-c6": {
+    "urban_km2": 118.7293,
+    "pixels": 1534409,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 32.6396,
+    "y": 25.6872
+  },
+  "IRQ-c1": {
+    "urban_km2": 594.8445,
+    "pixels": 8290199,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 44.3661,
+    "y": 33.3152
+  },
+  "IRQ-c2": {
+    "urban_km2": 199.6654,
+    "pixels": 2699059,
+    "nearest_km": 0.072,
+    "touches_window": true,
+    "x": 47.7804,
+    "y": 30.5085
+  },
+  "IRQ-c3": {
+    "urban_km2": 133.5422,
+    "pixels": 1930674,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 43.1189,
+    "y": 36.335
+  },
+  "IRQ-c4": {
+    "urban_km2": 173.3868,
+    "pixels": 2502111,
+    "nearest_km": 0.068,
+    "touches_window": false,
+    "x": 44.0092,
+    "y": 36.1911
+  },
+  "IRQ-c5": {
+    "urban_km2": 120.47,
+    "pixels": 1654416,
+    "nearest_km": 0.07,
+    "touches_window": false,
+    "x": 44.3295,
+    "y": 31.9988
+  },
+  "IRQ-c6": {
+    "urban_km2": 160.1431,
+    "pixels": 2214279,
+    "nearest_km": 0.072,
+    "touches_window": true,
+    "x": 44.0249,
+    "y": 32.616
+  },
+  "KWT-c1": {
+    "urban_km2": 464.5548,
+    "pixels": 6208709,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 47.9774,
+    "y": 29.3759
+  },
+  "ETH-c1": {
+    "urban_km2": 331.3266,
+    "pixels": 3907211,
+    "nearest_km": 0.077,
+    "touches_window": true,
+    "x": 38.7469,
+    "y": 9.032
+  },
+  "ETH-c2": {
+    "urban_km2": 16.6538,
+    "pixels": 196708,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 41.8661,
+    "y": 9.5931
+  },
+  "ETH-c3": {
+    "urban_km2": 29.0186,
+    "pixels": 347561,
+    "nearest_km": 0.072,
+    "touches_window": false,
+    "x": 39.4753,
+    "y": 13.4967
+  },
+  "ETH-c4": {
+    "urban_km2": 17.5538,
+    "pixels": 209486,
+    "nearest_km": 0.076,
+    "touches_window": false,
+    "x": 37.4521,
+    "y": 12.603
+  },
+  "ETH-c5": {
+    "urban_km2": 13.0389,
+    "pixels": 155008,
+    "nearest_km": 0.077,
+    "touches_window": false,
+    "x": 37.3614,
+    "y": 11.5742
+  },
+  "ETH-c6": {
+    "urban_km2": 16.3341,
+    "pixels": 191952,
+    "nearest_km": 0.074,
+    "touches_window": false,
+    "x": 36.8344,
+    "y": 7.6733
+  },
+  "OMN-c1": {
+    "urban_km2": 213.5235,
+    "pixels": 2713504,
+    "nearest_km": 0.074,
+    "touches_window": true,
+    "x": 58.3829,
+    "y": 23.588
+  },
+  "OMN-c2": {
+    "urban_km2": 52.8807,
+    "pixels": 644062,
+    "nearest_km": 0.074,
+    "touches_window": false,
+    "x": 54.0924,
+    "y": 17.0151
+  },
+  "OMN-c3": {
+    "urban_km2": 128.5417,
+    "pixels": 1643119,
+    "nearest_km": 0.227,
+    "touches_window": true,
+    "x": 56.7075,
+    "y": 24.3419
+  },
+  "SDN-c1": {
+    "urban_km2": 299.5978,
+    "pixels": 3620942,
+    "nearest_km": 0.073,
+    "touches_window": false,
+    "x": 32.5599,
+    "y": 15.5007
+  },
+  "SDN-c2": {
+    "urban_km2": 66.7841,
+    "pixels": 825715,
+    "nearest_km": 0.072,
+    "touches_window": false,
+    "x": 37.2164,
+    "y": 19.6158
+  },
+  "SDN-c3": {
+    "urban_km2": 45.1803,
+    "pixels": 540433,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 30.2167,
+    "y": 13.184
+  },
+  "SDN-c4": {
+    "urban_km2": 60.0681,
+    "pixels": 715347,
+    "nearest_km": 0.078,
+    "touches_window": false,
+    "x": 24.88,
+    "y": 12.053
+  },
+  "SOM-c1": {
+    "urban_km2": 110.3307,
+    "pixels": 1285777,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 45.3182,
+    "y": 2.0469
+  },
+  "SOM-c2": {
+    "urban_km2": 42.6958,
+    "pixels": 504256,
+    "nearest_km": 0.078,
+    "touches_window": false,
+    "x": 44.065,
+    "y": 9.56
+  },
+  "SOM-c3": {
+    "urban_km2": 7.0392,
+    "pixels": 83597,
+    "nearest_km": 0.074,
+    "touches_window": false,
+    "x": 49.1816,
+    "y": 11.2842
+  },
+  "SOM-c4": {
+    "urban_km2": 11.1728,
+    "pixels": 130126,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 42.5454,
+    "y": -0.3582
+  },
+  "SOM-c5": {
+    "urban_km2": 1.8137,
+    "pixels": 21478,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 45.0136,
+    "y": 10.4356
+  },
+  "SYR-c1": {
+    "urban_km2": 250.574,
+    "pixels": 3500182,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 36.2765,
+    "y": 33.5138
+  },
+  "SYR-c2": {
+    "urban_km2": 208.8814,
+    "pixels": 3014749,
+    "nearest_km": 0.068,
+    "touches_window": true,
+    "x": 37.1343,
+    "y": 36.2021
+  },
+  "SYR-c3": {
+    "urban_km2": 86.9047,
+    "pixels": 1231541,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 36.709,
+    "y": 34.7308
+  },
+  "SYR-c4": {
+    "urban_km2": 59.0047,
+    "pixels": 840263,
+    "nearest_km": 0.067,
+    "touches_window": true,
+    "x": 36.7578,
+    "y": 35.1318
+  },
+  "SYR-c5": {
+    "urban_km2": 45.14,
+    "pixels": 646010,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 35.7915,
+    "y": 35.5317
+  },
+  "ARE-c1": {
+    "urban_km2": 35.8131,
+    "pixels": 458197,
+    "nearest_km": 0.072,
+    "touches_window": false,
+    "x": 54.3773,
+    "y": 24.4539
+  },
+  "ARE-c2": {
+    "urban_km2": 441.1693,
+    "pixels": 5678699,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 55.2708,
+    "y": 25.2048
+  },
+  "ARE-c3": {
+    "urban_km2": 312.7086,
+    "pixels": 4029858,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 55.4209,
+    "y": 25.3463
+  },
+  "YEM-c1": {
+    "urban_km2": 126.2251,
+    "pixels": 1524593,
+    "nearest_km": 0.076,
+    "touches_window": false,
+    "x": 44.191,
+    "y": 15.3694
+  },
+  "YEM-c2": {
+    "urban_km2": 5.8316,
+    "pixels": 69644,
+    "nearest_km": 1.861,
+    "touches_window": false,
+    "x": 45.0187,
+    "y": 12.7855
+  },
+  "YEM-c3": {
+    "urban_km2": 28.5591,
+    "pixels": 342175,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 44.0219,
+    "y": 13.5789
+  },
+  "YEM-c4": {
+    "urban_km2": 18.2047,
+    "pixels": 219292,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 42.9545,
+    "y": 14.7978
+  },
+  "YEM-c5": {
+    "urban_km2": 18.0452,
+    "pixels": 217118,
+    "nearest_km": 0.075,
+    "touches_window": false,
+    "x": 49.1242,
+    "y": 14.5425
+  },
+  "LBN-c1": {
+    "urban_km2": 158.6237,
+    "pixels": 2225065,
+    "nearest_km": 0.071,
+    "touches_window": false,
+    "x": 35.5077624,
+    "y": 33.873921
+  },
+  "LBN-c2": {
+    "urban_km2": 49.8979,
+    "pixels": 704627,
+    "nearest_km": 0.07,
+    "touches_window": false,
+    "x": 35.83166068,
+    "y": 34.43826709
+  },
+  "LBN-c3": {
+    "urban_km2": 50.0162,
+    "pixels": 699057,
+    "nearest_km": 0.073,
+    "touches_window": false,
+    "x": 35.3687866,
+    "y": 33.5630276
+  },
+  "LBY-c1": {
+    "urban_km2": 520.9894,
+    "pixels": 7225625,
+    "nearest_km": 0.068,
+    "touches_window": true,
+    "x": 13.1913,
+    "y": 32.8872
+  },
+  "LBY-c2": {
+    "urban_km2": 132.7139,
+    "pixels": 1824912,
+    "nearest_km": 0.068,
+    "touches_window": false,
+    "x": 20.0667,
+    "y": 32.1167
+  },
+  "LBY-c3": {
+    "urban_km2": 152.584,
+    "pixels": 2104125,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 15.0925,
+    "y": 32.3754
+  },
+  "LBY-c4": {
+    "urban_km2": 24.2401,
+    "pixels": 316950,
+    "nearest_km": 0.069,
+    "touches_window": false,
+    "x": 14.4283,
+    "y": 27.0377
+  },
+  "IRN-c1": {
+    "urban_km2": 979.6017,
+    "pixels": 14046949,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 51.389,
+    "y": 35.6892
+  },
+  "IRN-c2": {
+    "urban_km2": 294.9123,
+    "pixels": 4259598,
+    "nearest_km": 0.07,
+    "touches_window": true,
+    "x": 59.6168,
+    "y": 36.2605
+  },
+  "IRN-c3": {
+    "urban_km2": 555.4095,
+    "pixels": 7682894,
+    "nearest_km": 0.071,
+    "touches_window": true,
+    "x": 51.668,
+    "y": 32.6546
+  },
+  "IRN-c4": {
+    "urban_km2": 189.3629,
+    "pixels": 2802370,
+    "nearest_km": 0.066,
+    "touches_window": true,
+    "x": 46.2738,
+    "y": 38.0962
+  },
+  "IRN-c5": {
+    "urban_km2": 205.4288,
+    "pixels": 2751383,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 52.5837,
+    "y": 29.5918
+  },
+  "IRN-c6": {
+    "urban_km2": 162.6508,
+    "pixels": 2217386,
+    "nearest_km": 0.069,
+    "touches_window": true,
+    "x": 48.6706,
+    "y": 31.3183
+  },
+  "QAT-c1": {
+    "urban_km2": 499.2431,
+    "pixels": 6430484,
+    "nearest_km": 0.074,
+    "touches_window": true,
+    "x": 51.531,
+    "y": 25.2854
+  }
+}

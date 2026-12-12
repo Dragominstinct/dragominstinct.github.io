@@ -1,0 +1,4 @@
+Urban core area uses ESA WorldCover 2021 v200, class 50, satellite-derived.
+Zanaga et al. (2022), https://doi.org/10.5281/zenodo.7254221
+CC BY 4.0. Adapted: built-up pixel area measured by settlement cluster and shown as game hexes.
+Djibouti City position: GeoNames 223817, https://www.geonames.org/223817/djibouti.html (CC BY 4.0).
