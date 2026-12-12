@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الألعاب</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 18px 44px;
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+    background: #f4f1e8; color: #1d1a14;
+  }
+  h1 { font-size: 26px; margin: 0 0 6px; }
+  p.lead { margin: 0 0 22px; color: #6b6355; font-size: 15px; }
+  .cards { display: grid; gap: 14px; max-width: 560px; }
+  a.card {
+    display: block; text-decoration: none; color: inherit;
+    background: #fffdf7; border: 1px solid #e2dccb; border-radius: 16px;
+    padding: 18px 18px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.05);
+  }
+  a.card:active { transform: scale(.995); }
+  .name { font-size: 20px; font-weight: 700; margin: 0 0 6px; }
+  .desc { margin: 0; color: #6b6355; font-size: 14px; }
+  .go { margin-top: 12px; font-size: 14px; font-weight: 600; color: #9a6a1e; }
+  @media (max-width: 420px) { body { padding: 20px 14px 34px; } h1 { font-size: 23px; } }
+</style>
+</head>
+<body>
+  <h1>الألعاب</h1>
+  <p class="lead">اختر لعبة وابدأ.</p>
+  <div class="cards">
+    <a class="card" href="/games/egypt/">
+      <p class="name">لعبة مصر</p>
+      <p class="desc">استراتيجية بالدور: تبدأ بمدينة مصرية، تبني الجيش، وتوحّد مصر ثم تفتح ساحة العالم.</p>
+      <div class="go">ابدأ اللعب ←</div>
+    </a>
+    <a class="card" href="/games/global-command/">
+      <p class="name">Global Command</p>
+      <p class="desc">لعبة استراتيجية عالمية، تلعب بدون إنترنت.</p>
+      <div class="go">ابدأ اللعب ←</div>
+    </a>
+  </div>
+</body>
+</html>
