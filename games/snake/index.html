@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#c8d2a4" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Snake</title>
+    <style>
+      html, body {
+        margin: 0; padding: 0; width: 100%; height: 100%;
+        background: #c8d2a4; overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        -webkit-user-select: none; user-select: none;
+        -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+      }
+      #lcd { position: fixed; inset: 0; display: block; touch-action: none; }
+    </style>
+  </head>
+  <body>
+    <canvas id="lcd"></canvas>
+    <script>
+      (function () {
+        var canvas = document.getElementById('lcd');
+        var ctx = canvas.getContext('2d', { alpha: false });
+
+        // ---- the screen ---------------------------------------------------------------
+        var COLS = 20, ROWS = 30;
+        var BG = '#c8d2a4';          // pale green-grey LCD
+        var INK = '#26301a';         // everything drawn on it
+        var GRID = 'rgba(38,48,26,.13)';
+
+        var W = 0, H = 0, DPR = 1;
+        var L = null;                // layout, in css px
+        var keys = {};               // the four arrow keys, css px rects
+        var flash = { name: null, until: 0 };
+
+        // ---- blocky pixel type -------------------------------------------------------
+        // 3 wide by 5 tall, one character per row, 1 = ink
+        var FONT = {
+          '0': ['111', '101', '101', '101', '111'],
+          '1': ['010', '110', '010', '010', '111'],
+          '2': ['111', '001', '111', '100', '111'],
+          '3': ['111', '001', '111', '001', '111'],
+          '4': ['101', '101', '111', '001', '001'],
+          '5': ['111', '100', '111', '001', '111'],
+          '6': ['111', '100', '111', '101', '111'],
+          '7': ['111', '001', '001', '001', '001'],
+          '8': ['111', '101', '111', '101', '111'],
+          '9': ['111', '101', '111', '001', '111'],
+          'A': ['010', '101', '111', '101', '101'],
+          'B': ['110', '101', '110', '101', '110'],
+          'C': ['111', '100', '100', '100', '111'],
+          'E': ['111', '100', '111', '100', '111'],
+          'G': ['111', '100', '101', '101', '111'],
+          'I': ['111', '010', '010', '010', '111'],
+          'L': ['100', '100', '100', '100', '111'],
+          'M': ['101', '111', '111', '101', '101'],
+          'N': ['101', '111', '111', '111', '101'],
+          'O': ['111', '101', '101', '101', '111'],
+          'P': ['111', '101', '111', '100', '100'],
+          'R': ['111', '101', '111', '110', '101'],
+          'S': ['111', '100', '111', '001', '111'],
+          'T': ['111', '010', '010', '010', '010'],
+          'V': ['101', '101', '101', '101', '010'],
+          'Y': ['101', '101', '010', '010', '010'],
+          ' ': ['000', '000', '000', '000', '000']
+        };
+
+        function textWidth(str, s) { return str.length * 4 * s - s; }
+        function textHeight(s) { return 5 * s; }
+
+        function drawText(str, x, y, s) {
+          ctx.fillStyle = INK;
+          var cx = Math.round(x);
+          for (var i = 0; i < str.length; i++) {
+            var g = FONT[str[i]] || ['111', '111', '111', '111', '111'];
+            for (var r = 0; r < 5; r++) {
+              var row = g[r];
+              for (var c = 0; c < 3; c++) {
+                if (row[c] === '1') ctx.fillRect(cx + c * s, Math.round(y) + r * s, s, s);
+              }
+            }
+            cx += 4 * s;
+          }
+        }
+
+        // ---- the Arabic button label ---------------------------------------------------
+        // Rendered once at a small size, then drawn as blocks, so it keeps the screen's chunky
+        // pixel look while the letterforms are shaped by the phone's own Arabic font.
+        var AR_LABEL = 'لعبة جديدة';
+        var arCache = null;
+
+        function arabicPixels(str) {
+          if (arCache && arCache.str === str) return arCache;
+          var fpx = 17;
+          var oc = document.createElement('canvas');
+          var octx = oc.getContext('2d');
+          var font = '700 ' + fpx + 'px "Noto Kufi Arabic", "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif';
+          octx.font = font;
+          var w = Math.ceil(octx.measureText(str).width) + 6;
+          var h = Math.ceil(fpx * 1.7);
+          oc.width = w; oc.height = h;
+          octx = oc.getContext('2d');
+          octx.font = font;
+          octx.fillStyle = '#000';
+          octx.direction = 'rtl';
+          octx.textAlign = 'right';
+          octx.fillText(str, w - 3, fpx * 1.25);
+          var img = octx.getImageData(0, 0, w, h).data;
+          var on = [], x, y;
+          for (y = 0; y < h; y++) {
+            var row = [];
+            for (x = 0; x < w; x++) row.push(img[(y * w + x) * 4 + 3] > 96 ? 1 : 0);
+            on.push(row);
+          }
+          var top = h, bot = -1, left = w, right = -1;
+          for (y = 0; y < h; y++) {
+            for (x = 0; x < w; x++) {
+              if (!on[y][x]) continue;
+              if (y < top) top = y;
+              if (y > bot) bot = y;
+              if (x < left) left = x;
+              if (x > right) right = x;
+            }
+          }
+          if (bot < 0) { top = 0; bot = h - 1; left = 0; right = w - 1; }
+          var bits = [];
+          for (y = top; y <= bot; y++) {
+            var r2 = [];
+            for (x = left; x <= right; x++) r2.push(on[y][x]);
+            bits.push(r2);
+          }
+          arCache = { str: str, bits: bits, rows: bits.length, cols: bits[0].length };
+          return arCache;
+        }
+
+        function drawArabic(str, cx, cy, targetH, colour) {
+          var b = arabicPixels(str);
+          var sq = Math.max(2, Math.round(targetH / b.rows));
+          var w = b.cols * sq, h = b.rows * sq;
+          var x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
+          ctx.fillStyle = colour;
+          for (var r = 0; r < b.rows; r++) {
+            for (var c = 0; c < b.cols; c++) {
+              if (b.bits[r][c]) ctx.fillRect(x0 + c * sq, y0 + r * sq, sq, sq);
+            }
+          }
+          return { w: w, h: h };
+        }
+
+        // a square key, thick rules, no rounding: the same blocky style as the arrow keys
+        function drawNewGame(k, pressed) {
+          ctx.fillStyle = pressed ? INK : BG;
+          ctx.fillRect(k.x, k.y, k.w, k.h);
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(k.x + 1.5, k.y + 1.5, k.w - 3, k.h - 3);
+          ctx.lineWidth = 1;
+          ctx.strokeRect(k.x + 6.5, k.y + 6.5, k.w - 13, k.h - 13);
+          drawArabic(AR_LABEL, k.x + k.w / 2, k.y + k.h / 2, k.h * 0.44, pressed ? BG : INK);
+        }
+
+        // ---- game state --------------------------------------------------------------
+        var BASE_TICK = 150, TICK_STEP = 8, TICK_FLOOR = 85, FOODS_PER_STEP = 3;
+
+        var snake, dir, queue, food, score, foods, best, alive, tickMs, acc, last, paused;
+        var mode = 'idle';     // idle: the new-game button; play: the snake runs; dead: score shown
+
+        function loadBest() {
+          try { return parseInt(window.localStorage.getItem('nokia.snake.best') || '0', 10) || 0; }
+          catch (e) { return 0; }
+        }
+        function saveBest() {
+          try { window.localStorage.setItem('nokia.snake.best', String(best)); } catch (e) {}
+        }
+
+        best = loadBest();
+
+        function newGame() {
+          snake = [{ x: 10, y: 15 }, { x: 9, y: 15 }, { x: 8, y: 15 }];
+          dir = { x: 1, y: 0 };
+          queue = [];
+          score = 0; foods = 0; tickMs = BASE_TICK; acc = 0;
+          alive = true;
+          mode = 'play';
+          spawnFood();
+          dirty = true;
+        }
+
+        function spawnFood() {
+          var free = [], i, x, y;
+          for (y = 0; y < ROWS; y++) {
+            for (x = 0; x < COLS; x++) {
+              var used = false;
+              for (i = 0; i < snake.length; i++) {
+                if (snake[i].x === x && snake[i].y === y) { used = true; break; }
+              }
+              if (!used) free.push({ x: x, y: y });
+            }
+          }
+          food = free.length ? free[(Math.random() * free.length) | 0] : { x: 0, y: 0 };
+        }
+
+        function turn(nx, ny) {
+          var base = queue.length ? queue[queue.length - 1] : dir;
+          if (nx === -base.x && ny === -base.y) return;   // never reverse onto itself
+          if (nx === base.x && ny === base.y) return;     // already going that way
+          if (queue.length < 2) queue.push({ x: nx, y: ny });
+        }
+
+        function die() {
+          alive = false;
+          mode = 'dead';
+          if (score > best) { best = score; saveBest(); }
+          dirty = true;
+        }
+
+        function tick() {
+          if (!alive) return;
+          if (queue.length) dir = queue.shift();
+          var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+          if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) { die(); return; }
+          var grow = (head.x === food.x && head.y === food.y);
+          // the tail cell empties as the snake moves, so it is only fatal while growing
+          var limit = grow ? snake.length : snake.length - 1;
+          for (var i = 0; i < limit; i++) {
+            if (snake[i].x === head.x && snake[i].y === head.y) { die(); return; }
+          }
+          snake.unshift(head);
+          if (grow) {
+            score += 10;
+            foods++;
+            tickMs = Math.max(TICK_FLOOR, BASE_TICK - TICK_STEP * Math.floor(foods / FOODS_PER_STEP));
+            spawnFood();
+          } else {
+            snake.pop();
+          }
+          dirty = true;
+        }
+
+        // ---- layout ------------------------------------------------------------------
+        // The score line and the arrow keys take their room first; the grid then takes the
+        // largest whole-pixel square that still fits, so cells are always square.
+        function layout() {
+          var vw = window.innerWidth, vh = window.innerHeight;
+          var pad = Math.max(8, Math.round(vw * 0.028));
+          var key = Math.round(Math.max(46, Math.min(78, Math.min(vw * 0.185, vh * 0.105))));
+          var kg = Math.max(6, Math.round(key * 0.11));
+          var padH = key * 2 + kg;
+          var digScale = Math.max(2, Math.round(vw * 0.0105));      // score digits
+          var labScale = Math.max(1, digScale - 1);                 // small labels
+          var scoreH = textHeight(digScale);
+          var gapScore = Math.max(6, Math.round(scoreH * 0.5));
+          var gapKeys = Math.max(10, Math.round(key * 0.22));
+
+          var availH = vh - pad * 2 - scoreH - gapScore - gapKeys - padH;
+          var cell = Math.floor(Math.min((vw - pad * 2) / COLS, availH / ROWS));
+          cell = Math.max(6, cell);
+          var fw = cell * COLS, fh = cell * ROWS;
+          var total = scoreH + gapScore + fh + gapKeys + padH;
+          var top = Math.max(pad, Math.round((vh - total) / 2));
+
+          var fx = Math.round((vw - fw) / 2), fy = top + scoreH + gapScore;
+          var cx = Math.round(vw / 2);
+
+          L = { vw: vw, vh: vh, pad: pad, cell: cell, fx: fx, fy: fy, fw: fw, fh: fh,
+                scoreY: top, digScale: digScale, labScale: labScale, key: key, kg: kg,
+                keysTop: fy + fh + gapKeys };
+
+          var row1 = L.keysTop;
+          var row2 = row1 + key + kg;
+          keys = {
+            up:    { x: cx - Math.round(key / 2), y: row1, w: key, h: key },
+            left:  { x: cx - Math.round(key / 2) - key - kg, y: row2, w: key, h: key },
+            down:  { x: cx - Math.round(key / 2), y: row2, w: key, h: key },
+            right: { x: cx + Math.round(key / 2) + kg, y: row2, w: key, h: key }
+          };
+          L.btnW = Math.min(fw - pad * 2, Math.round(fw * 0.74));
+          L.btnH = Math.max(52, Math.round(Math.min(key * 1.3, fh * 0.17)));
+          L.cx = cx;
+        }
+
+        function resize() {
+          DPR = Math.min(window.devicePixelRatio || 1, 2);
+          W = window.innerWidth; H = window.innerHeight;
+          canvas.width = Math.round(W * DPR);
+          canvas.height = Math.round(H * DPR);
+          canvas.style.width = W + 'px';
+          canvas.style.height = H + 'px';
+          layout();
+          dirty = true;
+        }
+
+        // ---- painting ----------------------------------------------------------------
+        function cellRect(x, y, inset) {
+          var i = inset || 0;
+          return { x: L.fx + x * L.cell + i, y: L.fy + y * L.cell + i,
+                   w: L.cell - i * 2, h: L.cell - i * 2 };
+        }
+
+        function drawArrow(k, name, colour) {
+          var sq = Math.max(3, Math.round(Math.min(k.w, k.h) * 0.095));
+          var n = 4;
+          var span = n * sq;
+          var cx = k.x + k.w / 2, cy = k.y + k.h / 2;
+          ctx.fillStyle = colour;
+          for (var i = 0; i < n; i++) {
+            var count = i * 2 + 1;
+            for (var j = 0; j < count; j++) {
+              var off = (j - (count - 1) / 2) * sq;
+              var x = 0, y = 0;
+              if (name === 'up')    { x = cx + off - sq / 2; y = cy - span / 2 + i * sq; }
+              if (name === 'down')  { x = cx + off - sq / 2; y = cy + span / 2 - (i + 1) * sq; }
+              if (name === 'left')  { x = cx - span / 2 + i * sq; y = cy + off - sq / 2; }
+              if (name === 'right') { x = cx + span / 2 - (i + 1) * sq; y = cy + off - sq / 2; }
+              ctx.fillRect(Math.round(x), Math.round(y), sq, sq);
+            }
+          }
+        }
+
+        function drawKey(k, name, dim) {
+          var down = !dim && flash.name === name && performance.now() < flash.until;
+          var ink = dim ? 'rgba(38,48,26,.32)' : INK;
+          ctx.fillStyle = down ? INK : BG;
+          ctx.fillRect(k.x, k.y, k.w, k.h);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(k.x + 1, k.y + 1, k.w - 2, k.h - 2);
+          drawArrow(k, name, down ? BG : ink);
+        }
+
+        function paint() {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.fillStyle = BG;
+          ctx.fillRect(0, 0, W, H);
+
+          // score line, blocky digits
+          var ds = L.digScale, ls = L.labScale;
+          var labY = L.scoreY + textHeight(ds) - textHeight(ls);
+          drawText('SCORE', L.pad, labY, ls);
+          drawText(String(score), L.pad + textWidth('SCORE', ls) + 8, L.scoreY, ds);
+          var bs = String(Math.max(best, score));   // the best line follows a good run
+          drawText('BEST', W - L.pad - textWidth('BEST', ls) - 8 - textWidth(bs, ds), labY, ls);
+          drawText(bs, W - L.pad - textWidth(bs, ds), L.scoreY, ds);
+
+          // the screen: a square frame and a chunky cell grid
+          ctx.fillStyle = INK;
+          ctx.fillRect(L.fx - 2, L.fy - 2, L.fw + 4, L.fh + 4);
+          ctx.fillStyle = BG;
+          ctx.fillRect(L.fx, L.fy, L.fw, L.fh);
+          ctx.strokeStyle = GRID;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (var c = 1; c < COLS; c++) {
+            var gx = L.fx + c * L.cell + .5;
+            ctx.moveTo(gx, L.fy); ctx.lineTo(gx, L.fy + L.fh);
+          }
+          for (var r = 1; r < ROWS; r++) {
+            var gy = L.fy + r * L.cell + .5;
+            ctx.moveTo(L.fx, gy); ctx.lineTo(L.fx + L.fw, gy);
+          }
+          ctx.stroke();
+
+          if (mode === 'play') {
+            // food
+            var fsq = Math.max(3, Math.round(L.cell * 0.4));
+            var fr = cellRect(food.x, food.y, (L.cell - fsq) / 2);
+            ctx.fillStyle = INK;
+            ctx.fillRect(Math.round(fr.x), Math.round(fr.y), fsq, fsq);
+
+            // the snake
+            for (var i = 0; i < snake.length; i++) {
+              var b = cellRect(snake[i].x, snake[i].y, 1);
+              ctx.fillRect(Math.round(b.x), Math.round(b.y), b.w, b.h);
+            }
+            // an eye on the head, pointing the way it is going
+            var head = cellRect(snake[0].x, snake[0].y, 0);
+            var eye = Math.max(2, Math.round(L.cell * 0.2));
+            var ex = head.x + head.w / 2 + dir.x * (head.w / 2 - eye * 1.2) - eye / 2;
+            var ey = head.y + head.h / 2 + dir.y * (head.h / 2 - eye * 1.2) - eye / 2;
+            ctx.fillStyle = BG;
+            ctx.fillRect(Math.round(ex), Math.round(ey), eye, eye);
+          }
+
+          if (mode === 'idle') {
+            // the way in: one big key on the screen
+            drawNewGame({ x: Math.round(L.cx - L.btnW / 2), y: Math.round(L.fy + (L.fh - L.btnH) / 2),
+                          w: L.btnW, h: L.btnH },
+                        flash.name === 'again' && performance.now() < flash.until);
+          } else if (mode === 'dead') {
+            var gs = Math.max(2, Math.floor(L.cell / 5));
+            var lines = ['GAME OVER', 'SCORE ' + score, 'BEST ' + best];
+            var linesH = lines.length * textHeight(gs) + (lines.length - 1) * gs * 3;
+            var gapB = gs * 6;
+            var blockH = linesH + gapB + L.btnH;
+            var ty = L.fy + (L.fh - blockH) / 2;
+            for (var li = 0; li < lines.length; li++) {
+              var tw = textWidth(lines[li], gs);
+              drawText(lines[li], L.fx + (L.fw - tw) / 2, ty, gs);
+              ty += textHeight(gs) + gs * 3;
+            }
+            // the same key again, under the score, to go straight back in
+            drawNewGame({ x: Math.round(L.cx - L.btnW / 2), y: Math.round(ty + gapB - gs * 3),
+                          w: L.btnW, h: L.btnH },
+                        flash.name === 'again' && performance.now() < flash.until);
+          }
+
+          var dim = mode !== 'play';
+          drawKey(keys.up, 'up', dim);
+          drawKey(keys.left, 'left', dim);
+          drawKey(keys.down, 'down', dim);
+          drawKey(keys.right, 'right', dim);
+        }
+
+        // ---- input -------------------------------------------------------------------
+        var swipe = null;
+        var dirty = true;
+
+        function hit(k, x, y) { return k && x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; }
+
+        function press(name) {
+          flash.name = name;
+          flash.until = performance.now() + 110;
+          if (name === 'up') turn(0, -1);
+          if (name === 'down') turn(0, 1);
+          if (name === 'left') turn(-1, 0);
+          if (name === 'right') turn(1, 0);
+          dirty = true;
+        }
+
+        canvas.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          var x = e.clientX, y = e.clientY;
+          if (mode !== 'play') {          // the big key, or anywhere on the screen
+            flash.name = 'again';
+            flash.until = performance.now() + 110;
+            newGame();
+            return;
+          }
+          for (var name in keys) {
+            if (hit(keys[name], x, y)) { press(name); return; }
+          }
+          swipe = { x: x, y: y, fired: false };
+        }, { passive: false });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!swipe || swipe.fired) return;
+          var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+          var ax = Math.abs(dx), ay = Math.abs(dy);
+          if (Math.max(ax, ay) < 16) return;
+          swipe.fired = true;
+          if (ax > ay) turn(dx > 0 ? 1 : -1, 0);
+          else turn(0, dy > 0 ? 1 : -1);
+          e.preventDefault();
+        }, { passive: false });
+
+        function endSwipe(e) { swipe = null; if (e.cancelable) e.preventDefault(); }
+        canvas.addEventListener('pointerup', endSwipe);
+        canvas.addEventListener('pointercancel', endSwipe);
+        canvas.addEventListener('pointerleave', function () { swipe = null; });
+
+        document.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+        document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+        document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+        window.addEventListener('resize', resize);
+        window.addEventListener('orientationchange', function () { setTimeout(resize, 200); });
+
+        // ---- loop --------------------------------------------------------------------
+        function frame(now) {
+          if (last === null) last = now;
+          var dt = Math.min(250, now - last);
+          last = now;
+          if (mode === 'play' && !paused) {
+            acc += dt;
+            while (acc >= tickMs) { acc -= tickMs; tick(); if (!alive) break; }
+          }
+          if (flash.name && now < flash.until) dirty = true;
+          if (dirty) { paint(); dirty = false; }
+          requestAnimationFrame(frame);
+        }
+
+        resize();
+        snake = [{ x: 10, y: 15 }, { x: 9, y: 15 }, { x: 8, y: 15 }];
+        dir = { x: 1, y: 0 };
+        queue = [];
+        score = 0; foods = 0; tickMs = BASE_TICK; acc = 0; alive = false; mode = 'idle';
+        spawnFood();
+        paint();
+        last = null;
+        requestAnimationFrame(frame);
+
+        // read-only state, for checking the score against the food that was eaten
+        window.__snake = function () {
+          var cells = [];
+          for (var i = 0; i < snake.length; i++) cells.push([snake[i].x, snake[i].y]);
+          return {
+            cols: COLS, rows: ROWS, cell: L.cell,
+            field: { x: L.fx, y: L.fy, w: L.fw, h: L.fh },
+            viewport: { w: W, h: H, scrollX: window.scrollX, scrollY: window.scrollY,
+                        scale: window.visualViewport ? window.visualViewport.scale : 1,
+                        docH: document.documentElement.scrollHeight,
+                        docW: document.documentElement.scrollWidth },
+            len: snake.length, cells: cells, dir: { x: dir.x, y: dir.y },
+            food: { x: food.x, y: food.y }, score: score, foods: foods, best: best,
+            alive: alive, mode: mode, tickMs: tickMs, paused: paused,
+            keys: keys, btn: { w: L.btnW, h: L.btnH }
+          };
+        };
+
+        window.__snakeDebug = {
+          pause: function () { paused = true; },
+          resume: function () { paused = false; last = null; },
+          step: function (n) { for (var i = 0; i < (n || 1); i++) tick(); paint(); },
+          setFood: function (x, y) { food = { x: x, y: y }; dirty = true; },
+          turn: turn,
+          newGame: newGame,
+          paint: paint
+        };
+      })();
+    </script>
+  </body>
+</html>
