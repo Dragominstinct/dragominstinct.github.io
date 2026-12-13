@@ -146,15 +146,15 @@
         // ---- houses -------------------------------------------------------------------
         function buildHouses(pts) {
           if (pts.length < 2) return;
-          var along = 0, next = 18;
+          var along = 0, next = 14;
           var placed = [];
           for (var i = 1; i < pts.length; i++) {
             along += dist(pts[i - 1], pts[i]);
             if (along < next) continue;
-            next = along + 24 + Math.random() * 26;
+            next = along + 15 + Math.random() * 15;
             var n = normals(pts, i);
             for (var s = -1; s <= 1; s += 2) {
-              if (Math.random() < .16) continue;            // a gap now and then, so it is a street
+              if (Math.random() < .10) continue;            // a gap now and then, so it is a street
               var w = 15 + Math.random() * 13;               // along the road
               var d = 11 + Math.random() * 9;                // away from the road
               var off = ROAD_W / 2 + 4 + d / 2 + Math.random() * 4;
@@ -165,7 +165,7 @@
               for (var q = 0; q < placed.length; q++) {
                 var p2 = placed[q];
                 var ddx = p2.x - x, ddy = p2.y - y;
-                if (ddx * ddx + ddy * ddy < (p2.rad + rad + 3) * (p2.rad + rad + 3)) { clash = true; break; }
+                if (ddx * ddx + ddy * ddy < (p2.rad + rad + 1.5) * (p2.rad + rad + 1.5)) { clash = true; break; }
               }
               // never on the road, and never off the screen
               if (clash) continue;
