@@ -16,14 +16,12 @@
 <style>
   :root{
     --bg:#0b0f19;
-    --bg-2:#111827;
-    --card:#141b2b;
-    --line:rgba(255,255,255,.08);
-    --line-2:rgba(255,255,255,.16);
     --text:#eef2f8;
     --muted:#9aa7bd;
     --gold:#d9a441;
-    --radius:22px;
+    --cell:clamp(66px,19.5vw,104px);
+    --gap-x:clamp(10px,2.6vw,20px);
+    --gap-y:clamp(18px,4.6vw,28px);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -35,59 +33,96 @@
     color:var(--text);
     font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
     -webkit-font-smoothing:antialiased;
+    -webkit-tap-highlight-color:transparent;
     min-height:100dvh;
   }
-  .wrap{max-width:1040px;margin:0 auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,32px) 64px}
-  header.top{display:flex;align-items:center;gap:16px;margin-bottom:clamp(24px,4vw,44px)}
-  .mark{
-    width:56px;height:56px;border-radius:16px;flex:0 0 auto;
-    background:linear-gradient(145deg,#1b2337,#0e1422);
-    border:1px solid var(--line-2);
-    display:grid;place-items:center;
-    box-shadow:0 10px 30px rgba(0,0,0,.45);
-  }
-  .mark img{width:38px;height:38px;border-radius:9px;display:block}
-  h1{font-size:clamp(22px,4.6vw,30px);margin:0;letter-spacing:-.2px;font-weight:700}
-  .sub{margin:4px 0 0;color:var(--muted);font-size:clamp(13px,2.6vw,15px)}
-  .grid{
-    display:grid;gap:clamp(14px,2.6vw,22px);
-    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-  }
-  .card{
+  body{display:flex;flex-direction:column;min-height:100dvh}
+  .wrap{
+    flex:1 0 auto;
     display:flex;flex-direction:column;
+    width:100%;max-width:1040px;margin:0 auto;
+    padding:clamp(18px,3.4vw,40px) clamp(16px,4vw,32px);
+  }
+
+  /* ---------- الهيدر ---------- */
+  header.top{display:flex;align-items:center;gap:14px;margin-bottom:clamp(22px,4vw,38px)}
+  .mark{
+    width:52px;height:52px;border-radius:15px;flex:0 0 auto;
+    background:linear-gradient(145deg,#1b2337,#0e1422);
+    border:1px solid rgba(255,255,255,.16);
+    display:grid;place-items:center;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
+  }
+  .mark img{width:36px;height:36px;border-radius:9px;display:block}
+  h1{font-size:clamp(20px,4.4vw,28px);margin:0;letter-spacing:-.2px;font-weight:700}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:clamp(12.5px,2.5vw,14.5px)}
+
+  /* ---------- شبكة الأيقونات ---------- */
+  .apps{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,var(--cell));
+    justify-content:start;
+    column-gap:var(--gap-x);
+    row-gap:var(--gap-y);
+    padding-top:4px;
+  }
+  .app{
+    display:flex;flex-direction:column;align-items:center;
     text-decoration:none;color:inherit;
-    background:linear-gradient(180deg,var(--card),#101623);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
+    -webkit-user-select:none;user-select:none;
+  }
+  .tile{
+    width:100%;aspect-ratio:1/1;
+    border-radius:26%;
     overflow:hidden;
-    transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
-    box-shadow:0 6px 24px rgba(0,0,0,.28);
+    background:#0e1422;
+    box-shadow:
+      0 10px 22px rgba(0,0,0,.5),
+      0 0 0 1px rgba(255,255,255,.09) inset;
+    transition:transform .16s ease, box-shadow .16s ease;
   }
-  .card:hover,.card:focus-visible{
-    transform:translateY(-4px);
-    border-color:rgba(217,164,65,.55);
-    box-shadow:0 16px 40px rgba(0,0,0,.45);
-    outline:none;
+  .tile img{width:100%;height:100%;object-fit:cover;display:block}
+  .label{
+    margin-top:9px;
+    width:100%;
+    font-size:clamp(10.5px,2.75vw,13px);
+    line-height:1.35;
+    font-weight:600;
+    text-align:center;
+    color:#e3e9f4;
+    overflow-wrap:anywhere;
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    overflow:hidden;
   }
-  .cover{display:block;position:relative;aspect-ratio:1/1;background:#0e1422}
-  .cover img{width:100%;height:100%;object-fit:cover;display:block}
-  .cover::after{
-    content:"";position:absolute;inset:0;
-    background:linear-gradient(180deg,transparent 55%,rgba(10,14,24,.55));
+  .app:hover .tile,
+  .app:focus-visible .tile{
+    transform:translateY(-3px);
+    box-shadow:0 16px 30px rgba(0,0,0,.55), 0 0 0 2px rgba(217,164,65,.55) inset;
   }
-  .body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px}
-  .name{font-size:17px;font-weight:700}
-  .desc{font-size:13.5px;line-height:1.6;color:var(--muted)}
-  .play{
-    margin-top:6px;font-size:13px;font-weight:600;color:var(--gold);
-    display:inline-flex;align-items:center;gap:6px;
+  .app:focus-visible{outline:none}
+  .app:active .tile{transform:scale(.93)}
+
+  footer{
+    margin-top:auto;padding-top:16px;
+    border-top:1px solid rgba(255,255,255,.08);
+    color:#6f7d93;font-size:12px;line-height:1.8;
   }
-  .play::after{content:"←";transition:transform .18s ease}
-  .card:hover .play::after{transform:translateX(-4px)}
-  footer{margin-top:clamp(28px,5vw,52px);padding-top:18px;border-top:1px solid var(--line);
-    color:#6f7d93;font-size:12.5px;line-height:1.8}
   footer b{color:#93a1b8;font-weight:600}
-  @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+
+  /* ---------- الشاشات الكبيرة: زي لوحة تطبيقات في النص ---------- */
+  @media (min-width:760px){
+    :root{--cell:128px;--gap-x:30px;--gap-y:32px}
+    .wrap{max-width:860px;justify-content:center}
+    header.top{justify-content:center;text-align:center;margin-bottom:clamp(28px,4vw,44px)}
+    .apps{justify-content:center;padding-top:0}
+    .label{font-size:14px;margin-top:11px}
+    footer{margin-top:clamp(44px,6vw,72px)}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    .tile{transition:none}
+    .app:hover .tile,.app:focus-visible .tile,.app:active .tile{transform:none}
+  }
 </style>
 </head>
 <body>
@@ -100,53 +135,37 @@
     </div>
   </header>
 
-  <main class="grid">
+  <main class="apps">
 
-    <!-- ===== GAME CARD =====
-         لإضافة لعبة جديدة: انسخ البلوك ده وغيّر 3 حاجات بس:
-         href (فولدر اللعبة) و cover (صورة الغلاف) والاسم والوصف. -->
-    <a class="card" href="./games/egypt/">
-      <span class="cover"><img src="./cover-egypt.png" alt="غلاف صعود الإمبراطوريات" width="512" height="512"></span>
-      <span class="body">
-        <span class="name">صعود الإمبراطوريات</span>
-        <span class="desc">لعبة استراتيجية: اختر دولتك، ابدأ من محافظة واحدة، ووحّد بلدك.</span>
-        <span class="play">العب</span>
-      </span>
+    <!-- ===== لعبة =====
+         لإضافة لعبة: انسخ البلوك ده وغيّر الأيقونة والاسم والرابط.
+         الأيقونة: صورة مربعة 256×256 في icons/<اسم-اللعبة>.webp -->
+    <a class="app" href="./games/egypt/">
+      <span class="tile"><img src="./icons/egypt.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="label">صعود الإمبراطوريات</span>
     </a>
-    <!-- ===== /GAME CARD ===== -->
+    <!-- ===== /لعبة ===== -->
 
-    <!-- ===== GAME CARD ===== -->
-    <a class="card" href="./games/snake/">
-      <span class="cover"><img src="./cover-snake.png" alt="غلاف الثعبان" width="512" height="512"></span>
-      <span class="body">
-        <span class="name">الثعبان</span>
-        <span class="desc">لعبة الثعبان الكلاسيكية على شاشة نوكيا: كُل واكبر، وخلي بالك من الحيطة والجسم.</span>
-        <span class="play">العب</span>
-      </span>
+    <!-- ===== لعبة ===== -->
+    <a class="app" href="./games/snake/">
+      <span class="tile"><img src="./icons/snake.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="label">الثعبان</span>
     </a>
-    <!-- ===== /GAME CARD ===== -->
+    <!-- ===== /لعبة ===== -->
 
-    <!-- ===== GAME CARD ===== -->
-    <a class="card" href="./games/global-command/">
-      <span class="cover"><img src="./cover-global-command.png" alt="غلاف Global Command" width="512" height="512"></span>
-      <span class="body">
-        <span class="name">Global Command</span>
-        <span class="desc">لعبة استراتيجية عالمية: اختر دولتك، ابنِ جيشك، وتوسّع في العالم.</span>
-        <span class="play">العب</span>
-      </span>
+    <!-- ===== لعبة ===== -->
+    <a class="app" href="./games/global-command/">
+      <span class="tile"><img src="./icons/global-command.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="label">Global Command</span>
     </a>
-    <!-- ===== /GAME CARD ===== -->
+    <!-- ===== /لعبة ===== -->
 
-    <!-- ===== GAME CARD ===== -->
-    <a class="card" href="./games/metropolis/">
-      <span class="cover"><img src="./cover-metropolis.png" alt="غلاف METROPOLIS" width="512" height="512"></span>
-      <span class="body">
-        <span class="name">METROPOLIS</span>
-        <span class="desc">ابنِ مدينتك حتة حتة: طرق وبيوت ومحلات ومكاتب ومصانع، وكل شهر بيدخّلك فلوس.</span>
-        <span class="play">العب</span>
-      </span>
+    <!-- ===== لعبة ===== -->
+    <a class="app" href="./games/metropolis/">
+      <span class="tile"><img src="./icons/metropolis.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="label">METROPOLIS</span>
     </a>
-    <!-- ===== /GAME CARD ===== -->
+    <!-- ===== /لعبة ===== -->
 
   </main>
 
