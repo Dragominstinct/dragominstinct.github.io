@@ -1495,10 +1495,19 @@ const Engine = (function () {
       ctx.stroke();
     }
   }
-  fetch('world/regions.json').then(r => r.json()).then(j => {
-    for (const r of j.regions) applyRings(r.id, r.rings);
-    REALS.ready = true; dirty = true;
-  }).catch(() => {});
+  // مفتاح: ?map=legacy يرجّع الحدود المرسومة يدويًا ولا يجلب أي ملف
+  const qs = new URLSearchParams(location.search);
+  const LEGACY = qs.get('map') === 'legacy' || (() => { try { return localStorage.getItem('gc-map') === 'legacy'; } catch (e) { return false; } })();
+  if (LEGACY) { REALS.ready = false; REALS.disabled = true; }
+  else {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);   // شبكة بطيئة: نرجع للخريطة القديمة
+    fetch('world/regions.json', { signal: ctl.signal }).then(r => r.json()).then(j => {
+      clearTimeout(timer);
+      for (const r of j.regions) applyRings(r.id, r.rings);
+      REALS.ready = true; dirty = true;
+    }).catch(() => { clearTimeout(timer); REALS.ready = false; REALS.disabled = true; dirty = true; });
+  }
 
   function pip(x, y, ring) {
     let ins = false;
@@ -1686,7 +1695,7 @@ const Engine = (function () {
       ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(E.totalUnits(a.units), x, y + 0.5);
     }
     if (targetMode) { ctx.fillStyle = 'rgba(217,182,107,.06)'; ctx.fillRect(0, 0, W, H); }
-    drawLabels(K);   // التسميات آخر شيء: فوق كل الرموز والجيوش
+    if (!REALS.disabled) drawLabels(K);   // التسميات آخر شيء: فوق كل الرموز والجيوش
   }
 
   /* ---------- اللمس والتحريك ---------- */
