@@ -9,7 +9,7 @@ button,input,select{font:inherit;color:inherit}
 button{background:#1a2d42;border:1px solid #3a526b;border-radius:9px;padding:8px 11px;font-size:12px;cursor:pointer;min-height:36px}
 button:active{filter:brightness(1.25)}button:disabled{opacity:.38;cursor:not-allowed}
 button.primary{border-color:#927847;color:#f1d79d;background:#2a2417}button.danger{border-color:#8a4a45;color:#f0a8a2;background:#2a1a1a}button.good{border-color:#3f7f66;color:#a9e0c6;background:#142a22}button.small{padding:5px 9px;min-height:30px;font-size:11px}
-select,input[type=number]{background:#0b1827;border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;font-size:13px;user-select:text;-webkit-user-select:text}
+select,input[type=number],input[type=text]{background:#0b1827;border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;font-size:13px;user-select:text;-webkit-user-select:text}
 #app{height:100%;display:flex;flex-direction:column}
 header{flex:none;height:48px;background:#0c1725;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:6px;z-index:50}
 .brand{font-weight:900;letter-spacing:1.2px;color:var(--gold);font-size:13px;line-height:1.15}.brand small{display:block;font-size:8px;color:var(--muted);letter-spacing:.5px;font-weight:400}
@@ -52,6 +52,9 @@ h2,h3,p{margin:0}h2{font-size:16px;color:var(--gold)}h3{font-size:12px;color:var
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.uc{background:#13263a;border:1px solid #263c52;border-radius:8px;padding:4px 8px;font-size:12px}.uc b{color:var(--gold)}
 .bigbtns{display:flex;gap:8px;margin:10px 0 6px}.big{flex:1;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;background:#16324a;border:1px solid #3d6a8a;border-radius:10px}.big b{font-size:22px}.big.on{border-color:var(--gold);color:var(--gold);background:#2a2a1b}
 .slots{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}.slot{width:44px;height:44px;border:1px dashed #3a526b;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;color:#4d6680;background:#0b1827;position:relative}.slot.full{border:1px solid #4f8fb0;background:#16324a;color:#fff}.slot.wait{border:1px dashed var(--gold);color:#fff;opacity:.8}.slot i{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:9px;font-style:normal;color:var(--gold)}
+.pbar{height:5px;border-radius:3px;background:#1c2f43;overflow:hidden;margin:4px 0}.pbar i{display:block;height:100%;background:var(--cyan)}
+.sub{display:flex;gap:4px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}.sub::-webkit-scrollbar{display:none}.sub button{flex:none;font-size:11px;padding:5px 9px;min-height:30px}.sub button.on{border-color:var(--gold);color:var(--gold);background:#2a2417}
+.nb{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#c44848;color:#fff;font-size:10px;margin-inline-start:4px;line-height:16px}
 @media(min-width:760px){#sheet{height:38%}}
 </style>
 <div id="root" dir="rtl" style="height:100%">
@@ -298,6 +301,7 @@ const CITIES = [], CITY = {}, CITIES_BY = {};
 const Engine = (function () {
   'use strict';
 
+  const VER = 5;
   const RES = ['money', 'energy', 'metal', 'food', 'fuel'];
   const RN = { money: 'المال', energy: 'الطاقة', metal: 'المعادن', food: 'الغذاء', fuel: 'الوقود' };
   const START = { money: 3500, energy: 600, metal: 500, food: 800, fuel: 500 };
@@ -306,6 +310,9 @@ const Engine = (function () {
   const GRACE_HOURS = 96;
   const LOG_MAX = 80;
   const MAX_LVL = 6;
+  const RANGE = { ground: 4000, air: 3000, naval: 6000 };
+  const UT_MAX = 5;
+  const MP_START = 1500;
 
   const BUILD = {
     factory:  { cat: 'eco', name: 'مصنع',          icon: '🏭', desc: 'دخل مالي ومعادن',          cost: { money: 400, metal: 80, energy: 30 },  time: 6, prod: { money: 22, metal: 4 }, upkeep: 2.5 },
@@ -314,9 +321,9 @@ const Engine = (function () {
     refinery: { cat: 'eco', name: 'مصفاة وقود',    icon: '⛽', desc: 'إنتاج الوقود',              cost: { money: 480, metal: 100, energy: 55 }, time: 8, prod: { fuel: 9 },             upkeep: 2.5 },
     lab:      { cat: 'eco', name: 'مختبر أبحاث',   icon: '🔬', desc: 'يقلّل وقت البحث 10% (حتى 3 مختبرات)', cost: { money: 600, metal: 120, energy: 80 }, time: 9, prod: {}, upkeep: 3 },
     barracks: { cat: 'mil', name: 'قاعدة برية',    icon: '🏰', desc: 'تفتح المشاة الآلية والدبابات والمدفعية وتقوّي الدفاع 12%', cost: { money: 400, metal: 100, energy: 25 }, time: 6, prod: {}, upkeep: 3 },
-    airfield: { cat: 'mil', name: 'قاعدة جوية',    icon: '🛫', desc: 'تفتح الهليكوبتر والمقاتلات والقاذفات', cost: { money: 550, metal: 140, energy: 40 }, time: 8, prod: {}, upkeep: 4 },
+    airfield: { cat: 'mil', name: 'قاعدة جوية',    icon: '🛫', desc: 'تفتح الهليكوبتر والمقاتلات والقاذفات (والطيران ينطلق منها فقط)', cost: { money: 550, metal: 140, energy: 40 }, time: 8, prod: {}, upkeep: 4 },
     port:     { cat: 'mil', name: 'قاعدة بحرية',   icon: '⚓', coastal: true, desc: 'تفتح المدمرات والغواصات (مدن ساحلية فقط)', cost: { money: 500, metal: 120, energy: 30 }, time: 8, prod: {}, upkeep: 3.5 },
-    airdef:   { cat: 'mil', name: 'دفاع جوي',      icon: '🛰️', desc: '+10% دفاع (حتى 2)', cost: { money: 380, metal: 90, energy: 50 }, time: 6, prod: {}, upkeep: 2.5 }
+    airdef:   { cat: 'mil', name: 'دفاع جوي',      icon: '🛰️', desc: '+10% دفاع (حتى 2) و+20% ضد الطيران', cost: { money: 380, metal: 90, energy: 50 }, time: 6, prod: {}, upkeep: 2.5 }
   };
   const BT = Object.keys(BUILD);
   const BCATS = { eco: 'اقتصادية', mil: 'عسكرية' };
@@ -331,9 +338,28 @@ const Engine = (function () {
     destroyer: { cat: 'naval', name: 'مدمرة',      icon: '🚢', atk: 9,  def: 9, speed: 200, cost: { money: 300, metal: 140, fuel: 35 },    time: 7, upkeep: 0.55, req: 'port',    val: 560, fuel: 12 },
     sub:    { cat: 'naval',  name: 'غواصة',        icon: '🌊', atk: 8,  def: 7, speed: 250, cost: { money: 260, metal: 120, fuel: 30 },    time: 6, upkeep: 0.5, req: 'port',     val: 520, fuel: 10 }
   };
+  // فئة الدرع + القوى العاملة + مدى الرؤية (كم)
+  const XU = {
+    inf: ['soft', 100, 60], mech: ['soft', 150, 90], tank: ['armored', 250, 90], arty: ['armored', 200, 60],
+    heli: ['air', 200, 180], jet: ['air', 250, 240], bomber: ['air', 350, 150], destroyer: ['ship', 500, 150], sub: ['ship', 400, 100]
+  };
+  for (const k in XU) { UNITS[k].cls = XU[k][0]; UNITS[k].mp = XU[k][1]; UNITS[k].vis = XU[k][2]; }
   const UT = Object.keys(UNITS);
   const UCATS = { ground: 'برية', air: 'جوية', naval: 'بحرية' };
-  const DIFF = { easy: { name: 'سهل', ai: 0.7 }, normal: { name: 'عادي', ai: 1.0 }, hard: { name: 'صعب', ai: 1.4 } };
+  const CLS = { soft: 'خفيفة', armored: 'مدرّعة', air: 'جوية', ship: 'بحرية' };
+  // مصفوفة التضاد: صف = نوع الوحدة، عمود = فئة الخصم المهيمنة
+  const COUNTER = {
+    inf:       { soft: 1.0, armored: 0.6, air: 0.5, ship: 0.4 },
+    mech:      { soft: 1.3, armored: 0.8, air: 0.4, ship: 0.3 },
+    tank:      { soft: 1.4, armored: 1.0, air: 0.3, ship: 0.3 },
+    arty:      { soft: 1.3, armored: 1.2, air: 0.1, ship: 0.6 },
+    heli:      { soft: 1.2, armored: 1.5, air: 0.5, ship: 0.8 },
+    jet:       { soft: 0.8, armored: 0.9, air: 1.6, ship: 0.7 },
+    bomber:    { soft: 1.6, armored: 1.5, air: 0.2, ship: 1.2 },
+    destroyer: { soft: 0.8, armored: 0.6, air: 0.9, ship: 1.5 },
+    sub:       { soft: 0.4, armored: 0.3, air: 0.1, ship: 1.8 }
+  };
+  const DIFF = { easy: { name: 'سهل', ai: 0.7, bt: 2000 }, normal: { name: 'عادي', ai: 1.0, bt: 1200 }, hard: { name: 'صعب', ai: 1.4, bt: 800 } };
   const TECH = {
     eco: { name: 'الاقتصاد',        icon: '📈', desc: '+10% دخل لكل مستوى' },
     atk: { name: 'التسليح الهجومي', icon: '🗡️', desc: '+10% قوة هجوم لكل مستوى' },
@@ -343,6 +369,23 @@ const Engine = (function () {
   const TECH_MAX = 3;
   const techCost = L => ({ money: 700 * L, metal: 120 * L, energy: 60 * L });
   const techTime = L => 10 * L;
+  const laneCost = L => ({ money: 400 * L, metal: 90 * L, energy: 40 * L });
+  const laneTime = L => 8 * L;
+
+  const INTEL = {
+    reveal:  { ar: 'كشف القوات المحلية',         cost: 0,   dur: 1, target: 'city', desc: 'يكشف حامية ومنشآت مدينة عدو لمدة 24 ساعة' },
+    gather:  { ar: 'جمع المعلومات الاستخباراتية', cost: 300, dur: 4, target: 'emp',  desc: 'يكشف إجمالي وحدات وقوى عاملة وبحوث دولة لمدة 24 ساعة' },
+    oppose:  { ar: 'دعم المعارضة',                cost: 500, dur: 6, target: 'city', desc: 'يخفض معنويات مدينة 10 نقاط' },
+    disrupt: { ar: 'تعطيل الاقتصاد',              cost: 800, dur: 8, target: 'city', desc: 'يخفض دخل مدينة 25% لمدة 24 ساعة' }
+  };
+  const MTYPES = {
+    capture: { ar: 'احتل مدينة',           need: 1,  money: 500, mp: 800 },
+    battle:  { ar: 'اكسب معركة',           need: 1,  money: 200, mp: 300 },
+    build2:  { ar: 'ابنِ منشأتين',         need: 2,  money: 200, mp: 300 },
+    research:{ ar: 'أكمل مستوى بحث',       need: 1,  money: 200, mp: 300 },
+    train10: { ar: 'درّب 10 وحدات',        need: 10, money: 200, mp: 300 },
+    peace:   { ar: 'وقّع هدنة',            need: 1,  money: 200, mp: 300 }
+  };
 
   class GameError extends Error {}
   const fail = m => { throw new GameError(m); };
@@ -353,14 +396,13 @@ const Engine = (function () {
   const IDS = WORLD.map(c => c.id);           // الإمبراطوريات = الدول
   const CM = CITY, CIDS = CITIES.map(c => c.id);
   const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
-  const tierOf = id => (meta[id].str >= 7 ? 3 : meta[id].str >= 4 ? 2 : 1);
   const slotsOf = (G, cid) => 2 + Math.ceil(G.c[cid].lvl / 2);
-  function dist(a, b) {
-    const R = 6371, A = CM[a], B = CM[b], rad = Math.PI / 180;
-    const dLat = (B.lat - A.lat) * rad, dLon = (B.lon - A.lon) * rad;
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(A.lat * rad) * Math.cos(B.lat * rad) * Math.sin(dLon / 2) ** 2;
+  function distLL(la1, lo1, la2, lo2) {
+    const R = 6371, rad = Math.PI / 180, dLat = (la2 - la1) * rad, dLon = (lo2 - lo1) * rad;
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLon / 2) ** 2;
     return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
   }
+  const dist = (a, b) => distLL(CM[a].lat, CM[a].lon, CM[b].lat, CM[b].lon);
   function rnd(G) { // mulberry32
     let t = (G.rs = (G.rs + 0x6D2B79F5) >>> 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -371,66 +413,46 @@ const Engine = (function () {
   const totalUnits = u => { let n = 0; for (const t of UT) n += u[t] || 0; return n; };
   const clone = o => JSON.parse(JSON.stringify(o));
   const emptyB = () => { const b = {}; BT.forEach(k => { b[k] = 0; }); return b; };
+  const sumCost = (a, b) => { const o = { ...a }; for (const r in b) o[r] = (o[r] || 0) + b[r]; return o; };
 
   function log(G, msg, kind) {
     const arr = kind === 'war' ? G.news : G.log;
     arr.unshift({ h: G.hour, m: msg, k: kind || 'info' });
     if (arr.length > LOG_MAX) arr.length = LOG_MAX;
   }
+  // رسالة تظهر في أخبار العالم، وفي سجل اللاعب لو كان طرفًا
+  function logBoth(G, msg, involved, kind) {
+    log(G, msg, 'war');
+    if (involved) log(G, msg, kind || 'info');
+  }
 
   // ---------- ملكية المدن (مخزّنة مؤقتًا) ----------
   const OC = new WeakMap();
+  let visCache = null;
   function ownedMap(G) {
     let m = OC.get(G);
     if (!m) { m = {}; for (const e of IDS) m[e] = []; for (const id of CIDS) m[G.c[id].owner].push(id); OC.set(G, m); }
     return m;
   }
-  const invalidate = G => { OC.delete(G); };
+  const invalidate = G => { OC.delete(G); visCache = null; };
   const owned = (G, e) => ownedMap(G)[e] || [];
 
-  // ---------- بدء اللعبة ----------
-  function newGame(opts) {
-    const me = opts.me;
-    if (!meta[me]) fail('دولة غير معروفة.');
-    const diff = DIFF[opts.diff] ? opts.diff : 'normal';
-    const G = {
-      v: 4, hour: 0, diff, me, rs: (opts.seed >>> 0) || ((Math.random() * 4294967296) >>> 0),
-      emp: {}, c: {}, armies: [], wars: [], allies: [], rel: {}, log: [], news: [], nextArmy: 1, over: null, target: 0, totalVP: 0
-    };
-    for (const id of IDS) {
-      const m = meta[id];
-      G.emp[id] = {
-        id, alive: true, human: id === me,
-        res: id === me ? { ...START } : { money: 600 + m.str * 150, energy: 0, metal: 0, food: 0, fuel: 0 },
-        aggr: 0.35 + rnd(G) * 0.65, peak: CITIES_BY[id].length,
-        tech: { eco: 0, atk: 0, def: 0, spd: 0 }, rq: null
-      };
-      const cs = CITIES_BY[id].map(cid => CM[cid]);
-      const wt = cs.map(c => c.lvl * (c.capital ? 1.6 : 1)), tw = wt.reduce((a, b) => a + b, 0);
-      const tInf = 6 + m.str * 5, tTank = Math.round(m.str * 1.2), tJet = m.str >= 6 ? Math.round(m.str * 0.5) : 0, tSub = m.str >= 7 ? 2 : 0;
-      cs.forEach((c, i) => {
-        const u = emptyUnits();
-        u.inf = id === me ? c.lvl * 2 + 3 : Math.max(2, Math.round(tInf * wt[i] / tw));
-        G.c[c.id] = { owner: id, lvl: c.lvl, units: u, b: emptyB(), q: [] };
-      });
-      // وحدات متخصصة على أكبر المدن
-      const order = cs.map((c, i) => i).sort((a, b) => wt[b] - wt[a]);
-      if (id !== me) {
-        const add = (t, n, pool) => { for (let k = 0; k < n && pool.length; k++) G.c[cs[pool[k % pool.length]].id].units[t]++; };
-        const ports = order.filter(i => cs[i].coast);
-        add('tank', tTank, order); add('jet', tJet, order); add('sub', tSub, ports);
-        if (m.str >= 4) { add('arty', Math.round(m.str * 0.5), order); add('mech', Math.round(m.str * 0.6), order); }
-        if (m.str >= 6) { add('heli', Math.round(m.str * 0.3), order); add('destroyer', 2, ports); }
-        if (m.str >= 8) add('bomber', 2, order);
-      }
-    }
-    for (let i = 0; i < IDS.length; i++) for (let j = i + 1; j < IDS.length; j++) G.rel[pairKey(IDS[i], IDS[j])] = Math.round(25 + rnd(G) * 35);
-    G.totalVP = CIDS.reduce((s, id) => s + G.c[id].lvl, 0);
-    G.target = Math.ceil(G.totalVP * WIN_SHARE);
-    const cap = G.c[me + '0'];
-    cap.units.tank = 3; cap.b.barracks = 1;
-    log(G, 'بدأت الحملة. أنت قائد ' + meta[me].ar + '. الهدف: ' + G.target + ' نقطة نصر (VP).', 'good');
-    return G;
+  // ---------- أصناف الوحدات والقوة ----------
+  const domainOf = u => {
+    const s = new Set(); for (const t of UT) if (u[t] > 0) s.add(UNITS[t].cat);
+    return s.size === 0 ? null : s.size > 1 ? 'mixed' : [...s][0];
+  };
+  const umod = (G, e, t) => { const E = e && G.emp[e]; return 1 + 0.08 * ((E && E.ut && E.ut[t]) || 0); };
+  function classPow(G, e, u, kind) {
+    const c = { soft: 0, armored: 0, air: 0, ship: 0 };
+    for (const t of UT) if (u[t]) c[UNITS[t].cls] += u[t] * UNITS[t][kind] * umod(G, e, t);
+    return c;
+  }
+  const domCls = c => { let b = 'soft', v = -1; for (const k in c) if (c[k] > v) { v = c[k]; b = k; } return b; };
+  function sumPow(G, e, u, kind, opp) {
+    let s = 0;
+    for (const t of UT) if (u[t]) s += u[t] * UNITS[t][kind] * umod(G, e, t) * (opp ? COUNTER[t][opp] : 1);
+    return s;
   }
 
   // ---------- استعلامات ----------
@@ -441,25 +463,51 @@ const Engine = (function () {
   function setRel(G, a, b, v) { G.rel[pairKey(a, b)] = Math.max(0, Math.min(100, v)); }
   const unitPower = (u, kind) => UT.reduce((s, t) => s + u[t] * UNITS[t][kind], 0);
   const vpOf = (G, e) => owned(G, e).reduce((s, id) => s + G.c[id].lvl, 0);
+  const worldVP = G => CIDS.reduce((s, id) => s + G.c[id].lvl, 0);
   const techOf = (G, e) => G.emp[e].tech || { eco: 0, atk: 0, def: 0, spd: 0 };
-  const attackOf = (G, e, units) => unitPower(units, 'atk') * (1 + 0.1 * techOf(G, e).atk);
   const defMult = (G, cid) => {
     const c = G.c[cid];
     return 1.25 * (1 + 0.12 * Math.min(2, c.b.barracks || 0)) * (1 + 0.1 * Math.min(2, c.b.airdef || 0)) * (1 + 0.03 * (c.lvl - 1)) * (1 + 0.1 * techOf(G, c.owner).def);
   };
-  const defenseOf = (G, cid) => unitPower(G.c[cid].units, 'def') * defMult(G, cid);
+  const defMultAir = (G, cid) => {
+    const c = G.c[cid];
+    return (1 + 0.2 * Math.min(2, c.b.airdef || 0)) * (1 + 0.03 * (c.lvl - 1)) * (1 + 0.1 * techOf(G, c.owner).def);
+  };
+  // قوة الهجوم: opp = وحدات المدافع (لحساب التضاد)، cond = حالة الجيش %
+  function attackOf(G, e, units, opp, cond) {
+    const oc = opp && totalUnits(opp) ? domCls(classPow(G, null, opp, 'def')) : null;
+    return sumPow(G, e, units, 'atk', oc) * (1 + 0.1 * techOf(G, e).atk) * ((cond == null ? 100 : cond) / 100);
+  }
+  // قوة دفاع مدينة: att = جيش المهاجم (للتضاد ولاختيار مضاعف الطيران)
+  function defenseOf(G, cid, att, dom) {
+    const c = G.c[cid];
+    const oc = att && totalUnits(att) ? domCls(classPow(G, null, att, 'atk')) : null;
+    return sumPow(G, c.owner, c.units, 'def', oc) * (dom === 'air' ? defMultAir(G, cid) : defMult(G, cid));
+  }
+  function estimate(G, e, units, cid) {
+    const T = G.c[cid], dom = domainOf(units);
+    const atk = attackOf(G, e, units, T.units, 100), flat = attackOf(G, e, units, null, 100);
+    return { atk, flat, mult: flat ? atk / flat : 1, def: defenseOf(G, cid, units, dom), dom };
+  }
   const empDef = (G, e) => owned(G, e).reduce((s, id) => s + unitPower(G.c[id].units, 'def'), 0);
+  const mpCap = (G, e) => owned(G, e).reduce((s, id) => s + 30 * G.c[id].lvl, 0);
+  const mpRegen = (G, e) => owned(G, e).reduce((s, id) => s + 2 * G.c[id].lvl, 0);
+  const moraleOf = c => (c.morale == null ? 75 : c.morale);
 
   function incomeOf(G, e) {
     const inc = { money: 0, energy: 0, metal: 0, food: 0, fuel: 0 };
     const human = G.emp[e].human, mult = (human ? 1 : DIFF[G.diff].ai) * (1 + 0.1 * techOf(G, e).eco);
     for (const id of owned(G, e)) {
       const c = G.c[id], L = c.lvl;
-      inc.money += 2.4 * L * mult; inc.energy += 0.45 * L * mult; inc.metal += 0.45 * L * mult; inc.food += 0.8 * L * mult; inc.fuel += 0.3 * L * mult;
+      const mm = (0.6 + 0.4 * moraleOf(c) / 100) * (G.disrupt && G.disrupt[id] > G.hour ? 0.75 : 1);
+      inc.money += 2.4 * L * mult * mm; inc.energy += 0.45 * L * mult * mm; inc.metal += 0.45 * L * mult * mm; inc.food += 0.8 * L * mult * mm; inc.fuel += 0.3 * L * mult * mm;
       for (const k of BT) {
         const n = c.b[k] || 0; if (!n) continue;
         const d = BUILD[k];
-        for (const r in d.prod) inc[r] += d.prod[r] * n * (1 + 0.1 * techOf(G, e).eco);
+        for (const r in d.prod) {
+          const v = d.prod[r] * n * (1 + 0.1 * techOf(G, e).eco);
+          if (human || r === 'money') inc[r] += v; else inc.money += v * MARKET[r]; // الذكاء الاصطناعي يبيع إنتاجه
+        }
         inc.money -= d.upkeep * n;
       }
       for (const u of UT) inc.money -= c.units[u] * UNITS[u].upkeep * (human ? 1 : 0.5);
@@ -489,6 +537,155 @@ const Engine = (function () {
   const canPay = (G, e, cost) => Object.entries(cost).every(([r, v]) => G.emp[e].res[r] >= v);
   function pay(G, e, cost) { for (const r in cost) G.emp[e].res[r] -= cost[r]; }
   const usedSlots = c => Object.values(c.b).reduce((a, b) => a + b, 0) + c.q.filter(x => x.k === 'b').length;
+  const labsOf = (G, e) => { let n = 0; for (const id of owned(G, e)) n += G.c[id].b.lab || 0; return n; };
+  // الذكاء الاصطناعي يدفع كل شيء نقدًا بسعر شراء السوق
+  function moneyCost(cost) { let m = cost.money || 0; for (const r in cost) if (r !== 'money') m += cost[r] * MARKET[r] * 1.35; return Math.ceil(m); }
+
+  // ---------- المهمات اليومية ----------
+  function genMissions(G) {
+    const pool = Object.keys(MTYPES), list = [];
+    for (let i = 0; i < 3; i++) list.push({ t: pool.splice(Math.floor(rnd(G) * pool.length), 1)[0], p: 0, done: false });
+    G.missions = { day: Math.floor(G.hour / 24), list };
+  }
+  function missionEvent(G, e, t, n) {
+    if (e !== G.me || !G.missions) return;
+    for (const m of G.missions.list) {
+      if (m.t !== t || m.done) continue;
+      m.p += n;
+      if (m.p >= MTYPES[t].need) {
+        m.done = true; G.emp[e].res.money += MTYPES[t].money; G.emp[e].mp += MTYPES[t].mp;
+        log(G, 'أنجزت مهمة «' + MTYPES[t].ar + '»: +' + MTYPES[t].money + ' 💰 و+' + MTYPES[t].mp + ' قوى عاملة.', 'good');
+      }
+    }
+  }
+
+  // ---------- بدء اللعبة ----------
+  function newGame(opts) {
+    const me = opts.me;
+    if (!meta[me]) fail('دولة غير معروفة.');
+    const diff = DIFF[opts.diff] ? opts.diff : 'normal';
+    const G = {
+      v: VER, hour: 0, diff, me, rs: (opts.seed >>> 0) || ((Math.random() * 4294967296) >>> 0),
+      emp: {}, c: {}, armies: [], wars: [], allies: [], rel: {}, log: [], news: [], nextArmy: 1, over: null, target: 0, totalVP: 0,
+      inbox: [], treaties: [], reports: [], battles: [], imq: [], pts: [], nextId: 1,
+      mkt: {}, reveal: {}, revealEmp: {}, disrupt: {}, cool: {}, warH: {}, allyH: {}, opt: { fog: true, lanes: false }, missions: null
+    };
+    for (const r in MARKET) G.mkt[r] = { pi: 1, h: [1] };
+    for (const id of IDS) {
+      const m = meta[id];
+      G.emp[id] = {
+        id, alive: true, human: id === me,
+        res: id === me ? { ...START } : { money: 600 + m.str * 150, energy: 0, metal: 0, food: 0, fuel: 0 },
+        aggr: 0.35 + rnd(G) * 0.65, peak: CITIES_BY[id].length,
+        tech: { eco: 0, atk: 0, def: 0, spd: 0 }, rq: [], ut: {}, mp: id === me ? MP_START : 0, cas: 0
+      };
+      const cs = CITIES_BY[id].map(cid => CM[cid]);
+      const wt = cs.map(c => c.lvl * (c.capital ? 1.6 : 1)), tw = wt.reduce((a, b) => a + b, 0);
+      const tInf = 6 + m.str * 5, tTank = Math.round(m.str * 1.2), tJet = m.str >= 6 ? Math.round(m.str * 0.5) : 0, tSub = m.str >= 7 ? 2 : 0;
+      cs.forEach((c, i) => {
+        const u = emptyUnits();
+        u.inf = id === me ? c.lvl * 2 + 3 : Math.max(2, Math.round(tInf * wt[i] / tw));
+        G.c[c.id] = { owner: id, lvl: c.lvl, units: u, b: emptyB(), q: [], morale: 75 };
+      });
+      // وحدات متخصصة على أكبر المدن
+      const order = cs.map((c, i) => i).sort((a, b) => wt[b] - wt[a]);
+      if (id !== me) {
+        const add = (t, n, pool) => {
+          for (let k = 0; k < n && pool.length; k++) {
+            const cc = G.c[cs[pool[k % pool.length]].id]; cc.units[t]++;
+            if (UNITS[t].req === 'airfield' || UNITS[t].req === 'port') cc.b[UNITS[t].req] = Math.max(1, cc.b[UNITS[t].req]); // قواعد تسمح بتحريك الطيران والأسطول
+          }
+        };
+        const ports = order.filter(i => cs[i].coast);
+        add('tank', tTank, order); add('jet', tJet, order); add('sub', tSub, ports);
+        if (m.str >= 4) { add('arty', Math.round(m.str * 0.5), order); add('mech', Math.round(m.str * 0.6), order); }
+        if (m.str >= 6) { add('heli', Math.round(m.str * 0.3), order); add('destroyer', 2, ports); }
+        if (m.str >= 8) add('bomber', 2, order);
+      }
+    }
+    for (let i = 0; i < IDS.length; i++) for (let j = i + 1; j < IDS.length; j++) G.rel[pairKey(IDS[i], IDS[j])] = Math.round(25 + rnd(G) * 35);
+    G.totalVP = CIDS.reduce((s, id) => s + G.c[id].lvl, 0);
+    G.target = Math.ceil(G.totalVP * WIN_SHARE);
+    const cap = G.c[me + '0'];
+    cap.units.tank = 3; cap.b.barracks = 1;
+    genMissions(G);
+    log(G, 'بدأت الحملة. أنت قائد ' + meta[me].ar + '. الهدف: ' + G.target + ' نقطة نصر (VP).', 'good');
+    return G;
+  }
+
+  // ---------- الحفظ: ترحيل v4 → v5 والتحقق ----------
+  function migrate(G) {
+    if (!G || G.v !== 4) return G;
+    for (const id of IDS) {
+      const E = G.emp[id]; if (!E) continue;
+      E.rq = E.rq ? [E.rq] : []; E.ut = {}; E.mp = 1500; E.cas = 0;
+    }
+    for (const id of CIDS) { const c = G.c[id]; if (!c) continue; c.morale = 75; for (const x of c.q) if (x.tot == null) x.tot = x.left; }
+    for (const a of G.armies || []) { a.dom = domainOf(a.units); a.cond0 = 100; a.km = Math.round(dist(a.from, a.to)); }
+    if (!G.news) G.news = [];
+    G.inbox = []; G.treaties = []; G.reports = []; G.battles = []; G.imq = []; G.pts = []; G.nextId = 1;
+    G.mkt = {}; for (const r in MARKET) G.mkt[r] = { pi: 1, h: [1] };
+    G.reveal = {}; G.revealEmp = {}; G.disrupt = {}; G.cool = {};
+    G.warH = {}; G.allyH = {}; for (const k of G.wars) G.warH[k] = G.hour; for (const k of G.allies) G.allyH[k] = G.hour;
+    G.opt = { fog: true, lanes: false };
+    G.v = 5; genMissions(G);
+    return G;
+  }
+  function validate(G) {
+    try {
+      if (!G || G.v !== VER || !G.c || !G.emp || !meta[G.me]) return false;
+      for (const id of CIDS) { const c = G.c[id]; if (!c || typeof c.morale !== 'number' || !c.units || !c.b || !Array.isArray(c.q) || !G.emp[c.owner]) return false; }
+      for (const id of IDS) { const e = G.emp[id]; if (!e || !Array.isArray(e.rq) || !e.ut || typeof e.ut !== 'object' || typeof e.mp !== 'number' || typeof e.cas !== 'number' || !e.res || !e.tech) return false; }
+      for (const k of ['log', 'news', 'armies', 'wars', 'allies', 'inbox', 'treaties', 'reports', 'battles', 'imq', 'pts']) if (!Array.isArray(G[k])) return false;
+      for (const k of ['rel', 'mkt', 'reveal', 'revealEmp', 'disrupt', 'cool', 'warH', 'allyH', 'opt']) if (!G[k] || typeof G[k] !== 'object') return false;
+      if (!G.missions || !Array.isArray(G.missions.list)) return false;
+      for (const r in MARKET) if (!G.mkt[r] || typeof G.mkt[r].pi !== 'number') return false;
+      return typeof G.hour === 'number' && typeof G.rs === 'number';
+    } catch (_) { return false; }
+  }
+
+  // ---------- الرؤية (ضباب الحرب) ----------
+  function armyEnds(a) {
+    if (a.recon) { const P = { lon: a.recon.lon, lat: a.recon.lat }; return a.recon.back ? [P, CM[a.from]] : [CM[a.from], P]; }
+    return [CM[a.from], CM[a.to]];
+  }
+  function armyLL(G, a, acc) {
+    const [A, B] = armyEnds(a);
+    const t = Math.max(0, Math.min(1, (G.hour + (acc || 0) - a.depart) / Math.max(1, a.arrive - a.depart)));
+    return [A.lon + (B.lon - A.lon) * t, A.lat + (B.lat - A.lat) * t];
+  }
+  const armyVis = a => { let r = 0; for (const t of UT) if (a.units[t] > 0) r = Math.max(r, UNITS[t].vis); return r; };
+  function visInfo(G) {
+    if (!G.opt || !G.opt.fog) return null;
+    const me = G.me;
+    const key = [G.hour, G.armies.length, owned(G, me).length, G.allies.length, G.pts.length, Object.keys(G.reveal).length].join(':');
+    if (visCache && visCache.G === G && visCache.key === key) return visCache;
+    const src = [];
+    for (const id of owned(G, me)) src.push([CM[id].lat, CM[id].lon, 60 + 10 * G.c[id].lvl]);
+    for (const a of G.armies) if (a.owner === me) { const p = armyLL(G, a, 0); src.push([p[1], p[0], a.recon ? 0 : armyVis(a)]); }
+    for (const p of G.pts) if (p.until > G.hour) src.push([p.lat, p.lon, p.r]);
+    const set = new Set();
+    for (const id of CIDS) {
+      const o = G.c[id].owner;
+      if (o === me || allied(G, me, o) || (G.reveal[id] || 0) > G.hour) { set.add(id); continue; }
+      const c = CM[id];
+      for (const s of src) if (s[2] > 0 && distLL(c.lat, c.lon, s[0], s[1]) <= s[2]) { set.add(id); break; }
+    }
+    visCache = { G, key, set, src };
+    return visCache;
+  }
+  const isVisible = (G, cid) => { const v = visInfo(G); return !v || v.set.has(cid); };
+  function armyVisible(G, a) {
+    const v = visInfo(G); if (!v) return true;
+    if (a.owner === G.me || allied(G, G.me, a.owner)) return true;
+    const p = armyLL(G, a, 0);
+    for (const s of v.src) if (s[2] > 0 && distLL(p[1], p[0], s[0], s[1]) <= s[2]) return true;
+    return false;
+  }
+  function knownEmp(G, e) {
+    if (!G.opt || !G.opt.fog || e === G.me || allied(G, G.me, e) || (G.revealEmp[e] || 0) > G.hour) return true;
+    return owned(G, e).some(id => isVisible(G, id));
+  }
 
   // ---------- أوامر اللاعب ----------
   function build(G, e, cid, type) {
@@ -500,7 +697,7 @@ const Engine = (function () {
     const cost = costFor(G, e, type);
     if (!canPay(G, e, cost)) fail('الموارد غير كافية.');
     pay(G, e, cost);
-    c.q.push({ k: 'b', t: type, left: d.time });
+    c.q.push({ k: 'b', t: type, left: d.time, tot: d.time });
   }
   function upgrade(G, e, cid) {
     const c = G.c[cid];
@@ -510,39 +707,89 @@ const Engine = (function () {
     const cost = upgradeCost(G, cid);
     if (!canPay(G, e, cost)) fail('الموارد غير كافية.');
     pay(G, e, cost);
-    c.q.push({ k: 'up', left: upgradeTime(G, cid) });
+    const t = upgradeTime(G, cid);
+    c.q.push({ k: 'up', left: t, tot: t });
   }
   function train(G, e, cid, type, n) {
-    const c = G.c[cid];
+    const c = G.c[cid], E = G.emp[e];
     if (!c || c.owner !== e) fail('المدينة دي مش بتاعتك.');
     const u = UNITS[type]; if (!u) fail('وحدة غير معروفة.');
     n = Math.floor(n); if (!(n >= 1 && n <= 200)) fail('العدد لازم يكون بين 1 و 200.');
     if (u.req && !(c.b[u.req] > 0)) fail('محتاج ' + BUILD[u.req].name + ' في المدينة دي الأول.');
     if (c.q.filter(x => x.k === 'u').length >= 4) fail('طابور التدريب ممتلئ (4 دفعات).');
+    if (E.human && n > 10 && !((E.ut[type] || 0) >= 1)) fail('لتدريب أكثر من 10 وحدات، ابحث مستوى 1 في مسار هذه الوحدة.');
+    if (E.human && E.mp < u.mp * n) fail('القوى العاملة غير كافية.');
     const cost = {}; for (const r in u.cost) cost[r] = u.cost[r] * n;
     if (!canPay(G, e, cost)) fail('الموارد غير كافية.');
     pay(G, e, cost);
-    c.q.push({ k: 'u', t: type, n, left: u.time + Math.ceil(n / 25) - 1 });
+    if (E.human) E.mp -= u.mp * n;
+    const t = u.time + Math.ceil(n / 25) - 1;
+    c.q.push({ k: 'u', t: type, n, left: t, tot: t });
+    missionEvent(G, e, 'train10', n);
+  }
+  function buyManpower(G, e) {
+    if (G.emp[e].res.money < 2500) fail('الخزانة غير كافية (2500).');
+    G.emp[e].res.money -= 2500; G.emp[e].mp += 4000;
+  }
+  // t = خط بحث (eco/atk/def/spd) أو مسار وحدة (ut:inf)
+  function researchSpec(G, e, t) {
+    const E = G.emp[e], labs = labsOf(G, e), f = 1 - 0.1 * Math.min(3, labs);
+    if (typeof t === 'string' && t.startsWith('ut:')) {
+      const ty = t.slice(3); if (!UNITS[ty]) fail('بحث غير معروف.');
+      const L = (E.ut[ty] || 0) + 1; if (L > UT_MAX) fail('وصلت لأقصى مستوى في المسار ده.');
+      return { L, cost: laneCost(L), time: Math.max(1, Math.round(laneTime(L) * f)) };
+    }
+    if (!TECH[t]) fail('بحث غير معروف.');
+    const L = techOf(G, e)[t] + 1; if (L > TECH_MAX) fail('وصلت لأقصى مستوى في البحث ده.');
+    return { L, cost: techCost(L), time: Math.max(1, Math.round(techTime(L) * f)) };
   }
   function research(G, e, t) {
     const E = G.emp[e];
-    if (!TECH[t]) fail('بحث غير معروف.');
-    if (E.rq) fail('في بحث شغال بالفعل.');
-    const L = techOf(G, e)[t] + 1;
-    if (L > TECH_MAX) fail('وصلت لأقصى مستوى في البحث ده.');
-    const cost = techCost(L);
-    if (!canPay(G, e, cost)) fail('الموارد غير كافية.');
-    pay(G, e, cost);
-    let labs = 0; for (const id of owned(G, e)) labs += G.c[id].b.lab || 0;
-    E.rq = { t, left: Math.max(1, Math.round(techTime(L) * (1 - 0.1 * Math.min(3, labs)))) };
+    if (!Array.isArray(E.rq)) E.rq = [];
+    if (E.rq.length >= 2) fail('خانتا البحث مشغولتان.');
+    if (E.rq.some(x => x.t === t)) fail('البحث ده شغال بالفعل.');
+    const s = researchSpec(G, e, t);
+    if (!canPay(G, e, s.cost)) fail('الموارد غير كافية.');
+    pay(G, e, s.cost);
+    E.rq.push({ t, left: s.time, tot: s.time });
   }
+  function rush(G, e, cid, idx) {
+    const c = G.c[cid];
+    if (!c || c.owner !== e) fail('المدينة دي مش بتاعتك.');
+    const x = c.q[idx]; if (!x) fail('العنصر غير موجود.');
+    const cost = rushCost(x);
+    if (G.emp[e].res.money < cost) fail('الخزانة غير كافية (' + cost + ').');
+    G.emp[e].res.money -= cost;
+    c.q.splice(idx, 1); x.left = 0; complete(G, cid, x);
+  }
+  const rushCost = x => (x.k === 'u' ? Math.ceil(x.left * 30 * x.n / 10) : Math.ceil(x.left * 30));
+  function complete(G, cid, x) {
+    const c = G.c[cid], mine = c.owner === G.me;
+    if (x.k === 'b') { c.b[x.t]++; if (mine) log(G, 'اكتمل بناء ' + BUILD[x.t].name + ' في ' + CM[cid].ar + '.', 'good'); missionEvent(G, c.owner, 'build2', 1); }
+    else if (x.k === 'up') { c.lvl = Math.min(MAX_LVL, c.lvl + 1); G.totalVP++; if (mine) log(G, 'ترقّت ' + CM[cid].ar + ' للمستوى ' + c.lvl + '.', 'good'); }
+    else { c.units[x.t] += x.n; if (mine) log(G, 'جاهز: ' + x.n + ' ' + UNITS[x.t].name + ' في ' + CM[cid].ar + '.', 'good'); }
+  }
+
   function armySpeed(units, G, e) {
     let s = Infinity; for (const t of UT) if (units[t] > 0) s = Math.min(s, UNITS[t].speed);
     return s * (G && e ? 1 + 0.15 * techOf(G, e).spd : 1);
   }
   function fuelNeeded(units, d) { let f = 0; for (const t of UT) if (units[t] > 0 && UNITS[t].fuel) f += units[t] * UNITS[t].fuel * d / 1000; return Math.ceil(f); }
   function travelInfo(units, from, to, G, e) { const d = dist(from, to), sp = armySpeed(units, G, e); return { km: Math.round(d), hours: Math.max(1, Math.ceil(d / sp)), fuel: fuelNeeded(units, d) }; }
-
+  // قواعد المجال والمدى — تُفحص قبل دفع أي شيء
+  function checkRoute(G, from, to, dom) {
+    const km = dist(from, to);
+    if (dom === 'mixed') fail('لا يمكن خلط وحدات برية وبحرية وجوية في نفس الجيش.');
+    if (dom === 'ground' && km > RANGE.ground) fail('مدى الفرقة البرية 4000 كم. قسّم الرحلة عبر مدينة وسيطة.');
+    if (dom === 'air') {
+      if (!(G.c[from].b.airfield > 0)) fail('الطيران لازم ينطلق من مدينة فيها قاعدة جوية.');
+      if (km > RANGE.air) fail('مدى الطيران 3000 كم.');
+    }
+    if (dom === 'naval') {
+      if (!CM[from].coast || !CM[to].coast) fail('الأسطول يتحرك بين مدن ساحلية فقط، ويهاجم مدنًا ساحلية فقط.');
+      if (km > RANGE.naval) fail('مدى الأسطول 6000 كم.');
+    }
+  }
   function send(G, e, from, units, to, opts) {
     opts = opts || {};
     const c = G.c[from];
@@ -551,6 +798,8 @@ const Engine = (function () {
     const u = emptyUnits(); let n = 0;
     for (const t of UT) { const k = Math.floor(+units[t] || 0); if (k < 0 || k > c.units[t]) fail('عدد ' + UNITS[t].name + ' أكبر من المتاح.'); u[t] = k; n += k; }
     if (!n) fail('اختار وحدات للإرسال.');
+    const dom = domainOf(u);
+    checkRoute(G, from, to, dom);
     const targetOwner = G.c[to].owner;
     if (targetOwner !== e && allied(G, e, targetOwner)) fail('المدينة دي تابعة لحليف. مينفعش تهاجم حليفك.');
     const info = travelInfo(u, from, to, G, e);
@@ -558,15 +807,61 @@ const Engine = (function () {
     if (targetOwner !== e && !atWar(G, e, targetOwner)) declareWar(G, e, targetOwner);
     if (!opts.free) G.emp[e].res.fuel -= info.fuel;
     for (const t of UT) c.units[t] -= u[t];
-    G.armies.push({ id: G.nextArmy++, owner: e, from, to, units: u, depart: G.hour, arrive: G.hour + info.hours });
+    G.armies.push({ id: G.nextArmy++, owner: e, from, to, units: u, depart: G.hour, arrive: G.hour + info.hours, dom, cond0: 100, km: info.km });
     return info;
   }
+  // استطلاع جوي إلى نقطة على الخريطة
+  function recon(G, e, from, units, lon, lat) {
+    const c = G.c[from];
+    if (!c || c.owner !== e) fail('المدينة المرسِلة مش بتاعتك.');
+    const u = emptyUnits(); let n = 0;
+    for (const t of UT) { const k = Math.floor(+units[t] || 0); if (k < 0 || k > c.units[t]) fail('عدد ' + UNITS[t].name + ' أكبر من المتاح.'); if (k && UNITS[t].cat !== 'air') fail('الاستطلاع للطيران فقط.'); u[t] = k; n += k; }
+    if (!n) fail('اختار وحدات طيران.');
+    if (!(c.b.airfield > 0)) fail('الطيران لازم ينطلق من مدينة فيها قاعدة جوية.');
+    if (distLL(CM[from].lat, CM[from].lon, lat, lon) > RANGE.air) fail('مدى الطيران 3000 كم.');
+    const fuel = fuelNeeded(u, distLL(CM[from].lat, CM[from].lon, lat, lon) * 2);
+    if (G.emp[e].res.fuel < fuel) fail('الوقود غير كافٍ (محتاج ' + fuel + ').');
+    G.emp[e].res.fuel -= fuel;
+    for (const t of UT) c.units[t] -= u[t];
+    G.armies.push({ id: G.nextArmy++, owner: e, from, to: from, units: u, depart: G.hour, arrive: G.hour + 2, dom: 'air', cond0: 100, km: 0, recon: { lon, lat, back: false } });
+  }
+  function splitArmy(G, e, id, units) {
+    const a = G.armies.find(x => x.id === id);
+    if (!a || a.owner !== e) fail('الجيش غير موجود.');
+    if (a.recon) fail('مينفعش تقسّم جيش استطلاع.');
+    const u = emptyUnits(); let n = 0;
+    for (const t of UT) { const k = Math.floor(+units[t] || 0); if (k < 0 || k > a.units[t]) fail('عدد ' + UNITS[t].name + ' أكبر من المتاح.'); u[t] = k; n += k; }
+    if (n < 1 || n >= totalUnits(a.units)) fail('اختار جزء من الجيش (مش الكل ومش صفر).');
+    for (const t of UT) a.units[t] -= u[t];
+    const b = { ...clone(a), id: G.nextArmy++, units: u }; G.armies.push(b);
+    return b;
+  }
+  function mergeArmies(G, e, ids) {
+    const l = ids.map(i => G.armies.find(x => x.id === i)).filter(Boolean);
+    if (l.length < 2) fail('اختار جيشين على الأقل.');
+    const f = l[0];
+    for (const a of l) if (a.owner !== e || a.recon || a.dom !== f.dom || a.from !== f.from || a.to !== f.to || !!a.ret !== !!f.ret) fail('الدمج لازم يكون لجيوش من نفس النوع والانطلاق والهدف.');
+    for (const a of l.slice(1)) { for (const t of UT) f.units[t] += a.units[t]; f.arrive = Math.max(f.arrive, a.arrive); f.cond0 = Math.min(f.cond0, a.cond0); }
+    G.armies = G.armies.filter(x => x === f || !l.includes(x));
+  }
+  function recall(G, e, id) {
+    const a = G.armies.find(x => x.id === id);
+    if (!a || a.owner !== e) fail('الجيش غير موجود.');
+    if (a.recon || a.ret) fail('الجيش ده راجع بالفعل.');
+    const dur = Math.max(1, a.arrive - a.depart), t = Math.max(0, Math.min(1, (G.hour - a.depart) / dur));
+    [a.from, a.to] = [a.to, a.from];
+    a.arrive = G.hour + Math.max(1, Math.ceil(t * dur)); a.depart = a.arrive - dur; a.ret = true;
+    if (a.dom === 'ground') a.cond0 = Math.max(1, a.cond0 - Math.round(a.km * t / 100));
+  }
+  function mergeInto(G, cid, units) { for (const t of UT) G.c[cid].units[t] += units[t]; }
 
-  function breakAlliance(G, a, b) { G.allies = G.allies.filter(k => k !== pairKey(a, b)); }
+  // ---------- الدبلوماسية ----------
+  function breakAlliance(G, a, b) { G.allies = G.allies.filter(k => k !== pairKey(a, b)); delete G.allyH[pairKey(a, b)]; }
+  function addAlly(G, a, b) { const k = pairKey(a, b); if (!G.allies.includes(k)) G.allies.push(k); G.allyH[k] = G.hour; }
   function declareWar(G, a, b) {
     if (a === b || atWar(G, a, b)) return;
     if (allied(G, a, b)) breakAlliance(G, a, b);
-    G.wars.push(pairKey(a, b));
+    G.wars.push(pairKey(a, b)); G.warH[pairKey(a, b)] = G.hour;
     setRel(G, a, b, Math.min(relOf(G, a, b), 10) - 10);
     const human = G.me;
     if (a === human) log(G, 'أعلنت الحرب على ' + meta[b].ar + '.', 'info');
@@ -576,30 +871,40 @@ const Engine = (function () {
       if (x === a || x === b || !G.emp[x].alive) continue;
       if (G.allies.includes(pairKey(x, b)) && !allied(G, x, a) && !atWar(G, x, a) && rnd(G) < 0.65) {
         if (x === human) continue;
-        G.wars.push(pairKey(x, a)); setRel(G, x, a, 5);
-        if (a === human || b === human || x === human) log(G, meta[x].ar + ' انضمت للحرب ضد ' + meta[a].ar + ' دعمًا لحليفتها ' + meta[b].ar + '.', 'war');
+        G.wars.push(pairKey(x, a)); G.warH[pairKey(x, a)] = G.hour; setRel(G, x, a, 5);
+        logBoth(G, meta[x].ar + ' انضمت للحرب ضد ' + meta[a].ar + ' دعمًا لحليفتها ' + meta[b].ar + '.', a === human || b === human, 'war');
       }
       if (G.allies.includes(pairKey(x, a))) setRel(G, x, b, relOf(G, x, b) - 15);
     }
   }
-  function makePeace(G, a, b) { G.wars = G.wars.filter(k => k !== pairKey(a, b)); setRel(G, a, b, Math.max(relOf(G, a, b), 25)); }
-
+  function makePeace(G, a, b) {
+    const k = pairKey(a, b);
+    if (G.wars.includes(k)) { G.treaties.unshift({ k: 'peace', a, b, h: G.hour }); if (G.treaties.length > 60) G.treaties.length = 60; }
+    G.wars = G.wars.filter(x => x !== k); delete G.warH[k];
+    setRel(G, a, b, Math.max(relOf(G, a, b), 25));
+  }
   function proposePeace(G, e, o) {
     if (!atWar(G, e, o)) fail('مفيش حرب أصلاً.');
     const mine = empireStrength(G, e), theirs = empireStrength(G, o);
     const lostLand = owned(G, o).length < G.emp[o].peak;
     const ok = theirs < mine * 1.2 || lostLand || relOf(G, e, o) > 35 || rnd(G) < 0.15;
-    if (ok) { makePeace(G, e, o); log(G, 'تم توقيع هدنة مع ' + meta[o].ar + '.', 'good'); return true; }
+    if (ok) { makePeace(G, e, o); log(G, 'تم توقيع هدنة مع ' + meta[o].ar + '.', 'good'); missionEvent(G, e, 'peace', 1); return true; }
     log(G, meta[o].ar + ' رفضت طلب الهدنة.', 'bad'); return false;
   }
+  const allyCount = (G, e) => G.allies.filter(k => k.split('|').includes(e)).length;
   function proposeAlliance(G, e, o) {
     if (atWar(G, e, o)) fail('مينفعش تتحالف وانتوا في حرب.');
     if (allied(G, e, o)) fail('متحالفين بالفعل.');
-    if (G.allies.filter(k => k.split('|').includes(e)).length >= 4) fail('وصلت للحد الأقصى من التحالفات (4).');
+    if (allyCount(G, e) >= 4) fail('وصلت للحد الأقصى من التحالفات (4).');
     let need = 58;
     for (const x of IDS) if (x !== e && x !== o && atWar(G, e, x) && atWar(G, o, x)) need -= 12;
-    if (relOf(G, e, o) >= need) { G.allies.push(pairKey(e, o)); log(G, 'تحالف جديد مع ' + meta[o].ar + '!', 'good'); return true; }
+    if (relOf(G, e, o) >= need) { addAlly(G, e, o); log(G, 'تحالف جديد مع ' + meta[o].ar + '!', 'good'); return true; }
     log(G, meta[o].ar + ' رفضت التحالف. حسّن علاقتك بهدية الأول (العلاقة ' + Math.round(relOf(G, e, o)) + '/' + Math.round(need) + ').', 'bad'); return false;
+  }
+  function leaveAlliance(G, e, o) {
+    if (!allied(G, e, o) || e === o) fail('مفيش تحالف.');
+    breakAlliance(G, e, o); setRel(G, e, o, relOf(G, e, o) - 15);
+    log(G, 'غادرت التحالف مع ' + meta[o].ar + ' (−15 علاقة).', 'info');
   }
   function gift(G, e, o, amount) {
     amount = amount || 250;
@@ -608,22 +913,70 @@ const Engine = (function () {
     setRel(G, e, o, relOf(G, e, o) + 12);
     log(G, 'أرسلت هدية إلى ' + meta[o].ar + ' (+12 علاقة).', 'good');
   }
+  // صندوق الوارد: عروض الذكاء الاصطناعي للاعب
+  function offer(G, from, type) {
+    if (G.inbox.some(m => m.from === from && m.type === type)) return;
+    G.inbox.unshift({ id: G.nextId++, h: G.hour, exp: G.hour + 48, from, type, read: false });
+    if (G.inbox.length > 40) G.inbox.length = 40;
+  }
+  function answerOffer(G, id, accept) {
+    const m = G.inbox.find(x => x.id === id); if (!m) fail('العرض انتهى.');
+    const me = G.me, o = m.from;
+    if (accept) {
+      if (m.type === 'peace') { if (!atWar(G, me, o)) fail('مفيش حرب أصلاً.'); makePeace(G, me, o); log(G, 'قبلت هدنة ' + meta[o].ar + '.', 'good'); missionEvent(G, me, 'peace', 1); }
+      else if (m.type === 'alliance') {
+        if (atWar(G, me, o)) fail('مينفعش تتحالف وانتوا في حرب.'); if (allyCount(G, me) >= 4) fail('وصلت للحد الأقصى من التحالفات (4).');
+        addAlly(G, me, o); log(G, 'تحالف جديد مع ' + meta[o].ar + '!', 'good');
+      } else gift(G, me, o, 250);
+    }
+    G.inbox = G.inbox.filter(x => x.id !== id);
+  }
 
   // ---------- السوق ----------
   const MARKET = { energy: 0.5, metal: 1.0, food: 0.4, fuel: 0.8 };
+  const priceOf = (G, r) => MARKET[r] * G.mkt[r].pi;
   function trade(G, e, res, amount, mode) {
     amount = Math.floor(amount);
     if (!MARKET[res]) fail('مورد غير قابل للتداول.');
     if (!(amount >= 1 && amount <= 100000)) fail('كمية غير صالحة.');
-    const R = G.emp[e].res;
+    const R = G.emp[e].res, m = G.mkt[res];
     if (mode === 'sell') {
       if (R[res] < amount) fail('الكمية غير متاحة.');
-      R[res] -= amount; R.money += Math.floor(amount * MARKET[res]);
+      R[res] -= amount; R.money += Math.floor(amount * MARKET[res] * m.pi);
+      m.pi = Math.max(0.5, Math.min(2, m.pi * (1 - 0.0002 * amount)));
     } else {
-      const cost = Math.ceil(amount * MARKET[res] * 2.2);
+      const cost = Math.ceil(amount * MARKET[res] * m.pi * 1.35);
       if (R.money < cost) fail('الخزانة غير كافية.');
       R.money -= cost; R[res] += amount;
+      m.pi = Math.max(0.5, Math.min(2, m.pi * (1 + 0.0002 * amount)));
     }
+  }
+
+  // ---------- الاستخبارات ----------
+  function intelStart(G, e, m, target) {
+    const d = INTEL[m]; if (!d) fail('مهمة غير معروفة.');
+    if ((G.cool[m] || 0) > G.hour) fail('المهمة في فترة انتظار (' + (G.cool[m] - G.hour) + ' س).');
+    if (d.target === 'city') { if (!G.c[target]) fail('اختار مدينة.'); if (G.c[target].owner === e) fail('اختار مدينة تابعة لدولة أخرى.'); }
+    else { if (!meta[target] || target === e) fail('اختار دولة أخرى.'); }
+    if (G.emp[e].res.money < d.cost) fail('الخزانة غير كافية.');
+    G.emp[e].res.money -= d.cost; G.cool[m] = G.hour + 12;
+    G.imq.push({ m, target, left: d.dur, start: G.hour });
+  }
+  function intelDone(G, q) {
+    const d = INTEL[q.m];
+    let txt = '';
+    if (q.m === 'reveal') {
+      const c = G.c[q.target]; G.reveal[q.target] = G.hour + 24; visCache = null;
+      txt = 'كُشفت ' + CM[q.target].ar + ' (' + meta[c.owner].ar + '): ' + totalUnits(c.units) + ' وحدة، منشآت ' + Object.values(c.b).reduce((a, b) => a + b, 0) + '.';
+    } else if (q.m === 'gather') {
+      G.revealEmp[q.target] = G.hour + 24;
+      let n = 0; for (const id of owned(G, q.target)) n += totalUnits(G.c[id].units);
+      txt = 'معلومات ' + meta[q.target].ar + ': ' + n + ' وحدة في الحاميات، قوى عاملة ' + Math.floor(G.emp[q.target].mp) + '.';
+    } else if (q.m === 'oppose') {
+      const c = G.c[q.target]; c.morale = Math.max(40, moraleOf(c) - 10); txt = 'انخفضت معنويات ' + CM[q.target].ar + ' إلى ' + Math.round(c.morale) + '%.';
+    } else { G.disrupt[q.target] = G.hour + 24; txt = 'تعطّل اقتصاد ' + CM[q.target].ar + ' (−25% لمدة 24 ساعة).'; }
+    G.reports.unshift({ h: G.hour, m: d.ar, text: txt }); if (G.reports.length > 40) G.reports.length = 40;
+    log(G, 'اكتملت مهمة «' + d.ar + '».', 'good');
   }
 
   // ---------- القتال ----------
@@ -639,48 +992,91 @@ const Engine = (function () {
   }
   function resolveBattle(G, army) {
     const T = G.c[army.to], O = T.owner, A = army.owner, nm = CM[army.to].ar;
-    let base = defenseOf(G, army.to);
+    const dom = army.dom || domainOf(army.units);
+    const aN = totalUnits(army.units), dN = totalUnits(T.units);
+    let base = defenseOf(G, army.to, army.units, dom);
     let dPower = base + Math.min(allySupport(G, O, A), base * 1.5);
-    const aPower = attackOf(G, A, army.units) * (0.85 + rnd(G) * 0.3);
+    const aPower = attackOf(G, A, army.units, T.units, army.cond == null ? 100 : army.cond) * (0.85 + rnd(G) * 0.3);
     dPower *= 0.85 + rnd(G) * 0.3;
     const aWin = aPower > dPower;
     const ratio = aWin ? dPower / Math.max(1, aPower) : aPower / Math.max(1, dPower);
     const loserLoss = 0.95, winnerLoss = Math.min(0.85, 0.15 + ratio * 0.7);
     const frac = (u, f) => { for (const t of UT) { const k = u[t] * f; u[t] = Math.max(0, u[t] - Math.floor(k) - (rnd(G) < k - Math.floor(k) ? 1 : 0)); } };
     const me = G.me, involved = A === me || O === me;
+    let aLoss, dLoss;
     if (aWin) {
       frac(army.units, winnerLoss);
-      if (totalUnits(army.units) === 0) army.units.inf = 1;
+      if (totalUnits(army.units) === 0 && dom === 'ground') army.units.inf = 1;
+      aLoss = aN - totalUnits(army.units); dLoss = dN;
+      const survivors = clone(army.units);
       conquer(G, army.to, A, O);
-      T.units = clone(army.units);
-      if (involved) log(G, (A === me ? 'انتصرت واستوليت على ' : meta[A].ar + ' احتلت ') + nm + '!', A === me ? 'good' : 'bad');
+      if (dom === 'air') { T.units = emptyUnits(); T.units.inf = 1; if (totalUnits(survivors)) sendBack(G, army, survivors); }
+      else T.units = survivors;
+      if (involved) log(G, (A === me ? 'انتصرت واستوليت على ' : meta[A].ar + ' احتلت ') + nm + '! (خسائرك ' + (A === me ? aLoss : dLoss) + ' وحدة، خسائر الخصم ' + (A === me ? dLoss : aLoss) + ')', A === me ? 'good' : 'bad');
       else log(G, meta[A].ar + ' احتلت ' + nm + ' من ' + meta[O].ar + '.', 'war');
+      if (A === me) { missionEvent(G, me, 'capture', 1); missionEvent(G, me, 'battle', 1); }
     } else {
       frac(T.units, winnerLoss);
       for (const t of UT) army.units[t] = Math.floor(army.units[t] * (1 - loserLoss) + (rnd(G) < 0.5 ? 1 : 0) * (army.units[t] > 20 ? 1 : 0));
-      if (involved) log(G, (A === me ? 'فشل هجومك على ' : 'صدّيت هجوم ' + meta[A].ar + ' على ') + nm + (A === me ? ' وخسرت أغلب جيشك.' : '.'), A === me ? 'bad' : 'good');
+      aLoss = aN - totalUnits(army.units); dLoss = dN - totalUnits(T.units);
+      if (involved) log(G, (A === me ? 'فشل هجومك على ' : 'صدّيت هجوم ' + meta[A].ar + ' على ') + nm + (A === me ? ' وخسرت أغلب جيشك.' : '.') + ' (خسائرك ' + (A === me ? aLoss : dLoss) + ' وحدة، خسائر الخصم ' + (A === me ? dLoss : aLoss) + ')', A === me ? 'bad' : 'good');
       else log(G, nm + ' صدّت هجوم ' + meta[A].ar + '.', 'war');
+      if (O === me) missionEvent(G, me, 'battle', 1);
+      if (dom === 'air' && totalUnits(army.units)) sendBack(G, army, clone(army.units));
     }
+    G.emp[A].cas += aLoss; G.emp[O].cas += dLoss;
+    G.battles.unshift({ h: G.hour, A, O, cid: army.to, aN, aLoss, dN, dLoss, win: aWin, dom });
+    if (G.battles.length > 80) G.battles.length = 80;
+  }
+  // الطيران الناجي يرجع لمدينة الانطلاق
+  function sendBack(G, army, units) {
+    const info = travelInfo(units, army.to, army.from, G, army.owner);
+    G.armies.push({ id: G.nextArmy++, owner: army.owner, from: army.to, to: army.from, units, depart: G.hour, arrive: G.hour + info.hours, dom: 'air', cond0: army.cond == null ? 100 : army.cond, km: info.km, ret: true });
   }
   function conquer(G, cid, newOwner, oldOwner) {
     const c = G.c[cid];
+    const had = Object.values(c.b).reduce((a, b) => a + b, 0);
     c.owner = newOwner; c.q = []; G.emp[newOwner].alive = true;
+    c.morale = 45; c.rec = true; c.capH = G.hour;
     invalidate(G);
     G.emp[newOwner].peak = Math.max(G.emp[newOwner].peak, owned(G, newOwner).length);
     for (const k in c.b) c.b[k] = Math.floor(c.b[k] * 0.5);
+    if (had > 0 && (newOwner === G.me || oldOwner === G.me)) log(G, 'خُفّضت منشآت ' + CM[cid].ar + ' إلى النصف بعد الاحتلال.', 'info');
     setRel(G, newOwner, oldOwner, 0);
     for (const x of IDS) if (x !== newOwner && G.allies.includes(pairKey(x, oldOwner))) setRel(G, x, newOwner, relOf(G, x, newOwner) - 20);
   }
+  function bounce(G, army, why) {
+    const A = army.owner, mine = owned(G, A);
+    let home = G.c[army.from].owner === A ? army.from : mine[0];
+    if (army.dom === 'air' && !(home && G.c[home].b.airfield > 0)) { const af = mine.find(id => G.c[id].b.airfield > 0); if (af) home = af; }
+    if (home) mergeInto(G, home, army.units);
+    if (A === G.me) log(G, 'رجع الجيش المتجه إلى ' + CM[army.to].ar + ': ' + why, 'info');
+  }
   function landArmy(G, army) {
-    const T = G.c[army.to], A = army.owner;
-    if (T.owner === A) { for (const t of UT) T.units[t] += army.units[t]; return; }
-    if (allied(G, A, T.owner) || !atWar(G, A, T.owner)) {
-      const mine = owned(G, A);
-      const home = G.c[army.from].owner === A ? army.from : mine[0];
-      if (home) for (const t of UT) G.c[home].units[t] += army.units[t];
-      if (A === G.me) log(G, 'الجيش رجع لأن الوضع الدبلوماسي اتغيّر.', 'info');
+    const A = army.owner;
+    if (army.recon) {
+      if (!army.recon.back) {
+        G.pts.push({ lon: army.recon.lon, lat: army.recon.lat, r: 240, until: G.hour + 6 }); visCache = null;
+        army.recon.back = true; army.depart = G.hour; army.arrive = G.hour + 2; G.armies.push(army);
+        if (A === G.me) log(G, 'وصلت طائرات الاستطلاع: تم كشف المنطقة لمدة 6 ساعات.', 'good');
+      } else { const home = G.c[army.from].owner === A ? army.from : owned(G, A)[0]; if (home) mergeInto(G, home, army.units); }
       return;
     }
+    const T = G.c[army.to];
+    army.cond = Math.max(1, (army.cond0 == null ? 100 : army.cond0) - (army.km || 0) / 100);
+    if (army.ret) {
+      const mine = owned(G, A);
+      let home = G.c[army.to].owner === A ? army.to : null;
+      if (!home) home = mine.find(id => G.c[id].b.airfield > 0) || mine[0];
+      if (home) mergeInto(G, home, army.units);
+      return;
+    }
+    if (T.owner === A) {
+      if (army.dom === 'air' && !(T.b.airfield > 0)) { bounce(G, army, 'لا توجد قاعدة جوية هناك لاستقبال الطيران.'); return; }
+      mergeInto(G, army.to, army.units); return;
+    }
+    if (allied(G, A, T.owner)) { bounce(G, army, 'المدينة أصبحت تابعة لحليف.'); return; }
+    if (!atWar(G, A, T.owner)) { bounce(G, army, 'لم تعد في حرب مع ' + meta[T.owner].ar + ' (تغيّر الوضع الدبلوماسي).'); return; }
     resolveBattle(G, army);
   }
 
@@ -697,10 +1093,24 @@ const Engine = (function () {
         if (G.hour % 6 === 0) log(G, 'عجز في الموارد! الجنود بيهربوا.', 'bad');
       }
       if (!E.human && E.res.money < 0) E.res.money = 0;
-      if (E.rq && --E.rq.left <= 0) {
-        E.tech[E.rq.t]++; if (e === G.me) log(G, 'اكتمل البحث: ' + TECH[E.rq.t].name + ' (مستوى ' + E.tech[E.rq.t] + ').', 'good');
-        E.rq = null;
+      // المعنويات
+      for (const id of owned(G, e)) {
+        const c = G.c[id]; let m = moraleOf(c);
+        if (m < 75) m = Math.min(75, m + (c.rec ? 1 : 0.5));
+        if (c.b.farm > 0 && m < 100) m = Math.min(100, m + 1);
+        if (inc.food < 0) m -= 1;
+        c.morale = Math.max(40, Math.min(100, m));
+        if (c.rec && c.morale >= 75) c.rec = false;
       }
+      if (E.human) { const cap = mpCap(G, e); if (E.mp < cap) E.mp = Math.min(cap, E.mp + mpRegen(G, e)); }
+      // خانتا البحث
+      E.rq = E.rq.filter(x => {
+        if (--x.left > 0) return true;
+        if (x.t.startsWith('ut:')) { const ty = x.t.slice(3); E.ut[ty] = (E.ut[ty] || 0) + 1; if (e === G.me) log(G, 'اكتمل بحث مسار ' + UNITS[ty].name + ' (مستوى ' + E.ut[ty] + ').', 'good'); }
+        else { E.tech[x.t]++; if (e === G.me) log(G, 'اكتمل البحث: ' + TECH[x.t].name + ' (مستوى ' + E.tech[x.t] + ').', 'good'); }
+        missionEvent(G, e, 'research', 1);
+        return false;
+      });
     }
     for (const id of CIDS) {
       const c = G.c[id];
@@ -709,12 +1119,7 @@ const Engine = (function () {
       for (const x of c.q) if (x.k !== 'u' || x === inTrain) x.left--;
       const done = c.q.filter(x => x.left <= 0);
       c.q = c.q.filter(x => x.left > 0);
-      for (const x of done) {
-        const mine = c.owner === G.me;
-        if (x.k === 'b') { c.b[x.t]++; if (mine) log(G, 'اكتمل بناء ' + BUILD[x.t].name + ' في ' + CM[id].ar + '.', 'good'); }
-        else if (x.k === 'up') { c.lvl = Math.min(MAX_LVL, c.lvl + 1); G.totalVP++; if (mine) log(G, 'ترقّت ' + CM[id].ar + ' للمستوى ' + c.lvl + '.', 'good'); }
-        else { c.units[x.t] += x.n; if (mine) log(G, 'جاهز: ' + x.n + ' ' + UNITS[x.t].name + ' في ' + CM[id].ar + '.', 'good'); }
-      }
+      for (const x of done) complete(G, id, x);
     }
     const arriving = G.armies.filter(a => a.arrive <= G.hour);
     G.armies = G.armies.filter(a => a.arrive > G.hour);
@@ -724,6 +1129,14 @@ const Engine = (function () {
       if (G.allies.includes(k)) G.rel[k] = Math.min(100, G.rel[k] + 2);
       else if (!G.wars.includes(k)) G.rel[k] += G.rel[k] < 40 ? 0.7 : (G.rel[k] > 55 ? -0.4 : 0);
     }
+    // السوق والوارد والاستخبارات والمهمات
+    for (const r in MARKET) { const m = G.mkt[r]; m.pi += (1 - m.pi) * 0.02; m.h.push(m.pi); if (m.h.length > 25) m.h.shift(); }
+    if (G.inbox.length) G.inbox = G.inbox.filter(m => m.exp > G.hour);
+    if (G.imq.length) { const keep = []; for (const q of G.imq) { if (--q.left <= 0) intelDone(G, q); else keep.push(q); } G.imq = keep; }
+    if (G.pts.length) G.pts = G.pts.filter(p => p.until > G.hour);
+    for (const k of Object.keys(G.reveal)) if (G.reveal[k] <= G.hour) delete G.reveal[k];
+    for (const k of Object.keys(G.disrupt)) if (G.disrupt[k] <= G.hour) delete G.disrupt[k];
+    if (G.hour % 24 === 0) genMissions(G);
     reap(G);
     aiTurn(G);
     checkEnd(G);
@@ -740,6 +1153,65 @@ const Engine = (function () {
   }
 
   // ---------- الذكاء الاصطناعي ----------
+  function aiPay(G, e, cost) {
+    const m = moneyCost(cost);
+    if (G.emp[e].res.money < m) return false;
+    G.emp[e].res.money -= m; return true;
+  }
+  const hasSlot = (G, id) => usedSlots(G.c[id]) < slotsOf(G, id);
+  const queued = (c, t) => c.q.filter(x => x.k === 'b' && x.t === t).length;
+  function aiBuild(G, e) {
+    const E = G.emp[e]; if (E.res.money <= DIFF[G.diff].bt) return;
+    const mine = owned(G, e), free = mine.filter(id => hasSlot(G, id)).sort((a, b) => G.c[b].lvl - G.c[a].lvl);
+    if (!free.length) return;
+    const place = (t, cityFilter) => {
+      for (const id of free) {
+        const c = G.c[id];
+        if ((c.b[t] || 0) + queued(c, t) > 0) continue;
+        if (BUILD[t].coastal && !CM[id].coast) continue;
+        if (cityFilter && !cityFilter(id)) continue;
+        const cost = costFor(G, e, t);
+        if (!aiPay(G, e, cost)) return true;
+        c.q.push({ k: 'b', t, left: BUILD[t].time, tot: BUILD[t].time }); return true;
+      }
+      return false;
+    };
+    const empHas = t => mine.some(id => (G.c[id].b[t] || 0) + queued(G.c[id], t) > 0);
+    for (const t of ['factory', 'farm', 'power', 'refinery', 'lab']) if (!empHas(t)) { if (place(t)) return; }
+    for (const t of ['barracks', 'airdef', 'airfield', 'port']) if (place(t)) return;
+  }
+  function aiResearch(G, e) {
+    const E = G.emp[e]; if (E.rq.length || E.res.money <= 2500) return;
+    const mine = owned(G, e), t0 = techOf(G, e);
+    const order = mine.length > 6 ? ['eco', 'def', 'atk', 'spd'] : mine.length < 4 ? ['def', 'eco', 'atk', 'spd'] : ['eco', 'atk', 'def', 'spd'];
+    const t = order.find(k => t0[k] < TECH_MAX); if (!t) return;
+    const s = researchSpec(G, e, t);
+    if (!aiPay(G, e, s.cost)) return;
+    E.rq.push({ t, left: s.time, tot: s.time });
+  }
+  function aiBuy(G, e, i, mine) {
+    const E = G.emp[e];
+    const reserve = 400;
+    const spend = (E.res.money - reserve) * 0.6;
+    if (E.res.money <= 150 || spend < 100) return;
+    let left = spend, weak = mine[0], strong = mine[0];
+    for (const id of mine) {
+      if (unitPower(G.c[id].units, 'def') < unitPower(G.c[weak].units, 'def')) weak = id;
+      if (unitPower(G.c[id].units, 'atk') > unitPower(G.c[strong].units, 'atk')) strong = id;
+    }
+    const dest = rnd(G) < 0.5 ? weak : strong;
+    const hasAF = mine.find(id => G.c[id].b.airfield > 0), hasPort = mine.find(id => G.c[id].b.port > 0 && CM[id].coast);
+    while (left > 100) {
+      const r = rnd(G);
+      let t = r < 0.42 ? 'inf' : r < 0.55 ? 'mech' : r < 0.7 ? 'tank' : r < 0.78 ? 'arty' : r < 0.84 ? 'heli' : r < 0.9 ? 'jet' : r < 0.93 ? 'bomber' : r < 0.97 ? 'destroyer' : 'sub';
+      let where = dest;
+      if (UNITS[t].cat === 'air') { if (hasAF) where = hasAF; else t = 'tank'; }
+      if (UNITS[t].cat === 'naval') { if (hasPort) where = hasPort; else t = 'tank'; }
+      const u = UNITS[t]; if (left < u.val) break;
+      G.c[where].units[t]++; left -= u.val;
+    }
+    E.res.money -= (spend - left);
+  }
   function aiTurn(G) {
     const h = G.hour;
     for (let i = 0; i < IDS.length; i++) {
@@ -747,62 +1219,78 @@ const Engine = (function () {
       if (!E.alive || E.human) continue;
       const mine = owned(G, e);
       if (!mine.length) continue;
-      if ((h + i) % 6 === 0 && E.res.money > 150) {
-        const spend = E.res.money * 0.6;
-        let left = spend, weak = mine[0], strong = mine[0];
-        for (const id of mine) {
-          if (defenseOf(G, id) < defenseOf(G, weak)) weak = id;
-          if (unitPower(G.c[id].units, 'atk') > unitPower(G.c[strong].units, 'atk')) strong = id;
-        }
-        const dest = rnd(G) < 0.5 ? weak : strong;
-        while (left > 100) {
-          const r = rnd(G);
-          let t = r < 0.42 ? 'inf' : r < 0.55 ? 'mech' : r < 0.7 ? 'tank' : r < 0.78 ? 'arty' : r < 0.84 ? 'heli' : r < 0.9 ? 'jet' : r < 0.93 ? 'bomber' : r < 0.97 ? 'destroyer' : 'sub';
-          if ((t === 'sub' || t === 'destroyer') && !CM[dest].coast) t = 'tank';
-          const u = UNITS[t]; if (left < u.val) break;
-          G.c[dest].units[t]++; left -= u.val;
-        }
-        E.res.money -= (spend - left);
+      if ((h + i) % 6 === 0) {
+        aiResearch(G, e);
+        aiBuy(G, e, i, mine);
+        aiBuild(G, e);
+        aiReinforce(G, e);
       }
       if ((h + i * 5) % 12 === 0 && h >= 24) aiWar(G, e);
       if ((h + i * 7) % 48 === 0) aiDiplomacy(G, e);
     }
   }
-  function aiWar(G, e) {
-    const E = G.emp[e], mine = owned(G, e);
-    const mobile = G.armies.filter(a => a.owner === e).length;
-    if (mobile >= Math.min(5, 1 + Math.floor(mine.length / 4))) return;
+  // يعزّز المدن المحتلة حديثًا
+  function aiReinforce(G, e) {
+    for (const id of owned(G, e)) {
+      const c = G.c[id];
+      if (!c.capH || G.hour - c.capH > 48 || totalUnits(c.units) >= 3) continue;
+      let src = null, bd = 2000;
+      for (const o of owned(G, e)) { if (o === id || totalUnits(G.c[o].units) <= 6) continue; const d = dist(o, id); if (d < bd) { bd = d; src = o; } }
+      if (!src) continue;
+      const u = emptyUnits(); let n = 0;
+      for (const t of ['inf', 'mech', 'tank', 'arty']) { const k = Math.min(G.c[src].units[t], 3 - n); u[t] = k; n += k; if (n >= 3) break; }
+      if (n && totalUnits(G.c[src].units) - n >= 3) { try { send(G, e, src, u, id, { free: true }); } catch (_) { /* تجاهل */ } }
+    }
+  }
+  function aiSend(G, e, dom) {
+    const E = G.emp[e], mine = owned(G, e), DU = UT.filter(t => UNITS[t].cat === dom);
     let from = null, best = 0;
-    for (const id of mine) { const p = unitPower(G.c[id].units, 'atk'); if (p > best) { best = p; from = id; } }
-    if (!from || best < 25) return;
+    for (const id of mine) {
+      const c = G.c[id];
+      if (dom === 'air' && !(c.b.airfield > 0)) continue;
+      if (dom === 'naval' && !CM[id].coast) continue;
+      let p = 0; for (const t of DU) p += c.units[t] * UNITS[t].atk;
+      if (p > best) { best = p; from = id; }
+    }
+    if (!from || best < (dom === 'ground' ? 25 : 15)) return false;
     const frac = 0.45 + E.aggr * 0.35;
     const army = emptyUnits(); let n = 0;
-    for (const t of UT) { army[t] = Math.floor(G.c[from].units[t] * frac); n += army[t]; }
-    if (!n) return;
-    const aPow = attackOf(G, e, army);
-    const need = 1.75 - E.aggr * 0.5;
-    const gate = {};
+    for (const t of DU) { army[t] = Math.floor(G.c[from].units[t] * frac); n += army[t]; }
+    // لا يترك أقل من 3 وحدات في المدينة
+    let rest = totalUnits(G.c[from].units) - n;
+    while (rest < 3 && n > 0) { let bt = null; for (const t of DU) if (army[t] > 0 && (!bt || army[t] > army[bt])) bt = t; army[bt]--; n--; rest++; }
+    if (!n) return false;
+    const need = 1.75 - E.aggr * 0.5, gate = {};
     let pick = null, ps = -1e9;
     for (const id of CIDS) {
       const o = G.c[id].owner;
       if (o === e || allied(G, e, o) || !G.emp[o].alive) continue;
       if (o === G.me && G.hour < GRACE_HOURS) continue;
-      const d = dist(from, id); if (d > 4500) continue;
+      if (dom === 'naval' && !CM[id].coast) continue;
+      const d = dist(from, id); if (d > RANGE[dom]) continue;
       const warNow = atWar(G, e, o);
       if (!warNow) {
         if (G.hour < 48) continue;
         if (gate[o] === undefined) gate[o] = rnd(G) < 0.25 + E.aggr * 0.35;
         if (!gate[o]) continue;
       }
-      const base = defenseOf(G, id);
+      const aPow = attackOf(G, e, army, G.c[id].units, 100);
+      const base = defenseOf(G, id, army, dom);
       const dp = base + Math.min(allySupport(G, o, e), base * 1.5);
       const ratio = aPow / Math.max(1, dp);
       if (ratio < need) continue;
       const sc = Math.min(ratio, 4) * 2 - d / 900 + (warNow ? 3 : 0) + (relOf(G, e, o) < 30 ? 1 : 0) + G.c[id].lvl * 0.25;
       if (sc > ps) { ps = sc; pick = id; }
     }
-    if (!pick) return;
-    try { send(G, e, from, army, pick, { free: true }); } catch (_) { /* تجاهل */ }
+    if (!pick) return false;
+    try { send(G, e, from, army, pick, { free: true }); return true; } catch (_) { return false; }
+  }
+  function aiWar(G, e) {
+    const mobile = G.armies.filter(a => a.owner === e).length;
+    if (mobile >= Math.min(5, 1 + Math.floor(owned(G, e).length / 4))) return;
+    if (aiSend(G, e, 'ground')) return;
+    if (aiSend(G, e, 'air')) return;
+    aiSend(G, e, 'naval');
   }
   function aiDiplomacy(G, e) {
     const E = G.emp[e];
@@ -811,15 +1299,21 @@ const Engine = (function () {
       const o = a === e ? b : a;
       if (!G.emp[o].alive) continue;
       const weaker = empireStrength(G, e) < empireStrength(G, o) * 0.9 || owned(G, e).length < E.peak;
-      if (o === G.me) { if (weaker && rnd(G) < 0.25 && G.hour > 96) { makePeace(G, e, o); log(G, meta[e].ar + ' طلبت هدنة وتم قبولها تلقائيًا.', 'info'); } }
+      if (o === G.me) { if (weaker && rnd(G) < 0.25 && G.hour > 96) offer(G, e, 'peace'); }
       else if (rnd(G) < (weaker ? 0.5 : 0.12)) makePeace(G, e, o);
     }
     if (rnd(G) < 0.25) {
       const cands = IDS.filter(x => x !== e && x !== G.me && G.emp[x].alive && !atWar(G, e, x) && !allied(G, e, x) && relOf(G, e, x) >= 58);
-      if (cands.length && G.allies.filter(k => k.split('|').includes(e)).length < 3) {
+      if (cands.length && allyCount(G, e) < 3) {
         const o = cands[Math.floor(rnd(G) * cands.length)];
-        if (G.allies.filter(k => k.split('|').includes(o)).length < 3) G.allies.push(pairKey(e, o));
+        if (allyCount(G, o) < 3) addAlly(G, e, o);
       }
+    }
+    // عروض للاعب
+    const me = G.me;
+    if (G.emp[me].alive && !atWar(G, e, me) && !allied(G, e, me)) {
+      if (rnd(G) < 0.25 && relOf(G, e, me) >= 58 && allyCount(G, e) < 3 && allyCount(G, me) < 3) offer(G, e, 'alliance');
+      else if (rnd(G) < 0.1 && relOf(G, e, me) >= 40) offer(G, e, 'gift');
     }
   }
 
@@ -831,10 +1325,12 @@ const Engine = (function () {
   }
 
   return {
-    RES, RN, BUILD, BT, BCATS, UCATS, UNITS, UT, DIFF, TECH, TECH_MAX, MAX_LVL, GameError, meta, IDS, CM, CIDS,
-    newGame, hourTick, trade, MARKET, build, upgrade, train, research, send, declareWar, proposePeace, proposeAlliance, gift, makePeace,
-    owned, atWar, allied, relOf, unitPower, attackOf, defenseOf, defMult, totalUnits, tierOf, slotsOf, usedSlots, dist, travelInfo, incomeOf,
-    costFor, upgradeCost, upgradeTime, techCost, techTime, techOf, canPay, score, vpOf, empireStrength, empireAlive, emptyUnits, pairKey, armySpeed, invalidate
+    VER, RES, RN, BUILD, BT, BCATS, UCATS, UNITS, UT, CLS, COUNTER, DIFF, TECH, TECH_MAX, UT_MAX, MAX_LVL, RANGE, INTEL, MTYPES, GameError, meta, IDS, CM, CIDS,
+    newGame, hourTick, trade, MARKET, priceOf, build, upgrade, train, research, researchSpec, rush, rushCost, send, recon, splitArmy, mergeArmies, recall, checkRoute,
+    declareWar, proposePeace, proposeAlliance, leaveAlliance, gift, makePeace, answerOffer, intelStart, buyManpower, migrate, validate,
+    owned, atWar, allied, relOf, unitPower, attackOf, defenseOf, estimate, domainOf, defMult, defMultAir, totalUnits, slotsOf, usedSlots, dist, distLL, travelInfo, incomeOf,
+    costFor, upgradeCost, upgradeTime, techCost, techTime, laneCost, laneTime, techOf, canPay, score, vpOf, worldVP, empireStrength, empireAlive, emptyUnits, pairKey, armySpeed, armyVis, invalidate,
+    mpCap, mpRegen, moraleOf, labsOf, isVisible, armyVisible, knownEmp, visInfo, armyLL, armyEnds, allyCount, clone
   };
 })();
 
@@ -907,15 +1403,22 @@ const Engine = (function () {
   /* ---------- الحالة ---------- */
   let G = null, sel = null, tab = 'country', speed = 1, running = false, paused = 0, acc = 0, dirty = true;
   let lastSel = null, csub = 'build', bcat = 'eco', ucat = 'ground', targetMode = null, toastT = null, sheetMin = false, lastSave = 0, noStore = false;
+  let wsub = 'rank', lfilter = 'all', csearch = '', msel = false, npTab = 'over', npCat = 'eco', seenInbox = 0;
+  const mset = new Set();
   const view = { cx: 15, cy: 22, k: 3 };
   const cv = $('map'), ctx = cv.getContext('2d');
   let W = 300, H = 300, dpr = 1;
   const HPS = 0.25; // ساعات اللعب في الثانية عند ×1
   const SPEEDS = [1, 2, 4, 8];
   const me = () => G.me;
+  const hm = h => { const t = Math.max(0, Math.round(h * 60)); return Math.floor(t / 60) + 'س ' + (t % 60) + 'د'; };
+  const SUP = ['', '', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
+  const supOf = n => (n < 2 ? '' : n < 10 ? SUP[n] : '⁺');
+  const pbar = p => '<div class="pbar"><i style="width:' + Math.round(Math.max(0, Math.min(1, p)) * 100) + '%"></i></div>';
+  const hourStamp = h => 'ي' + (Math.floor(h / 24) + 1) + ' ' + String(h % 24).padStart(2, '0') + ':00';
 
   const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, ms || 2600); };
-  const tryDo = fn => { try { fn(); return true; } catch (e) { if (e instanceof E.GameError) { toast(e.message); return false; } throw e; } };
+  const tryDo = fn => { try { fn(); return true; } catch (e) { if (e instanceof E.GameError) { toast(e.message, 3400); return false; } throw e; } };
   function setHTML(el, html) {
     if (el._h === html) return;
     el._h = html; const st = el.scrollTop; el.innerHTML = html; el.scrollTop = st;
@@ -950,17 +1453,11 @@ const Engine = (function () {
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function relKind(owner) { return owner === G.me ? 'me' : E.allied(G, G.me, owner) ? 'ally' : E.atWar(G, G.me, owner) ? 'war' : 'neu'; }
   const KIND = { me: [150, 48], ally: [212, 58], war: [2, 58], neu: [214, 16] };
-  function fillOf(owner, i) {
-    const [h, s] = KIND[relKind(owner)], L = 27 + (hash(owner) % 9) * 1.1 + (i % 2 ? 1.6 : 0);
-    return 'hsl(' + h + ',' + s + '%,' + L + '%)';
-  }
+  function lightOf(owner, i) { return 27 + (hash(owner) % 9) * 1.1 + (i % 2 ? 1.6 : 0); }
+  function fillOf(owner, i) { const [h, s] = KIND[relKind(owner)]; return 'hsl(' + h + ',' + s + '%,' + lightOf(owner, i) + '%)'; }
+  function lineOf(owner, i) { const [h, s] = KIND[relKind(owner)]; return 'hsl(' + h + ',' + Math.min(80, s + 12) + '%,' + Math.max(8, lightOf(owner, i) - 14) + '%)'; }
   const badgeKind = k => ({ me: ['b-me', 'دولتك'], ally: ['b-ally', 'حليف'], war: ['b-war', 'في حرب'], neu: ['b-neu', 'محايد'] }[k]);
 
-  function armyPos(a) {
-    const A = CITY[a.from], B = CITY[a.to];
-    const t = Math.max(0, Math.min(1, (G.hour + acc - a.depart) / Math.max(1, a.arrive - a.depart)));
-    return [A.lon + (B.lon - A.lon) * t, A.lat + (B.lat - A.lat) * t];
-  }
   const BADGE = { me: '#1f6f4f', ally: '#2c5f9c', war: '#a53c35', neu: '#46586a' };
   function countryPath(c) {
     ctx.beginPath();
@@ -977,6 +1474,7 @@ const Engine = (function () {
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, 14, 4); else ctx.rect(x, y, w, 14); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 4.5, y + 7.5); ctx.textAlign = 'center';
   }
+  const kmPx = km => km / 111 * view.k;
 
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -993,12 +1491,13 @@ const Engine = (function () {
       const c = E.meta[id];
       countryPath(c); ctx.save(); ctx.clip();
       CITIES_BY[id].forEach((cid, i) => {
-        cellPath(cells[cid]); ctx.fillStyle = fillOf(G.c[cid].owner, i); ctx.fill();
-        ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(235,245,255,.38)'; ctx.stroke();
+        const ow = G.c[cid].owner;
+        cellPath(cells[cid]); ctx.fillStyle = fillOf(ow, i); ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = lineOf(ow, i); ctx.stroke();
       });
       if (sel && CITY[sel].cid === id) { cellPath(cells[sel]); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); }
       ctx.restore();
-      countryPath(c); ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(6,12,20,.95)'; ctx.stroke();
+      countryPath(c); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(6,12,20,.95)'; ctx.stroke();
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (K < 5) {
@@ -1013,36 +1512,47 @@ const Engine = (function () {
         }
       }
     } else {
+      const incoming = new Set(); for (const a of G.armies) if (a.owner === G.me || G.c[a.to].owner === G.me) incoming.add(a.to);
       for (const city of CITIES) {
         const x = px(city.lon), y = py(city.lat);
         if (x < -60 || x > W + 60 || y < -60 || y > H + 40) continue;
         const cs = G.c[city.id], owner = cs.owner, mine = owner === G.me, rk = relKind(owner), r = 2.5 + cs.lvl * 0.55;
+        const vis = E.isVisible(G, city.id);
+        if (sel === city.id || incoming.has(city.id)) { ctx.beginPath(); ctx.arc(x, y, Math.max(8, kmPx(40 + 10 * cs.lvl)), 0, 7); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); }
         ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = mine ? '#f0d18c' : 'rgba(255,255,255,.9)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#0a1520'; ctx.stroke();
         if (city.capital) { ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = '#f0d18c'; ctx.stroke(); }
         if (sel === city.id) { ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); }
         if (K >= 15 || (K >= 10 && cs.lvl >= 4) || (K >= 6.5 && (cs.lvl >= 5 || mine || city.capital))) {
-          const txt = city.ar + '(' + cs.lvl + ')'; ctx.font = 'bold 11px system-ui,Tahoma,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,14,24,.9)';
+          const txt = city.ar + ' (' + cs.lvl + ')' + (city.capital ? ' · العاصمة' : ''); ctx.font = 'bold 11px system-ui,Tahoma,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,14,24,.9)';
           ctx.strokeText(txt, x, y + r + 9); ctx.fillStyle = mine ? '#f6e3b0' : '#e8eff6'; ctx.fillText(txt, x, y + r + 9);
         }
         const n = E.totalUnits(cs.units);
-        if (n > 0 && (K >= 11 || (mine && K >= 6) || (K >= 8 && cs.lvl >= 5))) tag(fmt(n), x + r + 1, y - r - 15, BADGE[rk]);
-        if (mine && K >= 12) {
-          const icons = []; E.BT.forEach(t => { for (let i = 0; i < cs.b[t]; i++) icons.push(E.BUILD[t].icon); });
-          cs.q.forEach(q => { if (q.k === 'b') icons.push('⏳'); });
-          if (icons.length) { ctx.font = '13px system-ui'; const txt = icons.slice(0, 7).join(''); ctx.fillText(txt, x, y - r - 12); }
+        if (K >= 6.5 || mine || (K >= 5 && cs.lvl >= 5)) { if (!vis) tag('؟', x + r + 1, y - r - 15, BADGE[rk]); else if (n > 0) tag(fmt(n), x + r + 1, y - r - 15, BADGE[rk]); }
+        if (vis && K >= 8) {
+          const bl = E.BT.map(t => [t, cs.b[t]]).filter(p => p[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
+          const pend = mine ? cs.q.filter(q => q.k === 'b').length : 0;
+          if (bl.length || pend) { ctx.font = '12px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText(bl.map(p => E.BUILD[p[0]].icon + supOf(p[1])).join('') + (pend ? '⏳' : ''), x, y - r - 12); }
         }
       }
     }
+    if (G.opt && G.opt.lanes) {
+      const co = E.owned(G, G.me).filter(id => CITY[id].coast);
+      ctx.setLineDash([2, 6]); ctx.strokeStyle = 'rgba(101,201,213,.35)'; ctx.lineWidth = 1; ctx.beginPath();
+      for (let i = 0; i < co.length; i++) for (let j = i + 1; j < co.length; j++) if (E.dist(co[i], co[j]) <= E.RANGE.naval) { ctx.moveTo(px(CITY[co[i]].lon), py(CITY[co[i]].lat)); ctx.lineTo(px(CITY[co[j]].lon), py(CITY[co[j]].lat)); }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    if (G.pts) for (const p of G.pts) if (p.until > G.hour) { ctx.beginPath(); ctx.arc(px(p.lon), py(p.lat), kmPx(p.r), 0, 7); ctx.strokeStyle = 'rgba(101,201,213,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); }
     for (const a of G.armies) {
-      const A = CITY[a.from], B = CITY[a.to], p = armyPos(a);
+      if (!E.armyVisible(G, a)) continue;
+      const [A, B] = E.armyEnds(a), p = E.armyLL(G, a, acc);
       const mine = a.owner === G.me, hostile = !mine && G.c[a.to].owner === G.me;
       const col = mine ? '#f0d18c' : hostile ? '#ff6b61' : E.atWar(G, G.me, a.owner) ? '#d98a82' : '#9fb0c2';
       ctx.setLineDash([5, 5]); ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.lineWidth = mine || hostile ? 1.8 : 1;
       ctx.beginPath(); ctx.moveTo(px(A.lon), py(A.lat)); ctx.lineTo(px(B.lon), py(B.lat)); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       const x = px(p[0]), y = py(p[1]);
-      ctx.beginPath(); ctx.arc(x, y, mine || hostile ? 7 : 5, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#08121c'; ctx.stroke();
-      if (mine || hostile || K > 5) { ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(E.totalUnits(a.units), x, y + 0.5); }
+      ctx.beginPath(); ctx.arc(x, y, mine || hostile ? 8 : 6, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#08121c'; ctx.stroke();
+      ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(E.totalUnits(a.units), x, y + 0.5);
     }
     if (targetMode) { ctx.fillStyle = 'rgba(217,182,107,.06)'; ctx.fillRect(0, 0, W, H); }
   }
@@ -1092,6 +1602,7 @@ const Engine = (function () {
     return best;
   }
   function onTap(x, y) {
+    if (targetMode && targetMode.kind === 'recon') { completeRecon(lonAt(x), latAt(y)); return; }
     const id = hit(x, y);
     if (targetMode) { if (id) completeTarget(id); return; }
     if (!id) { sel = null; renderAll(); return; }
@@ -1099,16 +1610,26 @@ const Engine = (function () {
   }
 
   /* ---------- الهدف على الخريطة ---------- */
-  function startTargetMode(from, units) {
-    targetMode = { from, units };
-    $('bannerText').textContent = 'اضغط على المدينة الهدف على الخريطة'; $('banner').style.display = 'flex'; dirty = true;
+  function startTargetMode(from, units, kind, m) {
+    targetMode = { from, units, kind: kind || 'send', m };
+    $('bannerText').textContent = kind === 'recon' ? 'اضغط على نقطة في الخريطة لإرسال الاستطلاع' : kind === 'intel' ? 'اضغط على مدينة العدو الهدف' : 'اضغط على المدينة الهدف على الخريطة';
+    $('banner').style.display = 'flex'; dirty = true;
   }
   function cancelTarget() { targetMode = null; $('banner').style.display = 'none'; dirty = true; }
   $('bannerCancel').onclick = cancelTarget;
   function completeTarget(id) {
     const tm = targetMode; if (!tm) return;
+    if (tm.kind === 'intel') { cancelTarget(); doIntel(tm.m, id); return; }
     if (id === tm.from) { toast('اختار مدينة تانية غير المرسِلة.'); return; }
     cancelTarget(); doSend(tm.from, tm.units, id);
+  }
+  function completeRecon(lon, lat) {
+    const tm = targetMode; if (!tm) return;
+    if (tryDo(() => E.recon(G, me(), tm.from, tm.units, lon, lat))) { cancelTarget(); toast('طائرات الاستطلاع في الطريق (ساعتين).'); tab = 'armies'; autosave(); renderAll(); }
+  }
+  function doIntel(m, cid) {
+    const d = E.INTEL[m], target = d.target === 'city' ? cid : G.c[cid].owner;
+    if (tryDo(() => E.intelStart(G, me(), m, target))) { toast('بدأت مهمة «' + d.ar + '».'); autosave(); renderAll(); }
   }
   function doSend(from, units, to) {
     const owner = G.c[to].owner;
@@ -1125,7 +1646,7 @@ const Engine = (function () {
   let modalHold = false;
   function openModal(html, mount) {
     if (running && !modalHold) { paused++; modalHold = true; }
-    $('modalBox').innerHTML = html; $('modal').classList.add('on'); if (mount) mount($('modalBox'));
+    $('modalBox').onclick = null; $('modalBox').innerHTML = html; $('modal').classList.add('on'); if (mount) mount($('modalBox'));
   }
   function closeModal() { $('modal').classList.remove('on'); if (modalHold) { paused = Math.max(0, paused - 1); modalHold = false; } }
   $('modal').addEventListener('click', e => { if (e.target === $('modal')) closeModal(); });
@@ -1144,22 +1665,33 @@ const Engine = (function () {
     if (!mine.length) { toast('مفيش مدينة تانية فيها وحدات.'); return; }
     if (!from || !mine.includes(from)) from = mine[0];
     const opts = mine.map(id => '<option value="' + id + '">' + esc(nm(id)) + ' — ' + esc(cn(id)) + ' (' + E.totalUnits(G.c[id].units) + ' وحدة)</option>').join('');
-    const html = '<h2>إرسال جيش</h2><p class="muted">' + (target ? 'الهدف: <b>' + esc(nm(target)) + '</b>' : 'اختار الوحدات ثم حدّد الهدف على الخريطة.') + '</p>' +
+    const html = '<h2>إرسال جيش</h2><p class="muted">' + (target ? 'الهدف: <b>' + esc(nm(target)) + '</b>' : 'اختار الوحدات ثم حدّد الهدف على الخريطة.') + '<br>الجيش من مجال واحد: برّي (4000 كم) أو جوي من قاعدة جوية (3000 كم) أو بحري بين مدن ساحلية (6000 كم).</p>' +
       '<div class="stepper"><label>من</label><select id="sdFrom">' + opts + '</select></div>' +
       E.UT.map(t => '<div class="stepper"><label>' + E.UNITS[t].icon + ' ' + E.UNITS[t].name + ' <span class="muted" id="sdMax_' + t + '"></span></label><input type="number" min="0" inputmode="numeric" data-u="' + t + '" value="0"></div>').join('') +
       '<div class="btns"><button class="small" id="sdAll">الكل</button><button class="small" id="sdHalf">النصف</button><button class="small" id="sdNone">صفر</button></div>' +
       '<div class="tip" id="sdInfo"></div>' +
-      '<div class="btns"><button class="primary" id="sdGo">' + (target ? 'هجوم ⚔' : 'اختيار الهدف ▸') + '</button><button id="sdCancel">إلغاء</button></div>';
+      '<div class="btns"><button class="primary" id="sdGo">' + (target ? 'هجوم ⚔' : 'اختيار الهدف ▸') + '</button><button id="sdRecon" class="small">📡 استطلاع</button><button id="sdCancel">إلغاء</button></div>';
     openModal(html, box => {
       const sf = box.querySelector('#sdFrom'); sf.value = from;
       const inputs = [...box.querySelectorAll('input[data-u]')];
       const read = () => { const u = E.emptyUnits(); inputs.forEach(i => { u[i.dataset.u] = Math.max(0, Math.floor(+i.value || 0)); }); return u; };
       const refreshMax = () => { E.UT.forEach(t => { box.querySelector('#sdMax_' + t).textContent = '(متاح ' + G.c[sf.value].units[t] + ')'; }); };
       const info = () => {
-        const u = read(), n = E.totalUnits(u), s = sf.value;
+        const u = read(), n = E.totalUnits(u), s = sf.value, dom = E.domainOf(u);
         let txt = 'القوة الهجومية: <b>' + fmt(E.attackOf(G, me(), u)) + '</b>';
-        if (n && target) { const ti = E.travelInfo(u, s, target, G, me()); txt += '<br>المسافة ' + fmt(ti.km) + ' كم · الوصول بعد <b>' + ti.hours + '</b> ساعة · وقود <b>' + ti.fuel + '</b> (عندك ' + fmt(G.emp[me()].res.fuel) + ')';
-          if (G.c[target].owner !== me()) txt += '<br>دفاع الهدف التقريبي: <b>~' + fmt(E.defenseOf(G, target)) + '</b>'; }
+        if (n) txt += ' · السرعة ' + Math.round(E.armySpeed(u, G, me())) + ' كم/س · الرؤية ' + E.armyVis({ units: u }) + ' كم';
+        if (dom === 'mixed') txt += '<br><span class="neg">لا يمكن خلط وحدات برية وبحرية وجوية في نفس الجيش.</span>';
+        if (n && target) {
+          const ti = E.travelInfo(u, s, target, G, me());
+          txt += '<br>المسافة ' + fmt(ti.km) + ' كم · الوصول بعد <b>' + ti.hours + '</b> ساعة · وقود <b>' + ti.fuel + '</b> (عندك ' + fmt(G.emp[me()].res.fuel) + ') · الحالة عند الوصول ' + Math.max(1, Math.round(100 - ti.km / 100)) + '%';
+          if (dom !== 'mixed') { try { E.checkRoute(G, s, target, dom); } catch (e) { if (e instanceof E.GameError) txt += '<br><span class="neg">' + esc(e.message) + '</span>'; else throw e; } }
+          if (G.c[target].owner !== me() && dom !== 'mixed') {
+            if (E.isVisible(G, target)) {
+              const est = E.estimate(G, me(), u, target);
+              txt += '<br>دفاع الهدف التقريبي: <b>~' + fmt(est.def) + '</b>' + (dom === 'air' ? ' (دفاع جوي)' : '') + ' · <b>التضاد x' + est.mult.toFixed(2) + '</b>';
+            } else txt += '<br>دفاع الهدف: <b>؟</b> <span class="muted">(خارج مجال الرؤية)</span>';
+          }
+        }
         box.querySelector('#sdInfo').innerHTML = txt;
       };
       sf.onchange = () => { inputs.forEach(i => { i.value = 0; }); refreshMax(); info(); };
@@ -1168,10 +1700,18 @@ const Engine = (function () {
       box.querySelector('#sdHalf').onclick = () => { inputs.forEach(i => { i.value = Math.floor(G.c[sf.value].units[i.dataset.u] / 2); }); info(); };
       box.querySelector('#sdNone').onclick = () => { inputs.forEach(i => { i.value = 0; }); info(); };
       box.querySelector('#sdCancel').onclick = closeModal;
+      box.querySelector('#sdRecon').onclick = () => {
+        const u = read(), s = sf.value;
+        if (!E.totalUnits(u)) { toast('اختار وحدات طيران.'); return; }
+        if (E.domainOf(u) !== 'air') { toast('الاستطلاع للطيران فقط.'); return; }
+        closeModal(); startTargetMode(s, u, 'recon');
+      };
       box.querySelector('#sdGo').onclick = () => {
         const u = read(), s = sf.value;
         if (!E.totalUnits(u)) { toast('اختار وحدات للإرسال.'); return; }
         for (const t of E.UT) if (u[t] > G.c[s].units[t]) { toast('عدد ' + E.UNITS[t].name + ' أكبر من المتاح.'); return; }
+        if (E.domainOf(u) === 'mixed') { toast('لا يمكن خلط وحدات برية وبحرية وجوية في نفس الجيش.', 3400); return; }
+        if (target) { try { E.checkRoute(G, s, target, E.domainOf(u)); } catch (e) { if (e instanceof E.GameError) { toast(e.message, 3600); return; } throw e; } }
         closeModal();
         if (target) doSend(s, u, target); else startTargetMode(s, u);
       };
@@ -1179,25 +1719,142 @@ const Engine = (function () {
     });
   }
 
-  function openMarket() {
-    const R = G.emp[me()].res;
-    const rows = Object.keys(E.MARKET).map(r => {
-      const sell = E.MARKET[r], buy = Math.ceil(100 * sell * 2.2);
-      return '<div class="card"><div class="row"><strong>' + ICON[r] + ' ' + E.RN[r] + '</strong><span class="muted">عندك ' + fmt(R[r]) + '</span></div><div class="muted">بيع 100 = ' + Math.floor(100 * sell) + ' 💰 · شراء 100 = ' + buy + ' 💰</div>' +
-        '<div class="btns"><button class="small good" data-m="sell" data-r="' + r + '" data-n="100">بيع 100</button><button class="small good" data-m="sell" data-r="' + r + '" data-n="1000">بيع 1000</button><button class="small primary" data-m="buy" data-r="' + r + '" data-n="100">شراء 100</button></div></div>';
-    }).join('');
-    openModal('<div class="row"><h2>السوق 💱</h2><button class="small" id="mkClose">إغلاق</button></div><p class="muted">بيع الموارد الزيادة عشان تجيب فلوس، أو اشتري اللي ناقصك (الشراء أغلى).</p><div class="muted" id="mkMoney">الخزانة: ' + fmt(R.money) + ' 💰</div>' + rows, box => {
-      box.querySelector('#mkClose').onclick = closeModal;
-      box.onclick = e => {
-        const b = e.target.closest('[data-m]'); if (!b) return;
-        if (tryDo(() => E.trade(G, me(), b.dataset.r, +b.dataset.n, b.dataset.m))) { box.querySelector('#mkMoney').textContent = 'الخزانة: ' + fmt(G.emp[me()].res.money) + ' 💰'; renderAll(); }
+  function openSplit(id) {
+    const a = G.armies.find(x => x.id === id); if (!a) return;
+    openModal('<h2>تقسيم الجيش</h2><p class="muted">اختار الوحدات اللي هتنفصل في جيش تاني بنفس الوجهة.</p>' +
+      E.UT.filter(t => a.units[t] > 0).map(t => '<div class="stepper"><label>' + E.UNITS[t].icon + ' ' + E.UNITS[t].name + ' <span class="muted">(من ' + a.units[t] + ')</span></label><input type="number" min="0" max="' + a.units[t] + '" data-u="' + t + '" value="0"></div>').join('') +
+      '<div class="btns"><button class="primary" id="spGo">تقسيم</button><button id="spNo">إلغاء</button></div>', box => {
+      box.querySelector('#spNo').onclick = closeModal;
+      box.querySelector('#spGo').onclick = () => {
+        const u = E.emptyUnits(); box.querySelectorAll('input[data-u]').forEach(i => { u[i.dataset.u] = Math.max(0, Math.floor(+i.value || 0)); });
+        if (tryDo(() => E.splitArmy(G, me(), id, u))) { closeModal(); toast('تم تقسيم الجيش.'); renderAll(); dirty = true; }
       };
     });
+  }
+
+  function openMarket() {
+    const draw = box => {
+      const R = G.emp[me()].res;
+      const rows = Object.keys(E.MARKET).map(r => {
+        const m = G.mkt[r], base = E.MARKET[r], p = base * m.pi, tr = m.pi - m.h[0];
+        return '<div class="card"><div class="row"><strong>' + ICON[r] + ' ' + E.RN[r] + '</strong><span class="muted">عندك ' + fmt(R[r]) + '</span></div>' +
+          '<div class="muted">السعر: <b>' + p.toFixed(3) + '</b> · المؤشر ' + m.pi.toFixed(2) + ' · اتجاه 24س <span class="' + (tr >= 0 ? 'pos' : 'neg') + '">' + (tr >= 0 ? '▲' : '▼') + ' ' + Math.abs(tr * 100).toFixed(1) + '%</span></div>' +
+          '<div class="muted">بيع 100 = ' + Math.floor(100 * p) + ' 💰 · شراء 100 = ' + Math.ceil(100 * p * 1.35) + ' 💰</div>' +
+          '<div class="btns"><button class="small good" data-m="sell" data-r="' + r + '" data-n="100">بيع 100</button><button class="small good" data-m="sell" data-r="' + r + '" data-n="1000">بيع 1000</button><button class="small good" data-m="sell" data-r="' + r + '" data-n="5000">بيع 5000</button><button class="small primary" data-m="buy" data-r="' + r + '" data-n="100">شراء 100</button></div></div>';
+      }).join('');
+      box.innerHTML = '<div class="row"><h2>السوق 💱</h2><button class="small" id="mkClose">إغلاق</button></div><p class="muted">كل بيع بينزّل السعر وكل شراء بيرفعه (±0.02% لكل وحدة)، والسعر بيرجع تدريجيًا لطبيعته 2% كل ساعة.</p><div class="muted">الخزانة: ' + fmt(R.money) + ' 💰</div>' + rows;
+      box.querySelector('#mkClose').onclick = closeModal;
+    };
+    openModal('', box => {
+      draw(box);
+      box.onclick = e => {
+        const b = e.target.closest('[data-m]'); if (!b) return;
+        if (tryDo(() => E.trade(G, me(), b.dataset.r, +b.dataset.n, b.dataset.m))) { draw(box); renderAll(); }
+      };
+    });
+  }
+
+  function openManpower() {
+    const draw = box => {
+      const E0 = G.emp[me()]; let units = 0;
+      for (const id of E.owned(G, me())) units += E.totalUnits(G.c[id].units);
+      for (const a of G.armies) if (a.owner === me()) units += E.totalUnits(a.units);
+      const prod = E.mpRegen(G, me()), cap = E.mpCap(G, me());
+      box.innerHTML = '<div class="row"><h2>القوى العاملة 👥</h2><button class="small" id="mpClose">إغلاق</button></div>' +
+        '<div class="grid"><div class="stat"><b>' + fmt(E0.mp) + '</b>المخزون</div><div class="stat"><b class="pos">+' + fmt(prod) + '</b>إنتاج/س</div><div class="stat"><b class="neg">−' + fmt(units) + '</b>استهلاك/س (عرض)</div><div class="stat"><b class="' + (prod - units >= 0 ? 'pos' : 'neg') + '">' + sgn(prod - units) + '</b>الصافي</div></div>' +
+        '<div class="muted">السقف ' + fmt(cap) + ' (الإنتاج يقف عند السقف). التدريب بيخصم القوى العاملة وقت الطلب: مشاة 100 · مشاة آلية 150 · دبابة 250 · مدفعية 200 · هليكوبتر 200 · مقاتلة 250 · قاذفة 350 · مدمرة 500 · غواصة 400.</div>' +
+        '<div class="btns"><button class="primary" id="mpBuy" ' + (G.emp[me()].res.money < 2500 ? 'disabled' : '') + '>شراء 4,000 قوى عاملة بـ 2,500 💰</button></div>';
+      box.querySelector('#mpClose').onclick = closeModal;
+      box.querySelector('#mpBuy').onclick = () => { if (tryDo(() => E.buyManpower(G, me()))) { toast('تم شراء 4,000 قوى عاملة.'); draw(box); renderAll(); } };
+    };
+    openModal('', draw);
+  }
+
+  function openProfile() {
+    const E0 = G.emp[me()], mine = E.owned(G, me());
+    const avg = mine.length ? mine.reduce((s, id) => s + E.moraleOf(G.c[id]), 0) / mine.length : 0;
+    const vp = E.vpOf(G, me());
+    const al = G.allies.filter(k => k.split('|').includes(me())).length, wr = G.wars.filter(k => k.split('|').includes(me())).length;
+    openModal('<div class="row"><h2>👤 ' + esc(E.meta[me()].ar) + '</h2><button class="small" id="pfClose">إغلاق</button></div>' +
+      '<div class="grid"><div class="stat"><b>' + mine.length + '</b>مدن</div><div class="stat"><b>' + vp + '/' + G.target + '</b>VP</div><div class="stat"><b>' + Math.round(avg) + '%</b>متوسط المعنويات</div><div class="stat"><b>' + fmt(E0.mp) + '</b>قوى عاملة</div>' +
+      '<div class="stat"><b>' + fmt(E0.cas) + '</b>خسائر</div><div class="stat"><b>' + al + '</b>تحالفات</div><div class="stat"><b>' + wr + '</b>حروب</div><div class="stat"><b>' + G.hour + '</b>ساعة لعب</div></div>' +
+      '<div class="muted">التقدم نحو النصر</div>' + pbar(vp / G.target) + '<div class="muted">عالمي: ' + E.worldVP(G) + ' VP · نسبتك ' + Math.round(vp / E.worldVP(G) * 100) + '%</div>' +
+      '<div class="muted">الصعوبة: ' + E.DIFF[G.diff].name + '</div>', box => { box.querySelector('#pfClose').onclick = closeModal; });
+  }
+
+  function openMissions() {
+    const ms = G.missions.list;
+    openModal('<div class="row"><h2>🎯 المهمات</h2><button class="small" id="msClose">إغلاق</button></div><p class="muted">3 مهمات كل يوم لعب. تتجدد مع بداية اليوم التالي.</p>' +
+      ms.map(m => { const d = E.MTYPES[m.t]; return '<div class="card"><div class="row"><strong>' + (m.done ? '✅ ' : '🎯 ') + d.ar + '</strong><span class="muted">' + Math.min(m.p, d.need) + '/' + d.need + '</span></div>' + pbar(m.p / d.need) + '<div class="muted">المكافأة: ' + d.money + ' 💰 + ' + d.mp + ' قوى عاملة</div></div>'; }).join('') +
+      '<div class="muted">اليوم القادم بعد ' + (24 - G.hour % 24) + ' ساعة.</div>', box => { box.querySelector('#msClose').onclick = closeModal; });
+  }
+
+  function openIntel(tabI) {
+    tabI = tabI || 'ops';
+    const draw = box => {
+      let h = '<div class="row"><h2>🕵 الاستخبارات</h2><button class="small" id="inClose">إغلاق</button></div><div class="seg"><button data-t="ops" class="' + (tabI === 'ops' ? 'on' : '') + '">المهمات</button><button data-t="rep" class="' + (tabI === 'rep' ? 'on' : '') + '">التقارير</button></div>';
+      if (tabI === 'ops') {
+        h += '<p class="muted">كل مهمة لها كلفة ومدة وانتظار 12 ساعة. اضغط تنفيذ ثم اختار مدينة العدو على الخريطة.</p>';
+        for (const m of Object.keys(E.INTEL)) {
+          const d = E.INTEL[m], cd = Math.max(0, (G.cool[m] || 0) - G.hour), run = G.imq.find(q => q.m === m);
+          h += '<div class="card"><div class="row"><strong>' + d.ar + '</strong><span class="muted">' + (d.cost ? d.cost + ' 💰' : 'مجاني') + ' · ' + d.dur + ' س</span></div><div class="muted">' + d.desc + (run ? ' · <b>جارية: باقي ' + run.left + ' س</b>' : cd ? ' · انتظار ' + cd + ' س' : '') + '</div><div class="btns"><button class="small primary" data-im="' + m + '" ' + (cd || G.emp[me()].res.money < d.cost ? 'disabled' : '') + '>تنفيذ</button></div></div>';
+        }
+      } else h += G.reports.length ? G.reports.map(r => '<div class="card"><div class="row"><strong>' + esc(r.m) + '</strong><span class="muted">' + hourStamp(r.h) + '</span></div><div class="muted">' + esc(r.text) + '</div></div>').join('') : '<div class="muted">لا توجد تقارير بعد.</div>';
+      box.innerHTML = h;
+      box.querySelector('#inClose').onclick = closeModal;
+      box.querySelector('.seg').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tabI = b.dataset.t; draw(box); } };
+      box.querySelectorAll('button[data-im]').forEach(b => {
+        b.onclick = () => {
+          const m = b.dataset.im;
+          if (sel && G.c[sel].owner !== me()) { closeModal(); doIntel(m, sel); } else { closeModal(); startTargetMode(null, null, 'intel', m); }
+        };
+      });
+    };
+    openModal('', draw);
+  }
+
+  function openNews() {
+    const draw = box => {
+      let h = '<div class="row"><h2>📰 الجريدة</h2><button class="small" id="npClose">إغلاق</button></div><div class="seg"><button data-t="over" class="' + (npTab === 'over' ? 'on' : '') + '">نظرة عامة</button><button data-t="art" class="' + (npTab === 'art' ? 'on' : '') + '">مقالات</button><button data-t="pub" class="' + (npTab === 'pub' ? 'on' : '') + '">نشر</button></div>';
+      if (npTab === 'over') {
+        const rows = E.IDS.filter(e => E.empireAlive(G, e)).map(e => ({ e, eco: E.incomeOf(G, e).money, cit: E.owned(G, e).length, vp: E.vpOf(G, e), cas: G.emp[e].cas }));
+        const cats = { eco: ['أقوى اقتصاد (دخل/س)', 'eco'], cit: ['أكثر المدن', 'cit'], vp: ['أكثر VP', 'vp'], cas: ['أكثر الخسائر', 'cas'] };
+        h += '<div class="tip">خسائرك الإجمالية: <b>' + fmt(G.emp[me()].cas) + '</b> وحدة</div><div class="seg">' + Object.entries(cats).map(([k, v]) => '<button data-c="' + k + '" class="' + (npCat === k ? 'on' : '') + '">' + v[0] + '</button>').join('') + '</div>';
+        rows.sort((a, b) => b[npCat] - a[npCat]);
+        const top = rows.slice(0, 25), idx = rows.findIndex(r => r.e === me());
+        const line = (r, i) => '<div class="lg' + (r.e === me() ? ' good' : '') + '">' + (i + 1) + '. <b>' + esc(E.meta[r.e].ar) + '</b>' + (r.e === me() ? ' (أنت)' : '') + ' — ' + fmt(r[npCat]) + '</div>';
+        h += top.map(line).join('') + (idx >= 25 ? '<div class="muted">…</div>' + line(rows[idx], idx) : '');
+      } else if (npTab === 'art') {
+        const items = [];
+        for (const b of G.battles) items.push({ h: b.h, t: 'b', b });
+        for (const n of G.news) if (!/^(.+) (احتلت|صدّت)/.test(n.m) || n.k === 'pub') items.push({ h: n.h, t: 'n', n });
+        items.sort((a, b) => b.h - a.h);
+        h += items.slice(0, 40).map(it => {
+          if (it.t === 'b') { const b = it.b; return '<div class="card"><strong>' + (b.win ? '⚔ سقوط ' : '🛡 صمود ') + esc(CITY[b.cid].ar) + '</strong><div class="muted">' + esc(E.meta[b.A].ar) + ' ← ' + esc(E.meta[b.O].ar) + ' · ' + hourStamp(b.h) + '</div><div class="muted">المهاجم دفع ' + b.aN + ' وحدة وخسر ' + b.aLoss + '، والمدافع (' + b.dN + ') خسر ' + b.dLoss + '. ' + (b.win ? 'المدينة احتُلت.' : 'الهجوم فشل.') + '</div></div>'; }
+          return '<div class="card"><div class="muted">' + hourStamp(it.n.h) + '</div>' + esc(it.n.m) + '</div>';
+        }).join('') || '<div class="muted">لا مقالات بعد.</div>';
+      } else {
+        h += '<p class="muted">اكتب بيانًا ينشر في أخبار العالم (للزينة).</p><textarea id="npText" rows="3" maxlength="140" style="width:100%;background:#0b1827;border:1px solid var(--line);border-radius:8px;color:inherit;padding:8px;user-select:text"></textarea><div class="btns"><button class="primary" id="npPost">نشر</button></div>';
+      }
+      box.innerHTML = h;
+      box.querySelector('#npClose').onclick = closeModal;
+      box.querySelectorAll('.seg')[0].onclick = e => { const b = e.target.closest('[data-t]'); if (b) { npTab = b.dataset.t; draw(box); } };
+      const s2 = box.querySelectorAll('.seg')[1]; if (s2) s2.onclick = e => { const b = e.target.closest('[data-c]'); if (b) { npCat = b.dataset.c; draw(box); } };
+      const post = box.querySelector('#npPost');
+      if (post) post.onclick = () => {
+        const t = box.querySelector('#npText').value.trim(); if (!t) return;
+        G.news.unshift({ h: G.hour, m: '📰 ' + E.meta[me()].ar + ': ' + t, k: 'pub' }); if (G.news.length > 80) G.news.length = 80;
+        npTab = 'art'; draw(box); renderAll();
+      };
+    };
+    openModal('', draw);
   }
 
   function openMenu() {
     const sv = !!store.get(SAVE_KEY);
     openModal('<h2>القائمة</h2><div class="btns"><button id="mSave" class="good">💾 حفظ الآن</button><button id="mLoad" ' + (sv ? '' : 'disabled') + '>📂 تحميل الحفظ</button><button id="mNew" class="danger">🔄 حملة جديدة</button></div>' +
+      '<h3>الشاشات</h3><div class="btns"><button id="mProf">👤 البروفايل</button><button id="mNews">📰 الجريدة</button><button id="mIntel">🕵 الاستخبارات</button><button id="mMiss">🎯 المهمات</button><button id="mMp">👥 القوى العاملة</button><button id="mMkt">💱 السوق</button></div>' +
+      '<h3>الخريطة</h3><div class="seg" id="mOpt"><button data-o="fog" class="' + (G.opt.fog ? 'on' : '') + '">🌫 ضباب الحرب</button><button data-o="lanes" class="' + (G.opt.lanes ? 'on' : '') + '">🌊 الممرات البحرية</button></div>' +
       '<h3>الصعوبة (قوة اقتصاد الذكاء الاصطناعي)</h3><div class="seg" id="mDiff">' + Object.entries(E.DIFF).map(([k, d]) => '<button data-d="' + k + '" class="' + (G.diff === k ? 'on' : '') + '">' + d.name + '</button>').join('') + '</div>' +
       (noStore ? '<div class="tip"><b>تنبيه:</b> المتصفح مش بيسمح بالحفظ (وضع خاص؟). التقدم هيضيع لو قفلت الصفحة.</div>' : '') +
       '<div class="btns"><button id="mHow">❓ كيف تلعب</button><button id="mClose" class="primary">رجوع</button></div>', box => {
@@ -1206,16 +1863,23 @@ const Engine = (function () {
       box.querySelector('#mLoad').onclick = () => ask('تحميل آخر حفظ؟ التقدم الحالي هيتبدّل.', () => loadSaved());
       box.querySelector('#mNew').onclick = () => ask('تبدأ حملة جديدة؟ التقدم الحالي هيضيع (ما لم تحفظه).', () => showStart());
       box.querySelector('#mHow').onclick = () => { closeModal(); showHow(); };
+      box.querySelector('#mProf').onclick = () => { closeModal(); openProfile(); };
+      box.querySelector('#mNews').onclick = () => { closeModal(); openNews(); };
+      box.querySelector('#mIntel').onclick = () => { closeModal(); openIntel(); };
+      box.querySelector('#mMiss').onclick = () => { closeModal(); openMissions(); };
+      box.querySelector('#mMp').onclick = () => { closeModal(); openManpower(); };
+      box.querySelector('#mMkt').onclick = () => { closeModal(); openMarket(); };
+      box.querySelector('#mOpt').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; G.opt[b.dataset.o] = !G.opt[b.dataset.o]; E.invalidate(G); b.classList.toggle('on', G.opt[b.dataset.o]); renderAll(); dirty = true; };
       box.querySelector('#mDiff').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; G.diff = b.dataset.d; box.querySelectorAll('#mDiff button').forEach(x => x.classList.toggle('on', x === b)); toast('الصعوبة: ' + E.DIFF[G.diff].name); };
     });
   }
   function showHow() {
-    openModal('<h2>كيف تلعب</h2><div class="tip"><b>الهدف:</b> اجمع <b>' + G.target + '</b> نقطة نصر (VP). كل مدينة ليها نقاط بقدر مستواها (القاهرة 6). لو خسرت كل مدنك تخسر الحملة.</div>' +
-      '<div class="tip"><b>المدن:</b> كل دولة متقسمة لمدن ومقاطعات. اضغط على مدينة (قرّب الخريطة بإصبعين لو محتاج) وهتلاقي زرارين: «بناء» (مصانع، محطات، مزارع، مصافي، ثكنة، مطار، ميناء) و«تجهيز الوحدات». عدد الخانات في المدينة بيزيد مع مستواها، وتقدر ترقّيها.</div>' +
-      '<div class="tip"><b>الجيش:</b> كل مدينة عليها حامية بالعلم والرقم. المشاة في أي مدينة. الدبابات محتاجة <b>ثكنة</b>، الطائرات <b>مطار</b>، الغواصات <b>ميناء</b> (مدينة ساحلية). كل وحدة ليها صيانة، ولو الخزانة فاضية الجنود بيهربوا.</div>' +
-      '<div class="tip"><b>الحرب:</b> اختار مدينة عدو ← «هجوم» ← اختار من أي مدينة بتاعتك تبعت. الجيش بياخد وقت حسب المسافة ويستهلك وقود. المدافع عنده ميزة، والثكنة والمستوى والبحث بيقوّوا الدفاع. تحتل المدينة = تاخد نقاطها.</div>' +
-      '<div class="tip"><b>البحث والدبلوماسية:</b> تبويب «البحث» بيطوّر الاقتصاد والهجوم والدفاع والسرعة. الهدايا بتحسّن العلاقة وبعدها التحالف.</div>' +
-      '<div class="tip"><b>الوقت:</b> ▶ للتشغيل والإيقاف، ×1 للسرعة. الحفظ تلقائي. الحدود تقريبية ومبسطة.</div>' +
+    openModal('<h2>كيف تلعب</h2><div class="tip"><b>الهدف:</b> اجمع <b>' + G.target + '</b> نقطة نصر (VP). كل مدينة ليها نقاط بقدر مستواها. لو خسرت كل مدنك تخسر الحملة.</div>' +
+      '<div class="tip"><b>المدن:</b> اضغط على مدينة (قرّب بإصبعين) وهتلاقي «بناء» و«تجهيز الوحدات». كل تدريب بيستهلك <b>قوى عاملة</b> (من القائمة تقدر تشتري). الطوابير فيها زر تسريع بالفلوس. معنويات المدينة بتأثر على دخلها.</div>' +
+      '<div class="tip"><b>الجيش:</b> الجيش من مجال واحد: <b>برّي</b> (4000 كم)، <b>جوي</b> من قاعدة جوية (3000 كم)، <b>بحري</b> بين مدن ساحلية (6000 كم). لكل وحدة تضاد: المدفعية قوية ضد المدرعات، المقاتلات ضد الطيران، القاذفات ضد الأرض والسفن، الغواصات ضد السفن.</div>' +
+      '<div class="tip"><b>ضباب الحرب:</b> مدن العدو خارج مجال رؤيتك بتظهر «؟». قرّب مقاتلة أو نفّذ مهمة استخبارات أو استطلاع جوي.</div>' +
+      '<div class="tip"><b>البحث:</b> خانتين بحث: خطوط عامة (اقتصاد/هجوم/دفاع/لوجستيات) ومسار لكل وحدة (حتى 5 مستويات؛ أكثر من 10 وحدات في الدفعة يحتاج مستوى 1).</div>' +
+      '<div class="tip"><b>الدبلوماسية:</b> تبويب «العالم» فيه العلاقات والاتفاقيات والرسائل (عروض هدنة وتحالف) وإدارة التحالف. القائمة ☰ فيها الجريدة والاستخبارات والمهمات.</div>' +
       '<div class="btns"><button class="primary" id="hwOk">تمام</button></div>', box => { box.querySelector('#hwOk').onclick = closeModal; });
   }
 
@@ -1223,20 +1887,44 @@ const Engine = (function () {
   function costText(c) { return Object.entries(c).map(([r, v]) => ICON[r] + fmt(v)).join(' '); }
   function relBar(o) { const v = E.relOf(G, me(), o); return '<div class="muted">العلاقة: ' + Math.round(v) + '/100</div><div class="bar"><i style="width:' + v + '%"></i></div>'; }
   const unitGrid = u => { const l = E.UT.filter(t => u[t] > 0); return '<div class="chips">' + (l.length ? l.map(t => '<span class="uc">' + E.UNITS[t].icon + ' <b>' + u[t] + '</b> ' + E.UNITS[t].name + '</span>').join('') : '<span class="muted">مفيش وحدات في المدينة دي.</span>') + '</div>'; };
+  const bIcons = (c, n) => E.BT.map(t => [t, c.b[t]]).filter(p => p[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n || 4).map(p => E.BUILD[p[0]].icon + p[1]).join(' ');
+  const cityIncome = id => { const c = G.c[id]; return 2.4 * c.lvl * (0.6 + 0.4 * E.moraleOf(c) / 100); };
+
+  function queueHTML(c) {
+    const inTrain = c.q.find(x => x.k === 'u');
+    return '<h3>قيد التنفيذ</h3>' + c.q.map((x, i) => {
+      const counting = x.k !== 'u' || x === inTrain;
+      const rem = Math.max(0, x.left - (counting ? acc : 0)), tot = x.tot || x.left;
+      const rt = Math.round(rem / (HPS * speed));
+      const price = E.rushCost(x);
+      return '<div class="card"><div class="row"><strong>' + (x.k === 'b' ? '🏗 ' + E.BUILD[x.t].name : x.k === 'up' ? '⬆ ترقية المدينة' : '🪖 ' + x.n + ' ' + E.UNITS[x.t].name) + '</strong><button class="small primary" data-act="rush" data-i="' + i + '" ' + (G.emp[me()].res.money < price ? 'disabled' : '') + '>تسريع ' + fmt(price) + ' 💰</button></div>' +
+        pbar((tot - rem) / tot) + '<div class="muted">باقي ' + hm(rem) + ' <small>(≈ ' + rt + ' ثانية عند ×' + speed + ')</small> · ' + Math.round((tot - rem) / tot * 100) + '%' + (counting ? '' : ' · في الانتظار') + '</div></div>';
+    }).join('');
+  }
+
+  function cityListHTML() {
+    const q = csearch.trim();
+    let mine = E.owned(G, me()).slice().sort((a, b) => G.c[b].lvl - G.c[a].lvl);
+    if (q) mine = mine.filter(id => nm(id).includes(q) || cn(id).includes(q));
+    return mine.slice(0, 80).map(id => {
+      const c = G.c[id];
+      return '<div class="card" data-act="sel" data-id="' + id + '" style="cursor:pointer"><div class="row"><strong>' + esc(nm(id)) + ' (' + c.lvl + ')' + (CITY[id].capital ? ' ★' : '') + '</strong><span class="muted">' + esc(cn(id)) + ' · ⚔ ' + E.totalUnits(c.units) + ' · خانات ' + E.usedSlots(c) + '/' + E.slotsOf(G, id) + '</span></div><div class="muted">😊 ' + Math.round(E.moraleOf(c)) + '% · 💰+' + cityIncome(id).toFixed(1) + '/س · ' + (bIcons(c, 4) || 'لا منشآت') + (c.q.length ? ' · ⏳' + c.q.length : '') + '</div></div>';
+    }).join('') || '<div class="muted">لا نتائج.</div>';
+  }
 
   function panelCity() {
     if (!sel) {
-      const mine = E.owned(G, me()).slice().sort((a, b) => G.c[b].lvl - G.c[a].lvl);
-      let h = '<h2>مدنك</h2><div class="muted">' + mine.length + ' مدينة · ' + E.vpOf(G, me()) + ' VP من ' + G.target + '. اضغط على أي مدينة في الخريطة لعرضها.</div>';
-      h += mine.slice(0, 80).map(id => { const c = G.c[id]; return '<div class="card" data-act="sel" data-id="' + id + '" style="cursor:pointer"><div class="row"><strong>' + esc(nm(id)) + ' (' + c.lvl + ')</strong><span class="muted">' + esc(cn(id)) + ' · ⚔ ' + E.totalUnits(c.units) + ' · خانات ' + E.usedSlots(c) + '/' + E.slotsOf(G, id) + '</span></div></div>'; }).join('');
-      return h;
+      const mine = E.owned(G, me());
+      return '<h2>مدنك</h2><div class="muted">' + mine.length + ' مدينة · ' + E.vpOf(G, me()) + ' VP من ' + G.target + '. اضغط على أي مدينة في الخريطة لعرضها.</div>' +
+        '<input type="text" id="csrch" placeholder="🔍 البحث عن مدينة أو دولة" value="' + esc(csearch) + '" style="width:100%;margin:6px 0"><div id="clist">' + cityListHTML() + '</div>';
     }
-    const c = G.c[sel], cm = CITY[sel], owner = c.owner, kind = relKind(owner), bk = badgeKind(kind);
-    let h = '<div class="row"><div><h2>' + esc(cm.ar) + ' (' + c.lvl + ')<span class="badge ' + bk[0] + '">' + bk[1] + '</span></h2><div class="muted">' + esc(cn(sel)) + (cm.capital ? ' · عاصمة' : '') + (cm.coast ? ' · ساحلية' : '') + (owner !== cm.cid ? ' · محتلة من ' + esc(E.meta[owner].ar) : '') + '</div></div><button class="small" data-act="focus" data-id="' + sel + '">🔍</button></div>';
+    const c = G.c[sel], cm = CITY[sel], owner = c.owner, kind = relKind(owner), bk = badgeKind(kind), vis = E.isVisible(G, sel);
+    let h = '<div class="row"><div><h2>' + esc(cm.ar) + ' (' + c.lvl + ')<span class="badge ' + bk[0] + '">' + bk[1] + '</span></h2><div class="muted">' + esc(cn(sel)) + (cm.capital ? ' · عاصمة' : ' · مقاطعة') + (cm.coast ? ' · ساحلية' : '') + (owner !== cm.cid ? ' · محتلة من ' + esc(E.meta[owner].ar) : '') + '</div></div><button class="small" data-act="focus" data-id="' + sel + '">🔍</button></div>';
     if (owner === me()) {
-      const q = c.q, slots = E.slotsOf(G, sel);
+      const q = c.q, slots = E.slotsOf(G, sel), E0 = G.emp[me()];
+      h += '<div class="grid"><div class="stat"><b>' + c.lvl + '</b>VP</div><div class="stat"><b>' + E.totalUnits(c.units) + '</b>حامية</div><div class="stat"><b>' + fmt(E0.mp) + '</b>قوى عاملة</div><div class="stat"><b>' + Math.round(E.moraleOf(c)) + '%</b>معنويات</div></div>';
       h += unitGrid(c.units);
-      h += '<div class="muted">الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> · الهجوم ≈ ' + fmt(E.attackOf(G, me(), c.units)) + '</div>';
+      h += '<div class="muted">الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> · الهجوم ≈ ' + fmt(E.attackOf(G, me(), c.units)) + ' · دخل المدينة 💰' + cityIncome(sel).toFixed(1) + '/س</div>';
       h += '<div class="bigbtns"><button class="big ' + (csub === 'build' ? 'on' : '') + '" data-act="sub" data-s="build"><b>🏗</b>بناء</button><button class="big ' + (csub === 'units' ? 'on' : '') + '" data-act="sub" data-s="units"><b>⚙️</b>تجهيز الوحدات</button></div>';
       const icons = []; E.BT.forEach(t => { for (let i = 0; i < c.b[t]; i++) icons.push('<div class="slot full" title="' + E.BUILD[t].name + '">' + E.BUILD[t].icon + '</div>'); });
       q.forEach(x => { if (x.k === 'b') icons.push('<div class="slot wait" title="' + E.BUILD[x.t].name + '">' + E.BUILD[x.t].icon + '<i>' + x.left + 'س</i></div>'); });
@@ -1251,21 +1939,26 @@ const Engine = (function () {
         for (const t of E.BT.filter(x => E.BUILD[x].cat === bcat)) {
           const d = E.BUILD[t], cost = E.costFor(G, me(), t), cnt = c.b[t] || 0, qn = q.filter(x => x.k === 'b' && x.t === t).length, noCoast = d.coastal && !cm.coast;
           const prod = Object.entries(d.prod).map(([r, v]) => ICON[r] + '+' + v).join(' ');
-          h += '<div class="card"><div class="row"><strong>' + d.icon + ' ' + d.name + ' (' + cnt + (qn ? ' +' + qn + ' قيد البناء' : '') + ')</strong><button class="small" data-act="build" data-t="' + t + '" ' + (full || noCoast || !E.canPay(G, me(), cost) ? 'disabled' : '') + '>بناء</button></div><div class="muted">' + d.desc + ' ' + prod + ' · صيانة 💰−' + d.upkeep + '</div><div class="muted">' + costText(cost) + ' · ' + d.time + ' س' + (noCoast ? ' · <span class="neg">مش ساحلية</span>' : '') + '</div></div>';
+          h += '<div class="card"><div class="row"><strong>' + d.icon + ' ' + d.name + ' (' + cnt + (qn ? ' +' + qn + ' قيد البناء' : '') + ')</strong><button class="small" data-act="build" data-t="' + t + '" ' + (full || noCoast || !E.canPay(G, me(), cost) ? 'disabled' : '') + '>بناء</button></div><div class="muted">' + d.desc + ' ' + prod + ' · صيانة 💰−' + d.upkeep + '</div><div class="muted">' + costText(cost) + ' · ' + hm(d.time) + (noCoast ? ' · <span class="neg">مش ساحلية</span>' : '') + '</div></div>';
         }
       } else {
         h += '<div class="seg">' + Object.entries(E.UCATS).map(([k, n]) => '<button data-act="ucat" data-c="' + k + '" class="' + (ucat === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
         for (const t of E.UT.filter(x => E.UNITS[x].cat === ucat)) {
-          const u = E.UNITS[t], need = u.req && !(c.b[u.req] > 0);
-          h += '<div class="card"><div class="row"><strong>' + u.icon + ' ' + u.name + '</strong><span class="muted">هجوم ' + u.atk + ' · دفاع ' + u.def + ' · سرعة ' + u.speed + '</span></div><div class="muted">' + costText(u.cost) + ' · ' + u.time + ' س · صيانة 💰' + u.upkeep + (need ? ' · <span class="neg">يحتاج ' + E.BUILD[u.req].name + '</span>' : '') + '</div><div class="btns">' +
-            [1, 5, 10].map(n => { const cost = {}; for (const r in u.cost) cost[r] = u.cost[r] * n; return '<button class="small" data-act="train" data-u="' + t + '" data-n="' + n + '" ' + (need || !E.canPay(G, me(), cost) ? 'disabled' : '') + '>+' + n + '</button>'; }).join('') + '</div></div>';
+          const u = E.UNITS[t], need = u.req && !(c.b[u.req] > 0), ln = E0.ut[t] || 0;
+          h += '<div class="card"><div class="row"><strong>' + u.icon + ' ' + u.name + (ln ? ' <span class="badge b-me">مسار ' + ln + '</span>' : '') + '</strong><span class="muted">هجوم ' + u.atk + ' · دفاع ' + u.def + ' · سرعة ' + u.speed + ' · ' + E.CLS[u.cls] + '</span></div><div class="muted">' + costText(u.cost) + ' · 👥' + u.mp + ' · ' + hm(u.time) + ' · صيانة 💰' + u.upkeep + (need ? ' · <span class="neg">يحتاج ' + E.BUILD[u.req].name + '</span>' : '') + '</div><div class="btns">' +
+            [1, 5, 10, 25].map(n => { const cost = {}; for (const r in u.cost) cost[r] = u.cost[r] * n; return '<button class="small" data-act="train" data-u="' + t + '" data-n="' + n + '" ' + (need || !E.canPay(G, me(), cost) || E0.mp < u.mp * n ? 'disabled' : '') + '>+' + n + '</button>'; }).join('') + '</div></div>';
         }
       }
-      if (q.length) h += '<h3>قيد التنفيذ</h3>' + q.map(x => '<div class="lg">' + (x.k === 'b' ? '🏗 ' + E.BUILD[x.t].name : x.k === 'up' ? '⬆ ترقية المدينة' : '🪖 ' + x.n + ' ' + E.UNITS[x.t].name) + ' — باقي ' + x.left + ' س</div>').join('');
+      if (q.length) h += queueHTML(c);
     } else {
-      h += '<div class="muted">تابعة لـ: <b>' + esc(E.meta[owner].ar) + '</b> · مدنها ' + E.owned(G, owner).length + ' · VP ' + E.vpOf(G, owner) + '</div>';
-      h += unitGrid(c.units);
-      h += '<div class="muted">قوة الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> (شامل ميزة المدافع)</div>' + relBar(owner);
+      h += '<div class="muted">تابعة لـ: <b>' + esc(E.meta[owner].ar) + '</b>' + (E.knownEmp(G, owner) ? ' · مدنها ' + E.owned(G, owner).length + ' · VP ' + E.vpOf(G, owner) : ' · الإجمالي <b>مجهول</b>') + '</div>';
+      if (vis) {
+        h += unitGrid(c.units);
+        h += '<div class="muted">قوة الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> (ضد البري؛ الجوي ≈ ' + fmt(E.defenseOf(G, sel, null, 'air')) + ') · معنويات ' + Math.round(E.moraleOf(c)) + '%</div>';
+        const bl = bIcons(c, 6); if (bl) h += '<div class="muted">المنشآت: ' + bl + '</div>';
+        if ((G.reveal[sel] || 0) > G.hour) h += '<div class="muted">كشف استخباراتي ساري ' + (G.reveal[sel] - G.hour) + ' س</div>';
+      } else h += '<div class="chips"><span class="uc">🪖 <b>؟</b> حامية</span></div><div class="tip">🌫 خارج مجال رؤيتك: الحامية والدفاع والمنشآت <b>«؟»</b>. قرّب مقاتلة (240 كم) أو نفّذ «كشف القوات المحلية» أو استطلاع جوي.</div>';
+      h += relBar(owner);
       const near = E.owned(G, me()).map(id => E.dist(id, sel)).sort((a, b) => a - b)[0];
       if (near != null) h += '<div class="muted">أقرب مدينة ليك: ' + fmt(near) + ' كم</div>';
       const war = E.atWar(G, me(), owner), al = E.allied(G, me(), owner);
@@ -1275,60 +1968,118 @@ const Engine = (function () {
       if (war) h += '<button class="small good" data-act="peace">🕊 طلب هدنة</button>';
       if (!war && !al) h += '<button class="small good" data-act="ally">🤝 اقتراح تحالف</button>';
       if (al) h += '<button class="small danger" data-act="unally">إنهاء التحالف</button>';
-      h += '<button class="small" data-act="gift">💰 هدية 250</button></div>';
+      h += '<button class="small" data-act="gift">💰 هدية 250</button><button class="small" data-act="spy">🕵 استخبارات</button></div>';
     }
     return h;
   }
 
+  function armyCard(a) {
+    const mineA = a.owner === me(), n = E.totalUnits(a.units), sp = E.armySpeed(a.units, G, a.owner), vis = E.armyVis(a);
+    const dur = Math.max(1, a.arrive - a.depart), t = Math.max(0, Math.min(1, (G.hour - a.depart) / dur));
+    const cond = Math.max(1, Math.round((a.cond0 == null ? 100 : a.cond0) - (a.km || 0) * t / 100));
+    const title = a.recon ? '📡 استطلاع جوي' : (a.ret ? '↩ ' : '') + esc(nm(a.from)) + ' ← ' + esc(nm(a.to));
+    return '<div class="card"' + (mineA ? '' : ' style="border-color:#8a4a45"') + '><div class="row"><strong>' + (msel && mineA && !a.recon ? '<input type="checkbox" data-act="msel" data-id="' + a.id + '" ' + (mset.has(a.id) ? 'checked' : '') + '> ' : '') + title + (mineA ? '' : ' · ' + esc(E.meta[a.owner].ar)) + '</strong><span class="muted">باقي ' + Math.max(0, a.arrive - G.hour) + ' س</span></div>' +
+      '<div class="muted">' + E.UT.filter(u => a.units[u]).map(u => E.UNITS[u].icon + a.units[u]).join(' ') + '</div>' +
+      '<div class="muted">القوة ' + n + '/200 · السرعة ' + Math.round(sp) + ' كم/س · الرؤية ' + vis + ' كم · الحالة ' + cond + '% · هجوم ≈ ' + fmt(E.attackOf(G, a.owner, a.units, a.recon ? null : G.c[a.to].units, cond)) + '</div>' +
+      (mineA && !a.recon ? '<div class="btns"><button class="small" data-act="split" data-id="' + a.id + '">✂ تقسيم</button>' + (a.ret ? '' : '<button class="small" data-act="recall" data-id="' + a.id + '">↩ استدعاء</button>') + '</div>' : '') + '</div>';
+  }
   function panelArmies() {
-    const mineArmies = G.armies.filter(a => a.owner === me()), threats = G.armies.filter(a => a.owner !== me() && G.c[a.to].owner === me());
+    const mineArmies = G.armies.filter(a => a.owner === me()), threats = G.armies.filter(a => a.owner !== me() && G.c[a.to].owner === me() && E.armyVisible(G, a));
     let h = '';
-    if (threats.length) h += '<h3 class="neg">⚠ جيوش معادية في الطريق إليك</h3>' + threats.map(a => '<div class="card" data-act="sel" data-id="' + a.to + '" style="cursor:pointer;border-color:#8a4a45"><strong>' + esc(E.meta[a.owner].ar) + '</strong> ← ' + esc(nm(a.to)) + '<div class="muted">قوة ' + fmt(E.attackOf(G, a.owner, a.units)) + ' · يوصل بعد ' + Math.max(0, a.arrive - G.hour) + ' س</div></div>').join('');
-    h += '<h3>جيوشك المتحركة</h3>' + (mineArmies.length ? mineArmies.map(a => '<div class="card"><div class="row"><strong>' + esc(nm(a.from)) + ' ← ' + esc(nm(a.to)) + '</strong><span class="muted">باقي ' + Math.max(0, a.arrive - G.hour) + ' س</span></div><div class="muted">' + E.UT.filter(t => a.units[t]).map(t => E.UNITS[t].icon + a.units[t]).join(' ') + '</div></div>').join('') : '<div class="muted">مفيش جيوش في الطريق.</div>');
-    h += '<h3>حاميات مدنك</h3>' + E.owned(G, me()).slice().sort((a, b) => E.totalUnits(G.c[b].units) - E.totalUnits(G.c[a].units)).slice(0, 60).map(id => '<div class="card" data-act="sel" data-id="' + id + '" style="cursor:pointer"><div class="row"><strong>' + esc(nm(id)) + '</strong><span class="muted">' + E.UT.map(t => E.UNITS[t].icon + G.c[id].units[t]).join(' ') + '</span></div></div>').join('');
+    if (threats.length) h += '<h3 class="neg">⚠ جيوش معادية في الطريق إليك</h3>' + threats.map(a => '<div class="card" data-act="sel" data-id="' + a.to + '" style="cursor:pointer;border-color:#8a4a45"><strong>' + esc(E.meta[a.owner].ar) + '</strong> ← ' + esc(nm(a.to)) + '<div class="muted">قوة ' + fmt(E.attackOf(G, a.owner, a.units)) + ' · ' + E.UT.filter(u => a.units[u]).map(u => E.UNITS[u].icon + a.units[u]).join(' ') + ' · يوصل بعد ' + Math.max(0, a.arrive - G.hour) + ' س</div></div>').join('');
+    h += '<div class="row"><h3>جيوشك المتحركة</h3><span><button class="small ' + (msel ? 'primary' : '') + '" data-act="msmode">اختيار جيوش عديدة</button>' + (msel ? ' <button class="small good" data-act="merge" ' + (mset.size < 2 ? 'disabled' : '') + '>دمج المحدد (' + mset.size + ')</button>' : '') + '</span></div>';
+    h += mineArmies.length ? mineArmies.map(armyCard).join('') : '<div class="muted">مفيش جيوش في الطريق.</div>';
+    h += '<h3>فرق مدنك</h3>' + E.owned(G, me()).filter(id => E.totalUnits(G.c[id].units) > 0).sort((a, b) => E.totalUnits(G.c[b].units) - E.totalUnits(G.c[a].units)).slice(0, 40).map(id => {
+      const u = G.c[id].units, n = E.totalUnits(u), air = E.UT.some(t => u[t] > 0 && E.UNITS[t].cat === 'air'), vis = Math.max(60 + 10 * G.c[id].lvl, E.armyVis({ units: u }));
+      return '<div class="card"><div class="row"><strong data-act="sel" data-id="' + id + '" style="cursor:pointer">' + esc(nm(id)) + '</strong><span class="muted">' + n + '/200</span></div><div class="muted">' + E.UT.filter(t => u[t]).map(t => E.UNITS[t].icon + u[t]).join(' ') + '</div><div class="muted">الحالة 100% · الرؤية ' + vis + ' كم</div><div class="btns"><button class="small danger" data-act="send" data-id="' + id + '">⚔ هجوم</button><button class="small good" data-act="send" data-id="' + id + '">➜ تحريك</button>' + (air && G.c[id].b.airfield > 0 ? '<button class="small" data-act="send" data-id="' + id + '">📡 استطلاع</button>' : '') + '</div></div>';
+    }).join('');
     return h;
   }
 
   function panelTech() {
     const E0 = G.emp[me()], tech = E.techOf(G, me());
-    let h = '<h2>البحث 🔬</h2><div class="muted">بحث واحد في المرة. كل مستوى بيدّيك ميزة دايمة.</div>';
-    if (E0.rq) h += '<div class="tip">قيد البحث: <b>' + E.TECH[E0.rq.t].name + '</b> — باقي ' + E0.rq.left + ' ساعة</div>';
+    let h = '<h2>البحث 🔬</h2><div class="muted">خانتان بحث تعملان معًا. كل مستوى بيدّيك ميزة دايمة.</div><div class="grid" style="grid-template-columns:1fr 1fr">';
+    for (let i = 0; i < 2; i++) {
+      const r = E0.rq[i];
+      h += '<div class="stat" style="text-align:right"><div class="muted">خانة رقم ' + (i + 1) + '</div>' + (r ? '<b>' + (r.t.startsWith('ut:') ? E.UNITS[r.t.slice(3)].icon + ' ' + E.UNITS[r.t.slice(3)].name : E.TECH[r.t].icon + ' ' + E.TECH[r.t].name) + '</b>' + pbar((r.tot - r.left) / r.tot) + '<div class="muted">باقي ' + r.left + ' س</div>' : '<b class="muted">فارغة</b>') + '</div>';
+    }
+    h += '</div>';
+    const full = E0.rq.length >= 2;
     for (const t of Object.keys(E.TECH)) {
-      const d = E.TECH[t], L = tech[t], nx = L + 1, cost = E.techCost(nx), maxed = L >= E.TECH_MAX;
-      h += '<div class="card"><div class="row"><strong>' + d.icon + ' ' + d.name + ' (' + L + '/' + E.TECH_MAX + ')</strong><button class="small primary" data-act="research" data-t="' + t + '" ' + (maxed || E0.rq || !E.canPay(G, me(), cost) ? 'disabled' : '') + '>' + (maxed ? 'مكتمل' : 'بحث') + '</button></div><div class="muted">' + d.desc + (maxed ? '' : ' · ' + costText(cost) + ' · ' + E.techTime(nx) + ' س') + '</div></div>';
+      const d = E.TECH[t], L = tech[t], nx = L + 1, maxed = L >= E.TECH_MAX, busy = E0.rq.some(x => x.t === t);
+      const sp = maxed ? null : E.researchSpec(G, me(), t);
+      h += '<div class="card"><div class="row"><strong>' + d.icon + ' ' + d.name + ' (' + L + '/' + E.TECH_MAX + ')</strong><button class="small primary" data-act="research" data-t="' + t + '" ' + (maxed || busy || full || !E.canPay(G, me(), sp.cost) ? 'disabled' : '') + '>' + (maxed ? 'مكتمل' : busy ? 'جارٍ' : 'بحث') + '</button></div><div class="muted">' + d.desc + (maxed ? '' : ' · ' + costText(sp.cost) + ' · ' + sp.time + ' س') + '</div></div>';
+    }
+    h += '<h3>مسارات الوحدات (+8% هجوم ودفاع لكل مستوى)</h3>';
+    for (const t of E.UT) {
+      const u = E.UNITS[t], L = E0.ut[t] || 0, maxed = L >= E.UT_MAX, busy = E0.rq.some(x => x.t === 'ut:' + t), sp = maxed ? null : E.researchSpec(G, me(), 'ut:' + t);
+      h += '<div class="card"><div class="row"><strong>' + u.icon + ' ' + u.name + ' (' + L + '/' + E.UT_MAX + ')</strong><button class="small primary" data-act="research" data-t="ut:' + t + '" ' + (maxed || busy || full || !E.canPay(G, me(), sp.cost) ? 'disabled' : '') + '>' + (maxed ? 'مكتمل' : busy ? 'جارٍ' : 'بدء') + '</button></div><div class="muted">+' + L * 8 + '% حاليًا' + (maxed ? '' : ' · التالي: ' + costText(sp.cost) + ' · ' + sp.time + ' س') + (L < 1 ? ' · مطلوب لدفعات +10' : '') + '</div></div>';
     }
     return h;
   }
 
+  function rankRows() { return E.IDS.filter(e => E.empireAlive(G, e)).map(e => ({ e, n: E.owned(G, e).length, v: E.vpOf(G, e), s: E.score(G, e) })).sort((a, b) => b.s - a.s); }
+  const dotCol = k => (k === 'me' ? '#76c7a0' : k === 'ally' ? '#6fa8e8' : k === 'war' ? '#e17b72' : '#6f8296');
   function panelWorld() {
-    const list = E.IDS.filter(e => G.emp[e].alive).map(e => ({ e, n: E.owned(G, e).length, v: E.vpOf(G, e), s: E.score(G, e) })).sort((a, b) => b.s - a.s);
-    let h = '<div class="muted">نقاطك: <b>' + E.vpOf(G, me()) + '</b> / ' + G.target + ' للفوز · الإمبراطوريات الحية: ' + list.length + '</div>';
+    const list = rankRows(), unread = G.inbox.filter(m => !m.read).length;
+    const subs = [['rank', 'الترتيب'], ['rel', 'العلاقات'], ['agr', 'الاتفاقيات'], ['inbox', 'الرسائل والصفقات' + (unread ? '<span class="nb">' + unread + '</span>' : '')], ['ally', 'التحالف']];
+    let h = '<div class="sub">' + subs.map(s => '<button data-act="wsub" data-s="' + s[0] + '" class="' + (wsub === s[0] ? 'on' : '') + '">' + s[1] + '</button>').join('') + '</div>';
     const al = G.allies.filter(k => k.split('|').includes(me())).map(k => k.split('|').find(x => x !== me()));
     const wr = G.wars.filter(k => k.split('|').includes(me())).map(k => k.split('|').find(x => x !== me()));
-    h += '<div class="muted">حلفاؤك: ' + (al.length ? al.map(x => esc(E.meta[x].ar)).join('، ') : 'لا أحد') + '</div><div class="muted">أعداؤك: ' + (wr.length ? wr.map(x => esc(E.meta[x].ar)).join('، ') : 'لا أحد') + '</div>';
-    h += '<h3>ترتيب القوى</h3>';
-    h += list.slice(0, 25).map((r, i) => { const k = relKind(r.e), bk = badgeKind(k); return '<div class="card" data-act="sel" data-id="' + CITIES_BY[r.e][0] + '" style="cursor:pointer"><div class="row"><span><span class="dot" style="background:' + (k === 'me' ? '#76c7a0' : k === 'ally' ? '#6fa8e8' : k === 'war' ? '#e17b72' : '#6f8296') + '"></span>' + (i + 1) + '. <strong>' + esc(E.meta[r.e].ar) + '</strong><span class="badge ' + bk[0] + '">' + bk[1] + '</span></span><span class="muted">' + r.n + ' مدينة · ' + r.v + ' VP</span></div></div>'; }).join('');
+    if (wsub === 'rank') {
+      h += '<div class="muted">نقاطك: <b>' + E.vpOf(G, me()) + '</b> / ' + G.target + ' للفوز · الإمبراطوريات الحية: ' + list.length + '</div>';
+      h += '<div class="muted">حلفاؤك: ' + (al.length ? al.map(x => esc(E.meta[x].ar)).join('، ') : 'لا أحد') + '</div><div class="muted">أعداؤك: ' + (wr.length ? wr.map(x => esc(E.meta[x].ar)).join('، ') : 'لا أحد') + '</div><h3>ترتيب القوى</h3>';
+      h += list.slice(0, 25).map((r, i) => {
+        const k = relKind(r.e), bk = badgeKind(k), known = E.knownEmp(G, r.e), rv = (G.revealEmp[r.e] || 0) > G.hour;
+        let extra = ''; if (rv) { let n = 0; for (const id of E.owned(G, r.e)) n += E.totalUnits(G.c[id].units); const t = E.techOf(G, r.e); extra = '<div class="muted">🕵 وحدات ' + n + ' · قوى عاملة ' + Math.floor(G.emp[r.e].mp) + ' · بحوث ' + (t.eco + t.atk + t.def + t.spd) + '</div>'; }
+        return '<div class="card" data-act="sel" data-id="' + CITIES_BY[r.e][0] + '" style="cursor:pointer"><div class="row"><span><span class="dot" style="background:' + dotCol(k) + '"></span>' + (i + 1) + '. <strong>' + esc(E.meta[r.e].ar) + '</strong><span class="badge ' + bk[0] + '">' + (r.e === me() ? 'أنت' : bk[1]) + '</span></span><span class="muted">' + (known ? r.n + ' مدينة · ' + r.v + ' VP' : 'مجهول') + '</span></div>' + extra + '</div>';
+      }).join('');
+      const mi = list.findIndex(r => r.e === me()); if (mi >= 25) h += '<div class="card"><div class="row"><span>' + (mi + 1) + '. <strong>' + esc(E.meta[me()].ar) + '</strong><span class="badge b-me">أنت</span></span><span class="muted">' + list[mi].n + ' مدينة</span></div></div>';
+    } else if (wsub === 'rel') {
+      h += '<div class="muted">كل الدول الحية بترتيب القوة. العلاقة المعروضة واحدة للاتجاهين حاليًا لكنها معنونة منفصلة. 👑 يفتح إجراءات الدبلوماسية.</div>';
+      h += list.map((r, i) => {
+        const k = relKind(r.e), known = E.knownEmp(G, r.e), v = r.e === me() ? null : Math.round(E.relOf(G, me(), r.e));
+        return '<div class="card"><div class="row"><span><span class="dot" style="background:' + dotCol(k) + '"></span>' + (i + 1) + '. <strong>' + esc(E.meta[r.e].ar) + '</strong>' + (r.e === me() ? '<span class="badge b-me">أنت</span>' : k === 'ally' ? '<span class="badge b-ally">حليف</span>' : k === 'war' ? '<span class="badge b-war">حرب</span>' : '') + '</span>' + (r.e === me() ? '' : '<button class="small" data-act="dipl" data-id="' + r.e + '">👑</button>') + '</div><div class="muted">' + (known ? r.n + ' مدينة · ' + r.v + ' VP' : 'مجهول') + (v == null ? '' : ' · أنت→هم ' + v + ' · هم→أنت ' + v) + '</div></div>';
+      }).join('');
+    } else if (wsub === 'agr') {
+      h += '<h3 style="margin-top:0">التحالفات</h3>' + (al.length ? al.map(x => '<div class="card"><div class="row"><strong>🤝 ' + esc(E.meta[x].ar) + '</strong><span class="muted">منذ ' + hourStamp(G.allyH[E.pairKey(me(), x)] || 0) + '</span></div></div>').join('') : '<div class="muted">لا تحالفات.</div>');
+      h += '<h3>الحروب</h3>' + (wr.length ? wr.map(x => '<div class="card"><div class="row"><strong>⚔ ' + esc(E.meta[x].ar) + '</strong><span class="muted">منذ ' + hourStamp(G.warH[E.pairKey(me(), x)] || 0) + '</span></div></div>').join('') : '<div class="muted">لا حروب.</div>');
+      const tr = G.treaties.filter(t => t.a === me() || t.b === me());
+      h += '<h3>معاهدات السلام</h3>' + (tr.length ? tr.map(t => '<div class="card"><div class="row"><strong>🕊 ' + esc(E.meta[t.a === me() ? t.b : t.a].ar) + '</strong><span class="muted">' + hourStamp(t.h) + '</span></div></div>').join('') : '<div class="muted">لا معاهدات بعد.</div>');
+    } else if (wsub === 'inbox') {
+      const T = { peace: 'يعرض عليك هدنة 🕊', alliance: 'يعرض عليك تحالفًا 🤝', gift: 'يطلب منك هدية 250 💰' };
+      h += G.inbox.length ? G.inbox.map(m => '<div class="card"><div class="row"><strong>' + esc(E.meta[m.from].ar) + '</strong><span class="muted">ينتهي بعد ' + Math.max(0, m.exp - G.hour) + ' س</span></div><div class="muted">' + T[m.type] + '</div><div class="btns"><button class="small good" data-act="acc" data-id="' + m.id + '">قبول</button><button class="small danger" data-act="rej" data-id="' + m.id + '">رفض</button></div></div>').join('') : '<div class="muted">لا رسائل. عروض الذكاء الاصطناعي بتوصل هنا وتنتهي بعد 48 ساعة.</div>';
+    } else {
+      h += '<div class="muted">التحالفات ' + al.length + '/4</div>' + (al.length ? al.map(x => '<div class="card"><div class="row"><strong>' + esc(E.meta[x].ar) + '</strong><button class="small danger" data-act="leave" data-id="' + x + '">مغادرة</button></div><div class="muted">' + E.owned(G, x).length + ' مدينة · ' + E.vpOf(G, x) + ' VP</div></div>').join('') : '<div class="muted">لا أعضاء.</div>');
+      const rq = G.inbox.filter(m => m.type === 'alliance');
+      h += '<h3>طلبات انضمام</h3>' + (rq.length ? rq.map(m => '<div class="card"><div class="row"><strong>' + esc(E.meta[m.from].ar) + '</strong></div><div class="btns"><button class="small good" data-act="acc" data-id="' + m.id + '">قبول</button><button class="small danger" data-act="rej" data-id="' + m.id + '">رفض</button></div></div>').join('') : '<div class="muted">لا طلبات.</div>');
+    }
     return h;
   }
 
   function panelLog() {
-    const mine = G.log.map(x => '<div class="lg ' + x.k + '"><span>ي' + (Math.floor(x.h / 24) + 1) + ' ' + String(x.h % 24).padStart(2, '0') + ':00</span>' + esc(x.m) + '</div>').join('');
-    const news = G.news.slice(0, 40).map(x => '<div class="lg war"><span>ي' + (Math.floor(x.h / 24) + 1) + '</span>' + esc(x.m) + '</div>').join('');
-    return '<h3 style="margin-top:0">أحداثك</h3>' + (mine || '<div class="muted">لا شيء بعد.</div>') + '<h3>أخبار العالم</h3>' + (news || '<div class="muted">لا شيء بعد.</div>');
+    const F = [['all', 'الكل'], ['good', 'إيجابي'], ['bad', 'سلبي'], ['info', 'عام'], ['war', 'حروب العالم']];
+    let h = '<div class="sub">' + F.map(f => '<button data-act="lf" data-f="' + f[0] + '" class="' + (lfilter === f[0] ? 'on' : '') + '">' + f[1] + '</button>').join('') + '</div>';
+    if (lfilter !== 'war') h += '<h3 style="margin-top:0">أحداثك</h3>' + (G.log.filter(x => lfilter === 'all' || x.k === lfilter).map(x => '<div class="lg ' + x.k + '"><span>' + hourStamp(x.h) + '</span>' + esc(x.m) + '</div>').join('') || '<div class="muted">لا شيء.</div>');
+    if (lfilter === 'all' || lfilter === 'war') h += '<h3>أخبار العالم</h3>' + (G.news.slice(0, 40).map(x => '<div class="lg war"><span>ي' + (Math.floor(x.h / 24) + 1) + '</span>' + esc(x.m) + '</div>').join('') || '<div class="muted">لا شيء بعد.</div>');
+    return h;
   }
 
   function renderRes() {
     if (!G) return;
     const R = G.emp[me()].res, inc = E.incomeOf(G, me());
-    setHTML($('resbar'), E.RES.map(r => '<div class="chip" data-act="market"><b>' + ICON[r] + ' ' + fmt(R[r]) + '</b><small class="' + (inc[r] >= 0 ? 'pos' : 'neg') + '">' + sgn(inc[r]) + '/س</small></div>').join(''));
+    setHTML($('resbar'), E.RES.map(r => '<div class="chip" data-act="market"><b>' + ICON[r] + ' ' + fmt(R[r]) + '</b><small class="' + (inc[r] >= 0 ? 'pos' : 'neg') + '">' + sgn(inc[r]) + '/س</small></div>').join('') + '<div class="chip" data-act="mp"><b>👥 ' + fmt(G.emp[me()].mp) + '</b><small class="pos">+' + fmt(E.mpRegen(G, me())) + '/س</small></div>');
     const day = Math.floor(G.hour / 24) + 1, hh = String(G.hour % 24).padStart(2, '0'), mm = String(Math.floor(acc * 60)).padStart(2, '0');
     $('clock').innerHTML = 'اليوم ' + day + '<small>' + hh + ':' + mm + '</small>';
-    $('goal').innerHTML = 'VP <b>' + E.vpOf(G, me()) + '</b>/' + G.target + '<br><span class="muted">' + E.owned(G, me()).length + ' مدينة · حلفاء ' + G.allies.filter(k => k.split('|').includes(me())).length + ' · حروب ' + G.wars.filter(k => k.split('|').includes(me())).length + '</span>';
+    $('goal').innerHTML = 'VP <b>' + E.vpOf(G, me()) + '</b>/' + G.target + '<br><span class="muted">عالمي ' + E.worldVP(G) + ' · ' + E.owned(G, me()).length + ' مدينة · حلفاء ' + G.allies.filter(k => k.split('|').includes(me())).length + ' · حروب ' + G.wars.filter(k => k.split('|').includes(me())).length + '</span>';
   }
   function renderSheet() {
     if (!G) return;
     document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+    const unread = G.inbox.filter(m => !m.read).length, wb = document.querySelector('#tabs [data-tab="world"]');
+    const wl = 'العالم' + (unread ? '<span class="nb">' + unread + '</span>' : ''); if (wb._h !== wl) { wb._h = wl; wb.innerHTML = wl; }
     if (sheetMin) return;
+    if (tab === 'world' && wsub === 'inbox') G.inbox.forEach(m => { m.read = true; });
     setHTML($('body'), tab === 'country' ? panelCity() : tab === 'armies' ? panelArmies() : tab === 'tech' ? panelTech() : tab === 'world' ? panelWorld() : panelLog());
   }
   function renderAll() { renderRes(); renderSheet(); dirty = true; }
@@ -1336,7 +2087,10 @@ const Engine = (function () {
   function setMin(v) { sheetMin = v; $('sheet').classList.toggle('min', v); $('fold').textContent = v ? '▴' : '▾'; setTimeout(resize, 220); renderSheet(); }
   $('fold').onclick = () => setMin(!sheetMin);
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; if (sheetMin) setMin(false); renderSheet(); });
-  $('resbar').addEventListener('click', e => { if (e.target.closest('[data-act="market"]') && G) openMarket(); });
+  $('resbar').addEventListener('click', e => { if (!G) return; if (e.target.closest('[data-act="mp"]')) openManpower(); else if (e.target.closest('[data-act="market"]')) openMarket(); });
+  $('body').addEventListener('input', e => {
+    if (e.target.id === 'csrch') { csearch = e.target.value; const l = $('clist'); if (l) { l.innerHTML = cityListHTML(); } $('body')._h = null; }
+  });
 
   $('body').addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || !G || b.disabled) return;
@@ -1346,17 +2100,30 @@ const Engine = (function () {
     if (a === 'sub') { csub = b.dataset.s; renderSheet(); return; }
     if (a === 'bcat') { bcat = b.dataset.c; renderSheet(); return; }
     if (a === 'ucat') { ucat = b.dataset.c; renderSheet(); return; }
+    if (a === 'wsub') { wsub = b.dataset.s; renderSheet(); return; }
+    if (a === 'lf') { lfilter = b.dataset.f; renderSheet(); return; }
     if (a === 'send') { openSend(b.dataset.id, null); return; }
     if (a === 'attack') { openSend(null, sel); return; }
     if (a === 'build') { if (tryDo(() => E.build(G, me(), sel, b.dataset.t))) { toast('بدأ البناء.'); renderAll(); } return; }
     if (a === 'upgrade') { if (tryDo(() => E.upgrade(G, me(), sel))) { toast('بدأت الترقية.'); renderAll(); } return; }
     if (a === 'train') { if (tryDo(() => E.train(G, me(), sel, b.dataset.u, +b.dataset.n))) { toast('بدأ التجهيز.'); renderAll(); } return; }
+    if (a === 'rush') { if (tryDo(() => E.rush(G, me(), sel, +b.dataset.i))) { toast('تم التسريع.'); renderAll(); } return; }
     if (a === 'research') { if (tryDo(() => E.research(G, me(), b.dataset.t))) { toast('بدأ البحث.'); renderAll(); } return; }
+    if (a === 'spy') { openIntel(); return; }
     if (a === 'war') { const o = G.c[sel].owner; ask('إعلان الحرب على ' + E.meta[o].ar + '؟', () => { E.declareWar(G, me(), o); renderAll(); }); return; }
     if (a === 'peace') { tryDo(() => { const ok = E.proposePeace(G, me(), G.c[sel].owner); toast(ok ? 'تمت الهدنة.' : 'رفضوا الهدنة.'); }); renderAll(); return; }
     if (a === 'ally') { tryDo(() => { const ok = E.proposeAlliance(G, me(), G.c[sel].owner); toast(ok ? 'تم التحالف!' : 'رفضوا التحالف. حسّن العلاقة بهدايا.', 3400); }); renderAll(); return; }
-    if (a === 'unally') { const o = G.c[sel].owner; ask('إنهاء التحالف مع ' + E.meta[o].ar + '؟', () => { G.allies = G.allies.filter(k => k !== E.pairKey(me(), o)); renderAll(); }); return; }
-    if (a === 'gift') { if (tryDo(() => E.gift(G, me(), G.c[sel].owner, 250))) { toast('تم إرسال الهدية. العلاقة +12'); renderAll(); } }
+    if (a === 'unally') { const o = G.c[sel].owner; ask('إنهاء التحالف مع ' + E.meta[o].ar + '؟ (−15 علاقة)', () => { tryDo(() => E.leaveAlliance(G, me(), o)); renderAll(); }); return; }
+    if (a === 'leave') { const o = b.dataset.id; ask('مغادرة التحالف مع ' + E.meta[o].ar + '؟ (−15 علاقة)', () => { tryDo(() => E.leaveAlliance(G, me(), o)); renderAll(); }); return; }
+    if (a === 'gift') { if (tryDo(() => E.gift(G, me(), G.c[sel].owner, 250))) { toast('تم إرسال الهدية. العلاقة +12'); renderAll(); } return; }
+    if (a === 'dipl') { sel = CITIES_BY[b.dataset.id][0]; tab = 'country'; focusCity(sel, 6); renderAll(); return; }
+    if (a === 'acc') { if (tryDo(() => E.answerOffer(G, +b.dataset.id, true))) { toast('تم القبول.'); renderAll(); } return; }
+    if (a === 'rej') { tryDo(() => E.answerOffer(G, +b.dataset.id, false)); renderAll(); return; }
+    if (a === 'split') { openSplit(+b.dataset.id); return; }
+    if (a === 'recall') { if (tryDo(() => E.recall(G, me(), +b.dataset.id))) { toast('الجيش راجع.'); renderAll(); dirty = true; } return; }
+    if (a === 'msmode') { msel = !msel; mset.clear(); renderSheet(); return; }
+    if (a === 'msel') { const id = +b.dataset.id; if (mset.has(id)) mset.delete(id); else mset.add(id); renderSheet(); return; }
+    if (a === 'merge') { if (tryDo(() => E.mergeArmies(G, me(), [...mset]))) { toast('تم دمج الجيوش.'); mset.clear(); msel = false; renderAll(); dirty = true; } return; }
   });
 
   /* ---------- الوقت ---------- */
@@ -1383,6 +2150,7 @@ const Engine = (function () {
     renderRes(); renderSheet();
     const fresh = G.log.filter(x => x.h > seenLog && (x.k === 'bad' || x.k === 'good'));
     if (fresh.length) { const x = fresh[0]; toast(x.m, 3200); }
+    const unread = G.inbox.filter(m => !m.read).length; if (unread > seenInbox) toast('وصلك عرض جديد في «العالم ← الرسائل».', 3200); seenInbox = unread;
     seenLog = G.hour;
     if (G.hour % 30 === 0) autosave();
     if (G.over) showEnd();
@@ -1399,12 +2167,15 @@ const Engine = (function () {
   function loadSaved() {
     try {
       const raw = store.get(SAVE_KEY); if (!raw) { toast('مفيش حفظ.'); return false; }
-      const d = JSON.parse(raw); if (!d.G || d.G.v !== 4 || !d.G.c || !E.meta[d.G.me]) throw new Error('bad');
-      for (const id of E.CIDS) if (!d.G.c[id]) throw new Error('mismatch');
-      for (const id of E.IDS) if (!d.G.emp[id]) throw new Error('mismatch');
-      if (!d.G.news) d.G.news = [];
-      G = d.G; speed = SPEEDS.includes(d.speed) ? d.speed : 1; running = false; paused = 0; acc = 0; sel = null; tab = 'country'; seenLog = G.hour;
-      $('start').classList.remove('on'); $('end').classList.remove('on'); closeModal(); afterStart(true); return true;
+      const d = JSON.parse(raw); if (!d || !d.G || (d.G.v !== 4 && d.G.v !== 5)) throw new Error('bad');
+      const migrated = d.G.v === 4;
+      if (migrated) { if (!d.G.c || !d.G.emp || !E.meta[d.G.me]) throw new Error('bad'); for (const id of E.CIDS) if (!d.G.c[id]) throw new Error('mismatch'); for (const id of E.IDS) if (!d.G.emp[id]) throw new Error('mismatch'); E.migrate(d.G); }
+      if (!E.validate(d.G)) throw new Error('invalid');
+      G = d.G; speed = SPEEDS.includes(d.speed) ? d.speed : 1; running = false; paused = 0; acc = 0; sel = null; tab = 'country'; seenLog = G.hour; seenInbox = G.inbox.filter(m => !m.read).length;
+      mset.clear(); msel = false; E.invalidate(G);
+      $('start').classList.remove('on'); $('end').classList.remove('on'); closeModal(); afterStart(true);
+      if (migrated) save(false);
+      return true;
     } catch (e) { toast('ملف الحفظ تالف أو من إصدار مختلف.'); return false; }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && G) { if (running) { running = false; updatePlayBtn(); } save(false); } });
@@ -1416,7 +2187,7 @@ const Engine = (function () {
     running = false; paused = 0; updatePlayBtn(); closeModal(); $('end').classList.remove('on');
     const pref = (() => { try { return JSON.parse(store.get(PREF_KEY) || '{}'); } catch (_) { return {}; } })();
     if (pref.me && E.meta[pref.me]) startPick = pref.me; if (pref.diff && E.DIFF[pref.diff]) startDiff = pref.diff;
-    const sv = (() => { try { const d = JSON.parse(store.get(SAVE_KEY) || 'null'); return d && d.G && d.G.v === 4 ? d.G : null; } catch (_) { return null; } })();
+    const sv = (() => { try { const d = JSON.parse(store.get(SAVE_KEY) || 'null'); return d && d.G && (d.G.v === 4 || d.G.v === 5) ? d.G : null; } catch (_) { return null; } })();
     const opts = WORLD.slice().sort((a, b) => a.ar.localeCompare(b.ar, 'ar')).map(c => '<option value="' + c.id + '">' + esc(c.ar) + ' — ' + '★'.repeat(Math.ceil(c.str / 2)) + '</option>').join('');
     const box = $('startBox');
     box.innerHTML = '<h1>GLOBAL COMMAND</h1><div class="muted" style="text-align:center">لعبة استراتيجية عالمية · تلعب بدون إنترنت</div>' +
@@ -1429,11 +2200,11 @@ const Engine = (function () {
     const info = () => { const c = E.meta[selEl.value]; startPick = c.id; box.querySelector('#stInfo').innerHTML = '<b>' + esc(c.ar) + '</b> (' + esc(c.en) + ')<br>القوة: ' + '★'.repeat(Math.ceil(c.str / 2)) + ' (' + c.str + '/10) · ' + CITIES_BY[c.id].length + ' مدن · ' + CITIES_BY[c.id].reduce((x, y) => x + CITY[y].lvl, 0) + ' VP<br>' + (c.str >= 7 ? 'دولة عظمى: اقتصاد قوي وأعداء كتير.' : c.str >= 4 ? 'دولة متوسطة: بداية متوازنة.' : 'دولة صغيرة: تحدّي أصعب، لازم تتحالف وتبني بسرعة.'); };
     selEl.onchange = info; info();
     box.querySelector('#stDiff').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; startDiff = b.dataset.d; box.querySelectorAll('#stDiff button').forEach(x => x.classList.toggle('on', x === b)); };
-    box.querySelector('#stHow').onclick = () => { G = G || null; openHowStart(); };
+    box.querySelector('#stHow').onclick = () => { openHowStart(); };
     if (sv) box.querySelector('#stCont').onclick = () => loadSaved();
     const startNew = () => {
       store.set(PREF_KEY, JSON.stringify({ me: startPick, diff: startDiff }));
-      G = E.newGame({ me: startPick, diff: startDiff }); speed = 1; running = false; paused = 0; acc = 0; sel = null; tab = 'country'; seenLog = 0;
+      G = E.newGame({ me: startPick, diff: startDiff }); speed = 1; running = false; paused = 0; acc = 0; sel = null; tab = 'country'; seenLog = 0; seenInbox = 0; mset.clear(); msel = false;
       $('start').classList.remove('on'); afterStart(false); save(false);
     };
     box.querySelector('#stGo').onclick = () => { if (sv) ask('في حملة محفوظة. بدء حملة جديدة هيمسحها. متأكد؟', startNew); else startNew(); };
