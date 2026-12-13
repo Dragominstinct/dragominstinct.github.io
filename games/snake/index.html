@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#c8d2a4" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <title>Snake</title>
+    <title>الثعبان</title>
     <style>
       html, body {
         margin: 0; padding: 0; width: 100%; height: 100%;
@@ -16,14 +16,71 @@
         -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
       }
       #lcd { position: fixed; inset: 0; display: block; touch-action: none; }
+
+      /* The Arabic is real text with real shaping, laid over the canvas. Everything keeps the
+         phone's look: square corners, ink rules, the LCD's two colours. */
+      #ui {
+        position: fixed; inset: 0; pointer-events: none;
+        color: #26301a;
+        font-family: "Noto Kufi Arabic", "Noto Sans Arabic", "Noto Naskh Arabic", "Droid Arabic Kufi",
+                     "Segoe UI", Tahoma, system-ui, sans-serif;
+      }
+      #menu { position: absolute; display: none; flex-direction: column; }
+      #menu.show { display: flex; pointer-events: auto; }
+      #menu .lab { text-align: right; font-weight: 700; line-height: 1; }
+      #menu .keys { display: flex; flex-direction: row; }
+      #menu .opt {
+        flex: 1 1 0; min-width: 0; margin: 0; padding: 0;
+        box-sizing: border-box;
+        background: #c8d2a4; color: #26301a;
+        border: 2px solid #26301a; border-radius: 0;
+        font-family: inherit; font-weight: 700; line-height: 1;
+        white-space: nowrap; overflow: hidden;
+        -webkit-appearance: none; appearance: none;
+        touch-action: manipulation; cursor: pointer;
+      }
+      #menu .opt.on { box-shadow: inset 0 0 0 3px #26301a; }
+      #newgame {
+        display: flex; align-items: center; justify-content: center;
+        margin: 0; padding: 0; box-sizing: border-box;
+        background: #c8d2a4; color: #26301a;
+        border: 3px solid #26301a; border-radius: 0;
+        box-shadow: inset 0 0 0 4px #c8d2a4, inset 0 0 0 5px #26301a;
+        font-family: inherit; font-weight: 700; line-height: 1;
+        touch-action: manipulation; cursor: pointer;
+      }
+      #exit {
+        position: absolute; display: none;
+        align-items: center; justify-content: center; box-sizing: border-box;
+        background: #c8d2a4; color: #26301a;
+        border: 2px solid #26301a; border-radius: 0;
+        font-family: inherit; font-weight: 700; line-height: 1;
+        text-decoration: none; touch-action: manipulation; cursor: pointer;
+      }
+      #exit.show { display: flex; pointer-events: auto; }
     </style>
   </head>
   <body>
     <canvas id="lcd"></canvas>
+    <div id="ui">
+      <div id="menu">
+        <div class="lab" id="lab-speed">السرعة</div>
+        <div class="keys" id="keys-speed"></div>
+        <div class="lab" id="lab-wall">الحيطة</div>
+        <div class="keys" id="keys-wall"></div>
+        <div class="lab" id="lab-map">المابات</div>
+        <div class="keys" id="keys-map"></div>
+        <button id="newgame" type="button">لعبة جديدة</button>
+      </div>
+      <a id="exit" href="https://dragominstinct.github.io/">الألعاب</a>
+    </div>
     <script>
       (function () {
         var canvas = document.getElementById('lcd');
         var ctx = canvas.getContext('2d', { alpha: false });
+        var menuEl = document.getElementById('menu');
+        var exitEl = document.getElementById('exit');
+        var newGameEl = document.getElementById('newgame');
 
         // ---- the screen ---------------------------------------------------------------
         var COLS = 20, ROWS = 30;
@@ -36,7 +93,7 @@
         var keys = {};               // the four arrow keys, css px rects
         var flash = { name: null, until: 0 };
 
-        // ---- blocky pixel type -------------------------------------------------------
+        // ---- blocky pixel type, for the Latin on the screen --------------------------
         // 3 wide by 5 tall, one character per row, 1 = ink
         var FONT = {
           '0': ['111', '101', '101', '101', '111'],
@@ -86,163 +143,7 @@
           }
         }
 
-        // ---- the Arabic button label ---------------------------------------------------
-        // Rendered once at a small size, then drawn as blocks, so it keeps the screen's chunky
-        // pixel look while the letterforms are shaped by the phone's own Arabic font.
-        var AR_LABEL = 'لعبة جديدة';
-        var arCache = {};
-
-        function arabicPixels(str, fpx) {
-          fpx = fpx || 17;
-          var ck = str + '|' + fpx;
-          if (arCache[ck]) return arCache[ck];
-          var oc = document.createElement('canvas');
-          var octx = oc.getContext('2d');
-          var font = '700 ' + fpx + 'px "Noto Kufi Arabic", "Noto Sans Arabic", "Noto Naskh Arabic", system-ui, sans-serif';
-          octx.font = font;
-          var w = Math.ceil(octx.measureText(str).width) + 6;
-          var h = Math.ceil(fpx * 1.7);
-          oc.width = w; oc.height = h;
-          octx = oc.getContext('2d');
-          octx.font = font;
-          octx.fillStyle = '#000';
-          octx.direction = 'rtl';
-          octx.textAlign = 'right';
-          octx.fillText(str, w - 3, fpx * 1.25);
-          var img = octx.getImageData(0, 0, w, h).data;
-          var on = [], x, y;
-          for (y = 0; y < h; y++) {
-            var row = [];
-            for (x = 0; x < w; x++) row.push(img[(y * w + x) * 4 + 3] > 96 ? 1 : 0);
-            on.push(row);
-          }
-          var top = h, bot = -1, left = w, right = -1;
-          for (y = 0; y < h; y++) {
-            for (x = 0; x < w; x++) {
-              if (!on[y][x]) continue;
-              if (y < top) top = y;
-              if (y > bot) bot = y;
-              if (x < left) left = x;
-              if (x > right) right = x;
-            }
-          }
-          if (bot < 0) { top = 0; bot = h - 1; left = 0; right = w - 1; }
-          var bits = [];
-          for (y = top; y <= bot; y++) {
-            var r2 = [];
-            for (x = left; x <= right; x++) r2.push(on[y][x]);
-            bits.push(r2);
-          }
-          arCache[ck] = { str: str, bits: bits, rows: bits.length, cols: bits[0].length };
-          return arCache[ck];
-        }
-
-        // Pick the sample size and the block size for one Arabic word: the biggest blocks that
-        // still fit the room it has, and the most detailed bitmap that gives those blocks.
-        function pickArabic(str, maxH, maxW) {
-          var sizes = [17, 15, 13, 11, 9], best = null, bestSq = 0, b, sq;
-          for (var i = 0; i < sizes.length; i++) {
-            b = arabicPixels(str, sizes[i]);
-            sq = Math.min(Math.floor(maxH / b.rows), Math.floor(maxW / b.cols));
-            if (sq >= 2 && sq > bestSq) { bestSq = sq; best = b; }
-          }
-          if (!best) { best = arabicPixels(str, 9); bestSq = 2; }
-          return { b: best, sq: bestSq };
-        }
-
-        // one block size for a whole row, so the words on a row look alike
-        function rowPick(strs, maxH, maxW) {
-          var picks = [], sq = 99;
-          for (var i = 0; i < strs.length; i++) {
-            var p = pickArabic(strs[i], maxH, maxW);
-            picks.push(p);
-            if (p.sq < sq) sq = p.sq;
-          }
-          return { picks: picks, sq: sq };
-        }
-
-        function drawArabicBlocks(b, cx, cy, sq, colour, align) {
-          var w = b.cols * sq, h = b.rows * sq;
-          var left = align === 'right' ? cx - w : cx - w / 2;
-          var x0 = Math.round(left), y0 = Math.round(cy - h / 2);
-          ctx.fillStyle = colour;
-          for (var r = 0; r < b.rows; r++) {
-            for (var c = 0; c < b.cols; c++) {
-              if (b.bits[r][c]) ctx.fillRect(x0 + c * sq, y0 + r * sq, sq, sq);
-            }
-          }
-        }
-
-        // a square key, thick rules, no rounding: the same blocky style as the arrow keys
-        function drawNewGame(k, pressed) {
-          ctx.fillStyle = pressed ? INK : BG;
-          ctx.fillRect(k.x, k.y, k.w, k.h);
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = 3;
-          ctx.strokeRect(k.x + 1.5, k.y + 1.5, k.w - 3, k.h - 3);
-          ctx.lineWidth = 1;
-          ctx.strokeRect(k.x + 6.5, k.y + 6.5, k.w - 13, k.h - 13);
-          var lp = pickArabic(AR_LABEL, k.h * 0.52, k.w - 18);
-          drawArabicBlocks(lp.b, k.x + k.w / 2, k.y + k.h / 2, lp.sq, pressed ? BG : INK);
-        }
-
-        // one choice in a row: filled ink when it is the chosen one, hollow otherwise
-        // the chosen one carries a dark surround with a light panel inside it, so it reads at a
-        // glance and the word on it stays dark on light, which is the legible way round
-        function drawOption(k, pick, selected, sq) {
-          if (selected) {
-            ctx.fillStyle = INK;
-            ctx.fillRect(k.x, k.y, k.w, k.h);
-            ctx.fillStyle = BG;
-            ctx.fillRect(k.x + 5, k.y + 5, k.w - 10, k.h - 10);
-          } else {
-            ctx.fillStyle = BG;
-            ctx.fillRect(k.x, k.y, k.w, k.h);
-          }
-          ctx.strokeStyle = INK;
-          ctx.lineWidth = selected ? 3 : 2;
-          ctx.strokeRect(k.x + 1.5, k.y + 1.5, k.w - 3, k.h - 3);
-          drawArabicBlocks(pick.b, k.x + k.w / 2, k.y + k.h / 2, sq, INK);
-        }
-
-        function rowRects(y, count, values) {
-          var x0 = L.fx + L.pad, w = L.fw - L.pad * 2, gap = L.optGap;
-          var kw = Math.floor((w - gap * (count - 1)) / count);
-          var out = [];
-          for (var i = 0; i < count; i++) {
-            // the first choice sits on the right, the way the page reads
-            out.push({ x: x0 + w - kw - i * (kw + gap), y: y, w: kw, h: L.optH, value: values[i] });
-          }
-          return out;
-        }
-
-        // the start block: السرعة, الحيطة, المابات, then لعبة جديدة. Returns its bottom edge.
-        function drawMenu(top, pressed) {
-          var x0 = L.fx + L.pad, w = L.fw - L.pad * 2;
-          var y = top;
-          menu.rows = [];
-          for (var r = 0; r < MENU_ROWS.length; r++) {
-            var row = MENU_ROWS[r];
-            var labels = row.values.map(row.text);
-            var labPick = pickArabic(row.label, L.labH, w);
-            drawArabicBlocks(labPick.b, x0 + w, y + L.labH / 2, labPick.sq, INK, 'right');
-            var rowY = y + L.labH + L.rowGap;
-            var keysRects = rowRects(rowY, row.values.length, row.values);
-            var picks = rowPick(labels, L.optH * 0.6, keysRects[0].w - 10);
-            for (var i = 0; i < keysRects.length; i++) {
-              var v = keysRects[i].value;
-              drawOption(keysRects[i], picks.picks[i], v === row.chosen(), picks.sq);
-            }
-            menu.rows.push({ kind: row.kind, keys: keysRects });
-            y = rowY + L.optH + L.rowGap;
-          }
-          menu.btn = { x: Math.round(L.cx - L.btnW / 2), y: y + L.menuGap - L.rowGap,
-                       w: L.btnW, h: L.btnH };
-          drawNewGame(menu.btn, pressed);
-          return menu.btn.y + L.btnH;
-        }
-
-        // ---- game state --------------------------------------------------------------
+        // ---- choices, kept in localStorage ---------------------------------------------
         var TICK_STEP = 8, FOODS_PER_STEP = 3;
         var SPEEDS = {
           slow:   { tick: 210, floor: 126, label: 'بطيء' },
@@ -253,9 +154,6 @@
         var SPEED_ORDER = ['slow', 'normal', 'fast'];
         var WALL_ORDER = ['closed', 'open'];
 
-        // ---- maps ----------------------------------------------------------------------
-        // Obstacles are cells, drawn solid in the snake's own ink. The start cell of every map
-        // is checked by the checks below: three clear cells, well away from any block.
         function blockCells(rects) {
           var out = [];
           for (var i = 0; i < rects.length; i++) {
@@ -280,8 +178,8 @@
         for (var mk in MAPS) {
           MAPS[mk].blocks = blockCells(MAPS[mk].rects);
           MAPS[mk].set = {};
-          for (var bi2 = 0; bi2 < MAPS[mk].blocks.length; bi2++) {
-            MAPS[mk].set[MAPS[mk].blocks[bi2][0] + ',' + MAPS[mk].blocks[bi2][1]] = true;
+          for (var bi = 0; bi < MAPS[mk].blocks.length; bi++) {
+            MAPS[mk].set[MAPS[mk].blocks[bi][0] + ',' + MAPS[mk].blocks[bi][1]] = true;
           }
         }
         function isBlock(x, y) { return !!MAPS[mapKey].set[x + ',' + y]; }
@@ -300,7 +198,6 @@
         var wallKey = readChoice('nokia.snake.wall', 'closed', WALL_ORDER);
         var mapKey = readChoice('nokia.snake.map', 'empty', MAP_ORDER);
 
-        // the three choices, in order, with the label each one writes on its key
         var MENU_ROWS = [
           { kind: 'speed', label: 'السرعة', values: SPEED_ORDER, text: function (v) { return SPEEDS[v].label; },
             chosen: function () { return speedKey; } },
@@ -310,8 +207,9 @@
             chosen: function () { return mapKey; } }
         ];
 
+        // ---- game state ---------------------------------------------------------------
         var snake, dir, queue, food, score, foods, best, alive, tickMs, acc, last, paused;
-        var mode = 'idle';     // idle: the new-game button; play: the snake runs; dead: score shown
+        var mode = 'idle';     // idle: the choices and لعبة جديدة; play: the snake runs; dead: the score
 
         function loadBest() {
           try { return parseInt(window.localStorage.getItem('nokia.snake.best') || '0', 10) || 0; }
@@ -334,6 +232,7 @@
           mode = 'play';
           spawnFood();
           dirty = true;
+          syncUI();
         }
 
         function spawnFood() {
@@ -362,6 +261,7 @@
           mode = 'dead';
           if (score > best) { best = score; saveBest(); }
           dirty = true;
+          syncUI();
         }
 
         function tick() {
@@ -369,14 +269,13 @@
           if (queue.length) dir = queue.shift();
           var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
           if (wallKey === 'open') {
-            // open walls: out of one edge, back in at the other
             head.x = (head.x + COLS) % COLS;
             head.y = (head.y + ROWS) % ROWS;
           } else if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) {
             die();
             return;
           }
-          if (isBlock(head.x, head.y)) { die(); return; }   // a maze block kills even with open walls
+          if (isBlock(head.x, head.y)) { die(); return; }   // a block kills even with open walls
           var grow = (head.x === food.x && head.y === food.y);
           // the tail cell empties as the snake moves, so it is only fatal while growing
           var limit = grow ? snake.length : snake.length - 1;
@@ -396,16 +295,14 @@
         }
 
         // ---- layout ------------------------------------------------------------------
-        // The score line and the arrow keys take their room first; the grid then takes the
-        // largest whole-pixel square that still fits, so cells are always square.
         function layout() {
           var vw = window.innerWidth, vh = window.innerHeight;
           var pad = Math.max(8, Math.round(vw * 0.028));
           var key = Math.round(Math.max(46, Math.min(78, Math.min(vw * 0.185, vh * 0.105))));
           var kg = Math.max(6, Math.round(key * 0.11));
           var padH = key * 2 + kg;
-          var digScale = Math.max(2, Math.round(vw * 0.0105));      // score digits
-          var labScale = Math.max(1, digScale - 1);                 // small labels
+          var digScale = Math.max(2, Math.round(vw * 0.0105));
+          var labScale = Math.max(1, digScale - 1);
           var scoreH = textHeight(digScale);
           var gapScore = Math.max(6, Math.round(scoreH * 0.5));
           var gapKeys = Math.max(10, Math.round(key * 0.22));
@@ -432,22 +329,193 @@
             down:  { x: cx - Math.round(key / 2), y: row2, w: key, h: key },
             right: { x: cx + Math.round(key / 2) + kg, y: row2, w: key, h: key }
           };
+
+          // the menu block: three rows of choices over the big key
           L.btnW = Math.min(fw - pad * 2, Math.round(fw * 0.74));
           L.btnH = Math.max(52, Math.round(Math.min(key * 1.25, fh * 0.15)));
-          L.cx = cx;
-          // the two choice rows above the big key
           L.optGap = Math.max(6, Math.round(key * 0.08));
           L.menuGap = Math.max(10, Math.round(key * 0.18));
           var rows = 3;
-          var cap = Math.round(key * 0.62);
           var rowGap = Math.max(7, Math.round(key * 0.10));
           var fit = Math.floor((fh * 0.94 - L.btnH - (rows - 1) * rowGap - L.menuGap) / rows);
-          L.optH = Math.max(34, Math.min(cap, fit - 40));
-          L.labH = Math.max(26, Math.round(L.optH * 0.55));
-          L.rowGap = Math.max(10, Math.round(L.optH * 0.26));
+          L.optH = Math.max(34, Math.min(Math.round(key * 0.62), fit - 40));
+          L.labH = Math.max(20, Math.round(L.optH * 0.52));
+          L.rowGap = Math.max(8, Math.round(L.optH * 0.22));
           L.menuH = rows * (L.labH + L.rowGap + L.optH) + (rows - 1) * L.rowGap + L.menuGap + L.btnH;
+          L.cx = cx;
+
+          // the way out, beside the movement pad
+          var padRight = keys.right.x + keys.right.w;
+          L.exitX = padRight + 8;
+          L.exitW = Math.max(46, Math.min(96, vw - L.exitX - 8));
+          L.exitH = Math.max(38, Math.round(key * 0.72));
+          L.exitY = row2 + Math.round((key - L.exitH) / 2);
+
+          placeMenu();
+          applyMenuStyles();
+          resizeUI();
         }
 
+        function applyMenuStyles() {
+          menuEl.style.left = (L.fx + L.pad) + 'px';
+          menuEl.style.width = (L.fw - L.pad * 2) + 'px';
+          var labs = menuEl.querySelectorAll('.lab');
+          for (var i = 0; i < labs.length; i++) {
+            labs[i].style.height = L.labH + 'px';
+            labs[i].style.fontSize = Math.round(L.labH * 0.66) + 'px';
+            labs[i].style.marginTop = i === 0 ? '0px' : L.rowGap + 'px';
+          }
+          var keyRows = menuEl.querySelectorAll('.keys');
+          for (var j = 0; j < keyRows.length; j++) {
+            keyRows[j].style.height = L.optH + 'px';
+            keyRows[j].style.marginTop = L.rowGap + 'px';
+            keyRows[j].style.gap = L.optGap + 'px';
+          }
+          newGameEl.style.height = L.btnH + 'px';
+          newGameEl.style.marginTop = L.menuGap + 'px';
+          newGameEl.style.width = L.btnW + 'px';
+          newGameEl.style.alignSelf = 'center';
+          newGameEl.style.fontSize = Math.round(L.btnH * 0.42) + 'px';
+          exitEl.style.left = L.exitX + 'px';
+          exitEl.style.top = L.exitY + 'px';
+          exitEl.style.width = L.exitW + 'px';
+          exitEl.style.height = L.exitH + 'px';
+          exitEl.style.fontSize = Math.round(L.exitH * 0.42) + 'px';
+          fitLabels();
+        }
+
+        // measure a word with the page's own font, so it can be sized to fit its key
+        function wordWidth(text, size, family) {
+          ctx.font = '700 ' + size + 'px ' + family;
+          return ctx.measureText(text).width;
+        }
+
+        function fitWord(el, maxW, maxH, floor) {
+          var family = getComputedStyle(el).fontFamily || 'sans-serif';
+          var size = Math.round(maxH);
+          while (size > floor && wordWidth(el.textContent, size, family) > maxW) size -= 1;
+          el.style.fontSize = size + 'px';
+        }
+
+        // one text size for a whole row, shrunk until the longest word fits its key
+        function fitRow(host, maxH, floor) {
+          var btns = host.querySelectorAll('.opt');
+          if (!btns.length) return;
+          var family = getComputedStyle(btns[0]).fontFamily || 'sans-serif';
+          var rowW = L.fw - L.pad * 2;
+          var optW = (rowW - (btns.length - 1) * L.optGap) / btns.length;
+          var avail = Math.max(20, optW - 18);       // room for the thick border and a margin
+          var size = Math.round(maxH), i, guard = 0;
+          while (guard++ < 60) {
+            var worst = 0;
+            for (i = 0; i < btns.length; i++) {
+              worst = Math.max(worst, wordWidth(btns[i].textContent, size, family));
+            }
+            if (worst <= avail || size <= floor) break;
+            size -= 1;
+          }
+          for (i = 0; i < btns.length; i++) btns[i].style.fontSize = size + 'px';
+          return size;
+        }
+
+        // every row of choices gets the same text size, so the menu reads as one block
+        function fitLabels() {
+          var hosts = menuEl.querySelectorAll('.keys');
+          var i, size = Infinity;
+          for (i = 0; i < hosts.length; i++) size = Math.min(size, fitRow(hosts[i], L.optH * 0.5, 10));
+          for (i = 0; i < hosts.length; i++) {
+            var btns = hosts[i].querySelectorAll('.opt');
+            for (var j = 0; j < btns.length; j++) btns[j].style.fontSize = size + 'px';
+          }
+          fitWord(newGameEl, L.btnW - 30, L.btnH * 0.42, 12);
+          fitWord(exitEl, L.exitW - 14, L.exitH * 0.42, 9);
+        }
+
+        function resizeUI() {
+          if (!L) return;
+          placeMenu();
+          syncUI();
+        }
+
+        // where the menu sits: centred on the field, or under the score on the death screen
+        function blockTop() {
+          if (mode === 'dead') {
+            var gs = Math.max(2, Math.floor(L.cell / 5));
+            var linesH = 3 * textHeight(gs) + 2 * gs * 3;
+            var gapB = gs * 6;
+            var linesTop = L.fy + (L.fh - (linesH + gapB + L.menuH)) / 2;
+            return { gs: gs, linesTop: linesTop, menuTop: linesTop + linesH + gapB };
+          }
+          return { menuTop: L.fy + (L.fh - L.menuH) / 2 };
+        }
+
+        function placeMenu() {
+          if (!L) return;
+          menuEl.style.top = Math.round(blockTop().menuTop) + 'px';
+        }
+
+        // ---- the menu, built once and kept in step with the choices ---------------------
+        var optionButtons = {};
+
+        function buildMenu() {
+          for (var r = 0; r < MENU_ROWS.length; r++) {
+            var row = MENU_ROWS[r];
+            var host = document.getElementById('keys-' + row.kind);
+            var lab = document.getElementById('lab-' + row.kind);
+            if (lab) lab.textContent = row.label;
+            optionButtons[row.kind] = [];
+            for (var i = 0; i < row.values.length; i++) {
+              (function (kind, value) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'opt';
+                b.textContent = MENU_ROWS.filter(function (x) { return x.kind === kind; })[0]
+                                  .text(value);
+                b.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  choose(kind, value);
+                });
+                host.appendChild(b);
+                optionButtons[kind].push({ el: b, value: value });
+              })(row.kind, row.values[i]);
+            }
+          }
+          newGameEl.addEventListener('click', function (e) {
+            e.preventDefault();
+            startGame();
+          });
+        }
+
+        function choose(kind, v) {
+          if (kind === 'speed') speedKey = v;
+          else if (kind === 'wall') wallKey = v;
+          else if (kind === 'map') mapKey = v;
+          writeChoice('nokia.snake.' + kind, v);
+          dirty = true;
+          syncUI();
+        }
+
+        function startGame() {
+          flash.name = 'again';
+          flash.until = performance.now() + 110;
+          newGame();
+        }
+
+        function syncUI() {
+          if (!L) return;
+          menuEl.classList.toggle('show', mode !== 'play');
+          exitEl.classList.toggle('show', mode === 'play');
+          for (var kind in optionButtons) {
+            var chosen = kind === 'speed' ? speedKey : (kind === 'wall' ? wallKey : mapKey);
+            var list = optionButtons[kind];
+            for (var i = 0; i < list.length; i++) {
+              list[i].el.classList.toggle('on', list[i].value === chosen);
+            }
+          }
+          placeMenu();
+        }
+
+        // ---- drawing ------------------------------------------------------------------
         function resize() {
           DPR = Math.min(window.devicePixelRatio || 1, 2);
           W = window.innerWidth; H = window.innerHeight;
@@ -459,7 +527,6 @@
           dirty = true;
         }
 
-        // ---- painting ----------------------------------------------------------------
         function cellRect(x, y, inset) {
           var i = inset || 0;
           return { x: L.fx + x * L.cell + i, y: L.fy + y * L.cell + i,
@@ -556,25 +623,16 @@
             var ey = head.y + head.h / 2 + dir.y * (head.h / 2 - eye * 1.2) - eye / 2;
             ctx.fillStyle = BG;
             ctx.fillRect(Math.round(ex), Math.round(ey), eye, eye);
-          }
-
-          var pressed = flash.name === 'again' && performance.now() < flash.until;
-          if (mode === 'idle') {
-            drawMenu(L.fy + (L.fh - L.menuH) / 2, pressed);
           } else if (mode === 'dead') {
-            var gs = Math.max(2, Math.floor(L.cell / 5));
+            var top = blockTop();
+            var gs = top.gs;
             var lines = ['GAME OVER', 'SCORE ' + score, 'BEST ' + best];
-            var linesH = lines.length * textHeight(gs) + (lines.length - 1) * gs * 3;
-            var gapB = gs * 6;
-            var top = L.fy + (L.fh - (linesH + gapB + L.menuH)) / 2;
-            var ty = top;
+            var ty = top.linesTop;
             for (var li = 0; li < lines.length; li++) {
               var tw = textWidth(lines[li], gs);
               drawText(lines[li], L.fx + (L.fw - tw) / 2, ty, gs);
               ty += textHeight(gs) + gs * 3;
             }
-            // the same choices and the same key, under the score, to go straight back in
-            drawMenu(top + linesH + gapB, pressed);
           }
 
           var dim = mode !== 'play';
@@ -587,18 +645,8 @@
         // ---- input -------------------------------------------------------------------
         var swipe = null;
         var dirty = true;
-        var menu = { rows: [], btn: null };              // last painted rects, for taps
 
         function hit(k, x, y) { return k && x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h; }
-
-        // changing a choice only changes the choice; the game starts from the big key
-        function choose(kind, v) {
-          if (kind === 'speed') speedKey = v;
-          else if (kind === 'wall') wallKey = v;
-          else if (kind === 'map') mapKey = v;
-          writeChoice('nokia.snake.' + kind, v);
-          dirty = true;
-        }
 
         function press(name) {
           flash.name = name;
@@ -612,23 +660,8 @@
 
         canvas.addEventListener('pointerdown', function (e) {
           e.preventDefault();
+          if (mode !== 'play') return;          // the menu is real buttons above the canvas
           var x = e.clientX, y = e.clientY;
-          if (mode !== 'play') {
-            // a choice only changes the choice; a game starts from the big key alone
-            var i, j;
-            for (i = 0; i < menu.rows.length; i++) {
-              for (j = 0; j < menu.rows[i].keys.length; j++) {
-                var kk = menu.rows[i].keys[j];
-                if (hit(kk, x, y)) { choose(menu.rows[i].kind, kk.value); return; }
-              }
-            }
-            if (hit(menu.btn, x, y)) {
-              flash.name = 'again';
-              flash.until = performance.now() + 110;
-              newGame();
-            }
-            return;
-          }
           for (var name in keys) {
             if (hit(keys[name], x, y)) { press(name); return; }
           }
@@ -664,21 +697,21 @@
           last = now;
           if (mode === 'play' && !paused) {
             acc += dt;
-            while (acc >= tickMs) { acc -= tickMs; tick(); if (!alive) break; }
+            while (acc >= tickMs) { acc -= tickMs; tick(); if (mode !== 'play') break; }
           }
           if (flash.name && now < flash.until) dirty = true;
           if (dirty) { paint(); dirty = false; }
           requestAnimationFrame(frame);
         }
 
-        resize();
-        snake = [{ x: MAPS[mapKey].start[0], y: MAPS[mapKey].start[1] },
-                 { x: MAPS[mapKey].start[0] - MAPS[mapKey].dir.x, y: MAPS[mapKey].start[1] - MAPS[mapKey].dir.y },
-                 { x: MAPS[mapKey].start[0] - MAPS[mapKey].dir.x * 2, y: MAPS[mapKey].start[1] - MAPS[mapKey].dir.y * 2 }];
-        dir = { x: MAPS[mapKey].dir.x, y: MAPS[mapKey].dir.y };
+        buildMenu();
+        snake = [{ x: 10, y: 15 }, { x: 9, y: 15 }, { x: 8, y: 15 }];
+        dir = { x: 1, y: 0 };
         queue = [];
-        score = 0; foods = 0; tickMs = SPEEDS[speedKey].tick; acc = 0; alive = false; mode = 'idle';
+        score = 0; foods = 0; tickMs = SPEEDS[speedKey].tick; acc = 0; alive = false;
         spawnFood();
+        resize();
+        syncUI();
         paint();
         last = null;
         requestAnimationFrame(frame);
@@ -687,6 +720,18 @@
         window.__snake = function () {
           var cells = [];
           for (var i = 0; i < snake.length; i++) cells.push([snake[i].x, snake[i].y]);
+          var rows = [];
+          for (var kind in optionButtons) {
+            var list = optionButtons[kind], ks = [];
+            for (var j = 0; j < list.length; j++) {
+              var r = list[j].el.getBoundingClientRect();
+              ks.push({ value: list[j].value, x: Math.round(r.left), y: Math.round(r.top),
+                        w: Math.round(r.width), h: Math.round(r.height),
+                        on: list[j].el.classList.contains('on') });
+            }
+            rows.push({ kind: kind, keys: ks });
+          }
+          var br = newGameEl.getBoundingClientRect();
           return {
             cols: COLS, rows: ROWS, cell: L.cell,
             field: { x: L.fx, y: L.fy, w: L.fw, h: L.fh },
@@ -699,11 +744,21 @@
             alive: alive, mode: mode, tickMs: tickMs, paused: paused,
             keys: keys, btn: { w: L.btnW, h: L.btnH },
             speed: speedKey, wall: wallKey, map: mapKey,
-            blocks: MAPS[mapKey].blocks.length,
-            blockCellsList: MAPS[mapKey].blocks,
-            start: MAPS[mapKey].start,
             baseTick: SPEEDS[speedKey].tick, floorTick: SPEEDS[speedKey].floor,
-            speeds: SPEEDS, menu: menu,
+            speeds: SPEEDS, blocks: MAPS[mapKey].blocks.length,
+            blockCellsList: MAPS[mapKey].blocks, start: MAPS[mapKey].start,
+            menu: { rows: rows, btn: { x: Math.round(br.left), y: Math.round(br.top),
+                                       w: Math.round(br.width), h: Math.round(br.height) } },
+            menuBox: { top: Math.round(menuEl.getBoundingClientRect().top),
+                       bottom: Math.round(menuEl.getBoundingClientRect().bottom),
+                       height: Math.round(menuEl.getBoundingClientRect().height),
+                       shown: menuEl.classList.contains('show') },
+            exitBox: (function () {
+              var r = exitEl.getBoundingClientRect();
+              return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width),
+                       h: Math.round(r.height), shown: exitEl.classList.contains('show'),
+                       href: exitEl.getAttribute('href') };
+            })(),
             stored: { speed: readChoice('nokia.snake.speed', null, SPEED_ORDER),
                       wall: readChoice('nokia.snake.wall', null, WALL_ORDER),
                       map: readChoice('nokia.snake.map', null, MAP_ORDER) }
