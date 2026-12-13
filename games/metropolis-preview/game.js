@@ -3,7 +3,9 @@ import { PALETTE, buildingMesh, buildEnvironment, carMesh, hash, setTheme, theme
 
 /* الثيم من الرابط: ?theme=bright */
 setTheme(new URLSearchParams(location.search).get('theme') || 'warm');
-const LAMP_STRENGTH = Number(new URLSearchParams(location.search).get('lamp') || 1);
+const QS = new URLSearchParams(location.search);
+const LAMP_STRENGTH = Number(QS.get('lamp') || 1.4);
+const MERGE_GLOW = QS.get('merge') !== '0';
 setLamp(LAMP_STRENGTH);
 setStyle(new URLSearchParams(location.search).get('style') || 'modern');
 const LIGHTS = themeLights();
@@ -145,6 +147,55 @@ scene.add(indicator);
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
 
+/* طبقة نور المباني: كل شبابيك المدينة المولعة في mesh واحد */
+let glowMesh = null;
+const glowMaterial = new THREE.MeshBasicMaterial({ vertexColors: true });
+const _gv = new THREE.Vector3();
+
+function rebuildGlowLayer() {
+  if (glowMesh) {
+    scene.remove(glowMesh);
+    glowMesh.geometry.dispose();
+    glowMesh = null;
+  }
+  if (!themeGlow() || !MERGE_GLOW) return;
+  const pos = [];
+  const nor = [];
+  const col = [];
+  state.buildings.forEach((b) => {
+    b.mesh.updateMatrixWorld(true);
+    b.mesh.traverse((child) => {
+      if (!child.userData || !child.userData.glow) return;
+      const g = child.geometry;
+      const p = g.attributes.position.array;
+      const n = g.attributes.normal.array;
+      const c = g.attributes.color.array;
+      const m = child.matrixWorld;
+      for (let i = 0; i < p.length; i += 3) {
+        _gv.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(m);
+        pos.push(_gv.x, _gv.y, _gv.z);
+      }
+      for (let i = 0; i < n.length; i += 3) {
+        _gv.set(n[i], n[i + 1], n[i + 2]).transformDirection(m);
+        nor.push(_gv.x, _gv.y, _gv.z);
+      }
+      for (let i = 0; i < c.length; i++) col.push(c[i]);
+      child.visible = false;
+    });
+  });
+  if (!pos.length) return;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.computeBoundingSphere();
+  glowMesh = new THREE.Mesh(geo, glowMaterial);
+  glowMesh.frustumCulled = false;
+  glowMesh.renderOrder = 2;
+  glowMesh.name = 'glowLayer';
+  scene.add(glowMesh);
+}
+
 /* طبقة نور الشوارع: mesh واحد بيتعاد بناؤه لما الطرق تتغيّر */
 let lampMesh = null;
 function rebuildLamps() {
@@ -266,6 +317,20 @@ function updateTraffic(dt) {
   }
 }
 
+/* ---------- رسم الطرق بالسحب ---------- */
+let paintBatch = false;
+
+function finishPaint() {
+  if (!paintBatch) return;
+  paintBatch = false;
+  state.buildings.forEach((b) => { if (b.type === 'road') rebuildRoad(b); });
+  syncTraffic();
+  rebuildLamps();
+  rebuildGlowLayer();
+  updateHUD();
+  queueSave();
+}
+
 /* ---------- منطق الأرض ---------- */
 function occupied(gx, gz) {
   return state.buildings.some((b) => b.x === gx && b.z === gz);
@@ -284,7 +349,8 @@ function placeBuilding(gx, gz, type) {
   if (type === 'road') roadKeys.add(cellKey(gx, gz));
   state.buildings.push({ x: gx, z: gz, type, mesh, income: d.income, pop: d.pop });
   state.population += d.pop;
-  if (type === 'road') { refreshRoadsAround(gx, gz); syncTraffic(); rebuildLamps(); }
+  if (type === 'road' && !paintBatch) { refreshRoadsAround(gx, gz); syncTraffic(); rebuildLamps(); }
+  if (!paintBatch) rebuildGlowLayer();
   updateHUD();
   buzz(8);
   queueSave();
@@ -306,6 +372,7 @@ function demolishAt(gx, gz) {
   if (b.type === 'road') { roadKeys.delete(cellKey(b.x, b.z)); refreshRoadsAround(b.x, b.z); }
   syncTraffic();
   rebuildLamps();
+  rebuildGlowLayer();
   updateHUD();
   buzz(12);
   toast('اتشال، ورجعلك نص تمنه');
@@ -557,7 +624,7 @@ function pinchInfo() {
 canvas.addEventListener('pointerdown', (e) => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 1) {
-    drag = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, t: performance.now() };
+    drag = { sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, t: performance.now(), lastPaint: '' };
   } else if (pointers.size === 2) {
     drag = null;
     pinch = pinchInfo();
@@ -580,6 +647,25 @@ canvas.addEventListener('pointermove', (e) => {
 
   if (!drag) return;
   if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 8) drag.moved = true;
+
+  // سحب الطريق: كل خلية بتعدي عليها الفينجر بتتحول لطريق
+  if (drag.moved && state.mode === 'build' && state.selected === 'road') {
+    if (state.money < BUILDING_TYPES.road.cost) { drag.moved = false; finishPaint(); toast('فلوسك مش كفاية'); return; }
+    const cell = pickCell(e.clientX, e.clientY);
+    if (cell) {
+      const k = cell.gx + ',' + cell.gz;
+      if (k !== drag.lastPaint) {
+        drag.lastPaint = k;
+        paintBatch = true;
+        placeBuilding(cell.gx, cell.gz, 'road');
+        flashCell(cell.gx, cell.gz);
+      }
+    }
+    drag.lx = e.clientX;
+    drag.ly = e.clientY;
+    return;
+  }
+
   if (drag.moved) {
     panBy(e.clientX - drag.lx, e.clientY - drag.ly);
     drag.lx = e.clientX;
@@ -593,7 +679,10 @@ function endPointer(e, isCancel) {
   pointers.delete(e.pointerId);
   if (pointers.size < 2) pinch = null;
   if (wasTap) handleTap(e.clientX, e.clientY);
-  if (pointers.size === 0) drag = null;
+  if (pointers.size === 0) {
+    finishPaint();
+    drag = null;
+  }
 }
 
 canvas.addEventListener('pointerup', (e) => endPointer(e, false));
@@ -638,6 +727,7 @@ function clearBuildings() {
   roadKeys.clear();
   syncTraffic();
   rebuildLamps();
+  rebuildGlowLayer();
   state.population = 0;
 }
 
@@ -670,6 +760,7 @@ function loadGame(announce = true) {
   state.buildings.forEach((b) => { if (b.type === 'road') rebuildRoad(b); });
   syncTraffic();
   rebuildLamps();
+  rebuildGlowLayer();
   updateHUD();
   if (announce) toast('اتحمّلت آخر لعبة محفوظة');
   return true;

@@ -223,6 +223,7 @@ class Builder {
       const gm = new THREE.Mesh(gg, glowMat);
       gm.castShadow = false;
       gm.receiveShadow = false;
+      gm.userData.glow = true;
       m.add(gm);
     }
     return m;
