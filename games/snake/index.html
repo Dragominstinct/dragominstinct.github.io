@@ -40,24 +40,32 @@
         touch-action: manipulation; cursor: pointer;
       }
       #menu .opt.on { box-shadow: inset 0 0 0 3px #26301a; }
-      #newgame {
+      /* the three keys under the choices: new game, continue, leave */
+      #newgame, #resume, #leave {
         display: flex; align-items: center; justify-content: center;
         margin: 0; padding: 0; box-sizing: border-box;
         background: #c8d2a4; color: #26301a;
-        border: 3px solid #26301a; border-radius: 0;
-        box-shadow: inset 0 0 0 4px #c8d2a4, inset 0 0 0 5px #26301a;
-        font-family: inherit; font-weight: 700; line-height: 1;
-        touch-action: manipulation; cursor: pointer;
-      }
-      #exit {
-        position: absolute; display: none;
-        align-items: center; justify-content: center; box-sizing: border-box;
-        background: #c8d2a4; color: #26301a;
         border: 2px solid #26301a; border-radius: 0;
         font-family: inherit; font-weight: 700; line-height: 1;
-        text-decoration: none; touch-action: manipulation; cursor: pointer;
+        text-decoration: none; white-space: nowrap; overflow: hidden;
+        -webkit-appearance: none; appearance: none;
+        touch-action: manipulation; cursor: pointer;
       }
-      #exit.show { display: flex; pointer-events: auto; }
+      /* new game stays the biggest thing on the screen */
+      #newgame { border-width: 3px; box-shadow: inset 0 0 0 4px #c8d2a4, inset 0 0 0 5px #26301a; }
+      /* nothing saved to continue: the key is there, greyed out, and does nothing */
+      #resume[disabled] { color: #9ba57f; border-color: #9ba57f; cursor: default; }
+      /* in the game: a small house, the way back to this screen */
+      #home {
+        position: absolute; display: none;
+        align-items: center; justify-content: center; box-sizing: border-box;
+        padding: 0; background: #c8d2a4; color: #26301a;
+        border: 2px solid #26301a; border-radius: 0;
+        -webkit-appearance: none; appearance: none;
+        touch-action: manipulation; cursor: pointer;
+      }
+      #home.show { display: flex; pointer-events: auto; }
+      #home .ico { width: 58%; height: 58%; display: block; fill: currentColor; }
     </style>
   </head>
   <body>
@@ -71,16 +79,24 @@
         <div class="lab" id="lab-map">المابات</div>
         <div class="keys" id="keys-map"></div>
         <button id="newgame" type="button">لعبة جديدة</button>
+        <button id="resume" type="button">الاستمرار على جيم قديم</button>
+        <a id="leave" href="https://dragominstinct.github.io/">الخروج من اللعبة</a>
       </div>
-      <a id="exit" href="https://dragominstinct.github.io/">الألعاب</a>
+      <button id="home" type="button" aria-label="الشاشة الرئيسية">
+        <svg class="ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+          <path d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h8v1H0zM1 4h6v1H1zM1 5h2v3H1zM5 5h2v3H5z"/>
+        </svg>
+      </button>
     </div>
     <script>
       (function () {
         var canvas = document.getElementById('lcd');
         var ctx = canvas.getContext('2d', { alpha: false });
         var menuEl = document.getElementById('menu');
-        var exitEl = document.getElementById('exit');
+        var homeEl = document.getElementById('home');
         var newGameEl = document.getElementById('newgame');
+        var resumeEl = document.getElementById('resume');
+        var leaveEl = document.getElementById('leave');
 
         // ---- the screen ---------------------------------------------------------------
         var COLS = 20, ROWS = 30;
@@ -221,6 +237,73 @@
 
         best = loadBest();
 
+        // ---- a run left half way: saved on the way out, picked up by الاستمرار ----------
+        var SAVE_KEY = 'nokia.snake.save';
+
+        function readSave() {
+          try {
+            var raw = window.localStorage.getItem(SAVE_KEY);
+            if (!raw) return null;
+            var v = JSON.parse(raw);
+            if (!v || !v.body || !v.body.length || !v.food || !v.dir) return null;
+            if (SPEED_ORDER.indexOf(v.speed) < 0 || WALL_ORDER.indexOf(v.wall) < 0 ||
+                MAP_ORDER.indexOf(v.map) < 0) return null;
+            return v;
+          } catch (e) { return null; }
+        }
+
+        function writeSave() {
+          var v = { body: [], dir: { x: dir.x, y: dir.y }, queue: queue.slice(0, 2),
+                    food: { x: food.x, y: food.y }, score: score, foods: foods,
+                    speed: speedKey, wall: wallKey, map: mapKey, tick: tickMs };
+          for (var i = 0; i < snake.length; i++) v.body.push([snake[i].x, snake[i].y]);
+          try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(v)); } catch (e) {}
+        }
+
+        function clearSave() {
+          try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
+        }
+
+        // the house key: put the run away and go back to the menu
+        function leaveToMenu() {
+          if (mode !== 'play') return;
+          writeSave();
+          alive = false;
+          acc = 0;
+          paused = false;
+          mode = 'idle';
+          dirty = true;
+          layout();          // the menu is sized for the screen it is now on
+          syncUI();
+        }
+
+        // الاستمرار: pick the run up exactly where it was left
+        function resumeGame() {
+          var v = readSave();
+          if (!v) { syncUI(); return; }
+          speedKey = v.speed; wallKey = v.wall; mapKey = v.map;
+          writeChoice('nokia.snake.speed', speedKey);
+          writeChoice('nokia.snake.wall', wallKey);
+          writeChoice('nokia.snake.map', mapKey);
+          snake = [];
+          for (var i = 0; i < v.body.length; i++) snake.push({ x: v.body[i][0], y: v.body[i][1] });
+          dir = { x: v.dir.x, y: v.dir.y };
+          queue = (v.queue || []).slice(0, 2);
+          food = { x: v.food.x, y: v.food.y };
+          score = v.score || 0;
+          foods = v.foods || 0;
+          tickMs = v.tick || SPEEDS[speedKey].tick;
+          acc = 0; last = null;
+          alive = true;
+          paused = false;
+          mode = 'play';
+          flash.name = 'again';
+          flash.until = performance.now() + 110;
+          dirty = true;
+          layout();
+          syncUI();
+        }
+
         function newGame() {
           var st = MAPS[mapKey].start, d = MAPS[mapKey].dir;
           snake = [{ x: st[0], y: st[1] }, { x: st[0] - d.x, y: st[1] - d.y },
@@ -230,8 +313,10 @@
           score = 0; foods = 0; tickMs = SPEEDS[speedKey].tick; acc = 0;
           alive = true;
           mode = 'play';
+          clearSave();
           spawnFood();
           dirty = true;
+          layout();
           syncUI();
         }
 
@@ -259,8 +344,10 @@
         function die() {
           alive = false;
           mode = 'dead';
+          clearSave();
           if (score > best) { best = score; saveBest(); }
           dirty = true;
+          layout();
           syncUI();
         }
 
@@ -330,21 +417,21 @@
             right: { x: cx + Math.round(key / 2) + kg, y: row2, w: key, h: key }
           };
 
-          // the menu block: three rows of choices over the big key
+          // the menu block: three rows of choices over the big key, then continue and leave
           L.btnW = Math.min(fw - pad * 2, Math.round(fw * 0.74));
-          L.btnH = Math.max(52, Math.round(Math.min(key * 1.25, fh * 0.15)));
           L.optGap = Math.max(6, Math.round(key * 0.08));
-          L.menuGap = Math.max(10, Math.round(key * 0.18));
-          var rows = 3;
-          var rowGap = Math.max(7, Math.round(key * 0.10));
-          var fit = Math.floor((fh * 0.94 - L.btnH - (rows - 1) * rowGap - L.menuGap) / rows);
-          L.optH = Math.max(34, Math.min(Math.round(key * 0.62), fit - 40));
-          L.labH = Math.max(20, Math.round(L.optH * 0.52));
-          L.rowGap = Math.max(8, Math.round(L.optH * 0.22));
-          L.menuH = rows * (L.labH + L.rowGap + L.optH) + (rows - 1) * L.rowGap + L.menuGap + L.btnH;
           L.cx = cx;
+          var budget = fh * 0.96;
+          if (mode === 'dead') {
+            var db = deathBlock();
+            budget = fh - db.linesH - db.gapB - 8;
+          }
+          var mb = menuBlock(key, budget);
+          L.btnH = mb.btnH; L.subH = mb.subH; L.subGap = mb.subGap;
+          L.menuGap = mb.menuGap; L.optH = mb.optH; L.labH = mb.labH;
+          L.rowGap = mb.rowGap; L.menuH = mb.h;
 
-          // the way out, beside the movement pad
+          // the way back to this screen, beside the movement pad
           var padRight = keys.right.x + keys.right.w;
           L.exitX = padRight + 8;
           L.exitW = Math.max(46, Math.min(96, vw - L.exitX - 8));
@@ -371,16 +458,19 @@
             keyRows[j].style.marginTop = L.rowGap + 'px';
             keyRows[j].style.gap = L.optGap + 'px';
           }
-          newGameEl.style.height = L.btnH + 'px';
-          newGameEl.style.marginTop = L.menuGap + 'px';
-          newGameEl.style.width = L.btnW + 'px';
-          newGameEl.style.alignSelf = 'center';
-          newGameEl.style.fontSize = Math.round(L.btnH * 0.42) + 'px';
-          exitEl.style.left = L.exitX + 'px';
-          exitEl.style.top = L.exitY + 'px';
-          exitEl.style.width = L.exitW + 'px';
-          exitEl.style.height = L.exitH + 'px';
-          exitEl.style.fontSize = Math.round(L.exitH * 0.42) + 'px';
+          var keys3 = [newGameEl, resumeEl, leaveEl];
+          var hs = [L.btnH, L.subH, L.subH];
+          var gaps = [L.menuGap, L.subGap, L.subGap];
+          for (var b = 0; b < keys3.length; b++) {
+            keys3[b].style.height = hs[b] + 'px';
+            keys3[b].style.marginTop = gaps[b] + 'px';
+            keys3[b].style.width = L.btnW + 'px';
+            keys3[b].style.alignSelf = 'center';
+          }
+          homeEl.style.left = L.exitX + 'px';
+          homeEl.style.top = L.exitY + 'px';
+          homeEl.style.width = L.exitW + 'px';
+          homeEl.style.height = L.exitH + 'px';
           fitLabels();
         }
 
@@ -428,7 +518,13 @@
             for (var j = 0; j < btns.length; j++) btns[j].style.fontSize = size + 'px';
           }
           fitWord(newGameEl, L.btnW - 30, L.btnH * 0.42, 12);
-          fitWord(exitEl, L.exitW - 14, L.exitH * 0.42, 9);
+          // continue and leave share one size, so the pair reads level
+          var fam = getComputedStyle(resumeEl).fontFamily || 'sans-serif';
+          var room = L.btnW - 24, sub = Math.round(L.subH * 0.44);
+          while (sub > 10 && (wordWidth(resumeEl.textContent, sub, fam) > room ||
+                              wordWidth(leaveEl.textContent, sub, fam) > room)) sub -= 1;
+          resumeEl.style.fontSize = sub + 'px';
+          leaveEl.style.fontSize = sub + 'px';
         }
 
         function resizeUI() {
@@ -437,14 +533,38 @@
           syncUI();
         }
 
+        // the menu's sizes, fitted into whatever height is left for it
+        function menuBlock(key, budget) {
+          var btnH = Math.max(46, Math.min(86, Math.round(key * 1.12)));
+          var subH = Math.max(38, Math.round(btnH * 0.66));
+          var subGap = Math.max(6, Math.round(key * 0.09));
+          var menuGap = Math.max(9, Math.round(key * 0.16));
+          var optH = Math.min(Math.round(key * 0.62), 60);
+          var labH = 0, rowGap = 0, total = 0;
+          for (;;) {
+            labH = Math.max(16, Math.round(optH * 0.52));
+            rowGap = Math.max(6, Math.round(optH * 0.22));
+            total = 3 * (labH + optH) + 5 * rowGap + menuGap + btnH + 2 * (subGap + subH);
+            if (total <= budget || optH <= 30) break;
+            optH -= 1;
+          }
+          return { optH: optH, labH: labH, rowGap: rowGap, menuGap: menuGap,
+                   btnH: btnH, subH: subH, subGap: subGap, h: total };
+        }
+
+        // the three pixel lines over the menu on the death screen
+        function deathBlock() {
+          var gs = Math.max(2, Math.floor(L.cell / 5));
+          var linesH = 3 * textHeight(gs) + 2 * gs * 3;
+          return { gs: gs, linesH: linesH, gapB: gs * 6 };
+        }
+
         // where the menu sits: centred on the field, or under the score on the death screen
         function blockTop() {
           if (mode === 'dead') {
-            var gs = Math.max(2, Math.floor(L.cell / 5));
-            var linesH = 3 * textHeight(gs) + 2 * gs * 3;
-            var gapB = gs * 6;
-            var linesTop = L.fy + (L.fh - (linesH + gapB + L.menuH)) / 2;
-            return { gs: gs, linesTop: linesTop, menuTop: linesTop + linesH + gapB };
+            var db = deathBlock();
+            var linesTop = L.fy + (L.fh - (db.linesH + db.gapB + L.menuH)) / 2;
+            return { gs: db.gs, linesTop: linesTop, menuTop: linesTop + db.linesH + db.gapB };
           }
           return { menuTop: L.fy + (L.fh - L.menuH) / 2 };
         }
@@ -484,6 +604,14 @@
             e.preventDefault();
             startGame();
           });
+          resumeEl.addEventListener('click', function (e) {
+            e.preventDefault();
+            resumeGame();
+          });
+          homeEl.addEventListener('click', function (e) {
+            e.preventDefault();
+            leaveToMenu();
+          });
         }
 
         function choose(kind, v) {
@@ -504,7 +632,10 @@
         function syncUI() {
           if (!L) return;
           menuEl.classList.toggle('show', mode !== 'play');
-          exitEl.classList.toggle('show', mode === 'play');
+          homeEl.classList.toggle('show', mode === 'play');
+          var saved = !!readSave();
+          resumeEl.disabled = !saved;          // greyed out when there is nothing to pick up
+          resumeEl.setAttribute('aria-disabled', saved ? 'false' : 'true');
           for (var kind in optionButtons) {
             var chosen = kind === 'speed' ? speedKey : (kind === 'wall' ? wallKey : mapKey);
             var list = optionButtons[kind];
@@ -753,11 +884,28 @@
                        bottom: Math.round(menuEl.getBoundingClientRect().bottom),
                        height: Math.round(menuEl.getBoundingClientRect().height),
                        shown: menuEl.classList.contains('show') },
-            exitBox: (function () {
-              var r = exitEl.getBoundingClientRect();
+            homeBox: (function () {
+              var r = homeEl.getBoundingClientRect();
               return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width),
-                       h: Math.round(r.height), shown: exitEl.classList.contains('show'),
-                       href: exitEl.getAttribute('href') };
+                       h: Math.round(r.height), shown: homeEl.classList.contains('show') };
+            })(),
+            menuKeys: (function () {
+              var out = {};
+              var trio = { newgame: newGameEl, resume: resumeEl, leave: leaveEl };
+              for (var k in trio) {
+                var r = trio[k].getBoundingClientRect();
+                out[k] = { x: Math.round(r.left), y: Math.round(r.top),
+                           w: Math.round(r.width), h: Math.round(r.height),
+                           font: getComputedStyle(trio[k]).fontSize,
+                           disabled: !!trio[k].disabled,
+                           shown: trio[k].getBoundingClientRect().height > 0 };
+              }
+              return out;
+            })(),
+            saved: (function () {
+              var v = readSave();
+              return v ? { len: v.body.length, score: v.score, map: v.map, wall: v.wall,
+                           speed: v.speed, food: v.food, dir: v.dir } : null;
             })(),
             stored: { speed: readChoice('nokia.snake.speed', null, SPEED_ORDER),
                       wall: readChoice('nokia.snake.wall', null, WALL_ORDER),
@@ -772,6 +920,9 @@
           setFood: function (x, y) { food = { x: x, y: y }; dirty = true; },
           turn: turn,
           newGame: newGame,
+          leave: leaveToMenu,
+          resume: resumeGame,
+          clearSave: clearSave,
           paint: paint,
           // food sweeps the whole board: how many landed on a block
           foodSweep: function (n) {
