@@ -1440,8 +1440,10 @@ const Engine = (function () {
         const cx = (g.all[0] + g.all[2]) / 2, cy = (g.all[1] + g.all[3]) / 2;
         const x = px(cx), y = py(cy);
         if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
-        if ((g.all[2] - g.all[0]) * K < 34) continue;      // أصغر من أن تُقرأ
-        place(c.ar, x, y, 'bold 12px system-ui,Tahoma,sans-serif', '#e9f1f8', 3, true);
+        const spanPx = (g.all[2] - g.all[0]) * K;
+        if (spanPx < 34) continue;                          // أصغر من أن تُقرأ
+        const fs = Math.max(9, Math.min(17, 8 + spanPx / 55));   // مثل الأطلس: الدولة الكبيرة أكبر
+        place(c.ar, x, y, 'bold ' + fs.toFixed(1) + 'px system-ui,Tahoma,sans-serif', '#e9f1f8', 3, true);
       }
     }
   }
@@ -1671,7 +1673,6 @@ const Engine = (function () {
       ctx.stroke(); ctx.setLineDash([]);
     }
     if (G.pts) for (const p of G.pts) if (p.until > G.hour) { ctx.beginPath(); ctx.arc(px(p.lon), py(p.lat), kmPx(p.r), 0, 7); ctx.strokeStyle = 'rgba(101,201,213,.6)'; ctx.lineWidth = 1.5; ctx.stroke(); }
-    drawLabels(K);
     for (const a of G.armies) {
       if (!E.armyVisible(G, a)) continue;
       const [A, B] = E.armyEnds(a), p = E.armyLL(G, a, acc);
@@ -1685,6 +1686,7 @@ const Engine = (function () {
       ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(E.totalUnits(a.units), x, y + 0.5);
     }
     if (targetMode) { ctx.fillStyle = 'rgba(217,182,107,.06)'; ctx.fillRect(0, 0, W, H); }
+    drawLabels(K);   // التسميات آخر شيء: فوق كل الرموز والجيوش
   }
 
   /* ---------- اللمس والتحريك ---------- */

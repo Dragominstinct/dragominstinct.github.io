@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F2EDE4">
+<meta name="description" content="METROPOLIS — لعبة بناء مدينة على موبايلك.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>METROPOLIS — مخطط المدينة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<!-- ===== أيقونات مرسومة (مش إيموجي) ===== -->
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-logo" viewBox="0 0 40 40">
+    <rect x="1.8" y="1.8" width="36.4" height="36.4" rx="7.5" fill="none" stroke="currentColor" stroke-width="2.4"/>
+    <circle cx="27.6" cy="12.8" r="3.6" fill="#E8A33D"/>
+    <path d="M7.5 31.5V23h5.2v8.5M14.6 31.5V16.5h6.2v15M23 31.5V24.6h5.4v6.9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M5.4 31.5h25.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-coin" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="7.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <circle cx="12" cy="12" r="2.7" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+
+  <symbol id="i-people" viewBox="0 0 24 24">
+    <circle cx="9.4" cy="8.4" r="2.9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M3.9 19.8c0-3.2 2.4-5.4 5.5-5.4s5.5 2.2 5.5 5.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="17.1" cy="9.6" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M15.7 14.7c2.5.3 4.4 2.3 4.4 5.1" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-city" viewBox="0 0 24 24">
+    <path d="M3.2 20V13.6h4.2V20M9.1 20V8.2h5.1V20M15.9 20v-5.6h4.9V20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M2.2 20h19.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-house" viewBox="0 0 24 24">
+    <path d="M4.2 11.2 12 4.6l7.8 6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M6.2 10.6V19.4h11.6v-8.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M10 19.4v-4.8h4v4.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+
+  <symbol id="i-shop" viewBox="0 0 24 24">
+    <path d="M4.2 9.2h15.6l-1.6 4.1H5.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M6.4 13.3v6.1h11.2v-6.1" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M9.6 19.4v-3.6h4.8v3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8.4 9.2V5.2h7.2v4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+
+  <symbol id="i-office" viewBox="0 0 24 24">
+    <rect x="6.6" y="3.6" width="10.8" height="16.8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M9.6 7.4h1.6M12.8 7.4h1.6M9.6 11h1.6M12.8 11h1.6M9.6 14.6h1.6M12.8 14.6h1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M10.6 20.4v-2.6h2.8v2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+
+  <symbol id="i-factory" viewBox="0 0 24 24">
+    <path d="M3.6 19.8v-7.6l4.8 2.9v-2.9l4.8 2.9V8.4h6.6v11.4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M17.6 8.4V4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-park" viewBox="0 0 24 24">
+    <path d="M12 19.8v-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M12 4.2l4.3 6.4h-2.7l3.4 5.2H6.9l3.4-5.2H7.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-road" viewBox="0 0 24 24">
+    <path d="M7.6 19.8 10 4.2M16.4 19.8 14 4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M12 6.6v2.2M12 11v2.2M12 15.4v2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-brick" viewBox="0 0 24 24">
+    <rect x="3.6" y="5.2" width="7.6" height="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="12.8" y="5.2" width="7.6" height="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="3.6" y="13.6" width="7.6" height="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <rect x="12.8" y="13.6" width="7.6" height="5.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+
+  <symbol id="i-rotate" viewBox="0 0 24 24">
+    <path d="M4.6 12a7.4 7.4 0 0 1 12.6-5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M17.8 3.4v4.2h-4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M19.4 12a7.4 7.4 0 0 1-12.6 5.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M6.2 20.6v-4.2h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-save" viewBox="0 0 24 24">
+    <path d="M4.6 4.6h11.2l3.6 3.6v11.2H4.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M8.2 4.6v5h7.2v-5" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8.2 19.4v-5.6h7.6v5.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  </symbol>
+
+  <symbol id="i-load" viewBox="0 0 24 24">
+    <path d="M3.6 8.4V6.2a1.2 1.2 0 0 1 1.2-1.2h4.6l1.8 2.4h7.2a1.2 1.2 0 0 1 1.2 1.2v1.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M3.6 9.6h17l-2 9.2H5.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-new" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M12 8.2v7.6M8.2 12h7.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-trash" viewBox="0 0 24 24">
+    <path d="M4.8 7.2h14.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M8.6 7.2V4.8h6.8v2.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M6.6 7.2 7.8 20h8.4l1.2-12.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<canvas id="game-canvas"></canvas>
+<div id="vignette" aria-hidden="true"></div>
+<div id="compass" aria-hidden="true">
+  <svg viewBox="0 0 44 44">
+    <circle cx="22" cy="22" r="17" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+    <path d="M22 7.5 25.4 21H18.6z" fill="currentColor" opacity=".8"/>
+    <path d="M22 36.5 18.6 23h6.8z" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".55"/>
+    <text x="22" y="6" text-anchor="middle" font-size="7" font-family="'IBM Plex Mono',monospace" fill="currentColor" opacity=".8">N</text>
+  </svg>
+</div>
+
+<!-- ===== شاشة التحميل ===== -->
+<div id="loading-screen">
+  <div class="load-card">
+    <span class="load-logo"><svg class="ic"><use href="#i-logo"></use></svg></span>
+    <h1 class="wordmark">METROPOLIS</h1>
+    <p class="load-sub">مخطط المدينة</p>
+    <div class="load-bar"><i></i></div>
+    <p class="load-note">جاري تحميل المدينة…</p>
+  </div>
+</div>
+
+<!-- ===== الشريط العلوي ===== -->
+<div id="top-hud">
+  <span class="brand"><svg class="ic"><use href="#i-logo"></use></svg></span>
+  <div class="stat money"><span class="i"><svg class="ic"><use href="#i-coin"></use></svg></span><b class="num" id="money">2000</b></div>
+  <div class="stat"><span class="i"><svg class="ic"><use href="#i-people"></use></svg></span><b class="num" id="population">0</b></div>
+  <div class="stat"><span class="i"><svg class="ic"><use href="#i-city"></use></svg></span><b class="num" id="buildings">0</b></div>
+  <div class="stat date" id="date">يناير <b class="num">2024</b></div>
+</div>
+
+<!-- ===== أدوات ===== -->
+<div id="tool-row">
+  <button id="btn-rotate" type="button" aria-label="تدوير الكاميرا" title="تدوير"><svg class="ic"><use href="#i-rotate"></use></svg></button>
+  <button id="btn-save" type="button" aria-label="حفظ" title="حفظ"><svg class="ic"><use href="#i-save"></use></svg></button>
+  <button id="btn-load" type="button" aria-label="تحميل" title="تحميل"><svg class="ic"><use href="#i-load"></use></svg></button>
+  <button id="btn-reset" type="button" aria-label="لعبة جديدة" title="لعبة جديدة"><svg class="ic"><use href="#i-new"></use></svg></button>
+</div>
+
+<!-- ===== المبنى المختار ===== -->
+<div id="sel-chip" hidden>
+  <span class="i"><svg class="ic"><use href="#i-house"></use></svg></span>
+  <span class="nm">منزل</span>
+  <span class="cost num">100</span>
+  <button id="chip-cancel" type="button" aria-label="إلغاء الاختيار"><svg class="ic"><use href="#i-close"></use></svg></button>
+</div>
+
+<!-- ===== زرار البناء ===== -->
+<button id="btn-build" type="button" aria-label="افتح قائمة البناء"><svg class="ic"><use href="#i-brick"></use></svg></button>
+
+<!-- ===== قائمة البناء ===== -->
+<div id="sheet-scrim" hidden></div>
+<section id="build-menu" aria-hidden="true" aria-label="قائمة البناء">
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2>البناء</h2>
+    <button id="sheet-close" type="button" aria-label="إغلاق القائمة"><svg class="ic"><use href="#i-close"></use></svg></button>
+  </header>
+  <div id="build-items"></div>
+  <footer class="sheet-foot">
+    <button id="btn-demolish" type="button"><svg class="ic"><use href="#i-trash"></use></svg><span>هدم</span></button>
+  </footer>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- ===== تأكيد لعبة جديدة ===== -->
+<div id="confirm-layer" hidden>
+  <div class="confirm-card">
+    <h3>لعبة جديدة؟</h3>
+    <p>كل اللي بنيته هيتمسح ومش هيرجع.</p>
+    <div class="confirm-actions">
+      <button id="confirm-yes" type="button" class="danger">امسح وابدأ</button>
+      <button id="confirm-no" type="button">رجوع</button>
+    </div>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./three.module.min.js" } }
+</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
