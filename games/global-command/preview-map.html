@@ -1495,19 +1495,42 @@ const Engine = (function () {
       ctx.stroke();
     }
   }
-  // مفتاح: ?map=legacy يرجّع الحدود المرسومة يدويًا ولا يجلب أي ملف
+  // ?map=legacy يرجع الحدود المرسومة يدويًا ولا يجلب أي ملف.
+  // الرجوع التلقائي لا يُحفظ أبدًا؛ فقط اختيار المستخدم من الرابط يُحفظ.
   const qs = new URLSearchParams(location.search);
-  const LEGACY = qs.get('map') === 'legacy' || (() => { try { return localStorage.getItem('gc-map') === 'legacy'; } catch (e) { return false; } })();
-  if (LEGACY) { REALS.ready = false; REALS.disabled = true; }
-  else {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 4000);   // شبكة بطيئة: نرجع للخريطة القديمة
-    fetch('world/regions.json', { signal: ctl.signal }).then(r => r.json()).then(j => {
-      clearTimeout(timer);
-      for (const r of j.regions) applyRings(r.id, r.rings);
-      REALS.ready = true; dirty = true;
-    }).catch(() => { clearTimeout(timer); REALS.ready = false; REALS.disabled = true; dirty = true; });
+  const FROM_URL = qs.get('map') === 'legacy';
+  if (FROM_URL) { try { localStorage.setItem('gc-map', 'legacy'); } catch (e) { } }
+  const LEGACY = FROM_URL || (() => { try { return localStorage.getItem('gc-map') === 'legacy'; } catch (e) { return false; } })();
+  const NOTE_TXT = 'تعذّر تحميل الخريطة الجديدة الآن، وتُعرض الخريطة القديمة. اضغط هنا للمحاولة مرة أخرى.';
+  function mapNotice(txt) {
+    let el = document.getElementById('mapNote');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'mapNote';
+      el.style.cssText = 'position:absolute;left:8px;right:8px;top:118px;z-index:40;background:#3a2b18;color:#f3e2c2;font:12px system-ui,Tahoma,sans-serif;padding:9px 10px;border-radius:9px;text-align:center;direction:rtl;cursor:pointer';
+      (document.getElementById('mapwrap') || document.body).appendChild(el);
+      el.onclick = () => { el.textContent = 'جارٍ المحاولة…'; startRealMap(); };
+    }
+    el.textContent = txt; el.style.display = 'block';
   }
+  function hideNotice() { const el = document.getElementById('mapNote'); if (el) el.style.display = 'none'; }
+  function startRealMap() {
+    REALS.disabled = false;
+    let settled = false;
+    const slow = setTimeout(() => {
+      if (settled) return;
+      REALS.disabled = true; dirty = true;      // نرسم القديمة فورًا، ولا نحفظ هذا الاختيار
+      mapNotice(NOTE_TXT);
+    }, 4000);
+    fetch('world/regions.json').then(r => r.json()).then(j => {
+      settled = true; clearTimeout(slow);
+      for (const r of j.regions) applyRings(r.id, r.rings);
+      REALS.ready = true; REALS.disabled = false; hideNotice(); dirty = true;   // ترقية في المكان
+    }).catch(() => {
+      settled = true; clearTimeout(slow);
+      REALS.ready = false; REALS.disabled = true; dirty = true; mapNotice(NOTE_TXT);
+    });
+  }
+  if (LEGACY) { REALS.ready = false; REALS.disabled = true; } else { startRealMap(); }
 
   function pip(x, y, ring) {
     let ins = false;
