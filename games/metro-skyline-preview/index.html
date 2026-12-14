@@ -2,694 +2,677 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Metro Skyline — بناء مدينة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<title>SimCity Style — Metro BuildIt</title>
 <style>
-  :root{
-    --bg:#0f1b2d; --panel:#16263d; --border:#24405f;
-    --primary:#2dd4bf; --accent:#f59e0b; --success:#22c55e;
-    --danger:#ef4444; --text:#e6f1ff; --muted:#8aa3c0; --dark:#0b1220;
-    --radius:14px; --shadow:0 8px 24px rgba(0,0,0,.35);
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{
+    width:100%;height:100%;overflow:hidden;background:#04153a;
+    font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:#fff;
+    position:fixed;inset:0;touch-action:manipulation;
   }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--text);user-select:none}
-  button{font-family:inherit;cursor:pointer;border:none;color:inherit;background:none}
 
-  /* ===== شاشة البدء ===== */
-  #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;
-    background:linear-gradient(180deg,#0b1626 0%,#16324f 45%,#0f1b2d 100%);
-    transition:opacity .6s ease, visibility .6s;}
-  #splash.hide{opacity:0;visibility:hidden}
-  #splash .skyline{position:absolute;inset:0;overflow:hidden}
-  #splash .skyline .glow{position:absolute;left:50%;top:38%;width:140%;height:60%;
-    transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(45,212,191,.35),transparent 60%);filter:blur(10px)}
-  #splash .skyline .bld{position:absolute;bottom:0;background:linear-gradient(180deg,#1e3a5f,#0c1a2c);border-radius:4px 4px 0 0;
-    box-shadow:inset 0 0 0 1px rgba(45,212,191,.08)}
-  #splash .skyline .bld::after{content:"";position:absolute;inset:8px;background:
-    repeating-linear-gradient(180deg,transparent 0 8px,rgba(245,158,11,.55) 8px 11px),
-    repeating-linear-gradient(90deg,transparent 0 10px,rgba(245,158,11,.35) 10px 13px);
-    opacity:.55;border-radius:2px}
-  #splash .logo{position:relative;z-index:2;margin:auto auto 0;text-align:center;padding-top:min(22vh,22vw)}
-  #splash .logo h1{font-size:34px;letter-spacing:3px;font-weight:800;
-    background:linear-gradient(180deg,#fff,#9fe8df);-webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 4px 18px rgba(45,212,191,.35)}
-  #splash .logo .sub{display:inline-flex;gap:6px;margin-top:8px}
-  #splash .logo .sub span{background:var(--accent);color:#1a1200;font-weight:800;font-size:16px;
-    padding:4px 8px;border-radius:6px;box-shadow:0 4px 10px rgba(245,158,11,.4)}
-  #splash .loader{position:relative;z-index:2;margin:min(16vh,16vw) auto 0;width:60%;max-width:320px;text-align:center}
-  #splash .bar{height:5px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
-  #splash .bar i{display:block;height:100%;width:0%;
-    background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:99px;transition:width .3s}
-  #splash .loader p{margin-top:8px;font-size:12px;color:var(--muted)}
+  /* ===== الحاوية اللي بتتلف تلقائيًا عشان تفضل بالعرض دايمًا ===== */
+  #app{
+    position:absolute;top:0;left:0;
+    transform-origin:top left;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 50% 45%, #0d47a1 0%, #072a6b 45%, #04163d 100%);
+  }
+
+  /* خلفية المحيط المتحرك */
+  .ocean-bg{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(circle at 70% 30%, rgba(30,136,229,.28), transparent 55%),
+      radial-gradient(circle at 25% 75%, rgba(0,229,255,.16), transparent 50%),
+      repeating-linear-gradient(95deg, rgba(255,255,255,.025) 0 2px, transparent 2px 26px),
+      repeating-linear-gradient(175deg, rgba(0,0,0,.14) 0 3px, transparent 3px 18px);
+    animation:oceanMove 14s linear infinite;
+  }
+  @keyframes oceanMove{
+    0%{background-position:0 0,0 0,0 0,0 0}
+    100%{background-position:60px 20px,-40px 30px,52px 0,0 36px}
+  }
+  .ocean-glow{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    box-shadow:inset 0 0 120px rgba(0,5,25,.75);
+  }
 
   /* ===== شاشة اللعب ===== */
-  #game{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
-  #map{position:relative;flex:1;overflow:hidden;
-    background:linear-gradient(180deg,#0d2038 0%,#12304f 55%,#0c1e33 100%)}
-  #map .water{position:absolute;left:0;right:0;bottom:0;height:22%;
-    background:linear-gradient(180deg,#0e3a5f,#08243c);opacity:.9}
-  #map .water::before{content:"";position:absolute;inset:0;
-    background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(45,212,191,.12) 14px 16px);
-    animation:wave 6s linear infinite}
-  @keyframes wave{to{transform:translateX(-32px)}}
-  #grid{position:absolute;inset:0;
-    background-image:
-      linear-gradient(rgba(45,212,191,.07) 1px,transparent 1px),
-      linear-gradient(90deg,rgba(45,212,191,.07) 1px,transparent 1px);
-    background-size:44px 44px}
-  #tiles{position:absolute;inset:0}
-  .tile{position:absolute;border-radius:6px;transition:transform .15s,box-shadow .15s;
-    display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;
-    box-shadow:0 4px 12px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.06)}
-  .tile:hover{transform:translateY(-2px)}
-  .tile.empty{border:2px dashed rgba(45,212,191,.35);background:rgba(45,212,191,.05);font-size:22px;color:var(--primary)}
-  .tile.empty:hover{background:rgba(45,212,191,.15)}
-  .tile.res{background:linear-gradient(180deg,#1e3a5f,#0f2540)}
-  .tile.res.h1{height:58px}.tile.res.h2{height:74px;box-shadow:0 4px 14px rgba(0,0,0,.4), inset 0 0 0 1px rgba(45,212,191,.35)}
-  .tile.res.h3{height:92px;box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 0 0 1px rgba(245,158,11,.55)}
-  .tile.res::before{content:"";position:absolute;inset:6px;
-    background:repeating-linear-gradient(180deg,transparent 0 9px,rgba(255,255,255,.18) 9px 12px),
-               repeating-linear-gradient(90deg,transparent 0 11px,rgba(45,212,191,.35) 11px 13px);
-    opacity:.5;border-radius:3px}
-  .tile.service{background:linear-gradient(180deg,#134e4a,#0b3330);box-shadow:0 4px 12px rgba(0,0,0,.35), inset 0 0 0 1px rgba(34,197,94,.45)}
-  .tile.service::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,rgba(34,197,94,.35),transparent 65%)}
-  .tile .badge{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#1a1200;
-    font-size:10px;font-weight:800;border-radius:99px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-  .tile .need{position:absolute;top:-10px;left:50%;transform:translateX(-50%);
-    background:var(--danger);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:2px 7px;
-    animation:pulse 1.4s infinite}
-  @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.12)}}
-  .tile .lvl{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
-    font-size:10px;font-weight:800;color:var(--primary);letter-spacing:.5px}
+  #game{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center}
 
-  /* HUD علوي */
-  .hud-top{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;
-    align-items:flex-start;padding:10px 10px 0;pointer-events:none}
-  .hud-top > *{pointer-events:auto}
-  .lvl-box{display:flex;align-items:center;gap:8px;background:rgba(15,27,45,.82);
-    border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;backdrop-filter:blur(6px)}
-  .lvl-circle{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;
-    background:conic-gradient(var(--primary) var(--p,60%), #1d3550 0);position:relative;font-size:14px}
-  .lvl-circle::before{content:"";position:absolute;inset:4px;background:var(--panel);border-radius:50%}
-  .lvl-circle span{position:relative;z-index:1}
-  .lvl-info{display:flex;flex-direction:column;font-size:11px;line-height:1.3}
-  .lvl-info b{font-size:13px}
-  .lvl-info small{color:var(--muted)}
-  .res-box{display:flex;flex-direction:column;gap:4px;background:rgba(15,27,45,.82);
-    border:1px solid var(--border);border-radius:var(--radius);padding:6px 10px;backdrop-filter:blur(6px);min-width:120px}
-  .res-row{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
-  .res-row .dot{width:14px;height:14px;border-radius:50%}
-  .res-row.money .dot{background:var(--accent)}
-  .res-row.pop .dot{background:var(--primary)}
-  .res-row.hap .dot{background:var(--success)}
-  .res-row span{margin-right:auto;color:var(--muted);font-weight:600}
-  .settings-btn{width:36px;height:36px;border-radius:50%;background:rgba(15,27,45,.82);
-    border:1px solid var(--border);display:grid;place-items:center;font-size:16px;margin-top:6px;align-self:flex-end}
+  /* المدينة العائمة في النص */
+  #cityBoard{
+    position:relative;
+    display:grid;
+    gap:7px;
+    padding:14px;
+    border-radius:22px;
+    background:rgba(5,20,55,.42);
+    border:1px solid rgba(64,196,255,.22);
+    box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 0 30px rgba(0,180,255,.08);
+    transform:perspective(900px) rotateX(18deg);
+  }
+  .tile{
+    width:clamp(54px, 8.2vw, 78px);
+    height:clamp(54px, 8.2vw, 78px);
+    border-radius:10px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;cursor:pointer;
+    transition:transform .15s, box-shadow .15s, background .2s;
+    font-size:clamp(20px, 3vw, 30px);
+  }
+  .tile.empty{
+    background:linear-gradient(180deg, rgba(16,74,140,.55), rgba(8,38,82,.7));
+    border:2px dashed rgba(64,224,255,.5);
+    color:#4dd0e1;
+  }
+  .tile.empty::after{
+    content:"+";
+    font-size:clamp(22px,3vw,32px);font-weight:700;
+    text-shadow:0 0 10px rgba(0,229,255,.7);
+  }
+  .tile.empty:hover{
+    background:rgba(30,136,229,.45);
+    transform:translateY(-2px);
+  }
+  .tile.built{
+    background:linear-gradient(180deg,#1565c0,#0a2f6b);
+    border:1px solid rgba(0,229,255,.65);
+    box-shadow:0 6px 16px rgba(0,0,0,.45), 0 0 14px rgba(0,229,255,.25);
+  }
+  .tile.built.lv2{border-color:#ffd54f;box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 16px rgba(255,213,79,.45)}
+  .tile.built.lv3{border-color:#ff7043;box-shadow:0 8px 22px rgba(0,0,0,.55), 0 0 22px rgba(255,112,67,.65)}
+  .tile .tile-ic{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+  .tile .tile-lv{
+    position:absolute;bottom:3px;left:50%;transform:translateX(-50%);
+    font-size:9px;font-weight:800;color:#4dd0e1;
+    background:rgba(3,15,40,.75);padding:1px 5px;border-radius:8px;
+  }
 
-  /* HUD جانبي */
-  .hud-side{position:absolute;top:92px;z-index:5;display:flex;flex-direction:column;gap:8px}
-  .hud-side.left{left:10px}
-  .hud-side.right{right:10px}
-  .side-btn{width:40px;height:40px;border-radius:50%;background:rgba(15,27,45,.82);
-    border:1px solid var(--border);display:grid;place-items:center;font-size:16px;position:relative;backdrop-filter:blur(6px)}
-  .side-btn.warn{border-color:var(--danger)}
-  .side-btn .dot-alert{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;
-    background:var(--danger);border:2px solid var(--bg)}
+  /* ===== HUD علوي شمال ===== */
+  .hud-tl{
+    position:absolute;top:8px;left:10px;z-index:10;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .tl-row{display:flex;align-items:center;gap:8px}
+  .lvl-badge{
+    width:52px;height:52px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ff6090,#c2185b 70%,#7b0d3a);
+    border:3px solid #ff80ab;
+    box-shadow:0 0 0 3px rgba(0,229,255,.55), 0 4px 14px rgba(0,0,0,.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:900;color:#fff;
+    position:relative;
+  }
+  .lvl-badge::after{
+    content:"";position:absolute;inset:-6px;border-radius:50%;
+    border:2px solid rgba(0,229,255,.4);
+  }
+  .tl-stats{display:flex;flex-direction:column;gap:2px}
+  .stat-pill{
+    display:flex;align-items:center;gap:5px;
+    background:rgba(4,20,55,.72);
+    border:1px solid rgba(80,170,255,.28);
+    padding:2px 8px;border-radius:12px;
+    font-size:12px;font-weight:700;
+    text-shadow:0 1px 2px rgba(0,0,0,.8);
+  }
+  .stat-pill .ic{font-size:13px}
+  .pop-num{color:#fff}
+  .happy-num{color:#69f0ae}
+  .clip-btn{
+    width:30px;height:30px;border-radius:8px;
+    background:linear-gradient(180deg,#29b6f6,#0277bd);
+    border:1px solid #81d4fa;
+    display:grid;place-items:center;font-size:15px;position:relative;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);
+  }
+  .red-dot{
+    position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;
+    background:#ff1744;border:2px solid #04153a;
+  }
+  .storage-row{display:flex;gap:6px;margin-top:2px}
+  .storage-item{
+    background:rgba(4,20,55,.68);border:1px solid rgba(80,170,255,.22);
+    border-radius:10px;padding:3px 6px;text-align:center;min-width:44px;
+  }
+  .storage-item .s-ic{font-size:15px;display:block;line-height:1.1}
+  .storage-item .s-val{font-size:10px;font-weight:800;color:#e3f2fd;display:block}
+  .storage-item .s-cap{font-size:9px;color:#90caf9;display:block}
 
-  /* HUD سفلي */
-  .hud-bottom{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:5;
-    display:flex;gap:10px;padding:6px 10px;background:rgba(15,27,45,.82);
-    border:1px solid var(--border);border-radius:99px;backdrop-filter:blur(8px)}
-  .bot-btn{width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#1d3550,#12263f);
-    border:1px solid var(--border);display:grid;place-items:center;font-size:17px;position:relative;
-    transition:transform .12s}
-  .bot-btn:active{transform:scale(.92)}
-  .bot-btn.active{background:linear-gradient(180deg,var(--primary),#0f9b8a);color:#04221f;border-color:var(--primary);
-    box-shadow:0 0 16px rgba(45,212,191,.5)}
+  /* ===== HUD علوي يمين ===== */
+  .hud-tr{
+    position:absolute;top:8px;right:10px;z-index:10;
+    display:flex;align-items:center;gap:6px;
+  }
+  .currency-box{
+    display:flex;align-items:center;gap:5px;
+    background:rgba(4,20,55,.75);
+    border:1px solid rgba(80,170,255,.3);
+    border-radius:16px;padding:3px 8px 3px 4px;
+    font-weight:800;font-size:13px;
+  }
+  .cur-ic{font-size:16px}
+  .plus-btn{
+    width:22px;height:22px;border-radius:6px;
+    background:linear-gradient(180deg,#ffb74d,#f57c00);
+    color:#fff;font-weight:900;font-size:15px;
+    display:grid;place-items:center;border:1px solid #ffe0b2;
+    box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer;
+  }
+  .pct-btn{
+    width:26px;height:26px;border-radius:8px;
+    background:linear-gradient(180deg,#ffb74d,#ef6c00);
+    color:#fff;font-weight:900;font-size:11px;
+    display:grid;place-items:center;border:1px solid #ffe0b2;
+    cursor:pointer;
+  }
+  .gear-btn{
+    width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(180deg,#29b6f6,#0277bd);
+    border:2px solid #81d4fa;
+    display:grid;place-items:center;font-size:16px;
+    box-shadow:0 3px 10px rgba(0,0,0,.45);cursor:pointer;
+  }
+
+  /* ===== أيقونات الجانب الشمال ===== */
+  .side-left{
+    position:absolute;top:118px;left:12px;z-index:10;
+    display:flex;flex-direction:column;gap:10px;align-items:center;
+  }
+  .side-icon{
+    width:36px;height:36px;border-radius:9px;
+    display:grid;place-items:center;font-size:20px;
+    position:relative;cursor:pointer;
+    filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));
+    transition:transform .12s;
+  }
+  .side-icon:active{transform:scale(.92)}
+  .side-icon .badge-num{
+    position:absolute;top:-4px;right:-4px;
+    background:#ff1744;color:#fff;font-size:10px;font-weight:900;
+    border-radius:99px;padding:1px 5px;border:1.5px solid #04153a;
+  }
+
+  /* ===== أيقونات الجانب اليمين ===== */
+  .side-right{
+    position:absolute;top:62px;right:10px;z-index:10;
+    display:flex;flex-direction:column;gap:10px;align-items:flex-end;
+  }
+  .shop-bag{
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(180deg,#ffd54f,#f9a825);
+    border:2px solid #fff59d;
+    display:grid;place-items:center;font-size:20px;position:relative;
+    box-shadow:0 4px 12px rgba(0,0,0,.45), 0 0 12px rgba(255,213,79,.4);
+    cursor:pointer;
+  }
+  .event-bubble{
+    display:flex;align-items:center;gap:5px;
+    background:rgba(4,20,55,.72);
+    border:1px solid rgba(100,181,246,.35);
+    border-radius:14px;padding:3px 6px;
+    font-size:11px;font-weight:800;color:#e3f2fd;
+    cursor:pointer;
+  }
+  .event-bubble .ev-ic{
+    width:28px;height:28px;border-radius:50%;
+    display:grid;place-items:center;font-size:16px;
+    background:radial-gradient(circle,#42a5f5,#1565c0);
+    border:1.5px solid #bbdefb;
+    box-shadow:0 0 10px rgba(66,165,245,.6);
+  }
+  .event-bubble .ev-ic.gold{
+    background:radial-gradient(circle,#ffe082,#ff8f00);
+    border-color:#fff8e1;box-shadow:0 0 10px rgba(255,193,7,.7);
+  }
+  .event-bubble .ev-ic.pink{
+    background:radial-gradient(circle,#f48fb1,#ad1457);
+    border-color:#fce4ec;box-shadow:0 0 10px rgba(244,143,177,.7);
+  }
+
+  /* ===== HUD تحت شمال (بار الدوائر السماوية) ===== */
+  .dock-bl{
+    position:absolute;bottom:10px;left:10px;z-index:10;
+    display:flex;align-items:flex-end;gap:8px;
+  }
+  .trophy-cluster{
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .trophy-btn{
+    width:40px;height:40px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#4fc3f7,#0277bd);
+    border:2px solid #b3e5fc;
+    display:grid;place-items:center;font-size:19px;
+    box-shadow:0 4px 12px rgba(0,0,0,.45), 0 0 12px rgba(79,195,247,.45);
+    cursor:pointer;
+  }
+  .trophy-btn.small{width:32px;height:32px;font-size:16px}
+  .social-pod{
+    display:flex;flex-direction:column;gap:5px;
+    background:rgba(5,22,58,.78);
+    border:1px solid rgba(80,170,255,.3);
+    border-radius:16px;padding:6px 8px;
+    box-shadow:0 8px 22px rgba(0,0,0,.5);
+  }
+  .pod-row{display:flex;gap:6px;align-items:center}
+  .cyber-btn{
+    width:36px;height:36px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#4fc3f7,#0277bd 75%);
+    border:2px solid #b3e5fc;
+    display:grid;place-items:center;font-size:16px;
+    box-shadow:0 3px 10px rgba(0,0,0,.45), 0 0 10px rgba(0,195,255,.4);
+    cursor:pointer;position:relative;
+    transition:transform .12s;
+  }
+  .cyber-btn:active{transform:scale(.9)}
+  .cyber-btn.active{
+    border-color:#ffee58;
+    box-shadow:0 0 14px rgba(255,235,59,.8);
+  }
+  .collapse-tri{
+    width:20px;height:36px;display:grid;place-items:center;
+    color:#4fc3f7;font-size:14px;cursor:pointer;
+  }
+
+  /* ===== HUD تحت يمين (صينية البناء + الخوذة) ===== */
+  .dock-br{
+    position:absolute;bottom:10px;right:10px;z-index:10;
+    display:flex;align-items:flex-end;gap:8px;
+  }
+  .build-tray{
+    display:grid;grid-template-columns:repeat(3, 1fr);gap:5px;
+    background:rgba(5,22,58,.8);
+    border:1px solid rgba(80,170,255,.3);
+    border-radius:14px;padding:6px;
+    box-shadow:0 8px 22px rgba(0,0,0,.5);
+  }
+  .build-item{
+    width:46px;height:42px;border-radius:9px;
+    background:linear-gradient(180deg,#1e88e5,#0d47a1);
+    border:1px solid rgba(129,212,250,.5);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-size:17px;position:relative;cursor:pointer;
+    transition:transform .12s, border-color .12s;
+  }
+  .build-item:active{transform:scale(.93)}
+  .build-item.active{
+    border-color:#ffd54f;
+    box-shadow:0 0 12px rgba(255,213,79,.7);
+  }
+  .build-item small{
+    font-size:8px;color:#bbdefb;line-height:1;
+  }
+  .hardhat-btn{
+    width:48px;height:48px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#ffe082,#f57f17);
+    border:2.5px solid #fff8e1;
+    display:grid;place-items:center;font-size:24px;
+    box-shadow:0 5px 16px rgba(0,0,0,.5), 0 0 16px rgba(255,193,7,.55);
+    cursor:pointer;
+  }
 
   /* ===== النوافذ المنبثقة ===== */
-  .overlay{position:fixed;inset:0;z-index:50;background:rgba(5,10,18,.7);backdrop-filter:blur(3px);
-    display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay{
+    position:absolute;inset:0;z-index:50;
+    background:rgba(2,10,28,.72);
+    display:none;align-items:center;justify-content:center;padding:14px;
+  }
   .overlay.show{display:flex}
-  .modal{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);
-    border-radius:18px;box-shadow:var(--shadow);overflow:hidden;animation:pop .22s ease}
-  @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:scale(1);opacity:1}}
-  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
-    border-bottom:1px solid var(--border);background:rgba(45,212,191,.06)}
-  .modal-head h2{font-size:16px}
-  .close-x{width:32px;height:32px;border-radius:50%;background:var(--danger);color:#fff;
-    display:grid;place-items:center;font-size:16px;font-weight:800}
-  .modal-body{padding:14px 16px;display:flex;flex-direction:column;gap:10px;max-height:70vh;overflow-y:auto}
-  .opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;
-    background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:12px}
-  .opt .txt{font-size:13px;font-weight:600}
-  .opt .sub{font-size:11px;color:var(--muted)}
-  .btn{padding:9px 14px;border-radius:10px;font-weight:800;font-size:13px;transition:transform .1s}
-  .btn:active{transform:scale(.96)}
-  .btn.primary{background:var(--primary);color:#04221f}
-  .btn.accent{background:var(--accent);color:#1a1200}
-  .btn.success{background:var(--success);color:#052e13}
-  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
-  .btn:disabled{opacity:.45;cursor:not-allowed}
-
-  /* لوحة البناء */
-  .build-list{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
-  .build-card{flex:0 0 118px;background:linear-gradient(180deg,#1a304b,#0f2238);
-    border:1px solid var(--border);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:6px;
-    transition:transform .12s,border-color .12s}
-  .build-card:hover{border-color:var(--primary);transform:translateY(-2px)}
-  .build-card .ic{font-size:26px;text-align:center}
-  .build-card .nm{font-size:12px;font-weight:700;text-align:center}
-  .build-card .cost{font-size:11px;color:var(--accent);text-align:center;font-weight:800}
-  .build-card .buy{margin-top:2px;padding:6px;border-radius:8px;background:var(--accent);color:#1a1200;
-    font-weight:800;font-size:12px;text-align:center;cursor:pointer}
-  .build-card.disabled{opacity:.5}
-  .build-card.disabled .buy{background:#334a63;color:var(--muted);cursor:not-allowed}
+  .modal{
+    width:100%;max-width:400px;
+    background:linear-gradient(180deg,#0c2c63,#071c44);
+    border:1.5px solid #29b6f6;
+    border-radius:18px;
+    box-shadow:0 14px 40px rgba(0,0,0,.7), 0 0 24px rgba(41,182,246,.25);
+    overflow:hidden;
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{transform:scale(.93);opacity:0}to{transform:scale(1);opacity:1}}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px;
+    background:linear-gradient(90deg,#1565c0,#0d47a1);
+    border-bottom:1px solid rgba(129,212,250,.35);
+  }
+  .modal-head h3{font-size:15px;font-weight:800}
+  .modal-close{
+    width:28px;height:28px;border-radius:50%;
+    background:#ff1744;color:#fff;font-weight:900;font-size:14px;
+    display:grid;place-items:center;border:1.5px solid #ff8a80;
+  }
+  .modal-body{padding:12px 14px;display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto}
+  .opt-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    background:rgba(255,255,255,.05);
+    border:1px solid rgba(100,181,246,.25);
+    border-radius:12px;padding:9px 11px;font-size:13px;
+  }
+  .sim-btn{
+    padding:7px 14px;border-radius:10px;font-weight:800;font-size:12px;
+    background:linear-gradient(180deg,#29b6f6,#0277bd);
+    border:1px solid #81d4fa;color:#fff;
+    box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer;
+  }
+  .sim-btn.gold{
+    background:linear-gradient(180deg,#ffd54f,#f57f17);
+    border-color:#fff59d;color:#3e2723;
+  }
+  .sim-btn.green{
+    background:linear-gradient(180deg,#66bb6a,#2e7d32);
+    border-color:#a5d6a7;
+  }
 
   /* توست */
-  #toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);
-    background:var(--panel);border:1px solid var(--primary);color:var(--text);padding:10px 18px;
-    border-radius:99px;font-size:13px;font-weight:700;z-index:80;opacity:0;pointer-events:none;
-    transition:opacity .25s,transform .25s;box-shadow:var(--shadow)}
+  #toast{
+    position:absolute;bottom:86px;left:50%;transform:translateX(-50%) translateY(16px);
+    background:rgba(5,22,58,.92);
+    border:1.5px solid #4fc3f7;color:#fff;
+    padding:8px 16px;border-radius:99px;
+    font-size:12px;font-weight:800;z-index:80;
+    opacity:0;pointer-events:none;transition:.22s;
+    box-shadow:0 6px 20px rgba(0,0,0,.55);
+  }
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-  /* أزرار الخدمات */
-  #serviceBar{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);z-index:6;
-    display:none;gap:8px;background:rgba(15,27,45,.9);border:1px solid var(--border);
-    border-radius:14px;padding:8px;backdrop-filter:blur(8px)}
-  #serviceBar.show{display:flex}
-  .svc-btn{width:52px;height:52px;border-radius:12px;background:linear-gradient(180deg,#134e4a,#0b3330);
-    border:1px solid rgba(34,197,94,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;
-    font-size:16px;gap:2px}
-  .svc-btn small{font-size:9px;color:var(--muted)}
-
-  /* ===== اللعبة بالعرض دايمًا ===== */
-  #app{position:fixed;top:0;left:0;width:100vw;height:100vh}
-  body.rotated #app{width:100vh;height:100vw;
-    transform:translateX(100vw) rotate(90deg);transform-origin:top left}
-
-  /* HUD مضغوط عشان ياخد سطر واحد وماياكلش مساحة اللعب */
-  .hud-top{padding:6px 8px 0}
-  .hud-top > div:last-child{flex-direction:row !important;align-items:center !important;gap:8px}
-  .lvl-box{padding:4px 8px;gap:6px}
-  .lvl-circle{width:30px;height:30px;font-size:12px}
-  .lvl-info b{font-size:11px}
-  .lvl-info small{font-size:10px}
-  .res-box{min-width:100px;padding:4px 8px;gap:2px}
-  .res-row{font-size:11px;gap:5px}
-  .res-row .dot{width:11px;height:11px}
-  .settings-btn{width:30px;height:30px;font-size:14px;margin-top:0}
-  .hud-side{top:64px;gap:6px}
-  .side-btn{width:34px;height:34px;font-size:14px}
-  .hud-bottom{bottom:8px;gap:8px;padding:5px 8px}
-  .bot-btn{width:36px;height:36px;font-size:15px}
-  #serviceBar{bottom:56px;padding:6px;gap:6px}
-  .svc-btn{width:44px;height:44px;font-size:14px}
-  #toast{bottom:120px}
-  .modal-body{max-height:min(56vh,56vw)}
 </style>
 </head>
 <body>
+
 <div id="app">
+  <div class="ocean-bg"></div>
+  <div class="ocean-glow"></div>
 
-<!-- ============ شاشة البدء ============ -->
-<div id="splash">
-  <div class="skyline" id="skyline"></div>
-  <div class="logo">
-    <h1>METRO SKYLINE</h1>
-    <div class="sub"><span>BUILD</span><span>YOUR</span><span>CITY</span></div>
-  </div>
-  <div class="loader">
-    <div class="bar"><i id="loadBar"></i></div>
-    <p id="loadTxt">جاري تحضير المدينة…</p>
-  </div>
-</div>
+  <div id="game">
+    <!-- لوحة المدينة العائمة -->
+    <div id="cityBoard"></div>
 
-<!-- ============ شاشة اللعب ============ -->
-<div id="game">
-  <div id="map">
-    <div class="water"></div>
-    <div id="grid"></div>
-    <div id="tiles"></div>
-
-    <!-- علوي -->
-    <div class="hud-top">
-      <div class="lvl-box">
-        <div class="lvl-circle" id="lvlCircle"><span id="lvlNum">1</span></div>
-        <div class="lvl-info">
-          <b>عمدة المدينة</b>
-          <small id="cityName">نيو هورايزون</small>
+    <!-- فوق شمال -->
+    <div class="hud-tl">
+      <div class="tl-row">
+        <div class="lvl-badge" id="lvlBadge">38</div>
+        <div class="tl-stats">
+          <div class="stat-pill"><span class="ic">👥</span><span class="pop-num" id="popNum">170 105</span></div>
+          <div class="stat-pill"><span class="ic">😊</span><span class="happy-num" id="happyNum">97%</span></div>
+        </div>
+        <button class="clip-btn" id="btnClip">📋<span class="red-dot"></span></button>
+      </div>
+      <div class="storage-row">
+        <div class="storage-item">
+          <span class="s-ic">💧</span>
+          <span class="s-val" id="waterVal">20</span>
+          <span class="s-cap">/59</span>
+        </div>
+        <div class="storage-item">
+          <span class="s-ic">📦</span>
+          <span class="s-val" id="storeVal">88</span>
+          <span class="s-cap">/90</span>
+        </div>
+        <div class="storage-item">
+          <span class="s-ic">⚡</span>
+          <span class="s-val" id="powerVal">3</span>
+          <span class="s-cap">/15</span>
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end">
-        <div class="res-box">
-          <div class="res-row money"><span class="dot"></span>عملة<span id="money">0</span></div>
-          <div class="res-row pop"><span class="dot"></span>سكان<span id="pop">0</span></div>
-          <div class="res-row hap"><span class="dot"></span>رضا<span id="hap">0%</span></div>
+    </div>
+
+    <!-- فوق يمين -->
+    <div class="hud-tr">
+      <div class="currency-box">
+        <span class="cur-ic">🔑</span>
+        <span>...</span>
+      </div>
+      <div class="currency-box">
+        <span class="cur-ic">🪙</span>
+        <span id="coinVal">7 609</span>
+        <button class="plus-btn" id="btnAddCoin">+</button>
+      </div>
+      <div class="currency-box">
+        <span class="cur-ic">💵</span>
+        <span id="cashVal">101</span>
+        <button class="plus-btn" id="btnAddCash">+</button>
+      </div>
+      <button class="pct-btn" id="btnPct">%</button>
+      <button class="gear-btn" id="btnGear">⚙️</button>
+    </div>
+
+    <!-- جانب شمال -->
+    <div class="side-left">
+      <button class="side-icon" id="btnCal">📅<span class="badge-num">6</span></button>
+      <button class="side-icon" id="btnMail">✉️<span class="red-dot"></span></button>
+    </div>
+
+    <!-- جانب يمين -->
+    <div class="side-right">
+      <button class="shop-bag" id="btnShop">🛍️<span class="red-dot"></span></button>
+      <div class="event-bubble" id="ev1"><span class="ev-ic pink">🔮</span><span>3ي</span></div>
+      <div class="event-bubble" id="ev2"><span class="ev-ic">❄️</span><span>16س</span></div>
+      <div class="event-bubble" id="ev3"><span class="ev-ic gold">🎁</span><span>9س</span></div>
+    </div>
+
+    <!-- تحت شمال -->
+    <div class="dock-bl">
+      <div class="trophy-cluster">
+        <button class="trophy-btn small" id="btnSeason">🏆</button>
+        <button class="trophy-btn" id="btnClub">🌍</button>
+      </div>
+      <div class="social-pod">
+        <div class="pod-row">
+          <button class="cyber-btn" data-social="road">🛣️</button>
+          <button class="cyber-btn" data-social="chat">💬</button>
+          <button class="cyber-btn" data-social="star">⭐</button>
+          <button class="cyber-btn" data-social="book">📘<span class="red-dot"></span></button>
+          <button class="cyber-btn" data-social="city">🔷</button>
         </div>
-        <button class="settings-btn" id="btnSettings">⚙️</button>
+        <div class="pod-row">
+          <button class="cyber-btn" data-social="people">👥</button>
+          <button class="cyber-btn" data-social="tasks">☑️</button>
+          <div class="collapse-tri" id="btnCollapse">▼</div>
+        </div>
       </div>
     </div>
 
-    <!-- جانبي -->
-    <div class="hud-side left">
-      <button class="side-btn" data-side="tasks">📋<span class="dot-alert"></span></button>
-      <button class="side-btn" data-side="news">📰</button>
-      <button class="side-btn" data-side="social">👥</button>
-    </div>
-    <div class="hud-side right">
-      <button class="side-btn" data-side="offers">🎁<span class="dot-alert"></span></button>
-      <button class="side-btn" data-side="events">🎪</button>
-    </div>
-
-    <!-- شريط الخدمات -->
-    <div id="serviceBar"></div>
-
-    <!-- سفلي -->
-    <div class="hud-bottom">
-      <button class="bot-btn" data-bot="build" title="بناء">➕</button>
-      <button class="bot-btn" data-bot="services" title="خدمات">🏥</button>
-      <button class="bot-btn" data-bot="zones" title="مناطق">🗺️</button>
-      <button class="bot-btn" data-bot="stats" title="إحصائيات">📊</button>
-      <button class="bot-btn" data-bot="chat" title="مجتمع">💬</button>
-      <button class="bot-btn" data-bot="menu" title="قائمة">☰</button>
+    <!-- تحت يمين -->
+    <div class="dock-br">
+      <div class="build-tray" id="buildTray">
+        <button class="build-item" data-build="road">🛣️<small>طرق</small></button>
+        <button class="build-item" data-build="comm">🏪<small>تجاري</small></button>
+        <button class="build-item" data-build="ind">🏭<small>صناعي</small></button>
+        <button class="build-item" data-build="service">🏛️<small>خدمات</small></button>
+        <button class="build-item" data-build="res">🏠<small>سكني</small></button>
+        <button class="build-item" data-build="park">🌳<small>حدائق</small></button>
+      </div>
+      <button class="hardhat-btn" id="btnHardhat">👷</button>
     </div>
   </div>
-</div>
 
-<!-- ============ نافذة عامة ============ -->
-<div class="overlay" id="overlay">
-  <div class="modal">
-    <div class="modal-head">
-      <h2 id="modalTitle">عنوان</h2>
-      <button class="close-x" id="modalClose">✕</button>
+  <!-- نافذة عامة -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">قائمة</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
     </div>
-    <div class="modal-body" id="modalBody"></div>
   </div>
-</div>
 
-<div id="toast"></div>
-
+  <div id="toast"></div>
 </div>
 
 <script>
-/* اللف من أول لحظة، قبل أي تحميل: اللعبة بتفتح بالعرض مهما كان التلفون ممسوك إزاي */
-applyOrientation();
-window.addEventListener('resize', applyOrientation);
-window.addEventListener('orientationchange', applyOrientation);
+/* ============================================================
+   1) فرض الوضع الأفقي Landscape دايمًا
+   ============================================================ */
+const appEl = document.getElementById('app');
+let isForcedRotated = false;
 
-/* ================== الحالة ================== */
-let GRID_COLS = 13, GRID_ROWS = 3;   // تُحسب من مقاس الشاشة العرضي
+function fixOrientation(){
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if(h > w){
+    // الجهاز طولي: نلف الحاوية 90 درجة بالعرض
+    appEl.style.width = h + 'px';
+    appEl.style.height = w + 'px';
+    appEl.style.transform = `translateX(${w}px) rotate(90deg)`;
+    isForcedRotated = true;
+  } else {
+    // الجهاز أفقي أصلًا
+    appEl.style.width = w + 'px';
+    appEl.style.height = h + 'px';
+    appEl.style.transform = 'none';
+    isForcedRotated = false;
+  }
+}
+fixOrientation();
+window.addEventListener('resize', fixOrientation);
+window.addEventListener('orientationchange', ()=> setTimeout(fixOrientation, 120));
+
+/* ============================================================
+   2) حالة اللعبة (مطابقة للأرقام في السكرين شوت)
+   ============================================================ */
+const GRID_COLS = 5, GRID_ROWS = 3;
 const state = {
-  money: 5000,
-  pop: 0,
-  hap: 80,
-  lvl: 1,
-  xp: 0,
-  xpNext: 100,
-  cityName: "نيو هورايزون",
-  buildings: {},
-  serviceMode: false,
-  activeBot: null,
-  paused: false,
+  level: 38,
+  pop: 170105,
+  happy: 97,
+  coins: 7609,
+  cash: 101,
+  water: 20, waterCap: 59,
+  store: 88, storeCap: 90,
+  power: 3, powerCap: 15,
+  selectedBuild: 'res',
+  tiles: {
+    '0,0': { type:'res', lv:2 },
+    '1,0': { type:'comm', lv:1 },
+    '2,0': { type:'road', lv:1 },
+    '3,0': { type:'res', lv:1 },
+    '0,1': { type:'park', lv:1 },
+    '1,1': { type:'res', lv:1 },
+    '2,1': { type:'road', lv:1 },
+    '0,2': { type:'ind', lv:1 },
+    '1,2': { type:'service', lv:1 },
+  }
 };
 
-const BUILD_TYPES = {
-  res:   { name:"سكني", icon:"🏠", cost:120, pop:8,  moneyPerSec:2,  color:"res" },
-  comm:  { name:"تجاري", icon:"🏬", cost:220, pop:0,  moneyPerSec:8, color:"res" },
-  ind:   { name:"صناعي", icon:"🏭", cost:180, pop:0,  moneyPerSec:6, color:"res" },
-  park:  { name:"حدائق", icon:"🌳", cost:90,  pop:0,  hap:4, moneyPerSec:0, color:"service" },
-  road:  { name:"طرق",   icon:"🛣️", cost:60,  pop:0,  hap:1, moneyPerSec:0, color:"service" },
-  school:{ name:"مدرسة", icon:"🏫", cost:400, pop:0,  hap:6, moneyPerSec:0, color:"service" },
-  hospital:{name:"مستشفى",icon:"🏥",cost:600, pop:0,  hap:8, moneyPerSec:0, color:"service" },
-  police:{ name:"شرطة",  icon:"🚓", cost:520, pop:0,  hap:6, moneyPerSec:0, color:"service" },
+const BUILDINGS = {
+  res:     { ic:'🏠', name:'سكني',   cost:250,  popAdd:420, happyAdd:1, water:1, power:1 },
+  comm:    { ic:'🏪', name:'تجاري',  cost:420,  popAdd:0,   happyAdd:2, water:1, power:1 },
+  ind:     { ic:'🏭', name:'صناعي',  cost:350,  popAdd:0,   happyAdd:-1,water:1, power:2 },
+  road:    { ic:'🛣️', name:'طرق',    cost:120,  popAdd:50,  happyAdd:1, water:0, power:0 },
+  park:    { ic:'🌳', name:'حدائق',  cost:180,  popAdd:0,   happyAdd:4, water:1, power:0 },
+  service: { ic:'🏛️', name:'خدمات',  cost:600,  popAdd:0,   happyAdd:6, water:1, power:2 },
 };
 
-/* ================== شاشة البدء ================== */
-(function buildSkyline(){
-  const sk = document.getElementById('skyline');
-  const glow = document.createElement('div'); glow.className='glow'; sk.appendChild(glow);
-  const n = 18;
-  for(let i=0;i<n;i++){
-    const b = document.createElement('div'); b.className='bld';
-    const w = 20 + Math.random()*38;
-    const h = 60 + Math.random()*160;
-    b.style.width = w+'px';
-    b.style.height = h+'px';
-    b.style.left = (i/n*100 + Math.random()*3) + '%';
-    b.style.opacity = 0.55 + Math.random()*0.45;
-    sk.appendChild(b);
-  }
-})();
-
-let loadP = 0;
-const loadTimer = setInterval(()=>{
-  loadP += Math.random()*14 + 4;
-  if(loadP >= 100){
-    loadP = 100;
-    document.getElementById('loadBar').style.width = '100%';
-    document.getElementById('loadTxt').textContent = 'جاهز!';
-    clearInterval(loadTimer);
-    setTimeout(()=>{
-      document.getElementById('splash').classList.add('hide');
-      initGrid();
-      startLoop();
-    }, 500);
-  } else {
-    document.getElementById('loadBar').style.width = loadP + '%';
-  }
-}, 220);
-
-/* ================== الشبكة ================== */
-const tilesEl = document.getElementById('tiles');
-let tileSize = 56, gap = 8, offsetX = 0, offsetY = 0;
-
-/* مساحة محجوزة للـHUD في الوضع العرضي */
-const HUD_PAD_X = 56;       // عمود الأزرار الجانبي + هامش
-const HUD_PAD_TOP = 70;     // الصف العلوي (المستوى + الموارد + الإعدادات)
-const HUD_PAD_BOTTOM = 118; // شريط الأزرار السفلي + مكان شريط الخدمات
-const LEVEL_HEADROOM = 42;  // أطول مبنى سكني بيطلع لفوق (٣ مستويات)
-
-function computeLayout(){
-  const map = document.getElementById('map');
-  const W = map.clientWidth, H = map.clientHeight;
-  const availW = Math.max(160, W - HUD_PAD_X*2);
-  const availH = Math.max(90, H - HUD_PAD_TOP - HUD_PAD_BOTTOM - LEVEL_HEADROOM);
-
-  /* أنسب شبكة عريضة لهذا المقاس: أعرض من طويلة، وأكبر حجم بلاطة ممكن، ونفس حجم الملعب تقريبًا */
-  let best = { cols: 12, rows: 4, size: 0 };
-  for(let cols = 6; cols <= 18; cols++){
-    for(let rows = 3; rows <= 6; rows++){
-      const cells = cols*rows;
-      if(cells < 36 || cells > 60) continue;
-      if(cols < rows*1.6) continue;
-      const s = Math.min((availW - gap*(cols-1))/cols, (availH - gap*(rows-1))/rows);
-      if(s > best.size + 0.5 || (Math.abs(s - best.size) <= 0.5 && cols > best.cols)){
-        best = { cols: cols, rows: rows, size: s };
-      }
-    }
-  }
-  if(best.size <= 0) best = { cols: 12, rows: 4, size: 40 };
-  GRID_COLS = best.cols;
-  GRID_ROWS = best.rows;
-  tileSize = Math.max(30, Math.min(Math.floor(best.size), 76));
-
-  const totalW = tileSize*GRID_COLS + gap*(GRID_COLS-1);
-  const totalH = tileSize*GRID_ROWS + gap*(GRID_ROWS-1);
-  offsetX = Math.max(HUD_PAD_X, Math.round((W - totalW)/2));
-  offsetY = HUD_PAD_TOP + LEVEL_HEADROOM + Math.max(0, Math.round((availH - totalH)/2));
-}
-
-function initGrid(){
-  computeLayout();
-  tilesEl.innerHTML = '';
-  for(let r=0;r<GRID_ROWS;r++){
-    for(let c=0;c<GRID_COLS;c++){
+/* ============================================================
+   3) بناء لوحة المدينة
+   ============================================================ */
+const boardEl = document.getElementById('cityBoard');
+function renderBoard(){
+  boardEl.style.gridTemplateColumns = `repeat(${GRID_COLS}, 1fr)`;
+  boardEl.innerHTML = '';
+  for(let r=0; r<GRID_ROWS; r++){
+    for(let c=0; c<GRID_COLS; c++){
       const key = `${c},${r}`;
-      if(!state.buildings[key]) state.buildings[key] = {type:'empty'};
-    }
-  }
-  placeInitial();
-  updateHUD();
-  applyOrientation();
-  window.addEventListener('resize', relayout);
-  window.addEventListener('orientationchange', relayout);
-}
-
-/* اللعبة بتتفتح بالعرض دايمًا: لو الشاشة طولي، التطبيق كله بيتلف ٩٠ درجة ويتمدد بالعرض */
-function applyOrientation(){
-  const portrait = window.innerHeight > window.innerWidth;
-  document.body.classList.toggle('rotated', portrait);
-}
-
-/* محاولة قفل الاتجاه بالعرض من أول لمسة — لو المتصفح رفض، اللف لوحده كفاية */
-let lockTried = false;
-function tryLandscapeLock(){
-  if(lockTried) return;
-  if(!(navigator.userActivation && navigator.userActivation.isActive)) return;  // محتاج لمسة حقيقية
-  lockTried = true;
-  try{
-    const root = document.documentElement;
-    const fs = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : Promise.resolve();
-    Promise.resolve(fs).then(()=>{
-      if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
-    }).catch(()=>{});
-  }catch(e){}
-}
-document.addEventListener('pointerdown', tryLandscapeLock, { once: true });
-
-/* إعادة حساب الشبكة عند أي تغيير في المقاس أو الدوران */
-let relayoutTimer = null;
-function relayout(){
-  clearTimeout(relayoutTimer);
-  relayoutTimer = setTimeout(()=>{
-    applyOrientation();
-    computeLayout();
-    pruneOutsideGrid();
-    for(let r=0;r<GRID_ROWS;r++){
-      for(let c=0;c<GRID_COLS;c++){
-        const key = `${c},${r}`;
-        if(!state.buildings[key]) state.buildings[key] = {type:'empty'};
+      const t = state.tiles[key];
+      const div = document.createElement('div');
+      div.dataset.key = key;
+      if(!t){
+        div.className = 'tile empty';
+      } else {
+        const def = BUILDINGS[t.type];
+        div.className = `tile built lv${t.lv || 1}`;
+        div.innerHTML = `
+          <span class="tile-ic">${def.ic}</span>
+          <span class="tile-lv">Lv ${t.lv || 1}</span>`;
       }
+      div.addEventListener('click', ()=> onTileClick(key));
+      boardEl.appendChild(div);
     }
-    tilesEl.innerHTML = '';
-    for(let r=0;r<GRID_ROWS;r++) for(let c=0;c<GRID_COLS;c++) renderTile(`${c},${r}`);
-    updateHUD();
-  }, 120);
-}
-
-/* مبنى بره حدود الشبكة الحالية ميطلعش ولا يتحسب: نحذفه عشان اللي على الشاشة هو اللي بيتحسب */
-function pruneOutsideGrid(){
-  Object.keys(state.buildings).forEach(key=>{
-    const parts = key.split(',').map(Number);
-    const c = parts[0], r = parts[1];
-    if(!(c >= 0 && c < GRID_COLS && r >= 0 && r < GRID_ROWS)) delete state.buildings[key];
-  });
-}
-
-function placeInitial(){
-  const init = [
-    ['0,0','res'],['1,0','res'],['2,0','comm'],
-    ['0,1','res'],['1,1','res'],['3,1','park'],
-    ['0,2','road'],['1,2','road'],['2,2','road'],['3,2','road'],
-  ];
-  init.forEach(([k,t])=>{ state.buildings[k] = {type:t, level:1}; });
-  tilesEl.innerHTML='';
-  for(let r=0;r<GRID_ROWS;r++) for(let c=0;c<GRID_COLS;c++) renderTile(`${c},${r}`);
-  // حساب السكان الأولي
-  state.pop = 0;
-  Object.values(state.buildings).forEach(b=>{
-    if(b.type !== 'empty' && BUILD_TYPES[b.type] && BUILD_TYPES[b.type].pop)
-      state.pop += BUILD_TYPES[b.type].pop * (b.level||1);
-  });
-}
-
-function tilePos(c,r){
-  return { x: offsetX + c*(tileSize+gap), y: offsetY + r*(tileSize+gap) };
-}
-
-function renderTile(key){
-  const [c,r] = key.split(',').map(Number);
-  const b = state.buildings[key];
-  let el = tilesEl.querySelector(`[data-key="${key}"]`);
-  if(!el){
-    el = document.createElement('div');
-    el.dataset.key = key;
-    el.addEventListener('click', ()=> onTileClick(key));
-    tilesEl.appendChild(el);
-  }
-  const pos = tilePos(c,r);
-  el.className = 'tile';
-  el.style.left = pos.x+'px';
-  el.style.top = pos.y+'px';
-  el.style.width = tileSize+'px';
-  el.style.height = tileSize+'px';
-  el.innerHTML = '';
-
-  if(b.type === 'empty'){
-    el.classList.add('empty');
-    el.innerHTML = '＋';
-    return;
-  }
-  const def = BUILD_TYPES[b.type];
-  el.classList.add(def.color);
-  if(def.color === 'res'){
-    el.classList.add('h'+(b.level||1));
-    el.innerHTML = `<div class="lvl">Lv ${b.level||1}</div>`;
-    el.style.height = (tileSize + (b.level||1)*14) + 'px';
-    el.style.top = (pos.y - (b.level||1)*14) + 'px';
-  } else {
-    el.innerHTML = `<div style="font-size:${Math.floor(tileSize*0.5)}px">${def.icon}</div>`;
-  }
-  if(b.needUpgrade){
-    const need = document.createElement('div'); need.className='need'; need.textContent='⬆';
-    el.appendChild(need);
-  }
-}
-
-function repositionAll(){
-  Object.keys(state.buildings).forEach(k=> renderTile(k));
-}
-
-/* ================== التفاعل ================== */
-function onTileClick(key){
-  const b = state.buildings[key];
-  if(state.serviceMode){
-    if(b.type === 'empty'){ openBuildModal(key, true); }
-    else toast('الخلية مشغولة');
-    return;
-  }
-  if(b.type === 'empty'){
-    openBuildModal(key);
-  } else {
-    openTileInfo(key);
-  }
-}
-
-function openBuildModal(key, serviceOnly=false){
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = serviceOnly ? 'إضافة خدمة' : 'بناء';
-  body.innerHTML = '';
-
-  const list = document.createElement('div'); list.className='build-list';
-  const types = serviceOnly
-    ? ['park','school','hospital','police']
-    : ['res','comm','ind','park','road'];
-
-  types.forEach(t=>{
-    const def = BUILD_TYPES[t];
-    const card = document.createElement('div');
-    card.className = 'build-card' + (state.money < def.cost ? ' disabled' : '');
-    card.innerHTML = `
-      <div class="ic">${def.icon}</div>
-      <div class="nm">${def.name}</div>
-      <div class="cost">💰 ${def.cost}</div>
-      <div class="buy">${state.money < def.cost ? 'رصيد غير كافٍ' : 'بناء'}</div>`;
-    if(state.money >= def.cost){
-      card.querySelector('.buy').addEventListener('click', ()=>{
-        state.money -= def.cost;
-        state.buildings[key] = { type:t, level:1 };
-        if(def.pop) state.pop += def.pop;
-        if(def.hap) state.hap = Math.min(100, state.hap + def.hap);
-        addXP(8);
-        renderTile(key);
-        updateHUD();
-        closeModal();
-        toast(`تم بناء ${def.name}`);
-        checkUpgrades();
-      });
-    }
-    list.appendChild(card);
-  });
-  body.appendChild(list);
-
-  const hint = document.createElement('p');
-  hint.style.cssText='font-size:12px;color:var(--muted);text-align:center;margin-top:6px';
-  hint.textContent = serviceOnly ? 'اختر خدمة لتغطية المدينة' : 'اختر نوع المبنى';
-  body.appendChild(hint);
-  openModal();
-}
-
-function openTileInfo(key){
-  const b = state.buildings[key];
-  const def = BUILD_TYPES[b.type];
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = def.name;
-  body.innerHTML = '';
-
-  const info = document.createElement('div'); info.className='opt';
-  info.innerHTML = `<div><div class="txt">${def.icon} ${def.name} — مستوى ${b.level||1}</div>
-    <div class="sub">${def.pop?('سكان +'+def.pop*(b.level||1)):('إنتاج: '+ (def.moneyPerSec||0) +' 💰/ث')}</div></div>`;
-  body.appendChild(info);
-
-  if(def.color === 'res' && (b.level||1) < 3){
-    const cost = 150 * (b.level||1);
-    const up = document.createElement('button');
-    up.className = 'btn success';
-    up.textContent = `ترقية إلى مستوى ${(b.level||1)+1} — 💰 ${cost}`;
-    up.disabled = state.money < cost;
-    up.addEventListener('click', ()=>{
-      state.money -= cost;
-      b.level = (b.level||1)+1;
-      b.needUpgrade = false;
-      state.pop += 10;
-      addXP(15);
-      renderTile(key); updateHUD(); closeModal();
-      toast('تمت الترقية!');
-    });
-    body.appendChild(up);
-  } else {
-    const p = document.createElement('p');
-    p.style.cssText='font-size:12px;color:var(--muted);text-align:center';
-    p.textContent = def.color === 'res' ? 'وصلت لأعلى مستوى' : 'مبنى خدمي/بنية تحتية';
-    body.appendChild(p);
-  }
-  openModal();
-}
-
-/* ================== HUD ================== */
-function updateHUD(){
-  document.getElementById('money').textContent = Math.floor(state.money).toLocaleString('en');
-  document.getElementById('pop').textContent = Math.floor(state.pop).toLocaleString('en');
-  document.getElementById('hap').textContent = Math.floor(state.hap) + '%';
-  document.getElementById('lvlNum').textContent = state.lvl;
-  document.getElementById('cityName').textContent = state.cityName;
-  const pct = Math.min(100, (state.xp/state.xpNext)*100);
-  document.getElementById('lvlCircle').style.setProperty('--p', pct+'%');
-}
-
-function addXP(n){
-  state.xp += n;
-  while(state.xp >= state.xpNext){
-    state.xp -= state.xpNext;
-    state.lvl++;
-    state.xpNext = Math.floor(state.xpNext * 1.4);
-    state.money += 500;
-    toast(`🎉 ترقية! أصبحت المدينة مستوى ${state.lvl}`);
   }
   updateHUD();
 }
 
-function checkUpgrades(){
-  // مباني سكنية مؤهلة للترقية
-  Object.entries(state.buildings).forEach(([k,b])=>{
-    if(b.type === 'res' && (b.level||1) < 3){
-      b.needUpgrade = true;
-      renderTile(k);
+function onTileClick(key){
+  const t = state.tiles[key];
+  const type = state.selectedBuild;
+  if(!t){
+    // بناء جديد
+    const def = BUILDINGS[type];
+    if(state.coins < def.cost){
+      toast('🪙 العملات غير كافية!');
+      return;
     }
+    state.coins -= def.cost;
+    state.tiles[key] = { type, lv:1 };
+    state.pop += def.popAdd;
+    state.happy = clamp(state.happy + def.happyAdd, 20, 100);
+    state.water = clamp(state.water + def.water, 0, state.waterCap);
+    state.power = clamp(state.power + def.power, 0, state.powerCap);
+    state.store = clamp(state.store + 2, 0, state.storeCap);
+    toast(`✅ تم بناء ${def.name}`);
+  } else {
+    // ترقية المبنى
+    const lv = t.lv || 1;
+    if(lv >= 3){
+      toast('⭐ المبنى في أقصى مستوى');
+      return;
+    }
+    const cost = 180 * lv;
+    if(state.coins < cost){
+      toast(`🪙 تحتاج ${cost} عملة للترقية`);
+      return;
+    }
+    state.coins -= cost;
+    t.lv = lv + 1;
+    state.pop += 300 * lv;
+    state.happy = clamp(state.happy + 2, 0, 100);
+    toast(`⬆️ تمت الترقية إلى مستوى ${t.lv}`);
+  }
+  renderBoard();
+}
+
+function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
+
+/* ============================================================
+   4) تحديث الـ HUD
+   ============================================================ */
+function formatNum(n){ return Math.floor(n).toLocaleString('en-US').replace(/,/g,' '); }
+function updateHUD(){
+  document.getElementById('lvlBadge').textContent = state.level;
+  document.getElementById('popNum').textContent = formatNum(state.pop);
+  document.getElementById('happyNum').textContent = Math.floor(state.happy) + '%';
+  document.getElementById('coinVal').textContent = formatNum(state.coins);
+  document.getElementById('cashVal').textContent = Math.floor(state.cash);
+  document.getElementById('waterVal').textContent = Math.floor(state.water);
+  document.getElementById('storeVal').textContent = Math.floor(state.store);
+  document.getElementById('powerVal').textContent = Math.floor(state.power);
+}
+
+/* ============================================================
+   5) اختيار نوع البناء من تحت يمين
+   ============================================================ */
+document.querySelectorAll('.build-item').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.build-item').forEach(b=> b.classList.remove('active'));
+    btn.classList.add('active');
+    state.selectedBuild = btn.dataset.build;
+    const def = BUILDINGS[state.selectedBuild];
+    toast(`اختر خلية لبناء: ${def.ic} ${def.name} (${def.cost} 🪙)`);
   });
-}
+});
 
-/* ================== الحلقة ================== */
-function startLoop(){
-  // دخل كل ثانية
-  setInterval(()=>{
-    if(state.paused) return;
-    let income = 0;
-    Object.values(state.buildings).forEach(b=>{
-      if(b.type==='empty') return;
-      const def = BUILD_TYPES[b.type];
-      if(def.moneyPerSec) income += def.moneyPerSec * (b.level||1);
-    });
-    income = Math.round(income * 0.6);
-    state.money += income;
-    // رضا يتأرجح حسب عدد الخدمات
-    updateHUD();
-  }, 1000);
-
-  // أحداث دورية
-  setInterval(()=>{
-    if(state.paused) return;
-    if(Math.random() < 0.25){
-      state.hap = Math.max(20, state.hap - 3);
-      updateHUD();
-    }
-  }, 8000);
-}
-
-/* ================== النوافذ ================== */
+/* ============================================================
+   6) أزرار sociais تحت شمال + النوافذ
+   ============================================================ */
 const overlay = document.getElementById('overlay');
-function openModal(){ overlay.classList.add('show'); }
+function openModal(title, html){
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalBody').innerHTML = html;
+  overlay.classList.add('show');
+}
 function closeModal(){ overlay.classList.remove('show'); }
 document.getElementById('modalClose').addEventListener('click', closeModal);
 overlay.addEventListener('click', e=>{ if(e.target === overlay) closeModal(); });
@@ -702,181 +685,84 @@ function toast(msg){
   t._timer = setTimeout(()=> t.classList.remove('show'), 1800);
 }
 
-/* ================== أزرار HUD ================== */
-document.querySelectorAll('.bot-btn').forEach(btn=>{
+document.querySelectorAll('.cyber-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>{
-    const action = btn.dataset.bot;
-    // toggle active
-    document.querySelectorAll('.bot-btn').forEach(b=> b.classList.remove('active'));
-    if(state.activeBot === action){
-      state.activeBot = null;
-      state.serviceMode = false;
-      document.getElementById('serviceBar').classList.remove('show');
-      return;
-    }
-    state.activeBot = action;
-    btn.classList.add('active');
-
-    if(action === 'services'){
-      state.serviceMode = true;
-      buildServiceBar();
-      document.getElementById('serviceBar').classList.add('show');
-      toast('اضغط على خلية فاضية لإضافة خدمة');
-    } else {
-      state.serviceMode = false;
-      document.getElementById('serviceBar').classList.remove('show');
-      if(action === 'build'){
-        // اختيار خلية للبناء
-        toast('اضغط على أي خلية فاضية لبناء مبنى');
-      } else if(action === 'stats'){
-        openStatsModal();
-      } else if(action === 'menu'){
-        openMenuModal();
-      } else if(action === 'chat'){
-        openChatModal();
-      } else if(action === 'zones'){
-        toast('وضع المناطق قادم قريبًا');
-      }
-    }
+    const k = btn.dataset.social;
+    const map = {
+      road:   ['تخطيط الطرق', 'اسحب أو اضغط على الخلايا الفاضية لإضافة شبكة طرق تخدم السكان.'],
+      chat:   ['المحادثة العامة', '💬 أهلاً بك أيها العمدة! المدينة تتطور بسرعة.'],
+      star:   ['التقييم والنجوم', '⭐ سكان المدينة راضون بنسبة ' + state.happy + '%'],
+      book:   ['دليل العمدة', '📘 اضغط على أي خلية فاضية لبناء مبنى، واضغط على مبنى قائم لترقيته حتى Lv 3.'],
+      city:   ['نظرة عامة على المدينة', `👥 السكان: ${formatNum(state.pop)}<br>😊 الرضا: ${state.happy}%<br>🪙 العملات: ${formatNum(state.coins)}`],
+      people: ['الأندية والتحالفات', '👥 لا توجد أندية نشطة حاليًا. أنشئ ناديك وادعُ أصدقاءك.'],
+      tasks:  ['المهام اليومية', '☑️ ابنِ 3 مبانٍ جديدة (+500 🪙)<br>☑️ ارفع مبنى لمستوى 2 (+2% رضا)']
+    };
+    const [title, body] = map[k] || ['قائمة', ''];
+    openModal(title, `<div class="opt-row"><div>${body}</div></div>`);
   });
 });
 
-function buildServiceBar(){
-  const bar = document.getElementById('serviceBar');
-  bar.innerHTML = '';
-  [['park','🌳'],['school','🏫'],['hospital','🏥'],['police','🚓']].forEach(([t,ic])=>{
-    const def = BUILD_TYPES[t];
-    const b = document.createElement('button');
-    b.className = 'svc-btn';
-    b.innerHTML = `${ic}<small>${def.name}</small>`;
-    b.addEventListener('click', ()=>{
-      toast(`اختر خلية لبناء ${def.name}`);
-    });
-    bar.appendChild(b);
-  });
+/* ============================================================
+   7) أزرار علوية وجانبية
+   ============================================================ */
+document.getElementById('btnClip').addEventListener('click', ()=>{
+  openModal('سجل المهام', `
+    <div class="opt-row"><span>🏠 بناء 5 مبانٍ سكنية</span><button class="sim-btn green" onclick="claimReward(300)">استلام</button></div>
+    <div class="opt-row"><span>🛣️ إضافة 4 طرق</span><button class="sim-btn green" onclick="claimReward(200)">استلام</button></div>
+  `);
+});
+function claimReward(v){
+  state.coins += v;
+  updateHUD();
+  closeModal();
+  toast(`🎉 حصلت على ${v} عملة!`);
 }
 
-/* ================== أزرار جانبية ================== */
-document.querySelectorAll('.side-btn').forEach(btn=>{
-  btn.addEventListener('click', ()=>{
-    const t = btn.dataset.side;
-    const titles = { tasks:'المهام', news:'أخبار المدينة', social:'المجتمع', offers:'العروض', events:'الأحداث' };
-    const body = document.getElementById('modalBody');
-    document.getElementById('modalTitle').textContent = titles[t];
-    body.innerHTML = `<div class="opt"><div><div class="txt">لا يوجد محتوى جديد حاليًا</div>
-      <div class="sub">تحقق لاحقًا من التحديثات</div></div></div>`;
-    openModal();
-  });
+document.getElementById('btnAddCoin').addEventListener('click', ()=>{
+  state.coins += 1000;
+  updateHUD();
+  toast('🪙 +1000 عملة');
+});
+document.getElementById('btnAddCash').addEventListener('click', ()=>{
+  state.cash += 50;
+  updateHUD();
+  toast('💵 +50 كاش');
+});
+document.getElementById('btnPct').addEventListener('click', ()=>{
+  openModal('العرض الخاص', `
+    <div class="opt-row"><span>⚡ مضاعفة الإنتاج لمدة ساعة</span><button class="sim-btn gold" onclick="state.cash+=20;updateHUD();closeModal();toast('تم تفعيل العرض!')">تفعيل</button></div>
+  `);
+});
+document.getElementById('btnGear').addEventListener('click', ()=>{
+  openModal('الإعدادات', `
+    <div class="opt-row"><span>🔊 المؤثرات الصوتية</span><span>مفعلة</span></div>
+    <div class="opt-row"><span>🔄 إعادة تعيين المدينة</span><button class="sim-btn" style="background:#c62828" onclick="localStorage.clear();location.reload()">إعادة</button></div>
+  `);
+});
+document.getElementById('btnCal').addEventListener('click', ()=> openModal('التقويم اليومي', `<div class="opt-row"><div>📅 اليوم 6 من الشهر — مكافأة الدخول: 500 🪙</div></div>`));
+document.getElementById('btnMail').addEventListener('click', ()=> openModal('البريد', `<div class="opt-row"><div>✉️ رسالة من العمدة: المدينة تزداد جمالاً!</div></div>`));
+document.getElementById('btnShop').addEventListener('click', ()=> openModal('المتجر', `
+  <div class="opt-row"><span>💧+10 مياه</span><button class="sim-btn gold" onclick="state.water=clamp(state.water+10,0,state.waterCap);updateHUD();toast('تم الشراء')">200 🪙</button></div>
+  <div class="opt-row"><span>⚡+5 كهرباء</span><button class="sim-btn gold" onclick="state.power=clamp(state.power+5,0,state.powerCap);updateHUD();toast('تم الشراء')">300 🪙</button></div>
+`));
+document.getElementById('btnHardhat').addEventListener('click', ()=> toast('👷 اختر نوع البناء من الصينية المجاورة ثم اضغط على خلية'));
+document.getElementById('btnSeason').addEventListener('click', ()=> toast('🏆 موسم 38 نشط'));
+document.getElementById('btnClub').addEventListener('click', ()=> openModal('النادي', `<div class="opt-row"><div>🌍 ناديك في المركز الأول هذا الأسبوع!</div></div>`));
+
+document.getElementById('btnCollapse').addEventListener('click', ()=>{
+  const pod = document.querySelector('.social-pod');
+  pod.style.display = pod.style.display === 'none' ? 'flex' : 'none';
 });
 
-/* ================== إعدادات ================== */
-document.getElementById('btnSettings').addEventListener('click', ()=>{
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = 'الإعدادات';
-  body.innerHTML = `
-    <div class="opt"><div><div class="txt">الصوت</div><div class="sub">تشغيل/إيقاف المؤثرات</div></div>
-      <button class="btn primary" id="sndBtn">تشغيل</button></div>
-    <div class="opt"><div><div class="txt">إعادة تعيين المدينة</div><div class="sub">حذف كل التقدم</div></div>
-      <button class="btn ghost" id="resetBtn" style="border-color:var(--danger);color:var(--danger)">إعادة</button></div>
-    <div class="opt"><div><div class="txt">اسم المدينة</div><div class="sub">تغيير الاسم المعروض</div></div>
-      <button class="btn primary" id="nameBtn">تغيير</button></div>
-  `;
-  document.getElementById('sndBtn').addEventListener('click', ()=>{
-    state.paused = !state.paused;
-    document.getElementById('sndBtn').textContent = state.paused ? 'إيقاف' : 'تشغيل';
-    toast(state.paused ? 'تم إيقاف اللعبة مؤقتًا' : 'تم استئناف اللعبة');
-  });
-  document.getElementById('resetBtn').addEventListener('click', ()=>{
-    if(confirm('إعادة تعيين المدينة؟')){
-      localStorage.clear();
-      location.reload();
-    }
-  });
-  document.getElementById('nameBtn').addEventListener('click', ()=>{
-    const n = prompt('اسم المدينة الجديد:', state.cityName);
-    if(n){ state.cityName = n.slice(0,20); updateHUD(); closeModal(); toast('تم تغيير الاسم'); }
-  });
-  openModal();
-});
-
-/* ================== نوافذ مساعدة ================== */
-function openStatsModal(){
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = 'إحصائيات المدينة';
-  const resCount = Object.values(state.buildings).filter(b=> b.type==='res').length;
-  const commCount = Object.values(state.buildings).filter(b=> b.type==='comm').length;
-  const indCount  = Object.values(state.buildings).filter(b=> b.type==='ind').length;
-  const svcCount  = Object.values(state.buildings).filter(b=> BUILD_TYPES[b.type] && BUILD_TYPES[b.type].color==='service').length;
-  body.innerHTML = `
-    <div class="opt"><div class="txt">🏠 مباني سكنية</div><div class="txt">${resCount}</div></div>
-    <div class="opt"><div class="txt">🏬 مباني تجارية</div><div class="txt">${commCount}</div></div>
-    <div class="opt"><div class="txt">🏭 مباني صناعية</div><div class="txt">${indCount}</div></div>
-    <div class="opt"><div class="txt">🏥 خدمات</div><div class="txt">${svcCount}</div></div>
-    <div class="opt"><div class="txt">👥 إجمالي السكان</div><div class="txt">${Math.floor(state.pop)}</div></div>
-  `;
-  openModal();
-}
-
-function openMenuModal(){
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = 'القائمة';
-  body.innerHTML = `
-    <button class="btn primary" id="mSave">حفظ اللعبة</button>
-    <button class="btn accent" id="mLoad">تحميل اللعبة</button>
-    <button class="btn ghost" id="mHelp">كيف تلعب؟</button>
-    <button class="btn ghost" id="mClose" style="border-color:var(--danger);color:var(--danger)">إغلاق</button>
-  `;
-  document.getElementById('mSave').addEventListener('click', ()=>{
-    try{
-      localStorage.setItem('metropol', JSON.stringify(state));
-      toast('تم الحفظ');
-    }catch(e){ toast('فشل الحفظ'); }
-  });
-  document.getElementById('mLoad').addEventListener('click', ()=>{
-    try{
-      const s = JSON.parse(localStorage.getItem('metropol'));
-      if(s){ Object.assign(state, s); pruneOutsideGrid(); tilesEl.innerHTML=''; repositionAll(); updateHUD(); closeModal(); toast('تم التحميل'); }
-      else toast('لا يوجد حفظ');
-    }catch(e){ toast('فشل التحميل'); }
-  });
-  document.getElementById('mHelp').addEventListener('click', ()=> openHelpModal());
-  document.getElementById('mClose').addEventListener('click', closeModal);
-  openModal();
-}
-
-function openChatModal(){
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = 'مجتمع المدينة';
-  body.innerHTML = `
-    <div class="opt"><div class="txt">💬 لا توجد رسائل جديدة</div></div>
-    <div class="opt"><div class="txt">📢 أخبار: تم افتتاح طريق جديد شرق المدينة</div></div>
-    <div class="opt"><div class="txt">🏆 تحدي الأسبوع: اجمع 5000 عملة</div></div>
-  `;
-  openModal();
-}
-
-function openHelpModal(){
-  const body = document.getElementById('modalBody');
-  document.getElementById('modalTitle').textContent = 'كيف تلعب؟';
-  body.innerHTML = `
-    <div class="opt"><div class="txt">🏠 اضغط على خلية فاضية لبناء مبنى سكني/تجاري/صناعي</div></div>
-    <div class="opt"><div class="txt">💡 كل مبنى ينتج عملة كل ثانية</div></div>
-    <div class="opt"><div class="txt">⬆ اضغط على مبنى سكني لترقيته (حتى مستوى 3)</div></div>
-    <div class="opt"><div class="txt">🏥 استخدم وضع الخدمات لإضافة حدائق ومدارس ومستشفيات</div></div>
-    <div class="opt"><div class="txt">⭐ ارفع مستوى المدينة بزيادة السكان والعملة</div></div>
-  `;
-  openModal();
-}
-
-/* ================== حفظ تلقائي ================== */
+/* ============================================================
+   8) دخل تلقائي كل ثانية + بدء
+   ============================================================ */
 setInterval(()=>{
-  try{ localStorage.setItem('metropol', JSON.stringify(state)); }catch(e){}
-}, 15000);
+  state.coins += 15;
+  updateHUD();
+}, 1000);
 
-/* ================== بدء ================== */
-initGrid();
-updateHUD();
-startLoop();
+renderBoard();
 </script>
 </body>
 </html>
