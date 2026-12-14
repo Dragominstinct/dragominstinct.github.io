@@ -19,9 +19,8 @@
     --text:#eef2f8;
     --muted:#9aa7bd;
     --gold:#d9a441;
-    --cell:clamp(66px,19.5vw,104px);
-    --gap-x:clamp(10px,2.6vw,20px);
-    --gap-y:clamp(18px,4.6vw,28px);
+    --gap-x:clamp(10px,2.6vw,18px);
+    --gap-y:clamp(20px,4.6vw,30px);
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
@@ -57,13 +56,16 @@
   h1{font-size:clamp(20px,4.4vw,28px);margin:0;letter-spacing:-.2px;font-weight:700}
   .sub{margin:4px 0 0;color:var(--muted);font-size:clamp(12.5px,2.5vw,14.5px)}
 
-  /* ---------- شبكة الأيقونات ---------- */
+  /* ---------- شبكة الأيقونات ----------
+     عدد الأعمدة بيقسم الألعاب قسمة عدلة: ٣ على الموبايل (صفّين × ٣)
+     و٦ على الشاشة الكبيرة (صف واحد). مفيش صف ناقص في النص. */
   .apps{
     display:grid;
-    grid-template-columns:repeat(auto-fill,var(--cell));
-    justify-content:start;
+    grid-template-columns:repeat(3,minmax(0,1fr));
     column-gap:var(--gap-x);
     row-gap:var(--gap-y);
+    width:100%;max-width:460px;
+    margin-inline:auto;
     padding-top:4px;
   }
   .app{
@@ -83,27 +85,31 @@
     transition:transform .16s ease, box-shadow .16s ease;
   }
   .tile img{width:100%;height:100%;object-fit:cover;display:block}
-  /* شارة «قديمة» على أيقونة النسخة القديمة من اللعبة */
-  .badge{
-    position:absolute;top:6px;inset-inline-start:6px;
-    padding:1px 7px;border-radius:999px;
-    background:rgba(11,15,25,.86);
-    border:1px solid rgba(217,164,65,.75);
-    color:var(--gold);
-    font-size:clamp(9px,2.2vw,11px);font-weight:700;line-height:1.6;
-  }
+  /* النسخة القديمة: الأيقونة نفسها بتهدى، والعلامة تحت الصورة مش فوقها */
+  .tile.old img{filter:saturate(.5) brightness(.68)}
+  .tile.old{box-shadow:0 8px 18px rgba(0,0,0,.42), 0 0 0 1px rgba(255,255,255,.06) inset}
+
+  .caption{margin-top:9px;display:flex;flex-direction:column;align-items:center;gap:1px}
   .label{
-    margin-top:9px;
     width:100%;
     font-size:clamp(10.5px,2.75vw,13px);
     line-height:1.35;
     font-weight:600;
     text-align:center;
     color:#e3e9f4;
-    overflow-wrap:anywhere;
+    overflow-wrap:break-word;
     display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
     overflow:hidden;
   }
+  .tag{
+    font-size:clamp(9px,2.2vw,11px);
+    line-height:1.4;
+    font-weight:600;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .tag.old{color:var(--gold)}
+
   .app:hover .tile,
   .app:focus-visible .tile{
     transform:translateY(-3px);
@@ -120,13 +126,20 @@
   footer b{color:#93a1b8;font-weight:600}
 
   /* ---------- الشاشات الكبيرة: زي لوحة تطبيقات في النص ---------- */
+  @media (min-width:640px){
+    .apps{max-width:480px;column-gap:24px;row-gap:34px}
+  }
   @media (min-width:760px){
-    :root{--cell:128px;--gap-x:30px;--gap-y:32px}
-    .wrap{max-width:860px;justify-content:center}
+    .wrap{justify-content:center}
     header.top{justify-content:center;text-align:center;margin-bottom:clamp(28px,4vw,44px)}
-    .apps{justify-content:center;padding-top:0}
-    .label{font-size:14px;margin-top:11px}
+    .apps{padding-top:0}
+    .label{font-size:14px}
+    .tag{font-size:12px}
     footer{margin-top:clamp(44px,6vw,72px)}
+  }
+  @media (min-width:900px){
+    /* ٦ في صف واحد */
+    .apps{grid-template-columns:repeat(6,minmax(0,1fr));max-width:940px;column-gap:26px;row-gap:30px}
   }
 
   @media (prefers-reduced-motion:reduce){
@@ -150,47 +163,50 @@
     <!-- ===== لعبة =====
          لإضافة لعبة: انسخ البلوك ده وغيّر الأيقونة والاسم والرابط.
          الأيقونة: صورة مربعة 256×256 في icons/<اسم-اللعبة>.webp -->
-    <a class="app" href="./games/egypt/?v=5">
+    <a class="app" href="./games/egypt/?v=6">
       <span class="tile"><img src="./icons/egypt.webp" alt="" width="256" height="256" decoding="async"></span>
-      <span class="label">صعود الإمبراطوريات</span>
+      <span class="caption"><span class="label">صعود الإمبراطوريات</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/snake/?v=5">
+    <a class="app" href="./games/snake/?v=6">
       <span class="tile"><img src="./icons/snake.webp" alt="" width="256" height="256" decoding="async"></span>
-      <span class="label">الثعبان</span>
+      <span class="caption"><span class="label">الثعبان</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/global-command/?v=5">
+    <a class="app" href="./games/global-command/?v=6">
       <span class="tile"><img src="./icons/global-command.webp" alt="" width="256" height="256" decoding="async"></span>
-      <span class="label">Global Command</span>
+      <span class="caption"><span class="label">Global Command</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/metropolis/?v=5">
+    <a class="app" href="./games/metropolis/?v=6">
       <span class="tile"><img src="./icons/metropolis.webp" alt="" width="256" height="256" decoding="async"></span>
-      <span class="label">METROPOLIS</span>
+      <span class="caption"><span class="label">METROPOLIS</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/metro-buildit-iso/?v=5">
+    <a class="app" href="./games/metro-buildit-iso/?v=6">
       <span class="tile"><img src="./icons/metro-buildit-iso.webp" alt="" width="256" height="256" decoding="async"></span>
-      <span class="label">Metro BuildIt</span>
+      <span class="caption">
+        <span class="label">Metro BuildIt</span>
+        <span class="tag">النسخة الحالية</span>
+      </span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة (نسخة قديمة) ===== -->
-    <a class="app" href="./games/metro-skyline-preview/?v=5">
-      <span class="tile">
-        <img src="./icons/metro-skyline-preview.webp" alt="" width="256" height="256" decoding="async">
-        <span class="badge">قديمة</span>
+    <a class="app" href="./games/metro-skyline-preview/?v=6">
+      <span class="tile old"><img src="./icons/metro-skyline-preview.webp" alt="" width="256" height="256" decoding="async"></span>
+      <span class="caption">
+        <span class="label">Metro BuildIt</span>
+        <span class="tag old">النسخة القديمة</span>
       </span>
-      <span class="label">Metro BuildIt (النسخة القديمة)</span>
     </a>
     <!-- ===== /لعبة (نسخة قديمة) ===== -->
 
