@@ -29,14 +29,14 @@
     repeating-linear-gradient(180deg,transparent 0 8px,rgba(245,158,11,.55) 8px 11px),
     repeating-linear-gradient(90deg,transparent 0 10px,rgba(245,158,11,.35) 10px 13px);
     opacity:.55;border-radius:2px}
-  #splash .logo{position:relative;z-index:2;margin:auto auto 0;text-align:center;padding-top:22vh}
+  #splash .logo{position:relative;z-index:2;margin:auto auto 0;text-align:center;padding-top:min(22vh,22vw)}
   #splash .logo h1{font-size:34px;letter-spacing:3px;font-weight:800;
     background:linear-gradient(180deg,#fff,#9fe8df);-webkit-background-clip:text;background-clip:text;color:transparent;
     text-shadow:0 4px 18px rgba(45,212,191,.35)}
   #splash .logo .sub{display:inline-flex;gap:6px;margin-top:8px}
   #splash .logo .sub span{background:var(--accent);color:#1a1200;font-weight:800;font-size:16px;
     padding:4px 8px;border-radius:6px;box-shadow:0 4px 10px rgba(245,158,11,.4)}
-  #splash .loader{position:relative;z-index:2;margin:16vh auto 0;width:60%;max-width:320px;text-align:center}
+  #splash .loader{position:relative;z-index:2;margin:min(16vh,16vw) auto 0;width:60%;max-width:320px;text-align:center}
   #splash .bar{height:5px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
   #splash .bar i{display:block;height:100%;width:0%;
     background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:99px;transition:width .3s}
@@ -183,43 +183,34 @@
     font-size:16px;gap:2px}
   .svc-btn small{font-size:9px;color:var(--muted)}
 
-  /* ===== الوضع العرضي ===== */
-  @media (orientation: landscape){
-    .hud-top{padding:6px 8px 0}
-    .hud-top > div:last-child{flex-direction:row !important;align-items:center !important;gap:8px}
-    .lvl-box{padding:4px 8px;gap:6px}
-    .lvl-circle{width:30px;height:30px;font-size:12px}
-    .lvl-info b{font-size:11px}
-    .lvl-info small{font-size:10px}
-    .res-box{min-width:100px;padding:4px 8px;gap:2px}
-    .res-row{font-size:11px;gap:5px}
-    .res-row .dot{width:11px;height:11px}
-    .settings-btn{width:30px;height:30px;font-size:14px;margin-top:0}
-    .hud-side{top:64px;gap:6px}
-    .side-btn{width:34px;height:34px;font-size:14px}
-    .hud-bottom{bottom:8px;gap:8px;padding:5px 8px}
-    .bot-btn{width:36px;height:36px;font-size:15px}
-    #serviceBar{bottom:56px;padding:6px;gap:6px}
-    .svc-btn{width:44px;height:44px;font-size:14px}
-    #toast{bottom:120px}
-    .modal-body{max-height:56vh}
-  }
+  /* ===== اللعبة بالعرض دايمًا ===== */
+  #app{position:fixed;top:0;left:0;width:100vw;height:100vh}
+  body.rotated #app{width:100vh;height:100vw;
+    transform:translateX(100vw) rotate(90deg);transform-origin:top left}
 
-  /* شاشة «لفّ الموبايل» */
-  #rotate{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;align-items:center;
-    justify-content:center;gap:14px;padding:26px;text-align:center;
-    background:linear-gradient(180deg,#0b1626 0%,#16324f 55%,#0f1b2d 100%)}
-  #rotate.show{display:flex}
-  #rotate .phone{width:58px;height:96px;border-radius:12px;border:3px solid var(--primary);
-    box-shadow:0 0 26px rgba(45,212,191,.35);animation:tilt 2.4s ease-in-out infinite}
-  @keyframes tilt{0%,35%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
-  #rotate h2{font-size:20px;font-weight:800;letter-spacing:.5px}
-  #rotate p{font-size:13px;color:var(--muted);line-height:1.8;max-width:320px}
-  #rotate .hint{font-size:12px;font-weight:700;color:var(--primary);background:rgba(45,212,191,.1);
-    border:1px solid rgba(45,212,191,.35);border-radius:99px;padding:7px 14px}
+  /* HUD مضغوط عشان ياخد سطر واحد وماياكلش مساحة اللعب */
+  .hud-top{padding:6px 8px 0}
+  .hud-top > div:last-child{flex-direction:row !important;align-items:center !important;gap:8px}
+  .lvl-box{padding:4px 8px;gap:6px}
+  .lvl-circle{width:30px;height:30px;font-size:12px}
+  .lvl-info b{font-size:11px}
+  .lvl-info small{font-size:10px}
+  .res-box{min-width:100px;padding:4px 8px;gap:2px}
+  .res-row{font-size:11px;gap:5px}
+  .res-row .dot{width:11px;height:11px}
+  .settings-btn{width:30px;height:30px;font-size:14px;margin-top:0}
+  .hud-side{top:64px;gap:6px}
+  .side-btn{width:34px;height:34px;font-size:14px}
+  .hud-bottom{bottom:8px;gap:8px;padding:5px 8px}
+  .bot-btn{width:36px;height:36px;font-size:15px}
+  #serviceBar{bottom:56px;padding:6px;gap:6px}
+  .svc-btn{width:44px;height:44px;font-size:14px}
+  #toast{bottom:120px}
+  .modal-body{max-height:min(56vh,56vw)}
 </style>
 </head>
 <body>
+<div id="app">
 
 <!-- ============ شاشة البدء ============ -->
 <div id="splash">
@@ -299,17 +290,11 @@
 
 <div id="toast"></div>
 
-<!-- ============ شاشة «لفّ الموبايل» ============ -->
-<div id="rotate">
-  <div class="phone"></div>
-  <h2>لفّ الموبايل بالعرض</h2>
-  <p>المدينة معمولة على العرض، عشان تشوف الشبكة والأزرار كلها من غير ما حاجة تتقطع.</p>
-  <div class="hint">لو الشاشة مش بتلف لوحدها، شيل قفل الدوران</div>
 </div>
 
 <script>
 /* ================== الحالة ================== */
-let GRID_COLS = 12, GRID_ROWS = 4;   // تُحسب من مقاس الشاشة في الوضع العرضي
+let GRID_COLS = 13, GRID_ROWS = 3;   // تُحسب من مقاس الشاشة العرضي
 const state = {
   money: 5000,
   pop: 0,
@@ -421,25 +406,39 @@ function initGrid(){
   }
   placeInitial();
   updateHUD();
-  syncOrientation();
+  applyOrientation();
   window.addEventListener('resize', relayout);
   window.addEventListener('orientationchange', relayout);
 }
 
-/* الوضع العرضي إجباري: في الطولي تظهر شاشة «لفّ الموبايل» واللعبة مستخبية */
-function syncOrientation(){
-  const portrait = window.matchMedia('(orientation: portrait)').matches;
-  document.getElementById('rotate').classList.toggle('show', portrait);
-  document.getElementById('game').style.visibility = portrait ? 'hidden' : '';
+/* اللعبة بتتفتح بالعرض دايمًا: لو الشاشة طولي، التطبيق كله بيتلف ٩٠ درجة ويتمدد بالعرض */
+function applyOrientation(){
+  const portrait = window.innerHeight > window.innerWidth;
+  document.body.classList.toggle('rotated', portrait);
 }
+
+/* محاولة قفل الاتجاه بالعرض من أول لمسة — لو المتصفح رفض، اللف لوحده كفاية */
+let lockTried = false;
+function tryLandscapeLock(){
+  if(lockTried) return;
+  if(!(navigator.userActivation && navigator.userActivation.isActive)) return;  // محتاج لمسة حقيقية
+  lockTried = true;
+  try{
+    const root = document.documentElement;
+    const fs = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : Promise.resolve();
+    Promise.resolve(fs).then(()=>{
+      if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{});
+    }).catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener('pointerdown', tryLandscapeLock, { once: true });
 
 /* إعادة حساب الشبكة عند أي تغيير في المقاس أو الدوران */
 let relayoutTimer = null;
 function relayout(){
   clearTimeout(relayoutTimer);
   relayoutTimer = setTimeout(()=>{
-    syncOrientation();
-    if(document.getElementById('rotate').classList.contains('show')) return;
+    applyOrientation();
     computeLayout();
     pruneOutsideGrid();
     for(let r=0;r<GRID_ROWS;r++){
