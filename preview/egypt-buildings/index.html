@@ -66,7 +66,7 @@
 
   /* ---------- لوحة خصائص المبنى ---------- */
   .panel{position:absolute;top:44px;bottom:8px;overflow-y:auto;left:8px;width:clamp(238px,42vw,326px);z-index:8;
-    display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:16px;
+    display:flex;flex-direction:column;gap:4px;padding:7px 9px 8px;border-radius:16px;
     background:linear-gradient(180deg,rgba(12,28,43,.97),rgba(7,19,30,.97));
     border:1px solid var(--line);box-shadow:0 18px 40px #000a}
   .panel[hidden]{display:none}
@@ -82,12 +82,12 @@
   .p-lv .bar-mini{flex:1;height:4px;border-radius:3px;background:#ffffff1f;overflow:hidden}
   .p-lv .bar-mini i{display:block;height:100%;background:linear-gradient(90deg,#f2cc6b,#b8892c)}
 
-  .table{display:grid;grid-template-columns:34px 1.05fr 1.15fr 1.2fr 1.05fr;gap:0 2px;
+  .table{display:grid;grid-template-columns:26px .95fr 1fr .8fr 1.16fr .9fr;gap:0 1px;
     border:1px solid rgba(226,196,128,.18);border-radius:10px;overflow:hidden;background:#061320a6}
-  .table .h{font-size:8px;color:var(--muted);padding:3px 2px;height:22px;text-align:center;line-height:1.25;
+  .table .h{font-size:7px;color:var(--muted);padding:1px;height:19px;text-align:center;line-height:1.2;
     background:#0b1e2ecc;border-bottom:1px solid rgba(226,196,128,.14)}
-  .table .c{font-size:10px;padding:2px;height:22px;text-align:center;border-bottom:1px solid rgba(226,196,128,.08);
-    font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+  .table .c{font-size:9.5px;padding:1px;height:18px;text-align:center;border-bottom:1px solid rgba(226,196,128,.08);
+    font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;letter-spacing:-.2px}
   .table .c.lv{font-weight:700}
   .table .c.lv i{width:20px;height:20px;display:grid;place-items:center;transform:rotate(45deg);
     border:1px solid rgba(226,196,128,.5);border-radius:3px;font-style:normal;font-size:10.5px}
@@ -98,16 +98,26 @@
   .table .row-dim{opacity:.55}
   .table .c em{font-style:normal;font-size:10px;color:var(--muted)}
 
-  .cost{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;padding:4px 7px;border-radius:10px;
+  .cost{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding:3px 6px;border-radius:10px;
     background:#061320a6;border:1px solid rgba(226,196,128,.16);font-size:10.5px}
   .cost .ct{font-size:9.5px;color:var(--muted);width:100%;margin-bottom:1px}
   .cost .it{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
   .cost .it svg{width:12px;height:12px;color:var(--gold)}
   .cost .tm{display:inline-flex;align-items:center;gap:4px;color:#ffd76a;margin-inline-start:auto;white-space:nowrap}
-  .up{margin-top:auto;height:30px;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:700;
+  .up{margin-top:auto;height:28px;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:700;
     color:#241a05;background:linear-gradient(180deg,#f7d985,#c99a3d);cursor:pointer;
     box-shadow:0 6px 16px #f2cc6b26}
   .up:disabled{background:#20313f;color:#6d8496;box-shadow:none;cursor:default}
+  .demo{height:19px;border:1px dashed rgba(226,196,128,.3);border-radius:9px;background:none;
+    color:var(--muted);font:inherit;font-size:9.5px;cursor:pointer}
+  .demo:active{color:var(--gold);border-color:var(--gold)}
+  .shortmsg{font-size:9.5px;color:var(--bad);line-height:1.3;margin-top:-2px}
+  .shortmsg:empty{display:none}
+  .cost .it.short{color:var(--bad);font-weight:700}
+  .pop .ln{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--muted);line-height:1.65}
+  .pop .ln b{color:var(--text);font-variant-numeric:tabular-nums}
+  .pop .ln.tot{border-top:1px solid rgba(226,196,128,.18);margin-top:3px;padding-top:3px;color:var(--gold)}
+  .pop .ln.tot b{color:var(--gold)}
   .toast{position:absolute;bottom:52px;right:16px;z-index:9;
     padding:7px 13px;border-radius:11px;background:#0b2233f2;border:1px solid var(--line);
     font-size:11.5px;color:var(--gold);opacity:0;transition:opacity .2s;pointer-events:none}
@@ -130,17 +140,18 @@
   @media (max-width:560px){
     .mk{display:none}
     .bar{height:38px}
-    .chip{padding:0 5px;font-size:10.5px;height:24px;gap:4px}
-    .chips{gap:4px}
-    .chip svg{width:11px;height:11px}
-    .chip em{display:none}
+    .bar{height:auto;min-height:38px;padding:4px 6px;align-items:flex-start}
+    .chip{padding:0 5px;font-size:10.5px;height:22px;gap:3px}
+    .chips{gap:3px;flex-wrap:wrap;row-gap:3px}
+    .chip svg{width:10px;height:10px}
+    .chip em{font-size:8.5px}
     .cityplate{top:42px;right:8px;padding:5px 8px 5px 6px}
     .cityplate b{font-size:12px}
     .cityplate small{font-size:9.5px}
     .variants{top:auto;bottom:calc(66% + 10px);left:8px;right:auto}
     .variants button{font-size:10.5px;padding:4px 8px}
     .panel{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-height:66%}
-    .table{grid-template-columns:30px 1fr 1fr 1.1fr 1fr}
+    .table{grid-template-columns:22px .95fr 1fr .78fr 1.12fr .88fr}
     .table .h{font-size:7.5px;height:20px}
     .table .c{font-size:9px;height:20px}
   }
@@ -209,40 +220,72 @@
     <div class="p-note" id="pNote"></div>
     <div class="table" id="pTable"></div>
     <div class="cost" id="pCost"></div>
+    <div class="shortmsg" id="pShort"></div>
     <button class="up" id="pUp">طوّر</button>
+    <button class="demo" id="pDemo">ساعة إنتاج (أداة معاينة)</button>
   </aside>
 </div>
 <script>
 
 
 /* ---------- بيانات ---------- */
-const RES=[
-  {id:'labor',   name:'عمالة',     v:1300, rate:18, from:'مكتب التجنيد'},
-  {id:'money',   name:'فلوس',      v:2500, rate:46, from:'الضريبة من كل المباني'},
-  {id:'oil',     name:'نفط',       v:700,  rate:12, from:'المصنع'},
-  {id:'parts',   name:'قطع غيار',  v:350,  rate:6,  from:'المصنع'},
-  {id:'research',name:'بحث',       v:190,  rate:4,  from:'مختبر التجارب'}
-];
+/* ---------- بيانات ---------- */
+const ORD=['labor','money','oil','parts','research'];
+const NAME={labor:'عمالة',money:'فلوس',oil:'نفط',parts:'قطع غيار',research:'بحث'};
+const BASE={labor:20,money:30,oil:10,parts:5,research:2};
+const START={labor:200,money:300,oil:100,parts:50,research:80};
 const BLDS=[
-  {id:'factory', name:'مصنع',           prod:1, prodTag:'كل الخامات', note:'بينتج كل الخامات مع بعض، والتطوير بيزوّد المعدل.'},
-  {id:'recruit', name:'مكتب تجنيد',     prod:1, prodTag:'عمالة',      note:'بيرفع معدل العمالة اللي بتدخل كل ساعة.'},
-  {id:'military',name:'قاعدة عسكرية',   prod:0, note:'مبينتجش خامات — بيقوّي الجيش.'},
-  {id:'lab',     name:'مختبر تجارب',    prod:1, prodTag:'بحث',        note:'بيرفع معدل البحث.'},
-  {id:'air',     name:'قاعدة جوية',     prod:0, note:'مبينتجش خامات — بيفتح قوة جوية.'},
-  {id:'naval',   name:'قاعدة بحرية',    prod:0, coast:1, note:'للمدن الساحلية بس.'}
+  {id:'factory', name:'مصنع',          note:'بينتج قطع غيار.'},
+  {id:'recruit', name:'مكتب تجنيد',    note:'بينتج عمالة.'},
+  {id:'military',name:'قاعدة عسكرية',  note:'بينتج فلوس.'},
+  {id:'lab',     name:'مختبر تجارب',   note:'بينتج بحث.'},
+  {id:'air',     name:'قاعدة جوية',    note:'بينتج نفط.'},
+  {id:'naval',   name:'قاعدة بحرية',   note:'بينتج فلوس ونفط · ساحلية بس.', coast:1}
 ];
-const LV={
-  hp:[10,15,20,25,30],
-  prod:[10,20,30,40,50],
-  boost:[100,135,165,185,200],
-  tax:[10,20,30,40,50],
-  cost:[
-    {money:400, parts:250, labor:120, time:'٩ ساعات'},
-    {money:700, parts:400, labor:200, time:'١٢ ساعة'},
-    {money:1100,parts:600, labor:300, time:'١٦ ساعة'},
-    {money:1600,parts:850, labor:420, time:'٢٠ ساعة'},
-    {money:2200,parts:1150,labor:560, time:'٢٤ ساعة'}
-  ]
+/* c: [عمالة,فلوس,نفط,قطع غيار,بحث] · h: ساعات البناء · hp · b: الإنتاج الأساسي/س · bo: مكافأة الإنتاج % · e: الإنتاج الفعلي/س */
+const T={
+ factory:[
+  {c:[120,200,40,0,30],      h:3,   hp:12, b:{parts:10},   bo:12, e:{parts:11.2}},
+  {c:[180,320,70,20,50],     h:4.5, hp:16, b:{parts:16},   bo:18, e:{parts:18.9}},
+  {c:[270,490,110,40,80],    h:7,   hp:22, b:{parts:26},   bo:24, e:{parts:32.2}},
+  {c:[400,740,170,70,120],   h:11,  hp:30, b:{parts:41},   bo:30, e:{parts:53.3}},
+  {c:[600,1100,250,110,180], h:17,  hp:40, b:{parts:66},   bo:36, e:{parts:89.8}}
+ ],
+ recruit:[
+  {c:[80,250,20,30,20],      h:.5,  hp:10, b:{labor:8},    bo:10, e:{labor:8.8}},
+  {c:[120,400,35,50,35],     h:1,   hp:14, b:{labor:13},   bo:15, e:{labor:15}},
+  {c:[180,600,55,80,55],     h:1.5, hp:18, b:{labor:20},   bo:20, e:{labor:24}},
+  {c:[270,900,85,120,85],    h:2.5, hp:25, b:{labor:33},   bo:25, e:{labor:41.3}},
+  {c:[400,1350,125,180,125], h:4,   hp:33, b:{labor:52},   bo:30, e:{labor:67.6}}
+ ],
+ military:[
+  {c:[150,180,60,50,40],     h:6,   hp:25, b:{money:12},   bo:8,  e:{money:13}},
+  {c:[230,280,95,80,65],     h:9.5, hp:35, b:{money:19},   bo:12, e:{money:21.3}},
+  {c:[340,430,145,120,100],  h:14.5,hp:49, b:{money:31},   bo:16, e:{money:36}},
+  {c:[500,650,220,180,150],  h:22.5,hp:69, b:{money:49},   bo:20, e:{money:58.8}},
+  {c:[750,950,330,270,220],  h:35,  hp:96, b:{money:79},   bo:24, e:{money:98}}
+ ],
+ lab:[
+  {c:[100,300,50,40,0],      h:5,   hp:11, b:{research:4}, bo:14, e:{research:4.6}},
+  {c:[150,480,85,70,30],     h:7.5, hp:15, b:{research:6}, bo:21, e:{research:7.3}},
+  {c:[230,730,130,110,50],   h:12,  hp:20, b:{research:10},bo:28, e:{research:12.8}},
+  {c:[340,1100,200,160,80],  h:18.5,hp:27, b:{research:16},bo:35, e:{research:21.6}},
+  {c:[520,1650,300,250,120], h:29,  hp:36, b:{research:26},bo:42, e:{research:36.9}}
+ ],
+ air:[
+  {c:[130,220,30,70,45],     h:4,   hp:14, b:{oil:6},      bo:11, e:{oil:6.7}},
+  {c:[200,350,55,110,70],    h:6,   hp:19, b:{oil:10},     bo:16, e:{oil:11.6}},
+  {c:[300,540,85,170,110],   h:9.5, hp:26, b:{oil:15},     bo:21, e:{oil:18.2}},
+  {c:[440,810,130,250,160],  h:15,  hp:35, b:{oil:25},     bo:26, e:{oil:31.5}},
+  {c:[650,1200,195,370,240], h:23,  hp:48, b:{oil:39},     bo:31, e:{oil:51.1}}
+ ],
+ naval:[
+  {c:[140,260,45,60,50],     h:5.5, hp:16, b:{money:10,oil:5},  bo:12, e:{money:11.2,oil:5.6}},
+  {c:[210,420,80,95,80],     h:8.5, hp:22, b:{money:15,oil:8},  bo:17, e:{money:17.6,oil:9.4}},
+  {c:[320,640,125,145,120],  h:13,  hp:31, b:{money:23,oil:13}, bo:22, e:{money:28.1,oil:15.9}},
+  {c:[460,950,190,220,180],  h:20.5,hp:44, b:{money:34,oil:21}, bo:27, e:{money:43.2,oil:26.7}},
+  {c:[680,1400,280,330,260], h:32,  hp:61, b:{money:51,oil:33}, bo:32, e:{money:67.3,oil:43.6}}
+ ]
 };
 const ICON={
   labor:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3.2 3.2 0 0 1 3.2 3.2V7H8.8v-.8A3.2 3.2 0 0 1 12 3zM4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6z"/></svg>',
@@ -253,8 +296,9 @@ const ICON={
   time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
 };
 const state={variant:'coast', sel:'factory',
-  levels:{factory:3,recruit:1,military:1,lab:1,air:1,naval:1},
-  res:{labor:1300,money:2500,oil:700,parts:350,research:190}};
+  levels:{factory:1,recruit:1,military:1,lab:1,air:1,naval:1},
+  res:Object.assign({},START)};
+
 
 const stage=document.getElementById('stage');
 const chipsEl=document.getElementById('chips');
@@ -262,31 +306,51 @@ const panel=document.getElementById('panel');
 const pop=document.getElementById('pop');
 const toastEl=document.getElementById('toast');
 
-function fmt(v){return v>=1000?(v/1000).toFixed(1).replace('.0','')+'k':String(Math.round(v))}
+function n1(v){return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
+function fmt(v){return v>=1000?n1(v/1000)+'k':String(Math.round(v))}
 
 /* ---------- شريط الموارد ---------- */
+function rateMap(){
+  const r={labor:BASE.labor,money:BASE.money,oil:BASE.oil,parts:BASE.parts,research:BASE.research};
+  BLDS.forEach(b=>{
+    if(b.coast&&state.variant!=='coast')return;
+    const L=T[b.id][state.levels[b.id]-1];
+    for(const k in L.e) r[k]+=L.e[k];
+  });
+  ORD.forEach(k=>{r[k]=Math.round(r[k]*10)/10});
+  return r;
+}
+function contributors(k){
+  const out=[];
+  BLDS.forEach(b=>{
+    if(b.coast&&state.variant!=='coast')return;
+    const L=T[b.id][state.levels[b.id]-1];
+    if(L.e[k]) out.push({name:b.name,lv:state.levels[b.id],v:L.e[k]});
+  });
+  return out;
+}
 function renderChips(){
+  const R=rateMap();
   chipsEl.innerHTML='';
-  RES.forEach(r=>{
+  ORD.forEach(id=>{
     const b=document.createElement('button');
-    b.className='chip'+(pop.dataset.id===r.id?' on':'');
-    b.dataset.id=r.id;
-    b.innerHTML='<span class="c-ico">'+ICON[r.id]+'</span><b>'+fmt(state.res[r.id])+'</b><em>+'+r.rate+'/س</em>';
-    b.addEventListener('click',e=>{e.stopPropagation();openPop(r.id,b)});
+    b.className='chip'+(pop.dataset.id===id?' on':'');
+    b.dataset.id=id;
+    b.innerHTML='<span class="c-ico">'+ICON[id]+'</span><b>'+fmt(state.res[id])+'</b><em>+'+n1(R[id])+'/س</em>';
+    b.addEventListener('click',e=>{e.stopPropagation();openPop(id,b)});
     chipsEl.appendChild(b);
   });
 }
 function openPop(id,btn){
-  const r=RES.find(x=>x.id===id);
   if(pop.dataset.id===id && !pop.hidden){closePop();return}
   pop.dataset.id=id;
-  const bars=[.45,.6,.5,.72,.66,.85,1];
-  const spark='<svg class="spark" viewBox="0 0 100 26" preserveAspectRatio="none">'+
-    bars.map((v,i)=>'<rect x="'+(i*14+2)+'" y="'+(26-v*24)+'" width="9" height="'+(v*24)+'" rx="2" fill="'+(i===6?'#f2cc6b':'#3d6a84')+'"/>').join('')+'</svg>';
+  const R=rateMap(), list=contributors(id);
+  const rows='<div class="ln"><span>أساس المدينة</span><b>'+n1(BASE[id])+'</b></div>'+
+    list.map(c=>'<div class="ln"><span>'+c.name+' م'+c.lv+'</span><b>'+n1(c.v)+'</b></div>').join('');
   pop.innerHTML='<button class="x" aria-label="قفل">✕</button>'+
-    '<div class="t">'+ICON[id]+r.name+'</div>'+
-    '<div class="v">'+fmt(state.res[id])+'<small>+'+r.rate+'/س</small></div>'+
-    '<div class="src">بيزيد من: '+r.from+'<br>يعني كل ساعة بتاخد '+r.rate+' '+r.name+'.</div>'+spark;
+    '<div class="t">'+ICON[id]+NAME[id]+'</div>'+
+    '<div class="v">'+fmt(state.res[id])+'<small>+'+n1(R[id])+'/س</small></div>'+
+    '<div class="src">'+rows+'<div class="ln tot"><span>الإجمالي</span><b>'+n1(R[id])+'</b></div></div>';
   const rc=btn.getBoundingClientRect();
   pop.hidden=false;
   const w=pop.offsetWidth||186;
@@ -304,48 +368,73 @@ function openPanel(id){
   if(b.coast && state.variant!=='coast')return;
   state.sel=id; renderPanel(); panel.hidden=false; applySel(); closePop();
 }
+function outTxt(o){
+  const ks=Object.keys(o);
+  if(ks.length===1)return n1(o[ks[0]]);
+  return ks.map(k=>n1(o[k])).join('/');
+}
+function timeTxt(h){
+  if(h<1)return 'نص ساعة';
+  if(h===1)return 'ساعة';
+  if(h===2)return 'ساعتين';
+  const s=(h%1)?n1(h):String(h);
+  return s+' ساعات';
+}
 function renderPanel(){
   const b=BLDS.find(x=>x.id===state.sel), lv=state.levels[b.id];
   document.getElementById('pName').textContent=b.name;
-  document.getElementById('pNote').textContent=(b.prod?('بينتج: '+b.prodTag+' · '):'')+b.note;
+  document.getElementById('pNote').textContent=b.note;
   document.getElementById('pCur').textContent=lv;
-  
-  let h='';
-  ['المستوى','نقاط إصابة المبنى','إنتاج الموارد','تعزيزات الموارد المتبقية','مكافأة الضريبة'].forEach(t=>{h+='<div class="h">'+t+'</div>'});
-  for(let L=1;L<=5;L++){
-    const on=L===lv, dim=L>lv;
+  const H=['المستوى','نقاط الإصابة','إنتاج الموارد','مكافأة الإنتاج','الإنتاج الفعلي/س','ساعات البناء'];
+  let h=H.map(t=>'<div class="h">'+t+'</div>').join('');
+  for(let i=0;i<5;i++){
+    const r=T[b.id][i], n=i+1, on=n===lv, dim=n>lv;
     const cls='c'+(on?' row-on':'')+(dim?' row-dim':'');
-    h+='<div class="'+cls+' lv"><i><span>'+L+'</span></i></div>';
-    h+='<div class="'+cls+'">'+LV.hp[L-1]+'</div>';
-    h+= b.prod ? '<div class="'+cls+'">+'+LV.prod[L-1]+'%</div>' : '<div class="'+cls+'"><em>—</em></div>';
-    h+='<div class="'+cls+'">+'+LV.boost[L-1]+'</div>';
-    h+='<div class="'+cls+'">+'+LV.tax[L-1]+'%</div>';
+    h+='<div class="'+cls+' lv"><i><span>'+n+'</span></i></div>';
+    h+='<div class="'+cls+'">'+r.hp+'</div>';
+    h+='<div class="'+cls+'">'+outTxt(r.b)+'</div>';
+    h+='<div class="'+cls+'">+'+r.bo+'%</div>';
+    h+='<div class="'+cls+'">'+outTxt(r.e)+'</div>';
+    h+='<div class="'+cls+'">'+String(r.h)+'</div>';
   }
   document.getElementById('pTable').innerHTML=h;
-
-  const cost=lv<5?LV.cost[lv-1]:null;
-  const up=document.getElementById('pUp');
-  if(!cost){
-    document.getElementById('pCost').innerHTML='<div class="ct">المبنى وصل أقصى مستوى</div><div class="it">مفيش تطوير بعد كده</div>';
+  const costEl=document.getElementById('pCost'), up=document.getElementById('pUp'), sm=document.getElementById('pShort');
+  sm.textContent='';
+  if(lv>=5){
+    costEl.innerHTML='<div class="ct">المبنى وصل أقصى مستوى</div><div class="it">مفيش تطوير بعد كده</div>';
     up.disabled=true; up.textContent='أقصى مستوى';
-  }else{
-    document.getElementById('pCost').innerHTML=
-      '<div class="ct">تكلفة التطوير للمستوى '+(lv+1)+'</div>'+
-      '<span class="it">'+ICON.money+fmt(cost.money)+'</span>'+
-      '<span class="it">'+ICON.parts+fmt(cost.parts)+'</span>'+
-      '<span class="it">'+ICON.labor+fmt(cost.labor)+'</span>'+
-      '<span class="tm">'+ICON.time+cost.time+'</span>';
-    up.disabled=false; up.textContent='طوّر للمستوى '+(lv+1);
+    return;
   }
+  const row=T[b.id][lv];
+  const items=ORD.map((k,i)=>{
+    const need=row.c[i]; if(!need)return '';
+    const short=state.res[k]<need;
+    return '<span class="it'+(short?' short':'')+'" title="'+NAME[k]+'">'+ICON[k]+fmt(need)+'</span>';
+  }).join('');
+  costEl.innerHTML='<div class="ct">تكلفة التطوير للمستوى '+(lv+1)+'</div>'+items+
+    '<span class="tm">'+ICON.time+timeTxt(row.h)+'</span>';
+  up.disabled=false; up.textContent='طوّر للمستوى '+(lv+1);
 }
 function levelUp(){
   const b=BLDS.find(x=>x.id===state.sel), lv=state.levels[b.id];
   if(lv>=5)return;
+  const row=T[b.id][lv], sm=document.getElementById('pShort');
+  const short=[];
+  ORD.forEach((k,i)=>{ if(state.res[k]<row.c[i]) short.push({k:k,miss:Math.ceil(row.c[i]-state.res[k])}); });
+  if(short.length){
+    const msg='مش كفاية — ناقص '+short.map(s=>fmt(s.miss)+' '+NAME[s.k]).join(' و ');
+    sm.textContent=msg; toast(msg); return;
+  }
+  ORD.forEach((k,i)=>{ state.res[k]=Math.round((state.res[k]-row.c[i])*10)/10; });
   state.levels[b.id]=lv+1;
-  const r=RES.find(x=>x.id===(b.id==='recruit'?'labor':b.id==='lab'?'research':'oil'));
-  if(r)r.rate+=2;
-  if(b.prod){RES.find(x=>x.id==='parts').rate+=1}
-  renderPanel(); renderChips(); toast(b.name+' بقى مستوى '+(lv+1)+' — الإنتاج +'+LV.prod[lv]+'%');
+  renderPanel(); renderChips();
+  toast(b.name+' بقى مستوى '+(lv+1)+' — '+outTxt(row.e)+'/س (كان '+outTxt(T[b.id][lv-1].e)+')');
+}
+function addHour(){
+  const R=rateMap();
+  ORD.forEach(k=>{ state.res[k]=Math.round((state.res[k]+R[k])*10)/10; });
+  renderPanel(); renderChips();
+  toast('+ساعة إنتاج من المدينة (أداة معاينة)');
 }
 let tTimer=null;
 function toast(msg){
@@ -386,12 +475,13 @@ function fitView(){
 /* ---------- أحداث ---------- */
 document.getElementById('pClose').addEventListener('click',()=>{panel.hidden=true;state.sel='';applySel()});
 document.getElementById('pUp').addEventListener('click',levelUp);
+document.getElementById('pDemo').addEventListener('click',addHour);
 document.getElementById('variants').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
   state.variant=b.dataset.v;
   [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
   if(state.variant!=='coast'&&state.sel==='naval'){panel.hidden=true;state.sel=''}
-  buildCity(); if(state.sel)renderPanel();
+  buildCity(); renderChips(); if(state.sel)renderPanel();
 });
 document.addEventListener('click',e=>{
   if(!pop.hidden && !pop.contains(e.target) && !e.target.closest('.chip')) closePop();
