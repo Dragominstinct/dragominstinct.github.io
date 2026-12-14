@@ -15,7 +15,7 @@
 //   - build.json is never cached: the game pages read it to notice a new publish.
 //
 // Bump CACHE in the same commit that changes the shell.
-const CACHE = 'hub-shell-v1';
+const CACHE = 'hub-shell-v2';
 const SHELL = ['/index.html', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 const BYPASS = /^\/(games\/|sw\.js$|build\.json$)/;
 
