@@ -191,7 +191,7 @@ BOL|لاباز -68.1 -16.5 4, سانتا كروز -63.2 -17.8 3, سوكري -65.
 COL|بوغوتا -74.1 4.7 5, ميديين -75.6 6.2 4, كارتاخينا -75.5 10.4 3 c, كالي -76.5 3.4 3
 VEN|كراكاس -66.9 10.5 4 c, ماراكايبو -71.6 10.6 4 c, بويرتو أورداز -62.7 8.3 3, فالنسيا -68 10.2 3
 ECU|كيتو -78.5 -0.2 4, غواياكيل -79.9 -2.2 4 c, كوينكا -79 -2.9 2
-PRY|أسونسيون -57.6 -25.3 3, سيوداد ديل إستي -54.6 -25.5 2
+PRY|أسونسيون -57.6 -25.3 3, سيوداد ديل إستي -54.654 -25.473 2
 URY|مونتفيديو -56.2 -34.9 3 c, سالتو -57.9 -31.4 1
 GBR|لندن -0.1 51.5 6 c, مانشستر -2.2 53.5 4, برمنغهام -1.9 52.5 4, غلاسكو -4.3 55.9 3 c, بلفاست -5.9 54.6 2 c, كارديف -3.2 51.5 2 c
 IRL|دبلن -6.3 53.3 3 c, كورك -8.5 51.9 2 c
@@ -218,7 +218,7 @@ DZA|الجزائر 3 36.75 5 c, وهران -0.6 35.7 4 c, قسنطينة 6.6 36.
 LBY|طرابلس 13.2 32.9 4 c, بنغازي 20.1 32.1 4 c, سبها 14.4 27 2, سرت 16.6 31.2 2 c, طبرق 24 32.1 2 c
 EGY|القاهرة 31.2 30.05 6, الإسكندرية 29.9 31.2 5 c, بورسعيد 32.3 31.25 5 c, أسيوط 31.2 27.2 5, أسوان 32.9 24.1 5, مرسى مطروح 27.2 31.35 3 c, شرم الشيخ 34.3 27.9 4 c
 SDN|الخرطوم 32.5 15.6 5, بورتسودان 37.2 19.6 4 c, الفاشر 25.35 13.6 2, كسلا 36.4 15.45 2, دنقلا 30.5 19.2 2
-TCD|إنجامينا 15 12.1 3, أبشي 20.8 13.8 2, سار 18.4 9.1 1
+TCD|إنجامينا 15.043 12.148 3, أبشي 20.8 13.8 2, سار 18.4 9.1 1
 NER|نيامي 2.1 13.5 3, أغاديز 7.99 16.97 2, زيندر 8.99 13.8 2
 WAF|ياموسوكرو -5.3 6.8 3, أكرا -0.2 5.6 4 c, أبيدجان -4 5.3 4 c, داكار -17.45 14.7 4 c, كوناكري -13.7 9.5 3 c, واغادوغو -1.5 12.4 2
 NGA|أبوجا 7.5 9.1 4, لاغوس 3.4 6.5 6 c, كانو 8.5 12 4, بورت هاركورت 7 4.8 4 c, إيبادان 3.9 7.4 3
@@ -1369,6 +1369,169 @@ const Engine = (function () {
     geo[c.id] = { area: ba, bb: best, all };
   }
   const drawOrder = WORLD.map(c => c.id).sort((a, b) => geo[b].area - geo[a].area);
+
+  /* ---------- حدود حقيقية + محرّك تسميات ---------- */
+  const REALS = { ready: false, prov: {}, loaded: {}, pending: {}, labels: true };
+  window.__OWN_LABELS = true;                 // نلغي تسميات اللعبة ونرسم تسمياتنا
+  const LABEL_BUDGET = 70, LABEL_PAD = 3;
+  let placed = [];
+  function safeRect() { return { x0: 6, y0: 96, x1: W - 6, y1: H - 6 }; }
+  function overlaps(b) {
+    for (const p of placed) if (!(b.x1 < p.x0 || b.x0 > p.x1 || b.y1 < p.y0 || b.y0 > p.y1)) return true;
+    return false;
+  }
+  function place(text, cx, cy, font, color, prio, stroke) {
+    if (placed.length >= LABEL_BUDGET) return false;
+    ctx.font = font;
+    const w = ctx.measureText(text).width, h = 12;
+    const b = { x0: cx - w / 2 - LABEL_PAD, x1: cx + w / 2 + LABEL_PAD, y0: cy - h / 2 - LABEL_PAD, y1: cy + h / 2 + LABEL_PAD };
+    const R = safeRect();
+    if (b.x0 < R.x0 || b.x1 > R.x1 || b.y0 < R.y0 || b.y1 > R.y1) return false;
+    if (overlaps(b)) return false;
+    placed.push(b);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (stroke) { ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,14,24,.9)'; ctx.strokeText(text, cx, cy); }
+    ctx.fillStyle = color; ctx.fillText(text, cx, cy);
+    return true;
+  }
+  function sameName(cityAr, provAr) {
+    const a = (cityAr || '').replace(/\s*\(.*$/, '').trim();
+    const b = (provAr || '').replace(/^محافظة\s+|^منطقة\s+|^ولاية\s+|^شعبية\s+|^إمارة\s+|^ولاية\s+/, '').trim();
+    return a && b && (a === b || a.includes(b) || b.includes(a));
+  }
+  function drawLabels(K) {
+    placed = [];
+    const R = safeRect();
+    // 1) المدن أولًا: أعلى أولوية
+    if (K >= 5 && typeof CITIES !== 'undefined' && G) {
+      const cityBoxes = [];
+      for (const city of CITIES) {
+        const cs = G.c[city.id]; if (!cs) continue;
+        const mine = cs.owner === G.me;
+        if (!(K >= 15 || (K >= 10 && cs.lvl >= 4) || (K >= 6.5 && (cs.lvl >= 5 || mine || city.capital)))) continue;
+        const x = px(city.lon), y = py(city.lat);
+        if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
+        const txt = city.ar + ' (' + cs.lvl + ')' + (city.capital ? ' · العاصمة' : '');
+        if (place(txt, x, y + 14, 'bold 11px system-ui,Tahoma,sans-serif', mine ? '#f6e3b0' : '#e8eff6', 1, true))
+          cityBoxes.push(city.ar);
+      }
+      REALS.cityNames = cityBoxes;
+    }
+    // 2) المقاطعات: تُسقط إذا كانت مدينة بنفس الاسم مرسومة
+    if (K >= 9) {
+      for (const id in REALS.prov) {
+        const g = geo[id]; if (!g) continue;
+        if (g.all[2] < lonAt(0) || g.all[0] > lonAt(W) || g.all[3] < latAt(H) || g.all[1] > latAt(0)) continue;
+        for (const p of REALS.prov[id]) {
+          if (!p.ar) continue;
+          const x = px(p.x), y = py(p.y);
+          if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
+          if (REALS.cityNames && REALS.cityNames.some(cn => sameName(cn, p.ar))) continue;
+          place(p.ar, x, y, '11px system-ui,Tahoma,sans-serif', '#cfe0f0', 2, true);
+        }
+      }
+    }
+    // 3) أسماء الدول: في الخارج فقط
+    if (K < 9) {
+      for (const id of drawOrder) {
+        const g = geo[id]; if (!g) continue;
+        if (g.all[2] < lonAt(0) || g.all[0] > lonAt(W) || g.all[3] < latAt(H) || g.all[1] > latAt(0)) continue;
+        const c = E.meta[id];
+        const cx = (g.all[0] + g.all[2]) / 2, cy = (g.all[1] + g.all[3]) / 2;
+        const x = px(cx), y = py(cy);
+        if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
+        const spanPx = (g.all[2] - g.all[0]) * K;
+        if (spanPx < 34) continue;                          // أصغر من أن تُقرأ
+        const fs = Math.max(9, Math.min(17, 8 + spanPx / 55));   // مثل الأطلس: الدولة الكبيرة أكبر
+        place(c.ar, x, y, 'bold ' + fs.toFixed(1) + 'px system-ui,Tahoma,sans-serif', '#e9f1f8', 3, true);
+      }
+    }
+  }
+  function applyRings(id, rings) {
+    const c = E.meta[id]; if (!c || !rings || !rings.length) return;
+    c.rings = rings.map(r => r.map(pt => [pt[0] / 100, pt[1] / 100]));
+    let all = [1e9, 1e9, -1e9, -1e9], ba = -1, best = null;
+    c.rings.forEach(r => {
+      let a = 0, bb = [1e9, 1e9, -1e9, -1e9];
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        a += (r[j][0] * r[i][1] - r[i][0] * r[j][1]);
+        bb = [Math.min(bb[0], r[i][0]), Math.min(bb[1], r[i][1]), Math.max(bb[2], r[i][0]), Math.max(bb[3], r[i][1])];
+      }
+      a = Math.abs(a) / 2;
+      all = [Math.min(all[0], bb[0]), Math.min(all[1], bb[1]), Math.max(all[2], bb[2]), Math.max(all[3], bb[3])];
+      if (a > ba) { ba = a; best = bb; }
+    });
+    geo[id].area = ba; geo[id].bb = best; geo[id].all = all;
+  }
+  function ensureRegions() {
+    if (!REALS.ready || view.k < 6) return;
+    const lo0 = lonAt(0), lo1 = lonAt(W), la0 = latAt(H), la1 = latAt(0);
+    let n = 0;
+    for (const id of drawOrder) {
+      const g = geo[id]; if (!g) continue;
+      if (g.all[2] < lo0 || g.all[0] > lo1 || g.all[3] < la0 || g.all[1] > la1) continue;
+      if (REALS.loaded[id] || REALS.pending[id]) continue;
+      if (n++ >= 6) break;
+      REALS.pending[id] = 1;
+      fetch('world/r/' + id + '.json').then(r => r.json()).then(j => {
+        applyRings(id, j.rings); REALS.prov[id] = j.provinces || [];
+        REALS.loaded[id] = 1; delete REALS.pending[id]; dirty = true;
+      }).catch(() => { delete REALS.pending[id]; });
+    }
+  }
+  function drawProvinceLines(K) {
+    if (K < 12) return;
+    const lo0 = lonAt(0), lo1 = lonAt(W), la0 = latAt(H), la1 = latAt(0);
+    ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(160,185,210,.45)';
+    for (const id in REALS.prov) {
+      const g = geo[id]; if (!g) continue;
+      if (g.all[2] < lo0 || g.all[0] > lo1 || g.all[3] < la0 || g.all[1] > la1) continue;
+      const list = REALS.prov[id]; if (!list || !list.length) continue;
+      ctx.beginPath();
+      for (const p of list) { const r = p.rings; if (!r || r.length < 3) continue;
+        ctx.moveTo(px(r[0][0] / 100), py(r[0][1] / 100));
+        for (let i = 1; i < r.length; i++) ctx.lineTo(px(r[i][0] / 100), py(r[i][1] / 100));
+        ctx.closePath(); }
+      ctx.stroke();
+    }
+  }
+  // ?map=legacy يرجع الحدود المرسومة يدويًا ولا يجلب أي ملف.
+  // الرجوع التلقائي لا يُحفظ أبدًا؛ فقط اختيار المستخدم من الرابط يُحفظ.
+  const qs = new URLSearchParams(location.search);
+  const FROM_URL = qs.get('map') === 'legacy';
+  if (FROM_URL) { try { localStorage.setItem('gc-map', 'legacy'); } catch (e) { } }
+  const LEGACY = FROM_URL || (() => { try { return localStorage.getItem('gc-map') === 'legacy'; } catch (e) { return false; } })();
+  const NOTE_TXT = 'تعذّر تحميل الخريطة الجديدة الآن، وتُعرض الخريطة القديمة. اضغط هنا للمحاولة مرة أخرى.';
+  function mapNotice(txt) {
+    let el = document.getElementById('mapNote');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'mapNote';
+      el.style.cssText = 'position:absolute;left:8px;right:8px;top:118px;z-index:40;background:#3a2b18;color:#f3e2c2;font:12px system-ui,Tahoma,sans-serif;padding:9px 10px;border-radius:9px;text-align:center;direction:rtl;cursor:pointer';
+      (document.getElementById('mapwrap') || document.body).appendChild(el);
+      el.onclick = () => { el.textContent = 'جارٍ المحاولة…'; startRealMap(); };
+    }
+    el.textContent = txt; el.style.display = 'block';
+  }
+  function hideNotice() { const el = document.getElementById('mapNote'); if (el) el.style.display = 'none'; }
+  function startRealMap() {
+    REALS.disabled = false;
+    let settled = false;
+    const slow = setTimeout(() => {
+      if (settled) return;
+      REALS.disabled = true; dirty = true;      // نرسم القديمة فورًا، ولا نحفظ هذا الاختيار
+      mapNotice(NOTE_TXT);
+    }, 4000);
+    fetch('world/regions.json').then(r => r.json()).then(j => {
+      settled = true; clearTimeout(slow);
+      for (const r of j.regions) applyRings(r.id, r.rings);
+      REALS.ready = true; REALS.disabled = false; hideNotice(); dirty = true;   // ترقية في المكان
+    }).catch(() => {
+      settled = true; clearTimeout(slow);
+      REALS.ready = false; REALS.disabled = true; dirty = true; mapNotice(NOTE_TXT);
+    });
+  }
+  if (LEGACY) { REALS.ready = false; REALS.disabled = true; } else { startRealMap(); }
+
   function pip(x, y, ring) {
     let ins = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -1499,6 +1662,8 @@ const Engine = (function () {
       ctx.restore();
       countryPath(c); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(6,12,20,.95)'; ctx.stroke();
     }
+    ensureRegions();
+    drawProvinceLines(K);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (K < 5) {
       for (const id of drawOrder) {
@@ -1507,8 +1672,7 @@ const Engine = (function () {
         const mine = G.c[id + '0'].owner === G.me, bw = (geo[id].bb[2] - geo[id].bb[0]) * K;
         ctx.beginPath(); ctx.arc(x, y, mine ? 3.4 : 2, 0, 7); ctx.fillStyle = mine ? '#f0d18c' : 'rgba(255,255,255,.7)'; ctx.fill();
         if (bw > 46 || K > 4) {
-          ctx.font = '11px system-ui,Tahoma,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,14,24,.85)';
-          ctx.strokeText(c.ar, x, y + 11); ctx.fillStyle = '#e8eff6'; ctx.fillText(c.ar, x, y + 11);
+          /* التسمية تُرسم في محرّك التسميات الموحّد */
         }
       }
     } else {
@@ -1523,8 +1687,7 @@ const Engine = (function () {
         if (city.capital) { ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = '#f0d18c'; ctx.stroke(); }
         if (sel === city.id) { ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); }
         if (K >= 15 || (K >= 10 && cs.lvl >= 4) || (K >= 6.5 && (cs.lvl >= 5 || mine || city.capital))) {
-          const txt = city.ar + ' (' + cs.lvl + ')' + (city.capital ? ' · العاصمة' : ''); ctx.font = 'bold 11px system-ui,Tahoma,sans-serif'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,14,24,.9)';
-          ctx.strokeText(txt, x, y + r + 9); ctx.fillStyle = mine ? '#f6e3b0' : '#e8eff6'; ctx.fillText(txt, x, y + r + 9);
+          /* التسمية تُرسم في محرّك التسميات الموحّد */
         }
         const n = E.totalUnits(cs.units);
         if (K >= 6.5 || mine || (K >= 5 && cs.lvl >= 5)) { if (!vis) tag('؟', x + r + 1, y - r - 15, BADGE[rk]); else if (n > 0) tag(fmt(n), x + r + 1, y - r - 15, BADGE[rk]); }
@@ -1555,6 +1718,7 @@ const Engine = (function () {
       ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(E.totalUnits(a.units), x, y + 0.5);
     }
     if (targetMode) { ctx.fillStyle = 'rgba(217,182,107,.06)'; ctx.fillRect(0, 0, W, H); }
+    if (!REALS.disabled) drawLabels(K);   // التسميات آخر شيء: فوق كل الرموز والجيوش
   }
 
   /* ---------- اللمس والتحريك ---------- */
