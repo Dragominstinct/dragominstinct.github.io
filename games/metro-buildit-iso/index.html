@@ -299,6 +299,12 @@
   .stat-pill{white-space:nowrap}
   .stat-pill .pop-num{white-space:nowrap;min-width:34px;text-align:center}
   .tl-stats{min-width:86px}
+  /* ===== ترتيب الـHUD ===== */
+  .storage-row{margin-left:60px}
+  .hud-tr{gap:10px}
+  .clip-btn.side-icon{width:36px;height:36px;font-size:17px}
+  #loading-screen{z-index:999}
+
   /* ===== إضافات الصفحة: الكانفس والتحميل ===== */
   #app{overflow:hidden}
   #game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
@@ -310,6 +316,24 @@
     padding:3px 10px;font-size:11.5px;font-weight:800;color:#e3f2fd;white-space:nowrap}
   .date-chip b{color:#ffd54f}
 </style>
+<script>
+/* فرض العرض قبل أول رسم: الصندوق بيتقاس قبل ما المتصفح يرسم أي فريم */
+(function(){
+  function boot(){
+    var w = window.innerWidth, h = window.innerHeight;
+    var landscape = h > w;
+    var W = landscape ? h : w, H = landscape ? w : h;
+    var css = '#app{width:' + W + 'px;height:' + H + 'px;' +
+      (landscape ? 'transform:translateX(' + w + 'px) rotate(90deg);' : 'transform:none;') + '}';
+    var st = document.getElementById('boot-orientation');
+    if (!st) { st = document.createElement('style'); st.id = 'boot-orientation'; document.head.appendChild(st); }
+    st.textContent = css;
+  }
+  boot();
+  window.addEventListener('resize', boot);
+  window.addEventListener('orientationchange', function(){ setTimeout(boot, 60); });
+})();
+</script>
 </head>
 <body>
 <div id="app">
@@ -323,12 +347,11 @@
     <!-- فوق شمال -->
     <div class="hud-tl">
       <div class="tl-row">
-        <div class="lvl-badge" id="lvlBadge">1</div>
         <div class="tl-stats">
           <div class="stat-pill"><span class="ic">👥</span><span class="pop-num" id="popNum">0</span></div>
           <div class="stat-pill"><span class="ic">😊</span><span class="happy-num" id="happyNum">50%</span></div>
         </div>
-        <button class="clip-btn" id="btnClip">📋<span class="red-dot"></span></button>
+        <div class="lvl-badge" id="lvlBadge">1</div>
       </div>
       <div class="storage-row">
         <div class="storage-item">
@@ -351,19 +374,20 @@
 
     <!-- فوق يمين -->
     <div class="hud-tr">
+      <button class="gear-btn" id="btnGear">⚙️</button>
       <div class="currency-box"><span class="cur-ic">🔑</span><span>...</span></div>
       <div class="currency-box"><span class="cur-ic">🪙</span><span id="coinVal">500</span>
         <button class="plus-btn" id="btnAddCoin">+</button></div>
       <div class="currency-box"><span class="cur-ic">💵</span><span id="cashVal">10</span>
         <button class="plus-btn" id="btnAddCash">+</button></div>
       <button class="pct-btn" id="btnPct">%</button>
-      <button class="gear-btn" id="btnGear">⚙️</button>
     </div>
 
     <!-- جانب شمال -->
     <div class="side-left">
       <button class="side-icon" id="btnCal">📅<span class="badge-num">1</span></button>
       <button class="side-icon" id="btnMail">✉️<span class="red-dot"></span></button>
+      <button class="clip-btn side-icon" id="btnClip">📋<span class="red-dot"></span></button>
     </div>
 
     <!-- جانب يمين -->
@@ -376,10 +400,6 @@
 
     <!-- تحت شمال -->
     <div class="dock-bl">
-      <div class="trophy-cluster">
-        <button class="trophy-btn small" id="btnSeason">🏆</button>
-        <button class="trophy-btn" id="btnClub">🌍</button>
-      </div>
       <div class="social-pod">
         <div class="pod-row">
           <button class="cyber-btn" data-social="road">🛣️</button>
@@ -394,10 +414,15 @@
           <div class="collapse-tri" id="btnCollapse">▼</div>
         </div>
       </div>
+      <div class="trophy-cluster">
+        <button class="trophy-btn small" id="btnSeason">🏆</button>
+        <button class="trophy-btn" id="btnClub">🌍</button>
+      </div>
     </div>
 
     <!-- تحت يمين: الصينية + الخوذة -->
     <div class="dock-br">
+      <button class="hardhat-btn" id="btnHardhat">👷</button>
       <div class="build-tray collapsed" id="buildTray">
         <button class="build-item" data-build="ind">🏭<small>صناعي</small></button>
         <button class="build-item" data-build="comm">🏪<small>تجاري</small></button>
@@ -406,7 +431,6 @@
         <button class="build-item active" data-build="res">🏠<small>سكني</small></button>
         <button class="build-item" data-build="service">🏛️<small>خدمات</small></button>
       </div>
-      <button class="hardhat-btn" id="btnHardhat">👷</button>
     </div>
   </div>
 
