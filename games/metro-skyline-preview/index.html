@@ -736,7 +736,7 @@ document.getElementById('btnPct').addEventListener('click', ()=>{
 document.getElementById('btnGear').addEventListener('click', ()=>{
   openModal('الإعدادات', `
     <div class="opt-row"><span>🔊 المؤثرات الصوتية</span><span>مفعلة</span></div>
-    <div class="opt-row"><span>🔄 إعادة تعيين المدينة</span><button class="sim-btn" style="background:#c62828" onclick="localStorage.clear();location.reload()">إعادة</button></div>
+    <div class="opt-row"><span>🔄 إعادة تعيين المدينة</span><button class="sim-btn" style="background:#c62828" onclick="location.reload()">إعادة</button></div>
   `);
 });
 document.getElementById('btnCal').addEventListener('click', ()=> openModal('التقويم اليومي', `<div class="opt-row"><div>📅 اليوم 6 من الشهر — مكافأة الدخول: 500 🪙</div></div>`));
