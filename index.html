@@ -125,6 +125,41 @@
   }
   footer b{color:#93a1b8;font-weight:600}
 
+  /* ---------- زرار التثبيت ----------
+     بيظهر بس لما كروم يقول إن الموقع قابل للتثبيت فعلًا (beforeinstallprompt).
+     لو الإشارة مش موجودة، الزرار بيتخفي ويفضل سطر التعليمات المكتوب. */
+  .install{
+    display:flex;flex-direction:column;align-items:center;gap:8px;
+    margin:0 0 14px;
+  }
+  .install[hidden]{display:none}
+  .install-btn{
+    display:inline-flex;align-items:center;gap:9px;
+    padding:12px 22px;
+    border-radius:999px;
+    border:1px solid rgba(217,164,65,.55);
+    background:linear-gradient(180deg,rgba(217,164,65,.22),rgba(217,164,65,.08));
+    color:#f4ddaa;
+    font-family:inherit;
+    font-size:clamp(13px,3.1vw,15px);
+    font-weight:700;
+    line-height:1;
+    cursor:pointer;
+    box-shadow:0 10px 24px rgba(0,0,0,.4), 0 0 0 1px rgba(255,255,255,.05) inset;
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease, opacity .16s ease;
+  }
+  .install-btn:hover{
+    background:linear-gradient(180deg,rgba(217,164,65,.3),rgba(217,164,65,.12));
+    box-shadow:0 14px 28px rgba(0,0,0,.5), 0 0 0 1px rgba(217,164,65,.35) inset;
+  }
+  .install-btn:active{transform:scale(.97)}
+  .install-btn:focus-visible{outline:2px solid rgba(217,164,65,.85);outline-offset:3px}
+  .install-btn[disabled]{opacity:.55;cursor:default;transform:none}
+  .install-ico{width:20px;height:20px;flex:0 0 auto;display:block}
+  .install-note{margin:0;color:#6f7d93;font-size:11.5px;line-height:1.6;text-align:center}
+  .install-hint{margin:0;text-align:center}
+  .install-hint[hidden]{display:none}
+
   /* ---------- الشاشات الكبيرة: زي لوحة تطبيقات في النص ---------- */
   @media (min-width:640px){
     .apps{max-width:480px;column-gap:24px;row-gap:34px}
@@ -213,7 +248,18 @@
   </main>
 
   <footer>
-    <b>للتثبيت على الأندرويد:</b> افتح الصفحة في كروم، من قائمة ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».
+    <div class="install" id="installRow" hidden>
+      <button class="install-btn" id="installBtn" type="button">
+        <svg class="install-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M12 3.5v9.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M8.4 9.6 12 13.2l3.6-3.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4.6 15.4v2.1A2.5 2.5 0 0 0 7.1 20h9.8a2.5 2.5 0 0 0 2.5-2.5v-2.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+        <span>ثبّت المركز على جهازك</span>
+      </button>
+      <p class="install-note">هيفتح لك نافذة التثبيت بتاعة كروم على طول.</p>
+    </div>
+    <p class="install-hint" id="installHint"><b>للتثبيت على الأندرويد:</b> افتح الصفحة في كروم، من قائمة ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p>
   </footer>
 </div>
 <script>
@@ -225,6 +271,94 @@
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
     });
   }
+</script>
+<script>
+  // ---------- زرار التثبيت ----------
+  // كروم بيبعت beforeinstallprompt بس لما الموقع يكون قابل للتثبيت فعلًا.
+  // بنمسك الإشارة دي، ونعرض زرار جوه الصفحة يدوس عليه فيطلع ديالوج
+  // التثبيت الحقيقي، بدل ما ندور على «تثبيت التطبيق» في قائمة المتصفح.
+  // لو الإشارة مجتش (متصفح تاني، أو كروم مش شايف الموقع قابل للتثبيت)،
+  // الزرار مش بيتعرض خالص — بيفضل سطر التعليمات المكتوب. مفيش زرار ميت.
+  (function () {
+    var row = document.getElementById('installRow');
+    var btn = document.getElementById('installBtn');
+    var hint = document.getElementById('installHint');
+    if (!row || !btn || !hint) return;
+    var deferred = null;
+
+    function isStandalone() {
+      if (window.navigator.standalone === true) return true;
+      if (!window.matchMedia) return false;
+      return window.matchMedia('(display-mode: standalone)').matches ||
+             window.matchMedia('(display-mode: fullscreen)').matches ||
+             window.matchMedia('(display-mode: minimal-ui)').matches ||
+             window.matchMedia('(display-mode: window-controls-overlay)').matches;
+    }
+
+    function setState(state) {
+      document.documentElement.setAttribute('data-install', state);
+    }
+
+    function showInstalled() {
+      deferred = null;
+      btn.disabled = false;
+      row.hidden = true;
+      hint.hidden = true;
+      setState('installed');
+    }
+
+    function refresh() {
+      if (isStandalone()) { showInstalled(); return; }
+      if (deferred) {
+        row.hidden = false;
+        hint.hidden = true;
+        btn.disabled = false;
+        setState('ready');
+        return;
+      }
+      // مفيش إشارة تثبيت: الزرار يتخفي والتعليمات المكتوبة تظهر
+      row.hidden = true;
+      hint.hidden = false;
+      setState('unavailable');
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      refresh();
+    });
+
+    btn.addEventListener('click', function () {
+      if (!deferred) { refresh(); return; }
+      var promptEvent = deferred;
+      deferred = null;            // الإشارة بتتصرّف مرة واحدة بس
+      btn.disabled = true;
+      setState('prompting');
+      try {
+        promptEvent.prompt();
+      } catch (err) {
+        refresh();
+        return;
+      }
+      var settled = function (choice) {
+        if (choice && choice.outcome === 'accepted') { showInstalled(); return; }
+        refresh();                // اتقفل الديالوج من غير تثبيت: الزرار يختفي، التعليمات ترجع
+      };
+      if (promptEvent.userChoice && promptEvent.userChoice.then) {
+        promptEvent.userChoice.then(settled, settled);
+      } else {
+        settled(null);
+      }
+    });
+
+    window.addEventListener('appinstalled', showInstalled);
+
+    try {
+      window.matchMedia('(display-mode: standalone)').addEventListener('change', refresh);
+    } catch (err) {}
+
+    refresh();
+  })();
 </script>
 </body>
 </html>
