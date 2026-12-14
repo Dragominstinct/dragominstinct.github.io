@@ -293,6 +293,11 @@
 </div>
 
 <script>
+/* اللف من أول لحظة، قبل أي تحميل: اللعبة بتفتح بالعرض مهما كان التلفون ممسوك إزاي */
+applyOrientation();
+window.addEventListener('resize', applyOrientation);
+window.addEventListener('orientationchange', applyOrientation);
+
 /* ================== الحالة ================== */
 let GRID_COLS = 13, GRID_ROWS = 3;   // تُحسب من مقاس الشاشة العرضي
 const state = {
