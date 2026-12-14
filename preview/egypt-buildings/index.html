@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#061019">
+<meta name="robots" content="noindex">
+<title>موكاب المباني — صعود الإمبراطوريات</title>
+<style>
+  :root{
+    --gold:#f2cc6b; --gold-deep:#b8892c; --ink:#08141f;
+    --panel:rgba(7,19,30,.92); --panel-2:rgba(12,28,43,.94);
+    --line:rgba(226,196,128,.28); --text:#eef5fb; --muted:#9fb6c9;
+    --good:#6fdc9a; --bad:#ff8d78;
+    --sand:#d7bd8c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#061019}
+  body{font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,sans-serif;color:var(--text);
+       -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  .stage{position:fixed;inset:0;overflow:hidden}
+  svg#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .vignette{position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(to bottom,#040c1499 0,#040c1400 16%),linear-gradient(to top,#040c1480 0,#040c1400 14%)}
+
+  /* ---------- شريط الموارد ---------- */
+  .bar{position:absolute;top:0;left:0;right:0;height:42px;display:flex;align-items:center;gap:8px;
+       padding:5px 10px;background:linear-gradient(to bottom,#050e17ee,#050e1700);z-index:6}
+  .chips{display:flex;gap:6px;flex:1;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border-radius:14px;
+        background:#071420c9;border:1px solid var(--line);font-size:12.5px;color:var(--text);
+        font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s,background .15s}
+  .chip:active,.chip.on{border-color:var(--gold);background:#12283bd9}
+  .chip b{font-weight:700}
+  .chip em{font-style:normal;font-size:10.5px;color:var(--good)}
+  .chip svg{width:13px;height:13px;flex:0 0 auto}
+  .chip .c-ico{color:var(--gold);display:flex}
+  .mk{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:9px;
+      border:1px solid var(--line);background:#081420c9;color:var(--gold);font-size:11.5px}
+
+  /* ---------- لوحة المدينة ---------- */
+  .cityplate{position:absolute;top:50px;right:12px;display:flex;align-items:center;gap:9px;
+    padding:7px 11px 7px 9px;border-radius:13px;background:var(--panel);border:1px solid var(--line);
+    box-shadow:0 8px 22px #0008;z-index:5}
+  .cityplate img{width:26px;height:26px;border-radius:7px;border:1px solid var(--line);display:block}
+  .cityplate b{display:block;font-size:13.5px;line-height:1.25}
+  .cityplate small{display:block;font-size:10.5px;color:var(--muted);margin-top:1px}
+
+  .variants{position:absolute;bottom:10px;right:12px;display:flex;gap:5px;padding:4px;border-radius:12px;
+    background:#071420cc;border:1px solid var(--line);z-index:6}
+  .variants button{border:0;background:none;color:var(--muted);font:inherit;font-size:11.5px;
+    padding:5px 10px;border-radius:8px;cursor:pointer}
+  .variants button.on{background:linear-gradient(180deg,#f2cc6b,#c99a3d);color:#241a05;font-weight:700}
+  .hint{position:absolute;bottom:12px;left:12px;font-size:10.5px;color:#7f95a8;z-index:5;max-width:42vw;line-height:1.35}
+
+  /* ---------- لابلات المباني ---------- */
+  .labels{position:absolute;inset:0;pointer-events:none;z-index:4}
+  .blabel{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px}
+  .blabel .nm{font-size:11px;padding:2px 8px;border-radius:8px;background:#071420d9;
+    border:1px solid rgba(226,196,128,.34);white-space:nowrap;color:var(--text)}
+  .blabel .lv{font-size:9.5px;color:var(--gold);background:#071420b3;border-radius:6px;padding:0 5px}
+  .blabel.on .nm{border-color:var(--gold);background:#16304ae6}
+  .blabel .dot{width:3px;height:3px;border-radius:50%;background:var(--gold);opacity:.7}
+  .blabel.hidden{display:none}
+
+  /* ---------- لوحة خصائص المبنى ---------- */
+  .panel{position:absolute;top:44px;bottom:8px;overflow-y:auto;left:8px;width:clamp(238px,42vw,326px);z-index:8;
+    display:flex;flex-direction:column;gap:6px;padding:9px 10px 10px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(12,28,43,.97),rgba(7,19,30,.97));
+    border:1px solid var(--line);box-shadow:0 18px 40px #000a}
+  .panel[hidden]{display:none}
+  .p-head{display:flex;align-items:flex-start;gap:6px}
+  .p-head .p-sub{display:block;font-size:10px;color:var(--gold);letter-spacing:.06em}
+  .p-head b{display:block;font-size:13.5px;line-height:1.15;margin-top:0}
+  .p-x{width:24px;height:24px;border-radius:8px;border:1px solid var(--line);
+    background:#0b1c2acc;color:var(--muted);font-size:12px;cursor:pointer}
+  .p-note{font-size:9.5px;color:var(--muted);line-height:1.4;margin-top:-1px}
+  .p-lvchip{font-size:10px;color:var(--muted);white-space:nowrap;margin-inline-start:auto;align-self:center;background:#0b1e2ecc;border:1px solid var(--line);border-radius:8px;padding:2px 7px}
+  .p-lvchip b{display:inline;font-size:12px;color:var(--gold);margin:0 1px}
+  .p-lv b{color:var(--gold);font-size:12px}
+  .p-lv .bar-mini{flex:1;height:4px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+  .p-lv .bar-mini i{display:block;height:100%;background:linear-gradient(90deg,#f2cc6b,#b8892c)}
+
+  .table{display:grid;grid-template-columns:34px 1.05fr 1.15fr 1.2fr 1.05fr;gap:0 2px;
+    border:1px solid rgba(226,196,128,.18);border-radius:10px;overflow:hidden;background:#061320a6}
+  .table .h{font-size:8px;color:var(--muted);padding:3px 2px;height:22px;text-align:center;line-height:1.25;
+    background:#0b1e2ecc;border-bottom:1px solid rgba(226,196,128,.14)}
+  .table .c{font-size:10px;padding:2px;height:22px;text-align:center;border-bottom:1px solid rgba(226,196,128,.08);
+    font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+  .table .c.lv{font-weight:700}
+  .table .c.lv i{width:20px;height:20px;display:grid;place-items:center;transform:rotate(45deg);
+    border:1px solid rgba(226,196,128,.5);border-radius:3px;font-style:normal;font-size:10.5px}
+  .table .c.lv i span{transform:rotate(-45deg)}
+  .table .row-on{background:linear-gradient(90deg,rgba(242,204,107,.16),rgba(242,204,107,.05))}
+  .table .row-on .c{border-bottom-color:rgba(242,204,107,.2)}
+  .table .row-on .c.lv i{border-color:var(--gold);background:#f2cc6b22;color:var(--gold)}
+  .table .row-dim{opacity:.55}
+  .table .c em{font-style:normal;font-size:10px;color:var(--muted)}
+
+  .cost{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px;padding:4px 7px;border-radius:10px;
+    background:#061320a6;border:1px solid rgba(226,196,128,.16);font-size:10.5px}
+  .cost .ct{font-size:9.5px;color:var(--muted);width:100%;margin-bottom:1px}
+  .cost .it{display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+  .cost .it svg{width:12px;height:12px;color:var(--gold)}
+  .cost .tm{display:inline-flex;align-items:center;gap:4px;color:#ffd76a;margin-inline-start:auto;white-space:nowrap}
+  .up{margin-top:auto;height:30px;border:0;border-radius:11px;font:inherit;font-size:13px;font-weight:700;
+    color:#241a05;background:linear-gradient(180deg,#f7d985,#c99a3d);cursor:pointer;
+    box-shadow:0 6px 16px #f2cc6b26}
+  .up:disabled{background:#20313f;color:#6d8496;box-shadow:none;cursor:default}
+  .toast{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);z-index:9;
+    padding:7px 13px;border-radius:11px;background:#0b2233f2;border:1px solid var(--line);
+    font-size:11.5px;color:var(--gold);opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.on{opacity:1}
+
+  /* ---------- بطاقة الموارد ---------- */
+  .pop{position:absolute;top:46px;z-index:7;width:186px;padding:9px 10px;border-radius:13px;
+    background:linear-gradient(180deg,rgba(12,28,43,.98),rgba(7,19,30,.98));
+    border:1px solid var(--line);box-shadow:0 14px 30px #000a}
+  .pop[hidden]{display:none}
+  .pop .t{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+  .pop .t svg{width:14px;height:14px;color:var(--gold)}
+  .pop .v{font-size:19px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .pop .v small{font-size:10.5px;color:var(--good);font-weight:600;margin-inline-start:5px}
+  .pop .src{font-size:10px;color:var(--muted);margin-top:5px;line-height:1.45}
+  .pop .spark{margin-top:6px;height:26px;width:100%;display:block}
+  .pop .x{position:absolute;top:6px;left:6px;width:18px;height:18px;border-radius:6px;border:1px solid var(--line);
+    background:#0b1c2acc;color:var(--muted);font-size:10px;line-height:1;cursor:pointer}
+
+  @media (max-width:560px){
+    .mk{display:none}
+    .bar{height:38px}
+    .chip{padding:0 5px;font-size:10.5px;height:24px;gap:4px}
+    .chips{gap:4px}
+    .chip svg{width:11px;height:11px}
+    .chip em{display:none}
+    .cityplate{top:42px;right:8px;padding:5px 8px 5px 6px}
+    .cityplate b{font-size:12px}
+    .cityplate small{font-size:9.5px}
+    .variants{top:auto;bottom:calc(66% + 10px);left:8px;right:auto}
+    .variants button{font-size:10.5px;padding:4px 8px}
+    .panel{top:auto;left:6px;right:6px;bottom:6px;width:auto;max-height:66%}
+    .table{grid-template-columns:30px 1fr 1fr 1.1fr 1fr}
+    .table .h{font-size:7.5px;height:20px}
+    .table .c{font-size:9px;height:20px}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <svg id="scene" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <pattern id="hexpat" width="34" height="19.6" patternUnits="userSpaceOnUse" patternTransform="scale(1)">
+        <path d="M0 7.5 L6.5 3.5 L13 7.5 L13 12 L6.5 15 L0 12 Z" fill="none" stroke="rgba(96,74,40,.22)" stroke-width=".7"/>
+        <path d="M13 7.5 L19.5 3.5 L26 7.5" fill="none" stroke="rgba(96,74,40,.22)" stroke-width=".7"/>
+      </pattern>
+      <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#123f56"/><stop offset="1" stop-color="#0a2536"/>
+      </linearGradient>
+      <linearGradient id="sandG" x1="0" y1="0" x2="0.3" y2="1">
+        <stop offset="0" stop-color="#e3caa0"/><stop offset="1" stop-color="#c3a578"/>
+      </linearGradient>
+      <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+        <stop offset="0" stop-color="#f2cc6b" stop-opacity=".28"/><stop offset="1" stop-color="#f2cc6b" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="domeG" cx=".38" cy=".3" r=".75"><stop offset="0" stop-color="#e8f6ff"/><stop offset=".55" stop-color="#9ec6d8"/><stop offset="1" stop-color="#5d7f92"/></radialGradient>
+      <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="2.2"/>
+      </filter>
+    </defs>
+    <g id="world"></g>
+  </svg>
+
+  <div class="labels" id="labels"></div>
+  <div class="vignette"></div>
+
+  <header class="bar">
+    <span class="mk">المركز <b style="color:#fff;margin-inline-start:3px">٦</b></span>
+    <div class="chips" id="chips"></div>
+  </header>
+
+  <div class="cityplate">
+    <img src="../../games/egypt/flags/egypt.svg" alt="علم مصر">
+    <div>
+      <b id="cityName">الإسكندرية (٦)</b>
+      <small id="cityKind">مدينة ساحلية · ٦ مباني</small>
+      <small style="color:#7f95a8;margin-top:2px">موكاب — مش اللعبة</small>
+    </div>
+  </div>
+
+  <div class="variants" id="variants">
+    <button data-v="coast" class="on">ساحلية</button>
+    <button data-v="inland">داخلية</button>
+  </div>
+
+
+  <div class="pop" id="pop" hidden></div>
+  <div class="toast" id="toast"></div>
+
+  <aside class="panel" id="panel" hidden>
+    <div class="p-head">
+      <div>
+        <span class="p-sub">خصائص المبنى</span>
+        <b id="pName">مصنع</b>
+      </div>
+      <button class="p-x" id="pClose" aria-label="قفل">✕</button>
+    </div>
+    <span class="p-lvchip">المستوى <b id="pCur">3</b> من 5</span>
+    <div class="p-note" id="pNote"></div>
+    <div class="table" id="pTable"></div>
+    <div class="cost" id="pCost"></div>
+    <button class="up" id="pUp">طوّر</button>
+  </aside>
+</div>
+<script>
+
+
+/* ---------- بيانات ---------- */
+const RES=[
+  {id:'labor',   name:'عمالة',     v:1300, rate:18, from:'مكتب التجنيد'},
+  {id:'money',   name:'فلوس',      v:2500, rate:46, from:'الضريبة من كل المباني'},
+  {id:'oil',     name:'نفط',       v:700,  rate:12, from:'المصنع'},
+  {id:'parts',   name:'قطع غيار',  v:350,  rate:6,  from:'المصنع'},
+  {id:'research',name:'بحث',       v:190,  rate:4,  from:'مختبر التجارب'}
+];
+const BLDS=[
+  {id:'factory', name:'مصنع',           prod:1, prodTag:'كل الخامات', note:'بينتج كل الخامات مع بعض، والتطوير بيزوّد المعدل.'},
+  {id:'recruit', name:'مكتب تجنيد',     prod:1, prodTag:'عمالة',      note:'بيرفع معدل العمالة اللي بتدخل كل ساعة.'},
+  {id:'military',name:'قاعدة عسكرية',   prod:0, note:'مبينتجش خامات — بيقوّي الجيش.'},
+  {id:'lab',     name:'مختبر تجارب',    prod:1, prodTag:'بحث',        note:'بيرفع معدل البحث.'},
+  {id:'air',     name:'قاعدة جوية',     prod:0, note:'مبينتجش خامات — بيفتح قوة جوية.'},
+  {id:'naval',   name:'قاعدة بحرية',    prod:0, coast:1, note:'للمدن الساحلية بس.'}
+];
+const LV={
+  hp:[10,15,20,25,30],
+  prod:[10,20,30,40,50],
+  boost:[100,135,165,185,200],
+  tax:[10,20,30,40,50],
+  cost:[
+    {money:400, parts:250, labor:120, time:'٩ ساعات'},
+    {money:700, parts:400, labor:200, time:'١٢ ساعة'},
+    {money:1100,parts:600, labor:300, time:'١٦ ساعة'},
+    {money:1600,parts:850, labor:420, time:'٢٠ ساعة'},
+    {money:2200,parts:1150,labor:560, time:'٢٤ ساعة'}
+  ]
+};
+const ICON={
+  labor:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3.2 3.2 0 0 1 3.2 3.2V7H8.8v-.8A3.2 3.2 0 0 1 12 3zM4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6z"/></svg>',
+  money:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M2.5 6h19v12h-19zm9.5 2.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg>',
+  oil:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c4.1 5.3 6.1 8 6.1 10.6a6.1 6.1 0 1 1-12.2 0C5.9 10.4 7.9 7.7 12 2.4z"/></svg>',
+  parts:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 1.8l1.8 2.8 3.2-.5.5 3.2 2.8 1.8-1.7 2.8 1.7 2.8-2.8 1.8-.5 3.2-3.2-.5L12 22.2l-1.8-2.8-3.2.5-.5-3.2-2.8-1.8L5.4 12 3.7 9.2l2.8-1.8.5-3.2 3.2.5zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg>',
+  research:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h-1v3.1l4.2 8.7A2.6 2.6 0 0 1 15.8 20H8.2a2.6 2.6 0 0 1-2.4-4.2L10 7.1V4H9z"/></svg>',
+  time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+};
+const state={variant:'coast', sel:'factory',
+  levels:{factory:3,recruit:1,military:1,lab:1,air:1,naval:1},
+  res:{labor:1300,money:2500,oil:700,parts:350,research:190}};
+
+const stage=document.getElementById('stage');
+const chipsEl=document.getElementById('chips');
+const panel=document.getElementById('panel');
+const pop=document.getElementById('pop');
+const toastEl=document.getElementById('toast');
+
+function fmt(v){return v>=1000?(v/1000).toFixed(1).replace('.0','')+'k':String(Math.round(v))}
+
+/* ---------- شريط الموارد ---------- */
+function renderChips(){
+  chipsEl.innerHTML='';
+  RES.forEach(r=>{
+    const b=document.createElement('button');
+    b.className='chip'+(pop.dataset.id===r.id?' on':'');
+    b.dataset.id=r.id;
+    b.innerHTML='<span class="c-ico">'+ICON[r.id]+'</span><b>'+fmt(state.res[r.id])+'</b><em>+'+r.rate+'/س</em>';
+    b.addEventListener('click',e=>{e.stopPropagation();openPop(r.id,b)});
+    chipsEl.appendChild(b);
+  });
+}
+function openPop(id,btn){
+  const r=RES.find(x=>x.id===id);
+  if(pop.dataset.id===id && !pop.hidden){closePop();return}
+  pop.dataset.id=id;
+  const bars=[.45,.6,.5,.72,.66,.85,1];
+  const spark='<svg class="spark" viewBox="0 0 100 26" preserveAspectRatio="none">'+
+    bars.map((v,i)=>'<rect x="'+(i*14+2)+'" y="'+(26-v*24)+'" width="9" height="'+(v*24)+'" rx="2" fill="'+(i===6?'#f2cc6b':'#3d6a84')+'"/>').join('')+'</svg>';
+  pop.innerHTML='<button class="x" aria-label="قفل">✕</button>'+
+    '<div class="t">'+ICON[id]+r.name+'</div>'+
+    '<div class="v">'+fmt(state.res[id])+'<small>+'+r.rate+'/س</small></div>'+
+    '<div class="src">بيزيد من: '+r.from+'<br>يعني كل ساعة بتاخد '+r.rate+' '+r.name+'.</div>'+spark;
+  const rc=btn.getBoundingClientRect();
+  pop.hidden=false;
+  const w=pop.offsetWidth||186;
+  let left=rc.left+rc.width/2-w/2;
+  left=Math.max(8,Math.min(left,window.innerWidth-w-8));
+  pop.style.left=left+'px';
+  pop.querySelector('.x').addEventListener('click',e=>{e.stopPropagation();closePop()});
+  renderChips();
+}
+function closePop(){pop.hidden=true;pop.dataset.id='';renderChips()}
+
+/* ---------- لوحة المبنى ---------- */
+function openPanel(id){
+  const b=BLDS.find(x=>x.id===id);
+  if(b.coast && state.variant!=='coast')return;
+  state.sel=id; renderPanel(); panel.hidden=false; applySel(); closePop();
+}
+function renderPanel(){
+  const b=BLDS.find(x=>x.id===state.sel), lv=state.levels[b.id];
+  document.getElementById('pName').textContent=b.name;
+  document.getElementById('pNote').textContent=(b.prod?('بينتج: '+b.prodTag+' · '):'')+b.note;
+  document.getElementById('pCur').textContent=lv;
+  
+  let h='';
+  ['المستوى','نقاط إصابة المبنى','إنتاج الموارد','تعزيزات الموارد المتبقية','مكافأة الضريبة'].forEach(t=>{h+='<div class="h">'+t+'</div>'});
+  for(let L=1;L<=5;L++){
+    const on=L===lv, dim=L>lv;
+    const cls='c'+(on?' row-on':'')+(dim?' row-dim':'');
+    h+='<div class="'+cls+' lv"><i><span>'+L+'</span></i></div>';
+    h+='<div class="'+cls+'">'+LV.hp[L-1]+'</div>';
+    h+= b.prod ? '<div class="'+cls+'">+'+LV.prod[L-1]+'%</div>' : '<div class="'+cls+'"><em>—</em></div>';
+    h+='<div class="'+cls+'">+'+LV.boost[L-1]+'</div>';
+    h+='<div class="'+cls+'">+'+LV.tax[L-1]+'%</div>';
+  }
+  document.getElementById('pTable').innerHTML=h;
+
+  const cost=lv<5?LV.cost[lv-1]:null;
+  const up=document.getElementById('pUp');
+  if(!cost){
+    document.getElementById('pCost').innerHTML='<div class="ct">المبنى وصل أقصى مستوى</div><div class="it">مفيش تطوير بعد كده</div>';
+    up.disabled=true; up.textContent='أقصى مستوى';
+  }else{
+    document.getElementById('pCost').innerHTML=
+      '<div class="ct">تكلفة التطوير للمستوى '+(lv+1)+'</div>'+
+      '<span class="it">'+ICON.money+fmt(cost.money)+'</span>'+
+      '<span class="it">'+ICON.parts+fmt(cost.parts)+'</span>'+
+      '<span class="it">'+ICON.labor+fmt(cost.labor)+'</span>'+
+      '<span class="tm">'+ICON.time+cost.time+'</span>';
+    up.disabled=false; up.textContent='طوّر للمستوى '+(lv+1);
+  }
+}
+function levelUp(){
+  const b=BLDS.find(x=>x.id===state.sel), lv=state.levels[b.id];
+  if(lv>=5)return;
+  state.levels[b.id]=lv+1;
+  const r=RES.find(x=>x.id===(b.id==='recruit'?'labor':b.id==='lab'?'research':'oil'));
+  if(r)r.rate+=2;
+  if(b.prod){RES.find(x=>x.id==='parts').rate+=1}
+  renderPanel(); renderChips(); toast(b.name+' بقى مستوى '+(lv+1)+' — الإنتاج +'+LV.prod[lv]+'%');
+}
+let tTimer=null;
+function toast(msg){
+  toastEl.textContent=msg; toastEl.classList.add('on');
+  clearTimeout(tTimer); tTimer=setTimeout(()=>toastEl.classList.remove('on'),2400);
+}
+function applySel(){
+  document.querySelectorAll('[data-lab]').forEach(g=>{
+    const on=g.getAttribute('data-lab')===state.sel;
+    const r=g.querySelector('rect');
+    if(r){r.setAttribute('stroke',on?'#f2cc6b':'rgba(226,196,128,.34)');r.setAttribute('stroke-width',on?'1.6':'.8');r.setAttribute('fill',on?'rgba(22,48,74,.94)':'rgba(7,20,32,.86)')}
+  });
+}
+
+/* ---------- المدينة ---------- */
+function buildCity(){
+  buildWorld(state.variant==='coast');
+  document.getElementById('cityName').textContent=state.variant==='coast'?'الإسكندرية (٦)':'القاهرة (٦)';
+  document.getElementById('cityKind').textContent=state.variant==='coast'?'مدينة ساحلية · ٦ مباني':'مدينة داخلية · ٥ مباني';
+  applySel();
+}
+function fitView(){
+  const r=stage.getBoundingClientRect(), ar=r.width/r.height;
+  const cx=545, cy=190;
+  const svg=document.getElementById('scene');
+  if(ar>=800/360){
+    const vh=360, vw=360*ar;
+    svg.setAttribute('viewBox',(458-vw/2).toFixed(1)+' '+(186-vh/2).toFixed(1)+' '+vw.toFixed(1)+' '+vh.toFixed(1));
+  }else if(ar>=0.9){
+    const vw=800, vh=800/ar;
+    svg.setAttribute('viewBox',(458-vw/2).toFixed(1)+' '+(186-vh/2).toFixed(1)+' '+vw.toFixed(1)+' '+vh.toFixed(1));
+  }else{
+    const vw=440, vh=vw/ar;
+    svg.setAttribute('viewBox',(cx-vw/2).toFixed(1)+' '+(cy-vh*0.22).toFixed(1)+' '+vw.toFixed(1)+' '+vh.toFixed(1));
+  }
+}
+
+/* ---------- أحداث ---------- */
+document.getElementById('pClose').addEventListener('click',()=>{panel.hidden=true;state.sel='';applySel()});
+document.getElementById('pUp').addEventListener('click',levelUp);
+document.getElementById('variants').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  state.variant=b.dataset.v;
+  [...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));
+  if(state.variant!=='coast'&&state.sel==='naval'){panel.hidden=true;state.sel=''}
+  buildCity(); if(state.sel)renderPanel();
+});
+document.addEventListener('click',e=>{
+  if(!pop.hidden && !pop.contains(e.target) && !e.target.closest('.chip')) closePop();
+});
+window.addEventListener('resize',fitView);
+
+
+/* ---------- إسقاط أيزومتريك ---------- */
+const NS='http://www.w3.org/2000/svg';
+const K=54, OY=102;
+const OX=492;
+function PX(x,y){return OX+(x-y)*K}
+function PY(x,y,z){return OY+(x+y)*K*0.5-(z||0)*K*0.92}
+function mk(tag,a,parent){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(parent)parent.appendChild(e);return e}
+function q(pts,fill,parent,extra){const d='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+  const a=Object.assign({d,fill},extra||{});return mk('path',a,parent)}
+function txt(s,a,parent){const e=mk('text',Object.assign({},a),parent);e.textContent=s;return e}
+
+/* صندوق أيزومتريك: top / left (وش y+d) / right (وش x+w) */
+function box(p,o){
+  const x=o.x,y=o.y,z=o.z||0,w=o.w,d=o.d,h=o.h;
+  const st={stroke:o.line||'rgba(5,12,18,.42)','stroke-width':o.lw||.55};
+  q([[PX(x,y,z+h),PY(x,y,z+h)],[PX(x+w,y,z+h),PY(x+w,y,z+h)],[PX(x+w,y+d,z+h),PY(x+w,y+d,z+h)],[PX(x,y+d,z+h),PY(x,y+d,z+h)]],o.top,p,st);
+  q([[PX(x,y+d,z+h),PY(x,y+d,z+h)],[PX(x+w,y+d,z+h),PY(x+w,y+d,z+h)],[PX(x+w,y+d,z),PY(x+w,y+d,z)],[PX(x,y+d,z),PY(x,y+d,z)]],o.left,p,st);
+  q([[PX(x+w,y,z+h),PY(x+w,y,z+h)],[PX(x+w,y+d,z+h),PY(x+w,y+d,z+h)],[PX(x+w,y+d,z),PY(x+w,y+d,z)],[PX(x+w,y,z),PY(x+w,y,z)]],o.right,p,st);
+}
+/* شبابيك على الوش الأيمن (x+w) */
+function winR(p,x,y,z,w,d,a,b,z0,z1,fill){
+  q([[PX(x+w,y+a,z+z0),PY(x+w,y+a,z+z0)],[PX(x+w,y+b,z+z0),PY(x+w,y+b,z+z0)],
+     [PX(x+w,y+b,z+z1),PY(x+w,y+b,z+z1)],[PX(x+w,y+a,z+z1),PY(x+w,y+a,z+z1)]],fill,p);
+}
+/* شبابيك على الوش الأيسر (y+d) */
+function winL(p,x,y,z,w,d,a,b,z0,z1,fill){
+  q([[PX(x+a,y+d,z+z0),PY(x+a,y+d,z+z0)],[PX(x+b,y+d,z+z0),PY(x+b,y+d,z+z0)],
+     [PX(x+b,y+d,z+z1),PY(x+b,y+d,z+z1)],[PX(x+a,y+d,z+z1),PY(x+a,y+d,z+z1)]],fill,p);
+}
+function shadow(p,cx,cy,rx,ry){
+  const e=mk('ellipse',{cx:PX(cx,cy),cy:PY(cx,cy,0)+3,rx,ry,fill:'rgba(24,16,4,.30)',filter:'url(#soft)'},p);
+  return e;
+}
+function flag(p,x,y,z,col,h){
+  const s=mk('g',{},p);
+  const bx=PX(x,y,z), by=PY(x,y,z);
+  mk('line',{x1:bx,y1:by,x2:bx,y2:by-(h||.42)*K*.92,stroke:'#e9e2d2','stroke-width':1.4},s);
+  const ty=by-(h||.42)*K*.92;
+  q([[bx,ty],[bx-15,ty+3.5],[bx-15,ty+10],[bx,ty+7]],col||'#f2cc6b',s,{stroke:'rgba(5,12,18,.35)','stroke-width':.5});
+}
+const C={
+  concreteTop:'#dcd3c0', concreteL:'#c2b8a1', concreteR:'#968c78',
+  concTop:'#d9d0bd', concL:'#bfb49d', concR:'#8e8571', asph:'#2b3941',
+  sandTop:'#ecdcb8', sandL:'#d3bb8d', sandR:'#a98d5e',
+  goldTop:'#f7d982', goldL:'#e0b453', goldR:'#b8892c',
+  oliveTop:'#7d8a5c', oliveL:'#66714a', oliveR:'#4b5436',
+  brickTop:'#b9714a', brickL:'#a05f3d', brickR:'#7d472c',
+  glass:'#8fd0ff', glassDim:'#5d9fc4', ink:'#132536', asphalt:'#2b3941'
+};
+
+/* ---------- المباني ---------- */
+function flat(g,pts,z,fill,extra){q(pts.map(p=>[PX(p[0],p[1]),PY(p[0],p[1],z)]),fill,g,extra)}
+function shadow(g,cx,cy,r){mk('ellipse',{cx:PX(cx,cy),cy:PY(cx,cy,0)+2,rx:r*K,ry:r*K*.36,fill:'rgba(30,20,6,.28)',filter:'url(#soft)'},g)}
+
+function drawFactory(g){
+  shadow(g,.45,.46,.52);
+  box(g,{x:.02,y:.08,z:0,w:.58,d:.46,h:.3,top:C.concTop,left:C.concL,right:C.concR});
+  box(g,{x:.02,y:.08,z:.3,w:.58,d:.06,h:.025,top:C.goldTop,left:C.goldL,right:C.goldR,line:'none'});
+  winR(g,.02,.08,0,.58,.46,.05,.15,.06,.25,C.glass);
+  winR(g,.02,.08,0,.58,.46,.2,.3,.06,.25,C.glass2);
+  [0.09,0.22,0.35].forEach((ox,k)=>box(g,{x:.02+ox,y:.2,z:.325,w:.09,d:.22,h:.022,top:k%2?'#c3e6f6':'#a9d4ea',left:'#8fb4c6',right:'#6f93a5',line:'none'}));
+  box(g,{x:.44,y:.32,z:0,w:.34,d:.4,h:.19,top:'#cdc4b1',left:'#b3a891',right:'#877e6a'});
+  winR(g,.44,.32,0,.34,.4,.05,.14,.05,.12,C.glass);
+  winR(g,.44,.32,0,.34,.4,.2,.29,.05,.12,C.glass2);
+  box(g,{x:.1,y:.1,z:.3,w:.1,d:.1,h:.4,top:C.brickTop,left:C.brickL,right:C.brickR});
+  box(g,{x:.1,y:.1,z:.68,w:.1,d:.1,h:.026,top:'#d99a72',left:C.brickL,right:C.brickR,line:'none'});
+  box(g,{x:.26,y:.1,z:.3,w:.08,d:.08,h:.28,top:C.brickTop,left:C.brickL,right:C.brickR});
+  box(g,{x:.26,y:.1,z:.56,w:.08,d:.08,h:.024,top:'#d99a72',left:C.brickL,right:C.brickR,line:'none'});
+  [[.15,.15,.78],[.17,.13,.9],[.3,.14,.68]].forEach((v,k)=>
+    mk('circle',{cx:PX(v[0],v[1])+3,cy:PY(v[0],v[1],v[2]),r:4.5+k*1.6,fill:'#e9eef0',opacity:.18-k*.045,filter:'url(#soft)'},g));
+  winR(g,.02,.08,0,.58,.46,.35,.43,0,.15,'#22303a');
+  winL(g,.02,.08,0,.58,.46,.3,.42,0,.15,'#1b2836');
+  box(g,{x:.06,y:.56,z:0,w:.1,d:.08,h:.07,top:'#9aa37c',left:'#848d68',right:'#616948',line:'none'});
+}
+
+function drawRecruit(g){
+  shadow(g,.45,.46,.46);
+  box(g,{x:.06,y:.08,z:0,w:.6,d:.48,h:.4,top:C.sandTop,left:C.sandL,right:C.sandR});
+  box(g,{x:.04,y:.06,z:.4,w:.64,d:.52,h:.04,top:C.goldTop,left:C.goldL,right:C.goldR});
+  winR(g,.06,.08,0,.6,.48,.08,.18,.2,.34,C.glass);
+  winR(g,.06,.08,0,.6,.48,.24,.34,.2,.34,C.glass2);
+  winL(g,.06,.08,0,.6,.48,.12,.26,.2,.34,'#efdfba');
+  box(g,{x:.16,y:.58,z:.18,w:.4,d:.2,h:.028,top:'#f3e2bb',left:'#dcc79c',right:'#bba06f'});
+  box(g,{x:.18,y:.74,z:0,w:.035,d:.035,h:.18,top:'#d6c8a8',left:'#bcae8e',right:'#968a6c',line:'none'});
+  box(g,{x:.52,y:.74,z:0,w:.035,d:.035,h:.18,top:'#d6c8a8',left:'#bcae8e',right:'#968a6c',line:'none'});
+  box(g,{x:.28,y:.6,z:0,w:.17,d:.02,h:.2,top:'#1d3141',left:'#16283a',right:'#101f2d',line:'none'});
+  flag(g,.72,.18,.44,'#f2cc6b',.4);
+  [[.24,.84],[.34,.86],[.44,.87]].forEach(pp=>{
+    const bx=PX(pp[0],pp[1]),by=PY(pp[0],pp[1],0);
+    mk('circle',{cx:bx,cy:by-6,r:2.2,fill:'#2c3f4d'},g);
+    mk('rect',{x:bx-2.2,y:by-4.4,width:4.4,height:5.6,rx:1.8,fill:'#37505f'},g);
+  });
+}
+
+function drawMilitary(g){
+  shadow(g,.48,.48,.54);
+  const wl={top:'#cbbd98',left:'#b6a684',right:'#8d7f5e'};
+  box(g,{x:.02,y:.04,z:0,w:.92,d:.07,h:.13,top:wl.top,left:wl.left,right:wl.right});
+  box(g,{x:.02,y:.04,z:0,w:.07,d:.78,h:.13,top:wl.top,left:wl.left,right:wl.right});
+  box(g,{x:.02,y:.75,z:0,w:.92,d:.07,h:.13,top:wl.top,left:wl.left,right:wl.right});
+  box(g,{x:.87,y:.04,z:0,w:.07,d:.78,h:.13,top:wl.top,left:wl.left,right:wl.right});
+  box(g,{x:.14,y:.16,z:0,w:.46,d:.3,h:.24,top:C.oliveTop,left:C.oliveL,right:C.oliveR});
+  box(g,{x:.14,y:.16,z:.24,w:.46,d:.3,h:.025,top:'#8e9a6a',left:C.oliveL,right:C.oliveR,line:'none'});
+  winR(g,.14,.16,0,.46,.3,.06,.16,.09,.19,'#d7e0b8');
+  winR(g,.14,.16,0,.46,.3,.22,.32,.09,.19,'#c2cfa2');
+  box(g,{x:.66,y:.5,z:0,w:.18,d:.18,h:.48,top:'#8d9770',left:'#767f5c',right:'#565e42'});
+  box(g,{x:.62,y:.46,z:.48,w:.26,d:.26,h:.11,top:'#5d6647',left:'#4c543a',right:'#3a402c'});
+  winR(g,.62,.46,.48,.26,.26,.05,.11,.025,.08,'#ffe08a');
+  winR(g,.62,.46,.48,.26,.26,.15,.21,.025,.08,'#ffe08a');
+  flag(g,.75,.59,.59,'#f2cc6b',.26);
+  box(g,{x:.22,y:.56,z:0,w:.11,d:.1,h:.08,top:'#9aa37c',left:'#848d68',right:'#616948',line:'none'});
+  box(g,{x:.36,y:.58,z:0,w:.09,d:.08,h:.06,top:'#9aa37c',left:'#848d68',right:'#616948',line:'none'});
+}
+
+function drawLab(g){
+  shadow(g,.45,.46,.46);
+  box(g,{x:.05,y:.08,z:0,w:.62,d:.54,h:.24,top:'#c9d4d7',left:'#b0bcc0',right:'#8796a0'});
+  winR(g,.05,.08,0,.62,.54,.07,.18,.06,.17,C.glass);
+  winR(g,.05,.08,0,.62,.54,.25,.36,.06,.17,C.glass2);
+  winL(g,.05,.08,0,.62,.54,.1,.24,.06,.17,C.glass2);
+  const cx=PX(.36,.35), cy=PY(.36,.35,.24);
+  mk('ellipse',{cx,cy:cy+1,rx:.42*K,ry:.15*K,fill:'#9fb3bb'},g);
+  mk('ellipse',{cx,cy:cy-.1*K,rx:.38*K,ry:.26*K,fill:'url(#domeG)'},g);
+  mk('ellipse',{cx:cx-.12*K,cy:cy-.18*K,rx:.11*K,ry:.06*K,fill:'#ffffff',opacity:.4},g);
+  mk('ellipse',{cx,cy:cy,rx:.38*K,ry:.11*K,fill:'#7fd0ff',opacity:.45},g);
+  const dx=PX(.68,.14), dy=PY(.68,.14,.24);
+  mk('line',{x1:dx,y1:dy,x2:dx,y2:dy-.3*K,stroke:'#c9d6db','stroke-width':1.4},g);
+  mk('ellipse',{cx:dx-.07*K,cy:dy-.34*K,rx:.15*K,ry:.07*K,fill:'#dbe7ea',transform:`rotate(-22 ${dx-.07*K} ${dy-.34*K})`,stroke:'#9fb0b7','stroke-width':.5},g);
+}
+
+function drawAir(g){
+  shadow(g,.5,.55,.6);
+  box(g,{x:-.04,y:.56,z:0,w:1.08,d:.32,h:.03,top:'#465865',left:'#3b4b57',right:'#2f3d47'});
+  box(g,{x:-.04,y:.56,z:.03,w:1.08,d:.03,h:.012,top:'#f2cc6b',left:'#d9b25e',right:'#b8892c',line:'none'});
+  box(g,{x:-.04,y:.85,z:.03,w:1.08,d:.03,h:.012,top:'#f2cc6b',left:'#d9b25e',right:'#b8892c',line:'none'});
+  for(let i=0;i<5;i++){
+    const a=.0+i*.21, b=a+.12;
+    flat(g,[[a,.72],[b,.72],[b,.735],[a,.735]],.045,'#e8dfc4',{opacity:.9});
+  }
+  box(g,{x:.64,y:.06,z:0,w:.22,d:.22,h:.42,top:'#cdd6d9',left:'#b3bfc4',right:'#88979f'});
+  box(g,{x:.6,y:.02,z:.42,w:.3,d:.3,h:.16,top:'#dde7ea',left:'#b8c7cd',right:'#90a3ac'});
+  winR(g,.6,.02,.42,.3,.3,.03,.11,.04,.12,'#ffe08a');
+  winR(g,.6,.02,.42,.3,.3,.14,.22,.04,.12,'#ffe08a');
+  box(g,{x:.82,y:.22,z:.58,w:.03,d:.03,h:.22,top:'#c9d6db',left:'#aab8be',right:'#8a9aa1',line:'none'});
+  const Z=.05;
+  mk('ellipse',{cx:PX(.3,.72)+8,cy:PY(.3,.72,Z)+4,rx:34,ry:8,fill:'rgba(10,18,24,.28)',filter:'url(#soft)'},g);
+  flat(g,[[.5,.72],[.43,.688],[.14,.688],[.06,.72],[.14,.752],[.43,.752]],Z,'#e4ebee',{stroke:'rgba(5,12,18,.4)','stroke-width':.5});
+  flat(g,[[.4,.708],[.26,.6],[.19,.6],[.28,.708]],Z,'#c8d2d7',{stroke:'rgba(5,12,18,.3)','stroke-width':.45});
+  flat(g,[[.4,.732],[.26,.84],[.19,.84],[.28,.732]],Z,'#c8d2d7',{stroke:'rgba(5,12,18,.3)','stroke-width':.45});
+  flat(g,[[.2,.708],[.14,.66],[.1,.66],[.14,.708]],Z,'#b3bfc5',{stroke:'rgba(5,12,18,.3)','stroke-width':.4});
+  flat(g,[[.2,.732],[.14,.78],[.1,.78],[.14,.732]],Z,'#b3bfc5',{stroke:'rgba(5,12,18,.3)','stroke-width':.4});
+  flat(g,[[.44,.708],[.36,.699],[.35,.735],[.43,.729]],Z+.01,'#8fd0ff',{stroke:'rgba(5,12,18,.35)','stroke-width':.35});
+}
+
+function drawNaval(g){
+  shadow(g,.45,.5,.52);
+  box(g,{x:.04,y:.1,z:0,w:.52,d:.44,h:.26,top:'#d8c9a6',left:C.sandL,right:C.sandR});
+  box(g,{x:.02,y:.08,z:.26,w:.56,d:.48,h:.035,top:C.goldTop,left:C.goldL,right:C.goldR});
+  winR(g,.04,.1,0,.52,.44,.08,.2,.05,.16,C.glass2);
+  winR(g,.04,.1,0,.52,.44,.26,.38,.05,.16,'#22303a');
+  box(g,{x:.46,y:.18,z:-.04,w:.78,d:.36,h:.12,top:'#c6cdca',left:'#aab4b3',right:'#828f92'});
+  const cx=PX(.56,.24), cy=PY(.56,.24,.08);
+  mk('line',{x1:cx,y1:cy,x2:cx,y2:cy-.62*K,stroke:'#e0b453','stroke-width':2.2},g);
+  mk('line',{x1:cx,y1:cy-.6*K,x2:cx+.4*K,y2:cy-.55*K,stroke:'#e0b453','stroke-width':1.9},g);
+  mk('line',{x1:cx+.38*K,y1:cy-.55*K,x2:cx+.38*K,y2:cy-.33*K,stroke:'#c9a24c','stroke-width':1},g);
+  mk('rect',{x:cx+.38*K-3,y:cy-.33*K,width:6,height:5,rx:1.2,fill:'#b8892c'},g);
+  const sx=PX(1.12,.78), sy=PY(1.12,.78,0);
+  mk('ellipse',{cx:sx+2,cy:sy+5,rx:32,ry:8,fill:'rgba(10,24,32,.34)',filter:'url(#soft)'},g);
+  q([[sx-30,sy-2],[sx+20,sy-10],[sx+30,sy-3],[sx+20,sy+9],[sx-24,sy+7]],'#5b7a8c',g,{stroke:'rgba(5,12,18,.5)','stroke-width':.6});
+  q([[sx-26,sy-1],[sx+18,sy-8],[sx+24,sy-3],[sx+18,sy+2],[sx-24,sy+4]],'#e3ebed',g);
+  mk('rect',{x:sx-2,y:sy-21,width:20,height:10,rx:1.8,fill:'#eef4f5',stroke:'rgba(5,12,18,.3)','stroke-width':.45},g);
+  mk('rect',{x:sx+1,y:sy-23,width:9,height:3,rx:1,fill:'#8fd0ff',opacity:.85},g);
+  mk('rect',{x:sx+12,y:sy-28,width:8,height:7,rx:1.4,fill:'#f4f8f9',stroke:'rgba(5,12,18,.25)','stroke-width':.4},g);
+  mk('line',{x1:sx+16,y1:sy-28,x2:sx+16,y2:sy-40,stroke:'#e9e2d2','stroke-width':1},g);
+  for(let i=0;i<3;i++)
+    mk('path',{d:`M${sx-32} ${sy+14+i*6} q 10 -4 20 0 t 20 0`,fill:'none',stroke:'#bfe6f0','stroke-width':1,opacity:.3-i*.07},g);
+}
+
+/* ---------- خلفية المدينة ---------- */
+function buildWorld(coast){
+  const W=document.getElementById('world');
+  W.innerHTML='';
+  // خلفية
+  mk('rect',{x:-200,y:-200,width:1200,height:760,fill:coast?'url(#seaG)':'#221d14'},W);
+  if(coast){
+    for(let i=0;i<9;i++){
+      mk('path',{d:`M${-60+i*14} ${40+i*36} q 40 -7 80 0 t 80 0 t 80 0`,fill:'none',stroke:'#bfe6f0','stroke-width':1,opacity:.07},W);
+    }
+  }else{
+    for(let i=0;i<6;i++){
+      mk('path',{d:`M${-40} ${60+i*46} q 120 -26 260 -6 t 300 -10`,fill:'none',stroke:'#6b5b3e','stroke-width':1.2,opacity:.3},W);
+    }
+  }
+  // هضبة المدينة
+  const corn=[[-1.0,-1.0],[4.9,-1.0],[4.9,2.9],[-1.0,2.9]].map(p=>[PX(p[0],p[1]),PY(p[0],p[1],0)]);
+  const d='M'+corn.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';
+  const gnd=mk('path',{d,fill:coast?'url(#sandG)':'#c9b184',stroke:coast?'#8f7550':'#7d6743','stroke-width':2},W);
+  if(coast) mk('path',{d,fill:'none',stroke:'#bfe6f0','stroke-width':2.2,opacity:.3},W);
+  mk('path',{d,fill:'url(#hexpat)',opacity:.9},W);
+  mk('path',{d,fill:'url(#glow)',opacity:.5},W);
+  // ميدان
+  const pcx=PX(2.0,.9), pcy=PY(2.0,.9,0);
+  mk('ellipse',{cx:pcx,cy:pcy,rx:56,ry:26,fill:'#c3a97c',opacity:.55},W);
+  mk('ellipse',{cx:pcx,cy:pcy,rx:56,ry:26,fill:'none',stroke:'rgba(242,204,107,.35)','stroke-width':1.4},W);
+  mk('ellipse',{cx:pcx,cy:pcy,rx:22,ry:10,fill:'#b89a6b',opacity:.7},W);
+
+  const layer=mk('g',{},W);
+  const spots={factory:[0,0],recruit:[2.2,0],military:[4.4,0],lab:[.35,1.8],air:[2.2,1.8],naval:[4.35,1.75]};
+  const order=coast?['factory','recruit','military','lab','air','naval']:['factory','recruit','military','lab','air'];
+  order.forEach(id=>{
+    const s=spots[id], g=mk('g',{},layer);
+    g.setAttribute('transform',`translate(${(PX(s[0],s[1])-PX(.6,.6)).toFixed(1)},${(PY(s[0],s[1],0)-PY(.6,.6,0)).toFixed(1)})`);
+    g.setAttribute('data-id',id);
+    const target={factory:drawFactory,recruit:drawRecruit,military:drawMilitary,lab:drawLab,air:drawAir,naval:drawNaval}[id];
+    target(mk('g',{},g));
+    g.style.cursor='pointer';
+    g.addEventListener('click',()=>openPanel(id));
+  });
+  // لابلات
+  const labels=mk('g',{},W);
+  order.forEach(id=>{
+    const s=spots[id], b=BLDS.find(x=>x.id===id);
+    const lo=id==='naval'?{dx:-58,dy:26}:{dx:4,dy:14};
+    const lx=PX(s[0],s[1])+lo.dx, ly=PY(s[0],s[1],0)+lo.dy;
+    const lg=mk('g',{class:'blabel-g','data-lab':id},labels);
+    const name=b.name;
+    const w=Math.max(46,name.length*5.9+16);
+    mk('rect',{x:lx-w/2,y:ly-10,width:w,height:15,rx:7,fill:'rgba(7,20,32,.86)',stroke:'rgba(226,196,128,.34)','stroke-width':.8},lg);
+    txt(name,{x:lx,y:ly+1.5,'text-anchor':'middle','font-size':9.5,fill:'#eef5fb','font-family':'Segoe UI,Noto Kufi Arabic,Tahoma,sans-serif',direction:'rtl'},lg);
+    lg.style.cursor='pointer';
+    lg.addEventListener('click',()=>openPanel(id));
+  });
+  // ملاحظة القاعدة البحرية
+  if(!coast){
+    const s=spots.naval;
+    const lg=mk('g',{},labels);
+    const lx=PX(s[0],s[1])+4, ly=PY(s[0],s[1],0)+16;
+    mk('rect',{x:lx-64,y:ly-16,width:128,height:30,rx:10,fill:'rgba(7,20,32,.7)',stroke:'rgba(226,196,128,.22)','stroke-width':.8,'stroke-dasharray':'3 3'},lg);
+    txt('مفيش قاعدة بحرية',{x:lx,y:ly-3,'text-anchor':'middle','font-size':10,fill:'#9fb6c9',direction:'rtl'},lg);
+    txt('المدينة داخلية',{x:lx,y:ly+9,'text-anchor':'middle','font-size':9,fill:'#7f95a8',direction:'rtl'},lg);
+  }
+  return {order};
+}
+
+/* ---------- تشغيل ---------- */
+const QP=new URLSearchParams(location.search);
+if(QP.get('city')==='inland'){
+  state.variant='inland';
+  [...document.getElementById('variants').children].forEach(b=>b.classList.toggle('on',b.dataset.v==='inland'));
+}
+if(QP.get('sel')&&BLDS.some(b=>b.id===QP.get('sel')))state.sel=QP.get('sel');
+fitView(); buildCity(); renderChips();
+if(state.sel)openPanel(state.sel);
+</script>
+</body>
+</html>
