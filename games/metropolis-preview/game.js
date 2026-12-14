@@ -332,7 +332,7 @@ function updateTraffic(dt) {
 }
 
 /* ---------- منحنى متعدد الخلايا (بروتوتايب، مش الافتراضي) ---------- */
-const CURVE_MODE = (new URLSearchParams(location.search).get('curve') || 'multi');
+const CURVE_MODE = (new URLSearchParams(location.search).get('curve') || 'corner');
 const curveLayer = new THREE.Group();
 buildingGroup.add(curveLayer);
 let curveBlocks = [];
