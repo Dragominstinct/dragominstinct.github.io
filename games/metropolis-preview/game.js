@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PALETTE, buildingMesh, buildEnvironment, carMesh, hash, setTheme, themeLights, themeSky, setLamp, themeGlow, lampLocal, buildLampLayer, setStyle } from './art.js';
+import { PALETTE, multiCurveMesh, buildingMesh, buildEnvironment, carMesh, hash, setTheme, themeLights, themeSky, setLamp, themeGlow, lampLocal, buildLampLayer, setStyle } from './art.js';
 
 /* الثيم من الرابط: ?theme=bright */
 setTheme(new URLSearchParams(location.search).get('theme') || 'warm');
@@ -310,11 +310,83 @@ function updateTraffic(dt) {
       c.gx += c.dx;
       c.gz += c.dz;
     }
-    const px = (c.gx - HALF) + c.dx * c.prog + c.dz * 0.17;
-    const pz = (c.gz - HALF) + c.dz * c.prog - c.dx * 0.17;
+    let px = (c.gx - HALF) + c.dx * c.prog + c.dz * 0.17;
+    let pz = (c.gz - HALF) + c.dz * c.prog - c.dx * 0.17;
+    /* في المنحنى: العربية بتمشي على القوس مش على وتر الخلايا */
+    const blk = curveCellMap.get(cellKey(c.gx, c.gz));
+    if (blk) {
+      const bx = blk.px - HALF;
+      const bz = blk.pz - HALF;
+      const rx = px - bx;
+      const rz = pz - bz;
+      const r = Math.hypot(rx, rz) || 1;
+      /* العربية بتمشي في حارتها: 1.0 هو محور الشارع، والحراف 0.17 على جنب */
+      const s = (c.dz * rx - c.dx * rz) / r;
+      const k = (1.0 + 0.17 * s) / r;
+      px = bx + rx * k;
+      pz = bz + rz * k;
+    }
     c.mesh.position.set(px, 0.062, pz);
     c.mesh.rotation.y = Math.atan2(c.dx, c.dz);
   }
+}
+
+/* ---------- منحنى متعدد الخلايا (بروتوتايب، مش الافتراضي) ---------- */
+const CURVE_MODE = (new URLSearchParams(location.search).get('curve') || 'multi');
+const curveLayer = new THREE.Group();
+buildingGroup.add(curveLayer);
+let curveBlocks = [];
+let curveCellMap = new Map();
+
+function computeCurves() {
+  curveBlocks = [];
+  const claimed = new Set();
+  if (CURVE_MODE !== 'multi') return;
+  const isRoad = (x, z) => x >= 0 && z >= 0 && x < GRID && z < GRID && roadKeys.has(cellKey(x, z));
+  for (let x = 0; x < GRID - 1; x++) {
+    for (let z = 0; z < GRID - 1; z++) {
+      const blk = [[x, z], [x + 1, z], [x, z + 1], [x + 1, z + 1]];
+      const roads = blk.filter(([cx, cz]) => isRoad(cx, cz));
+      if (roads.length !== 3) continue;
+      if (blk.some(([cx, cz]) => claimed.has(cellKey(cx, cz)))) continue;
+      const empty = blk.find(([cx, cz]) => !isRoad(cx, cz));
+      /* الخلية الفاضية هي مركز القوس */
+      const px = empty[0], pz = empty[1];
+      let a0 = 0;
+      if (px === x + 1 && pz === z + 1) a0 = Math.PI;
+      else if (px === x && pz === z + 1) a0 = -Math.PI / 2;
+      else if (px === x && pz === z) a0 = 0;
+      else a0 = Math.PI / 2;
+      roads.forEach(([cx, cz]) => claimed.add(cellKey(cx, cz)));
+      curveBlocks.push({ cells: roads.map(([cx, cz]) => ({ x: cx, z: cz })), px, pz, a0, a1: a0 + Math.PI / 2 });
+    }
+  }
+}
+
+function rebuildCurves() {
+  while (curveLayer.children.length) {
+    const c = curveLayer.children.pop();
+    if (c.geometry) c.geometry.dispose();
+  }
+  state.buildings.forEach((b) => { if (b.type === 'road' && b.mesh) b.mesh.visible = true; });
+  computeCurves();
+  curveCellMap = new Map();
+  curveBlocks.forEach((blk) => {
+    blk.cells.forEach((c) => curveCellMap.set(cellKey(c.x, c.z), blk));
+  });
+  if (!curveBlocks.length) return;
+  const byCell = new Map();
+  state.buildings.forEach((b) => { if (b.type === 'road') byCell.set(cellKey(b.x, b.z), b); });
+  curveBlocks.forEach((blk) => {
+    blk.cells.forEach((c) => {
+      const b = byCell.get(cellKey(c.x, c.z));
+      if (b && b.mesh) b.mesh.visible = false;
+    });
+    const mesh = multiCurveMesh(blk.cells, blk.px, blk.pz, { a0: blk.a0, a1: blk.a1 },
+      (x, z) => x >= 0 && z >= 0 && x < GRID && z < GRID && roadKeys.has(cellKey(x, z)));
+    mesh.position.set(blk.px - HALF, 0, blk.pz - HALF);
+    curveLayer.add(mesh);
+  });
 }
 
 /* ---------- رسم الطرق بالسحب ---------- */
@@ -327,6 +399,7 @@ function finishPaint() {
   syncTraffic();
   rebuildLamps();
   rebuildGlowLayer();
+  rebuildCurves();
   updateHUD();
   queueSave();
 }
@@ -349,7 +422,7 @@ function placeBuilding(gx, gz, type) {
   if (type === 'road') roadKeys.add(cellKey(gx, gz));
   state.buildings.push({ x: gx, z: gz, type, mesh, income: d.income, pop: d.pop });
   state.population += d.pop;
-  if (type === 'road' && !paintBatch) { refreshRoadsAround(gx, gz); syncTraffic(); rebuildLamps(); }
+  if (type === 'road' && !paintBatch) { refreshRoadsAround(gx, gz); syncTraffic(); rebuildLamps(); rebuildCurves(); }
   if (!paintBatch) rebuildGlowLayer();
   updateHUD();
   buzz(8);

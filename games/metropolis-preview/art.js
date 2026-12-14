@@ -189,6 +189,37 @@ class Builder {
 
   box(w, h, d, color, o) { return this.geo(new THREE.BoxGeometry(w, h, d), color, o); }
   glowBox(w, h, d, color, o) { return this.glowGeo(new THREE.BoxGeometry(w, h, d), color, o); }
+  arc(r, h, seg, color, o = {}) {
+    const g = new THREE.CylinderGeometry(r, r, h, seg, 1, false, o.thetaStart || 0, o.thetaLength || Math.PI / 2);
+    return this.geo(g, color, o);
+  }
+  /* شريط قوس في مستوى XZ بزوايا صريحة */
+  band(r0, r1, a0, a1, seg, color, o = {}) {
+    const y = o.y || 0;
+    const c = new THREE.Color(color);
+    const px = (t, r) => Math.cos(t) * r + (o.x || 0);
+    const pz = (t, r) => Math.sin(t) * r + (o.z || 0);
+    for (let i = 0; i < seg; i++) {
+      const t0 = a0 + (a1 - a0) * (i / seg);
+      const t1 = a0 + (a1 - a0) * ((i + 1) / seg);
+      const A = [px(t0, r0), y, pz(t0, r0)];
+      const B = [px(t0, r1), y, pz(t0, r1)];
+      const Cc = [px(t1, r1), y, pz(t1, r1)];
+      const D = [px(t1, r0), y, pz(t1, r0)];
+      [A, Cc, B, A, D, Cc].forEach((v) => {
+        this.pos.push(v[0], v[1], v[2]);
+        this.nor.push(0, 1, 0);
+        this.col.push(c.r, c.g, c.b);
+      });
+    }
+    return this;
+  }
+
+  /* حلقة مسطّحة: بتستخدم لركن الطريق المنحني */
+  ring(inner, outer, seg, color, o = {}) {
+    const g = new THREE.RingGeometry(inner, outer, seg, 1, o.thetaStart || 0, o.thetaLength || Math.PI / 2);
+    return this.geo(g, color, { ...o, rx: -Math.PI / 2 });
+  }
   glowCyl(rt, rb, h, seg, color, o) { return this.glowGeo(new THREE.CylinderGeometry(rt, rb, h, seg), color, o); }
   cyl(rt, rb, h, seg, color, o) { return this.geo(new THREE.CylinderGeometry(rt, rb, h, seg), color, o); }
   cone(r, h, seg, color, o) { return this.geo(new THREE.ConeGeometry(r, h, seg), color, o); }
@@ -654,7 +685,40 @@ function parkTile(b, gx, gz) {
    ============================================================ */
 function roadTile(b, nb, gx, gz) {
   const h = hash(gx, gz, 6);
-  b.box(0.99, 0.06, 0.99, h % 3 === 0 ? C.asphaltAlt : C.asphalt, { y: 0.03 });
+  const asphalt = h % 3 === 0 ? C.asphaltAlt : C.asphalt;
+  const conns = (nb.px ? 1 : 0) + (nb.nx ? 1 : 0) + (nb.pz ? 1 : 0) + (nb.nz ? 1 : 0);
+  const turn = conns === 2 && ((nb.px || nb.nx) && (nb.pz || nb.nz));
+
+  if (turn) {
+    /* ركن: أسفلت كامل الخلية + رصيف مستقيم على الحرفين الخارجيين
+       + قوس صغير بيلحمهم بدل الزاوية القايمة */
+    b.box(0.99, 0.06, 0.99, asphalt, { y: 0.03 });
+    const sx = (!nb.px) ? 1 : -1;      /* الحرف الخارجي في x */
+    const sz = (!nb.nz) ? -1 : 1;      /* الحرف الخارجي في z */
+    const R = 0.35, IN = 0.4;
+    const cx = (IN - R) * sx;
+    const cz = (-IN + R) * sz;
+    const a0 = (sx > 0 ? (sz < 0 ? -Math.PI / 2 : 0) : (sz < 0 ? Math.PI : Math.PI / 2));
+    const a1 = a0 + Math.PI / 2;
+    /* رصيف مستقيم على الحرفين اللي مش عليهم طريق */
+    if (sx > 0) { b.box(0.1, 0.05, 0.99, C.sidewalk, { x: 0.45, y: 0.042 }); b.box(0.06, 0.04, 0.99, C.curb, { x: 0.42, y: 0.09 }); }
+    else { b.box(0.1, 0.05, 0.99, C.sidewalk, { x: -0.45, y: 0.042 }); b.box(0.06, 0.04, 0.99, C.curb, { x: -0.42, y: 0.09 }); }
+    if (sz < 0) { b.box(0.99, 0.05, 0.1, C.sidewalk, { z: -0.45, y: 0.042 }); b.box(0.99, 0.04, 0.06, C.curb, { z: -0.42, y: 0.09 }); }
+    else { b.box(0.99, 0.05, 0.1, C.sidewalk, { z: 0.45, y: 0.042 }); b.box(0.99, 0.04, 0.06, C.curb, { z: 0.42, y: 0.09 }); }
+    /* القوس اللي بيلحم الرصيفين */
+    b.band(R, R + 0.1, a0, a1, 12, C.sidewalk, { y: 0.055, x: cx, z: cz });
+    b.band(R, R + 0.04, a0, a1, 12, C.curb, { y: 0.09, x: cx, z: cz });
+    /* الخط المتقطع بيلف مع القوس */
+    for (let i = 1; i < 4; i++) {
+      const th = a0 + (a1 - a0) * (i / 4);
+      b.box(0.17, 0.014, 0.05, C.lane, {
+        x: cx + Math.cos(th) * (R + 0.13), y: 0.07, z: cz + Math.sin(th) * (R + 0.13), ry: -(th + Math.PI / 2)
+      });
+    }
+    return;
+  }
+
+  b.box(0.99, 0.06, 0.99, asphalt, { y: 0.03 });
   const sw = (x, z, w, d) => {
     b.box(w, 0.085, d, C.sidewalk, { x, y: 0.0425, z });
     b.box(w * 0.9, 0.02, d * 0.9, C.curb, { x, y: 0.09, z });
@@ -886,6 +950,81 @@ function facing(nb) {
   if (nb.px) return Math.PI / 2;
   if (nb.nx) return -Math.PI / 2;
   return 0;
+}
+
+/* ============================================================
+   منحنى متعدد الخلايا (بروتوتايب): طريق بيلف على 3 خلايا
+   الأسفلت بيتحرك قوس حوالين الخلية الرابعة الفاضية
+   ============================================================ */
+export function multiCurveMesh(cells, px, pz, quad, isRoad) {
+  const b = new Builder();
+  b.seed = hash(px, pz, 29);
+  const a0 = quad.a0, a1 = quad.a1;
+  /* المقاسات دي مطابقة لمقطع الشارع المستقيم بالحرف:
+     أسفلت 0.41 حوالين محور الخلية، رصيف 0.09 بره الأسفلت */
+  const R_IN = 0.59, R_OUT = 1.41;   /* حدود الأسفلت من مركز الخلية الفاضية */
+  const SW = 0.09, CURB = 0.05;
+  /* القوس أعلى بشعرة من المستقيم عشان مايبانش خط فاصل عند نقطة التماس */
+  const Y_ROAD = 0.0608, Y_SW = 0.0858, Y_CURB = 0.1008;
+
+  const corner = cells.find((c) => Math.abs(c.x - px) + Math.abs(c.z - pz) === 2);
+  for (const c of cells) {
+    const dx = c.x - px, dz = c.z - pz;
+    const isCorner = Math.abs(dx) + Math.abs(dz) === 2;
+    /* الأرضية تحت المنحنى أسفلت زي الشارع المستقيم، فمفيش بلاطة فاتحة في الركن */
+    b.box(0.99, 0.02, 0.99, C.asphalt, { x: dx, y: 0.012, z: dz });
+  }
+
+  /* القوس نفسه */
+  const seg = 30;
+  b.band(R_IN, R_OUT, a0, a1, seg, C.asphalt, { y: Y_ROAD });
+  b.band(R_IN - SW, R_IN, a0, a1, seg, C.sidewalk, { y: Y_SW });
+  b.band(R_IN - CURB, R_IN, a0, a1, seg, C.curb, { y: Y_CURB });
+  b.band(R_OUT, R_OUT + SW, a0, a1, seg, C.sidewalk, { y: Y_SW });
+  b.band(R_OUT, R_OUT + CURB, a0, a1, seg, C.curb, { y: Y_CURB });
+  for (let i = 0; i < 4; i++) {
+    const th = a0 + Math.PI / 4 + (i - 1.5) * 0.34;
+    b.box(0.16, 0.014, 0.05, C.lane, {
+      x: Math.cos(th), y: 0.064, z: Math.sin(th), ry: -(th + Math.PI / 2)
+    });
+  }
+
+  /* دخول وخروج مستقيم في خليتي الذراع: نفس مقطع الشارع، فالرصيف بيكمل
+     من القوس على الطريق المستقيم بدون قطع */
+  const sgn = (v) => (v > 0 ? 1 : -1);
+  const cdx = corner ? sgn(corner.x - px) : 1;
+  const cdz = corner ? sgn(corner.z - pz) : 1;
+  for (const c of cells) {
+    const dx = c.x - px, dz = c.z - pz;
+    if (Math.abs(dx) + Math.abs(dz) !== 1) continue;
+    const alongZ = dx !== 0;              /* الذراع في اتجاه x، الشارع بيمشي في z */
+    const dir = alongZ ? -cdz : -cdx;     /* بعيد عن خلية الركن */
+    const mid = dir * 0.24;               /* من نقطة التماس لحد حرف الخلية (مع تراكب 0.02) */
+    const ux = dx, uz = dz;               /* مركز خلية الذراع */
+    /* أسفلت */
+    b.box(0.82, 0.06, 0.52, C.asphalt, {
+      x: alongZ ? ux : ux + mid, y: 0.03, z: alongZ ? uz + mid : uz
+    });
+    /* رصيفين على الجانبين */
+    for (const s of [-1, 1]) {
+      const off = s * (R_IN - SW / 2);
+      const off2 = s * (R_OUT + SW / 2);
+      b.box(alongZ ? SW : 0.52, 0.085, alongZ ? 0.52 : SW, C.sidewalk, {
+        x: alongZ ? ux + off : ux + mid, y: 0.0425, z: alongZ ? uz + mid : uz + off
+      });
+      b.box(alongZ ? SW : 0.52, 0.085, alongZ ? 0.52 : SW, C.sidewalk, {
+        x: alongZ ? ux + off2 : ux + mid, y: 0.0425, z: alongZ ? uz + mid : uz + off2
+      });
+    }
+    /* لو الطريق خلص عند الخلية اللي بعدها، رصيف على الحرف */
+    const fx = c.x + (alongZ ? 0 : dir), fz = c.z + (alongZ ? dir : 0);
+    if (!isRoad || !isRoad(fx, fz)) {
+      b.box(alongZ ? 0.99 : SW, 0.085, alongZ ? SW : 0.99, C.sidewalk, {
+        x: alongZ ? ux : ux + dir * 0.455, y: 0.0425, z: alongZ ? uz + dir * 0.455 : uz
+      });
+    }
+  }
+  return b.build(solidMat);
 }
 
 export function buildingMesh(type, gx, gz, nb) {
