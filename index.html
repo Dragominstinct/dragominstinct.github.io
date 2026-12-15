@@ -177,6 +177,13 @@
     .apps{grid-template-columns:repeat(6,minmax(0,1fr));max-width:940px;column-gap:26px;row-gap:30px}
   }
 
+  /* ---------- الموبايل الطويل: الهيدر والشبكة في نص المساحة ----------
+     سطر التثبيت بيفضل ملزوق تحت، والفراغ اللي كان كله تحت الصف التاني
+     بيتقسم نصه فوق ونصه تحت، فالمركز يبان متوسّط مش ناقص. */
+  @media (max-width:759px){
+    header.top{margin-top:auto}
+  }
+
   @media (prefers-reduced-motion:reduce){
     .tile{transition:none}
     .app:hover .tile,.app:focus-visible .tile,.app:active .tile{transform:none}
