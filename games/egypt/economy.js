@@ -129,7 +129,7 @@ function advance(){
     }
     if(!Object.keys(S.timers[city]).length) delete S.timers[city];
   }
-  S.t=t; save(); if(done) render();
+  S.t=t; save(); if(done){ sfx('done'); render(); }
 }
 
 /* ---------- ترقية ---------- */
@@ -149,7 +149,7 @@ function upgrade(city,b){
   ORD.forEach((k,i)=>{ S.res[k]=Math.round((S.res[k]-r.cost[i])*10)/10 });
   S.timers[city]=S.timers[city]||{};
   S.timers[city][b]=now()+T[b][L].h*3600000;
-  save(); render(); return {ok:true};
+  save(); render(); sfx('build'); return {ok:true};
 }
 
 /* ---------- واجهة ---------- */
@@ -206,6 +206,7 @@ const css=`
 .ec-toast{position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:99999;background:#3a2b18;color:#f3e2c2;
   padding:8px 12px;border-radius:9px;font:12px system-ui;display:none;direction:rtl}
 `;
+const sfx=(n)=>{try{window.__sfx&&window.__sfx.play(n)}catch(e){}};
 function el(t,c){const e=document.createElement(t); if(c)e.className=c; return e}
 function fmt(v){v=Math.round(v*10)/10;return v>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':String(v)}
 function n1(v){return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
@@ -291,11 +292,11 @@ function openPanel(title,html){
     title='المباني';
   }
   p.innerHTML='<button class="x" id="ec-close">×</button><h3>'+title+'</h3>'+html;
-  p.classList.add('on');
-  const close=document.getElementById('ec-close'); if(close)close.onclick=()=>p.classList.remove('on');
+  p.classList.add('on'); sfx('open');
+  const close=document.getElementById('ec-close'); if(close)close.onclick=()=>{p.classList.remove('on');sfx('close')};
   p.querySelectorAll('button[data-b]').forEach(btn=>{
     btn.onclick=()=>{const res=upgrade(S.city||gameCities()[0]||'capital',btn.dataset.b);
-      if(!res.ok){toast(res.why);return}
+      if(!res.ok){sfx('error');toast(res.why);return}
       toast('تم الخصم · البناء بدأ'); openPanel();};
   });
   const sel=document.getElementById('ec-city');
