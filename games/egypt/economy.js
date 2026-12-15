@@ -326,6 +326,27 @@ function bootVersion(){
     .then(d=>{ if(d&&d.build){ window.__egv=String(d.build); try{localStorage.setItem(VER_KEY,window.__egv)}catch(e){} paint(); } })
     .catch(()=>{});
 }
+
+/* توحيد البلد: كل الخانات بقت للمستخدم → التوقيع الصوتي مرة واحدة */
+let unifiedDone=false;
+function unifiedCheck(){
+  if(unifiedDone)return;
+  try{
+    let best=null;
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i), v=localStorage.getItem(k);
+      if(!v||v.length<200||v[0]!=='{')continue;
+      let d;try{d=JSON.parse(v)}catch(e){continue}
+      const G=d&&(d.G||d);
+      if(G&&G.owner&&G.player!==undefined){ if(!best||v.length>best.len) best={len:v.length,G}; }
+    }
+    if(!best)return;
+    const ids=Object.keys(best.G.owner||{});
+    if(ids.length<2)return;
+    const mine=ids.filter(id=>best.G.owner[id]===best.G.player).length;
+    if(mine===ids.length){ unifiedDone=true; sfx('signature'); }
+  }catch(e){}
+}
 /* ---------- تشغيل ---------- */
 const BACKUP_KEY='eg-econ-backup-v1';
 /* نسخة من موارد الحفظ القديمة قبل أي ترحيل — قراءة فقط من حفظ اللعبة */
@@ -353,7 +374,9 @@ function boot(){
   const sync=()=>{ backupOnce();
     const cs=gameCities();
     if(cs.length && (!S.city || S.city==='capital' || !cs.includes(S.city))){ S.city=cs[0]; save(); }
-    if(inGame()){ mountBar(); render(); } else { unmountBar(); }
+    if(inGame()){ mountBar(); render(); }
+    else { unmountBar(); }
+    unifiedCheck();
     };
   sync();
   setInterval(sync,800);

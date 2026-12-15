@@ -4,7 +4,7 @@
 'use strict';
 const KEY='eg-sfx-on';                 // إعداد الصوت محفوظ هنا (1 = مفتوح)
 const BASE='./sfx/';
-const FILES={tap:'tap.mp3',open:'open.mp3',close:'close.mp3',build:'build.mp3',done:'done.mp3',error:'error.mp3'};
+const FILES={tap:'tap.mp3',open:'open.mp3',close:'close.mp3',build:'build.mp3',done:'done.mp3',error:'error.mp3',signature:'signature.mp3'};
 let ctx=null, master=null, buffers={}, loading=false, unlocked=false;
 const log=[];
 function isOn(){ try{const v=localStorage.getItem(KEY); return v===null?true:v==='1'}catch(e){return true} }
@@ -35,6 +35,13 @@ function unlock(){
   const c=init(); if(!c)return;
   if(c.state!=='running'&&c.resume)c.resume();
   loadAll();
+  // التوقيع الصوتي أول ما الصفحة تتفتح (شاشة البداية) — بعد ما الملف يتحمّل
+  let tries=0;
+  const trySig=()=>{
+    if(buffers.signature){ play('signature'); return }
+    if(tries++<40) setTimeout(trySig,150);
+  };
+  setTimeout(trySig,250);
 }
 function play(name){
   if(!isOn())return false;
