@@ -153,25 +153,17 @@ const ICON={
   research:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h-1v3.1l4.2 8.7A2.6 2.6 0 0 1 15.8 20H8.2a2.6 2.6 0 0 1-2.4-4.2L10 7.1V4H9z"/></svg>'
 };
 const css=`
-.ec-bar{position:fixed;left:0;right:0;top:48px;z-index:99990;height:42px;display:flex;align-items:center;gap:8px;
-  padding:5px 10px;background:linear-gradient(to bottom,#050e17ee,#050e1700);direction:rtl;
-  font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,sans-serif}
-.ec-bar.ec-collapsed{height:0;padding:0;background:none;overflow:visible}
-.ec-chips{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:nowrap;overflow:hidden}
-.ec-bar.ec-collapsed .ec-chips{display:none}
-.ec-chip{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border-radius:14px;
-  background:#071420c9;border:1px solid rgba(226,196,128,.28);font-size:12.5px;color:#eef5fb;
-  font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s,background .15s}
-.ec-chip:active,.ec-chip.on{border-color:#f2cc6b;background:#12283bd9}
-.ec-chip b{font-weight:700}
-.ec-chip em{font-style:normal;font-size:10.5px;color:#6fdc9a}
-.ec-chip svg{width:13px;height:13px;flex:0 0 auto}
-.ec-chip .c-ico{color:#f2cc6b;display:flex}
-.ec-mk{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:9px;
-  border:1px solid rgba(226,196,128,.28);background:#081420c9;color:#f2cc6b;font-size:11.5px;cursor:pointer}
-.ec-toggle{position:fixed;left:8px;top:50px;z-index:99991;height:27px;padding:0 10px;border-radius:14px;
-  background:#071420c9;border:1px solid rgba(226,196,128,.28);color:#f2cc6b;font:12px system-ui;cursor:pointer;display:none}
-.ec-bar.ec-collapsed ~ .ec-toggle{display:inline-flex;align-items:center}
+.eg-resbar{flex-wrap:nowrap}
+.eg-rescell.ec-cell{display:inline-flex;align-items:center;gap:4px;padding:0 5px;font-variant-numeric:tabular-nums}
+.eg-rescell.ec-cell .ec-ic{display:flex;color:#f2cc6b}
+.eg-rescell.ec-cell .ec-ic svg{width:14px;height:14px}
+.eg-rescell.ec-cell b{font-weight:700}
+.eg-rescell.ec-cell em{font-style:normal;font-size:9.5px;color:#6fdc9a}
+@media (max-width:460px){
+  .eg-rescell.ec-cell{padding:0 3px;gap:3px}
+  .eg-rescell.ec-cell .ec-ic svg{width:12px;height:12px}
+  .eg-rescell.ec-cell em{font-size:8.5px}
+}
 .ec-panel{position:fixed;inset:auto 0 0 0;max-height:70vh;overflow:auto;z-index:99995;background:#07131ef7;
   border-top:1px solid rgba(226,196,128,.28);padding:12px;direction:rtl;
   font:13px "Segoe UI",system-ui,"Noto Kufi Arabic",Tahoma,sans-serif;color:#eef5fb;display:none}
@@ -181,15 +173,6 @@ const css=`
 .ec-panel .row small{display:block;color:#9fb6c9;font-size:11px}
 .ec-panel button{background:#12283b;color:#eef5fb;border:1px solid rgba(226,196,128,.28);border-radius:8px;padding:6px 10px;font:12px system-ui;cursor:pointer}
 .ec-panel button:disabled{opacity:.45;cursor:not-allowed}
-.ec-bar{max-width:100vw;overflow:hidden}
-@media (max-width:460px){
-  .ec-bar{height:36px;padding:4px 6px;gap:4px;top:46px}
-  .ec-chips{gap:3px}
-  .ec-chip{height:23px;padding:0 5px;font-size:10.5px;gap:3px}
-  .ec-chip svg{width:10px;height:10px}
-  .ec-chip em{font-size:8.5px}
-  .ec-mk{height:23px;padding:0 6px;font-size:10px}
-}
 .ec-toast{position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:99999;background:#3a2b18;color:#f3e2c2;
   padding:8px 12px;border-radius:9px;font:12px system-ui;display:none;direction:rtl}
 `;
@@ -199,25 +182,31 @@ function n1(v){return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
 function toast(msg){let t=document.querySelector('.ec-toast'); if(!t){t=el('div','ec-toast');document.body.appendChild(t)}
  t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200);}
 
-/* اللعبة شغّالة بس لما تكون شاشة البداية مقفولة والخريطة موجودة */
-function inGame(){
-  const map=document.querySelector('.eg-map');
-  const intro=document.querySelector('.eg-intro');
-  return !!map && !intro;
-}
+/* اللعبة شغّالة بس لما يكون شريط الموارد بتاع اللعبة نفسه موجود */
+function inGame(){ return !!document.querySelector('.eg-resbar'); }
 
+/* نستبدل محتوى خلايا الشريط اللي اللعبة بترسمه، بنفس كلاساتها، من غير شريط تاني */
 function mountBar(){
-  if(document.querySelector('.ec-bar'))return;
-  const bar=el('div','ec-bar'); bar.id='ec-bar';
-  const chips=el('div','ec-chips'); chips.id='ec-chips'; bar.appendChild(chips);
-  const mk=el('div','ec-mk'); mk.textContent='مباني'; mk.onclick=()=>openPanel(); bar.appendChild(mk);
-  const tg=el('button','ec-toggle'); tg.textContent='الاقتصاد'; tg.onclick=()=>{bar.classList.remove('ec-collapsed')};
-  document.body.appendChild(bar); document.body.appendChild(tg);
-  render();
+  const bar=document.querySelector('.eg-resbar'); if(!bar)return;
+  const money=bar.querySelector('.eg-money');
+  // اشيل خلايا الموارد القديمة (مش زرار المال ولا زراير «بقية الموارد»)
+  [...bar.querySelectorAll('.eg-rescell:not(.eg-resmore)')].forEach(e=>e.remove());
+  const sig=ORD.map(k=>k+':'+fmt(S.res[k])+':'+n1(rateFor(S.city)[k])).join('|');
+  if(bar.dataset.ecsig===sig && bar.querySelectorAll('.ec-cell').length===ORD.length) return;
+  [...bar.querySelectorAll('.ec-cell')].forEach(e=>e.remove());
+  const r=rateFor(S.city);
+  ORD.forEach(k=>{
+    const cell=el('div','eg-rescell ec-cell');
+    cell.title=NAME[k];
+    cell.innerHTML='<span class="ec-ic">'+ICON[k]+'</span><b>'+fmt(S.res[k])+'</b><em>+'+n1(r[k])+'</em>';
+    cell.onclick=()=>breakdown(k);
+    if(money && money.nextSibling) bar.insertBefore(cell, money.nextSibling);
+    else bar.insertBefore(cell, bar.firstChild);
+  });
+  bar.dataset.ecsig=sig;
 }
 function unmountBar(){
-  const bar=document.querySelector('.ec-bar'); if(bar)bar.remove();
-  const tg=document.querySelector('.ec-toggle'); if(tg)tg.remove();
+  [...document.querySelectorAll('.ec-cell')].forEach(e=>e.remove());
   const p=document.querySelector('.ec-panel'); if(p)p.classList.remove('on');
 }
 function render(){
@@ -237,7 +226,9 @@ function breakdown(k){
   openPanel('تفصيل '+NAME[k]+' — '+n1(r)+'/س',
     '<div class="row"><div>إنتاج المدينة الأساسي<small>'+n1(BASE[k])+'/س</small></div></div>'+
     (c.length?c.map(x=>'<div class="row"><div>'+x.name+' مستوى '+x.lv+'<small>+'+n1(x.v)+'/س</small></div></div>').join('')
-            :'<div class="row"><div>لا مباني تنتج هذا المورد بعد<small>ابدأ من «مباني»</small></div></div>'));
+            :'<div class="row"><div>لا مباني تنتج هذا المورد بعد</div></div>')+
+    '<div class="row"><div>مباني المدينة<small>ارفع مستوى المباني لترفع المعدل</small></div><button id="ec-tobld">مباني</button></div>');
+  const b=document.getElementById('ec-tobld'); if(b)b.onclick=()=>openPanel();
 }
 
 function openPanel(title,html){
@@ -271,12 +262,29 @@ function openPanel(title,html){
 }
 
 /* ---------- تشغيل ---------- */
+const BACKUP_KEY='eg-econ-backup-v1';
+/* نسخة من موارد الحفظ القديمة قبل أي ترحيل — قراءة فقط من حفظ اللعبة */
+function backupOnce(){
+  try{
+    if(localStorage.getItem(BACKUP_KEY))return;
+    let best=null;
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i), v=localStorage.getItem(k);
+      if(!v||v.length<200||v[0]!=='{')continue;
+      let d;try{d=JSON.parse(v)}catch(e){continue}
+      const G=d&&(d.G||d);
+      if(G&&G.res&&G.owner){ if(!best||v.length>best.len) best={len:v.length,k,G}; }
+    }
+    if(best) localStorage.setItem(BACKUP_KEY,JSON.stringify({at:new Date().toISOString(),from:best.k,res:best.G.res}));
+  }catch(e){}
+}
 function boot(){
   const st=el('style'); st.textContent=css; document.head.appendChild(st);
+  backupOnce();
   const cities=gameCities();
   if(!S.city) S.city=cities[0]||'capital';
   advance();
-  const sync=()=>{ if(inGame()){ mountBar(); render(); } else { unmountBar(); } };
+  const sync=()=>{ backupOnce(); if(inGame()){ mountBar(); render(); } else { unmountBar(); } };
   sync();
   setInterval(sync,800);
   setInterval(()=>{ if(inGame()){advance(); render();} },15000);
