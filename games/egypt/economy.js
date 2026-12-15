@@ -200,6 +200,9 @@ const css=`
   border-radius:6px;padding:0 4px;margin-inline-start:5px;vertical-align:middle}
 .ec-panel .row.ec-off{opacity:.6}
 .ec-panel select{background:#12283b;color:#eef5fb;border:1px solid rgba(226,196,128,.28);border-radius:8px;padding:6px;font:12px system-ui}
+@media (orientation: landscape){
+  .ec-panel{max-width:600px;margin:0 auto;left:0;right:0;border-radius:14px 14px 0 0}
+}
 .ec-toast{position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:99999;background:#3a2b18;color:#f3e2c2;
   padding:8px 12px;border-radius:9px;font:12px system-ui;display:none;direction:rtl}
 `;
@@ -300,6 +303,28 @@ function openPanel(title,html){
 }
 
 
+
+/* ---------- رقم الإصدار: من version.json، مش مكتوب بالإيد ---------- */
+const VER_KEY='eg-ver-cache-v1';
+function bootVersion(){
+  let cached=''; try{cached=localStorage.getItem(VER_KEY)||''}catch(e){}
+  if(cached) window.__egv=cached;
+  const paint=()=>{
+    if(!window.__egv)return;
+    document.querySelectorAll('.eg-build').forEach(el=>{
+      if(!/الإصدار|Build/.test(el.textContent))return;
+      const m=/^(.*?)(?:\s*[—–-]\s*|\s*)$/.exec(el.textContent.trim());
+      const head=(m&&m[1]?m[1]:'الإصدار').trim();
+      const want=head+' '+window.__egv;
+      if(el.textContent.trim()!==want) el.textContent=want;
+    });
+  };
+  paint();
+  fetch('./version.json?t='+Date.now(),{cache:'no-store'})
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{ if(d&&d.build){ window.__egv=String(d.build); try{localStorage.setItem(VER_KEY,window.__egv)}catch(e){} paint(); } })
+    .catch(()=>{});
+}
 /* ---------- تشغيل ---------- */
 const BACKUP_KEY='eg-econ-backup-v1';
 /* نسخة من موارد الحفظ القديمة قبل أي ترحيل — قراءة فقط من حفظ اللعبة */
@@ -319,6 +344,7 @@ function backupOnce(){
 }
 function boot(){
   const st=el('style'); st.textContent=css; document.head.appendChild(st);
+  bootVersion();
   backupOnce();
   const cities=gameCities();
   if(!S.city) S.city=cities[0]||'capital';
