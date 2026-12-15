@@ -233,7 +233,7 @@
 const ORD=['labor','money','oil','parts','research'];
 const NAME={labor:'عمالة',money:'فلوس',oil:'نفط',parts:'قطع غيار',research:'بحث'};
 const BASE={labor:20,money:30,oil:10,parts:5,research:2};
-const START={labor:200,money:300,oil:100,parts:50,research:80};
+const START={labor:200,money:300,oil:100,parts:130,research:80};
 const BLDS=[
   {id:'factory', name:'مصنع',          note:'بينتج قطع غيار.'},
   {id:'recruit', name:'مكتب تجنيد',    note:'بينتج عمالة.'},
@@ -245,46 +245,46 @@ const BLDS=[
 /* c: [عمالة,فلوس,نفط,قطع غيار,بحث] · h: ساعات البناء · hp · b: الإنتاج الأساسي/س · bo: مكافأة الإنتاج % · e: الإنتاج الفعلي/س */
 const T={
  factory:[
-  {c:[120,200,40,0,30],      h:3,   hp:12, b:{parts:10},   bo:12, e:{parts:11.2}},
-  {c:[180,320,70,20,50],     h:4.5, hp:16, b:{parts:16},   bo:18, e:{parts:18.9}},
-  {c:[270,490,110,40,80],    h:7,   hp:22, b:{parts:26},   bo:24, e:{parts:32.2}},
-  {c:[400,740,170,70,120],   h:11,  hp:30, b:{parts:41},   bo:30, e:{parts:53.3}},
-  {c:[600,1100,250,110,180], h:17,  hp:40, b:{parts:66},   bo:36, e:{parts:89.8}}
+  {c:[140,150,70,0,40],      h:3,   hp:12, b:{parts:10},   bo:12, e:{parts:11.2}},
+  {c:[220,240,120,50,70],     h:4.5, hp:16, b:{parts:16},   bo:18, e:{parts:18.9}},
+  {c:[320,380,190,80,100],    h:7,   hp:22, b:{parts:26},   bo:24, e:{parts:32.2}},
+  {c:[460,560,280,120,150],   h:11,  hp:30, b:{parts:41},   bo:30, e:{parts:53.3}},
+  {c:[690,830,420,190,230], h:17,  hp:40, b:{parts:66},   bo:36, e:{parts:89.8}}
  ],
  recruit:[
-  {c:[80,250,20,30,20],      h:.5,  hp:10, b:{labor:8},    bo:10, e:{labor:8.8}},
-  {c:[120,400,35,50,35],     h:1,   hp:14, b:{labor:13},   bo:15, e:{labor:15}},
-  {c:[180,600,55,80,55],     h:1.5, hp:18, b:{labor:20},   bo:20, e:{labor:24}},
-  {c:[270,900,85,120,85],    h:2.5, hp:25, b:{labor:33},   bo:25, e:{labor:41.3}},
-  {c:[400,1350,125,180,125], h:4,   hp:33, b:{labor:52},   bo:30, e:{labor:67.6}}
+  {c:[90,180,40,80,30],      h:.5,  hp:10, b:{labor:8},    bo:10, e:{labor:8.8}},
+  {c:[140,290,60,130,50],     h:1,   hp:14, b:{labor:13},   bo:15, e:{labor:15}},
+  {c:[210,440,90,210,80],     h:1.5, hp:18, b:{labor:20},   bo:20, e:{labor:24}},
+  {c:[310,660,140,320,120],    h:2.5, hp:25, b:{labor:33},   bo:25, e:{labor:41.3}},
+  {c:[450,980,230,480,180], h:4,   hp:33, b:{labor:52},   bo:30, e:{labor:67.6}}
  ],
  military:[
-  {c:[150,180,60,50,40],     h:6,   hp:25, b:{money:12},   bo:8,  e:{money:13}},
-  {c:[230,280,95,80,65],     h:9.5, hp:35, b:{money:19},   bo:12, e:{money:21.3}},
-  {c:[340,430,145,120,100],  h:14.5,hp:49, b:{money:31},   bo:16, e:{money:36}},
-  {c:[500,650,220,180,150],  h:22.5,hp:69, b:{money:49},   bo:20, e:{money:58.8}},
-  {c:[750,950,330,270,220],  h:35,  hp:96, b:{money:79},   bo:24, e:{money:98}}
+  {c:[170,130,110,130,60],     h:6,   hp:25, b:{money:12},   bo:8,  e:{money:13}},
+  {c:[260,200,180,210,90],     h:9.5, hp:35, b:{money:19},   bo:12, e:{money:21.3}},
+  {c:[390,310,270,320,140],  h:14.5,hp:49, b:{money:31},   bo:16, e:{money:36}},
+  {c:[570,470,410,480,220],  h:22.5,hp:69, b:{money:49},   bo:20, e:{money:58.8}},
+  {c:[850,690,620,730,320],  h:35,  hp:96, b:{money:79},   bo:24, e:{money:98}}
  ],
  lab:[
-  {c:[100,300,50,40,0],      h:5,   hp:11, b:{research:4}, bo:14, e:{research:4.6}},
-  {c:[150,480,85,70,30],     h:7.5, hp:15, b:{research:6}, bo:21, e:{research:7.3}},
-  {c:[230,730,130,110,50],   h:12,  hp:20, b:{research:10},bo:28, e:{research:12.8}},
-  {c:[340,1100,200,160,80],  h:18.5,hp:27, b:{research:16},bo:35, e:{research:21.6}},
-  {c:[520,1650,300,250,120], h:29,  hp:36, b:{research:26},bo:42, e:{research:36.9}}
+  {c:[110,220,90,110,0],      h:5,   hp:11, b:{research:4}, bo:14, e:{research:4.6}},
+  {c:[170,350,140,170,40],     h:7.5, hp:15, b:{research:6}, bo:21, e:{research:7.3}},
+  {c:[260,530,220,260,60],   h:12,  hp:20, b:{research:10},bo:28, e:{research:12.8}},
+  {c:[390,800,340,400,90],  h:18.5,hp:27, b:{research:16},bo:35, e:{research:21.6}},
+  {c:[590,1200,560,620,140], h:29,  hp:36, b:{research:26},bo:42, e:{research:36.9}}
  ],
  air:[
-  {c:[130,220,30,70,45],     h:4,   hp:14, b:{oil:6},      bo:11, e:{oil:6.7}},
-  {c:[200,350,55,110,70],    h:6,   hp:19, b:{oil:10},     bo:16, e:{oil:11.6}},
-  {c:[300,540,85,170,110],   h:9.5, hp:26, b:{oil:15},     bo:21, e:{oil:18.2}},
-  {c:[440,810,130,250,160],  h:15,  hp:35, b:{oil:25},     bo:26, e:{oil:31.5}},
-  {c:[650,1200,195,370,240], h:23,  hp:48, b:{oil:39},     bo:31, e:{oil:51.1}}
+  {c:[150,160,60,190,70],     h:4,   hp:14, b:{oil:6},      bo:11, e:{oil:6.7}},
+  {c:[230,250,90,300,100],    h:6,   hp:19, b:{oil:10},     bo:16, e:{oil:11.6}},
+  {c:[340,390,140,460,160],   h:9.5, hp:26, b:{oil:15},     bo:21, e:{oil:18.2}},
+  {c:[500,590,220,670,240],  h:15,  hp:35, b:{oil:25},     bo:26, e:{oil:31.5}},
+  {c:[740,870,340,990,350], h:23,  hp:48, b:{oil:39},     bo:31, e:{oil:51.1}}
  ],
  naval:[
-  {c:[140,260,45,60,50],     h:5.5, hp:16, b:{money:10,oil:5},  bo:12, e:{money:11.2,oil:5.6}},
-  {c:[210,420,80,95,80],     h:8.5, hp:22, b:{money:15,oil:8},  bo:17, e:{money:17.6,oil:9.4}},
-  {c:[320,640,125,145,120],  h:13,  hp:31, b:{money:23,oil:13}, bo:22, e:{money:28.1,oil:15.9}},
-  {c:[460,950,190,220,180],  h:20.5,hp:44, b:{money:34,oil:21}, bo:27, e:{money:43.2,oil:26.7}},
-  {c:[680,1400,280,330,260], h:32,  hp:61, b:{money:51,oil:33}, bo:32, e:{money:67.3,oil:43.6}}
+  {c:[160,190,80,160,70],     h:5.5, hp:16, b:{money:10,oil:5},  bo:12, e:{money:11.2,oil:5.6}},
+  {c:[240,310,120,260,110],     h:8.5, hp:22, b:{money:15,oil:8},  bo:17, e:{money:17.6,oil:9.4}},
+  {c:[360,470,190,390,180],  h:13,  hp:31, b:{money:23,oil:13}, bo:22, e:{money:28.1,oil:15.9}},
+  {c:[540,690,290,590,270],  h:20.5,hp:44, b:{money:34,oil:21}, bo:27, e:{money:43.2,oil:26.7}},
+  {c:[810,1020,450,890,400], h:32,  hp:61, b:{money:51,oil:33}, bo:32, e:{money:67.3,oil:43.6}}
  ]
 };
 const ICON={
@@ -409,7 +409,7 @@ function renderPanel(){
   const items=ORD.map((k,i)=>{
     const need=row.c[i]; if(!need)return '';
     const short=state.res[k]<need;
-    return '<span class="it'+(short?' short':'')+'" title="'+NAME[k]+'">'+ICON[k]+fmt(need)+'</span>';
+    return '<span class="it'+(short?' short':'')+'" title="'+NAME[k]+'">'+ICON[k]+need+'</span>';
   }).join('');
   costEl.innerHTML='<div class="ct">تكلفة التطوير للمستوى '+(lv+1)+'</div>'+items+
     '<span class="tm">'+ICON.time+timeTxt(row.h)+'</span>';
@@ -422,7 +422,7 @@ function levelUp(){
   const short=[];
   ORD.forEach((k,i)=>{ if(state.res[k]<row.c[i]) short.push({k:k,miss:Math.ceil(row.c[i]-state.res[k])}); });
   if(short.length){
-    const msg='مش كفاية — ناقص '+short.map(s=>fmt(s.miss)+' '+NAME[s.k]).join(' و ');
+    const msg='مش كفاية — ناقص '+short.map(s=>s.miss+' '+NAME[s.k]).join(' و ');
     sm.textContent=msg; toast(msg); return;
   }
   ORD.forEach((k,i)=>{ state.res[k]=Math.round((state.res[k]-row.c[i])*10)/10; });
