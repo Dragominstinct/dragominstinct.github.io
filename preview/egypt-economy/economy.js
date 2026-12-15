@@ -84,6 +84,7 @@ function gameCities(){
 }
 
 /* ---------- الإنتاج ---------- */
+let coastalKnown=null;   // لا بيانات ساحلية من الحفظ بعد: null = القاعدة البحرية متاحة
 function level(city,b){ return (S.levels[city]&&S.levels[city][b])||0 }
 function rateFor(city){
   const r={...BASE};
@@ -144,63 +145,110 @@ function upgrade(city,b){
 }
 
 /* ---------- واجهة ---------- */
-let coastalKnown=null;
+const ICON={
+  labor:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a3.2 3.2 0 0 1 3.2 3.2V7H8.8v-.8A3.2 3.2 0 0 1 12 3zM4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6z"/></svg>',
+  money:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M2.5 6h19v12h-19zm9.5 2.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4z"/></svg>',
+  oil:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.4c4.1 5.3 6.1 8 6.1 10.6a6.1 6.1 0 1 1-12.2 0C5.9 10.4 7.9 7.7 12 2.4z"/></svg>',
+  parts:'<svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M12 1.8l1.8 2.8 3.2-.5.5 3.2 2.8 1.8-1.7 2.8 1.7 2.8-2.8 1.8-.5 3.2-3.2-.5L12 22.2l-1.8-2.8-3.2.5-.5-3.2-2.8-1.8L5.4 12 3.7 9.2l2.8-1.8.5-3.2 3.2.5zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z"/></svg>',
+  research:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 2h6v2h-1v3.1l4.2 8.7A2.6 2.6 0 0 1 15.8 20H8.2a2.6 2.6 0 0 1-2.4-4.2L10 7.1V4H9z"/></svg>'
+};
 const css=`
-#ec-bar{position:fixed;left:0;right:0;top:0;z-index:99990;display:flex;gap:6px;justify-content:center;
- background:#0b1220ee;border-bottom:1px solid #24384f;padding:6px 8px;font:12px system-ui,Tahoma,sans-serif;direction:rtl}
-#ec-bar .r{display:flex;flex-direction:column;align-items:center;min-width:56px;color:#e8f0f8;cursor:pointer;padding:2px 4px;border-radius:8px}
-#ec-bar .r:hover{background:#16263a}
-#ec-bar .r b{font-size:13px}
-#ec-bar .r span{color:#8fb0c9;font-size:10px}
-#ec-more{position:fixed;top:44px;left:8px;z-index:99990;background:#0d1b2b;color:#f6e3b0;border:1px solid #3b536c;border-radius:10px;padding:8px 10px;font:12px system-ui,Tahoma,sans-serif;cursor:pointer;direction:rtl}
-#ec-panel{position:fixed;inset:auto 0 0 0;max-height:70vh;overflow:auto;z-index:99995;background:#0b1220f7;border-top:1px solid #2c4560;padding:12px;direction:rtl;font:13px system-ui,Tahoma,sans-serif;color:#e8f0f8;display:none}
-#ec-panel.on{display:block}
-#ec-panel h3{margin:0 0 8px;font-size:14px;color:#f6e3b0}
-#ec-panel .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #22364b;border-radius:10px;padding:8px;margin-bottom:6px}
-#ec-panel .row small{display:block;color:#8fb0c9;font-size:11px}
-#ec-panel button{background:#1b3350;color:#e8f0f8;border:1px solid #3b536c;border-radius:8px;padding:6px 10px;font:12px system-ui;cursor:pointer}
-#ec-panel button:disabled{opacity:.45;cursor:not-allowed}
-#ec-toast{position:fixed;left:50%;transform:translateX(-50%);top:52px;z-index:99999;background:#3a2b18;color:#f3e2c2;padding:8px 12px;border-radius:9px;font:12px system-ui,Tahoma,sans-serif;display:none;direction:rtl}
-#ec-panel .x{position:sticky;top:0;float:left;background:none;border:0;color:#8fb0c9;font-size:18px;cursor:pointer}
+.ec-bar{position:fixed;left:0;right:0;top:48px;z-index:99990;height:42px;display:flex;align-items:center;gap:8px;
+  padding:5px 10px;background:linear-gradient(to bottom,#050e17ee,#050e1700);direction:rtl;
+  font-family:"Segoe UI",system-ui,-apple-system,"Noto Kufi Arabic",Tahoma,sans-serif}
+.ec-bar.ec-collapsed{height:0;padding:0;background:none;overflow:visible}
+.ec-chips{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:nowrap;overflow:hidden}
+.ec-bar.ec-collapsed .ec-chips{display:none}
+.ec-chip{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 9px;border-radius:14px;
+  background:#071420c9;border:1px solid rgba(226,196,128,.28);font-size:12.5px;color:#eef5fb;
+  font-variant-numeric:tabular-nums;cursor:pointer;transition:border-color .15s,background .15s}
+.ec-chip:active,.ec-chip.on{border-color:#f2cc6b;background:#12283bd9}
+.ec-chip b{font-weight:700}
+.ec-chip em{font-style:normal;font-size:10.5px;color:#6fdc9a}
+.ec-chip svg{width:13px;height:13px;flex:0 0 auto}
+.ec-chip .c-ico{color:#f2cc6b;display:flex}
+.ec-mk{display:inline-flex;align-items:center;gap:6px;height:27px;padding:0 10px;border-radius:9px;
+  border:1px solid rgba(226,196,128,.28);background:#081420c9;color:#f2cc6b;font-size:11.5px;cursor:pointer}
+.ec-toggle{position:fixed;left:8px;top:50px;z-index:99991;height:27px;padding:0 10px;border-radius:14px;
+  background:#071420c9;border:1px solid rgba(226,196,128,.28);color:#f2cc6b;font:12px system-ui;cursor:pointer;display:none}
+.ec-bar.ec-collapsed ~ .ec-toggle{display:inline-flex;align-items:center}
+.ec-panel{position:fixed;inset:auto 0 0 0;max-height:70vh;overflow:auto;z-index:99995;background:#07131ef7;
+  border-top:1px solid rgba(226,196,128,.28);padding:12px;direction:rtl;
+  font:13px "Segoe UI",system-ui,"Noto Kufi Arabic",Tahoma,sans-serif;color:#eef5fb;display:none}
+.ec-panel.on{display:block}
+.ec-panel h3{margin:0 0 8px;font-size:14px;color:#f2cc6b}
+.ec-panel .row{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid rgba(226,196,128,.18);border-radius:10px;padding:8px;margin-bottom:6px}
+.ec-panel .row small{display:block;color:#9fb6c9;font-size:11px}
+.ec-panel button{background:#12283b;color:#eef5fb;border:1px solid rgba(226,196,128,.28);border-radius:8px;padding:6px 10px;font:12px system-ui;cursor:pointer}
+.ec-panel button:disabled{opacity:.45;cursor:not-allowed}
+.ec-bar{max-width:100vw;overflow:hidden}
+@media (max-width:460px){
+  .ec-bar{height:36px;padding:4px 6px;gap:4px;top:46px}
+  .ec-chips{gap:3px}
+  .ec-chip{height:23px;padding:0 5px;font-size:10.5px;gap:3px}
+  .ec-chip svg{width:10px;height:10px}
+  .ec-chip em{font-size:8.5px}
+  .ec-mk{height:23px;padding:0 6px;font-size:10px}
+}
+.ec-toast{position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:99999;background:#3a2b18;color:#f3e2c2;
+  padding:8px 12px;border-radius:9px;font:12px system-ui;display:none;direction:rtl}
 `;
 function el(t,c){const e=document.createElement(t); if(c)e.className=c; return e}
 function fmt(v){v=Math.round(v*10)/10;return v>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':String(v)}
-function toast(msg){let t=document.getElementById('ec-toast'); if(!t){t=el('div');t.id='ec-toast';document.body.appendChild(t)}
+function n1(v){return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'')}
+function toast(msg){let t=document.querySelector('.ec-toast'); if(!t){t=el('div','ec-toast');document.body.appendChild(t)}
  t.textContent=msg; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200);}
 
+/* اللعبة شغّالة بس لما تكون شاشة البداية مقفولة والخريطة موجودة */
+function inGame(){
+  const map=document.querySelector('.eg-map');
+  const intro=document.querySelector('.eg-intro');
+  return !!map && !intro;
+}
+
+function mountBar(){
+  if(document.querySelector('.ec-bar'))return;
+  const bar=el('div','ec-bar'); bar.id='ec-bar';
+  const chips=el('div','ec-chips'); chips.id='ec-chips'; bar.appendChild(chips);
+  const mk=el('div','ec-mk'); mk.textContent='مباني'; mk.onclick=()=>openPanel(); bar.appendChild(mk);
+  const tg=el('button','ec-toggle'); tg.textContent='الاقتصاد'; tg.onclick=()=>{bar.classList.remove('ec-collapsed')};
+  document.body.appendChild(bar); document.body.appendChild(tg);
+  render();
+}
+function unmountBar(){
+  const bar=document.querySelector('.ec-bar'); if(bar)bar.remove();
+  const tg=document.querySelector('.ec-toggle'); if(tg)tg.remove();
+  const p=document.querySelector('.ec-panel'); if(p)p.classList.remove('on');
+}
 function render(){
-  let bar=document.getElementById('ec-bar');
-  if(!bar){bar=el('div');bar.id='ec-bar';document.body.appendChild(bar)}
+  const chips=document.getElementById('ec-chips'); if(!chips)return;
   const r=rateFor(S.city);
-  bar.innerHTML='';
+  chips.innerHTML='';
   ORD.forEach(k=>{
-    const d=el('div','r');
-    d.innerHTML='<b>'+NAME[k]+'</b><span>'+fmt(S.res[k])+'</span><span>+'+fmt(r[k])+'/س</span>';
-    d.onclick=()=>breakdown(k);
-    bar.appendChild(d);
+    const b=el('button','ec-chip');
+    b.innerHTML='<span class="c-ico">'+ICON[k]+'</span><b>'+fmt(S.res[k])+'</b><em>+'+n1(r[k])+'/س</em>';
+    b.onclick=e=>{e.stopPropagation();breakdown(k)};
+    chips.appendChild(b);
   });
-  const b=el('div','r'); b.innerHTML='<b>مباني</b><span>'+((gameCities().length)||1)+' مدينة</span>';
-  b.onclick=()=>openPanel(); bar.appendChild(b);
 }
 
 function breakdown(k){
-  const c=contributors(S.city,k);
-  const r=rateFor(S.city)[k];
-  openPanel('تفصيل '+NAME[k]+' — '+fmt(r)+'/س',
-    '<div class="row"><div>إنتاج المدينة الأساسي<small>'+fmt(BASE[k])+'/س</small></div></div>'+
-    (c.length?c.map(x=>'<div class="row"><div>'+x.name+' مستوى '+x.lv+'<small>+'+fmt(x.v)+'/س</small></div></div>').join(''):'<div class="row"><div>لا مباني تنتج هذا المورد بعد<small>ابدأ من «مباني»</small></div></div>'));
+  const c=contributors(S.city,k), r=rateFor(S.city)[k];
+  openPanel('تفصيل '+NAME[k]+' — '+n1(r)+'/س',
+    '<div class="row"><div>إنتاج المدينة الأساسي<small>'+n1(BASE[k])+'/س</small></div></div>'+
+    (c.length?c.map(x=>'<div class="row"><div>'+x.name+' مستوى '+x.lv+'<small>+'+n1(x.v)+'/س</small></div></div>').join('')
+            :'<div class="row"><div>لا مباني تنتج هذا المورد بعد<small>ابدأ من «مباني»</small></div></div>'));
 }
 
 function openPanel(title,html){
-  let p=document.getElementById('ec-panel');
-  if(!p){p=el('div');p.id='ec-panel';document.body.appendChild(p)}
-  if(!title){ // لوحة المباني
+  let p=document.querySelector('.ec-panel');
+  if(!p){p=el('div','ec-panel');document.body.appendChild(p)}
+  if(!title){
     const cities=gameCities();
     const city=S.city||cities[0]||'capital';
-    S.city=city;
+    S.city=city; save();
     const rows=BLDS.map(b=>{
-      const L=level(city,b.id);
-      const nx=L<5?T[b.id][L]:null;
+      const L=level(city,b.id), nx=L<5?T[b.id][L]:null;
       const timer=S.timers[city]&&S.timers[city][b.id];
       const st=timer?('قيد البناء · ينتهي بعد '+Math.max(1,Math.round((timer-now())/60000))+' د'):(L>=5?'مكتمل':'مستوى '+L+' → '+(L+1));
       const cost=nx?('تكلفة: '+nx.c.map((v,i)=>v?NAME[ORD[i]]+' '+v:null).filter(Boolean).join(' · ')+' · '+nx.h+' س'):'';
@@ -214,12 +262,9 @@ function openPanel(title,html){
   p.classList.add('on');
   const close=document.getElementById('ec-close'); if(close)close.onclick=()=>p.classList.remove('on');
   p.querySelectorAll('button[data-b]').forEach(btn=>{
-    btn.onclick=()=>{
-      const res=upgrade(S.city||gameCities()[0]||'capital',btn.dataset.b);
+    btn.onclick=()=>{const res=upgrade(S.city||gameCities()[0]||'capital',btn.dataset.b);
       if(!res.ok){toast(res.why);return}
-      toast('تم الخصم · البناء بدأ');
-      openPanel();
-    };
+      toast('تم الخصم · البناء بدأ'); openPanel();};
   });
   const sel=document.getElementById('ec-city');
   if(sel)sel.onchange=()=>{S.city=sel.value;save();render();openPanel()};
@@ -230,11 +275,11 @@ function boot(){
   const st=el('style'); st.textContent=css; document.head.appendChild(st);
   const cities=gameCities();
   if(!S.city) S.city=cities[0]||'capital';
-  coastalKnown=null;                       // الساحل غير معروف من الحفظ هنا: القاعدة البحرية متاحة في المعاينة
   advance();
-  render();
-  setInterval(advance,15000);
-  setInterval(()=>{render()},15000);
+  const sync=()=>{ if(inGame()){ mountBar(); render(); } else { unmountBar(); } };
+  sync();
+  setInterval(sync,800);
+  setInterval(()=>{ if(inGame()){advance(); render();} },15000);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
 window.__econ={state:()=>S,rate:()=>rateFor(S.city),upgrade,canUpgrade,reset:()=>{localStorage.removeItem(KEY);S=blank();render()}};
