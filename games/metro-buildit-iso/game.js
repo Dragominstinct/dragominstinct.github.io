@@ -387,6 +387,7 @@ function finishPaint() {
   rebuildGlowLayer();
   rebuildCurves();
   updateHUD();
+  queueSave();
 }
 
 
@@ -449,6 +450,7 @@ function buildAt(gx, gz){
     toast(`⬆️ تمت الترقية إلى مستوى ${b.lv}`);
   }
   updateHUD();
+  queueSave();
   buzz(8);
 }
 
@@ -463,6 +465,7 @@ function paintRoad(gx, gz){
   state.store = clamp(state.store + 3, 0, state.storeCap);
   addXP(d.xp);
   updateHUD();
+  dirty = true;
 }
 
 function clamp(v, min, max){ return Math.max(min, Math.min(max, v)); }
@@ -700,6 +703,7 @@ function animate(now){
       state.date.m += 1;
       if (state.date.m > 11) { state.date.m = 0; state.date.y += 1; }
       updateHUD();
+      dirty = true;
     }
     updateTraffic(dt / 1000);
     renderer.render(scene, camera);
@@ -771,7 +775,7 @@ document.getElementById('btnGear').addEventListener('click', () => {
   openModal('الإعدادات', `
     <div class="opt-row"><span>🔊 المؤثرات الصوتية</span><span>مفعلة</span></div>
     <div class="opt-row"><span>🔄 إعادة تعيين المدينة</span>
-      <button class="sim-btn" style="background:#c62828" onclick="location.reload()">إعادة</button></div>
+      <button class="sim-btn" style="background:#c62828" onclick="resetCity()">إعادة</button></div>
   `);
 });
 document.getElementById('btnCal').addEventListener('click', () => openModal('التقويم', `<div class="opt-row"><div>📅 ${MONTHS[state.date.m]} ${state.date.y} — مكافأة الدخول: 100 🪙</div></div>`));
@@ -795,6 +799,7 @@ setInterval(() => {
   state.buildings.forEach(b => { if (b.type === 'res' || b.type === 'comm' || b.type === 'ind') income += 3 * (b.lv || 1); });
   state.coins += income;
   updateHUD();
+  dirty = true;
 }, 1000);
 
 /* ---------- الوضع الأفقي ---------- */
@@ -821,15 +826,125 @@ fixOrientation();
 window.addEventListener('resize', resizeAll);
 window.addEventListener('orientationchange', () => setTimeout(resizeAll, 120));
 
+/* ============================================================
+   الحفظ التلقائي — مفتاح خاص باللعبة دي لوحدها
+   ============================================================ */
+var SAVE_KEY = 'metropol.iso';
+var SAVE_V = 1;
+var dirty = false;
+var saveTimer = 0;
+
+function snapshot(){
+  return {
+    v: SAVE_V,
+    at: Date.now(),
+    coins: Math.floor(state.coins),
+    cash: Math.floor(state.cash),
+    level: state.level,
+    xp: Math.floor(state.xp),
+    pop: Math.floor(state.pop),
+    happy: Math.round(state.happy),
+    power: Math.floor(state.power),
+    store: Math.floor(state.store),
+    water: Math.floor(state.water),
+    date: { m: state.date.m, y: state.date.y },
+    cam: { a: +camAngle.toFixed(4), v: +viewSize.toFixed(2), x: +target.x.toFixed(2), z: +target.z.toFixed(2) },
+    buildings: state.buildings.map(b => ({ x: b.x, z: b.z, t: b.type, lv: b.lv || 1 }))
+  };
+}
+
+function saveNow(){
+  if (!dirty) return false;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(snapshot()));
+    dirty = false;
+    return true;
+  } catch (e) { return false; }
+}
+
+function queueSave(){
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 600);
+}
+
+function num(v, dflt){
+  return (typeof v === 'number' && isFinite(v)) ? v : dflt;
+}
+
+function loadSave(){
+  var raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return 0; }
+  if (!raw) return 0;
+  var d = null;
+  try { d = JSON.parse(raw); } catch (e) { return 0; }
+  if (!d || d.v !== SAVE_V || !Array.isArray(d.buildings)) return 0;
+
+  var list = d.buildings.filter(function(b){
+    return b && BUILDINGS[b.t] && b.x >= 0 && b.z >= 0 && b.x < GRID && b.z < GRID;
+  });
+  /* الطرق الأول عشان التقاطعات تتحسب صح */
+  list.sort(function(a, b){ return (a.t === 'road' ? 0 : 1) - (b.t === 'road' ? 0 : 1); });
+  var made = 0;
+  list.forEach(function(b){
+    if (occupied(b.x, b.z)) return;
+    var lv = Math.max(1, Math.min(3, Math.round(num(b.lv, 1))));
+    addBuilding(b.x, b.z, b.t, lv);
+    made++;
+  });
+
+  state.coins = num(d.coins, state.coins);
+  state.cash = num(d.cash, state.cash);
+  state.level = Math.max(1, Math.round(num(d.level, 1)));
+  state.xp = num(d.xp, 0);
+  state.pop = num(d.pop, state.pop);
+  state.happy = clamp(num(d.happy, 50), 0, 100);
+  state.power = clamp(num(d.power, 0), 0, state.powerCap);
+  state.store = clamp(num(d.store, 0), 0, state.storeCap);
+  state.water = clamp(num(d.water, 0), 0, state.waterCap);
+  if (d.date && Number.isFinite(d.date.m) && Number.isFinite(d.date.y)) state.date = { m: Math.max(0, Math.min(11, d.date.m | 0)), y: d.date.y | 0 };
+  if (d.cam) {
+    if (Number.isFinite(d.cam.a)) camAngle = d.cam.a;
+    if (Number.isFinite(d.cam.v)) setView(d.cam.v);
+    if (Number.isFinite(d.cam.x)) target.x = d.cam.x;
+    if (Number.isFinite(d.cam.z)) target.z = d.cam.z;
+    clampTarget();
+    updateCamera();
+  }
+
+  state.buildings.forEach(function(b){ if (b.type === 'road') rebuildRoad(b); });
+  syncTraffic();
+  rebuildLamps();
+  rebuildGlowLayer();
+  rebuildCurves();
+  updateHUD();
+  dirty = false;
+  return made;
+}
+
+window.resetCity = function(){
+  try { localStorage.removeItem('metropol.iso'); } catch (e) {}
+  location.reload();
+};
+
+/* الحفظ قبل ما الصفحة تتقفل أو تتخفي */
+document.addEventListener('visibilitychange', function(){ if (document.hidden) saveNow(); });
+window.addEventListener('pagehide', saveNow);
+setInterval(function(){ if (dirty) saveNow(); }, 10000);
+
 /* ---------- البداية ---------- */
 function init(){
   renderer.setSize(appEl.clientWidth, appEl.clientHeight, false);
   applyFrustum();
   updateCamera();
   updateHUD();
+  const restored = loadSave();
   requestAnimationFrame(animate);
   setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 450);
-  setTimeout(() => { if (!state.buildings.length) toast('👷 اضغط على الخوذة، اختار مبنى، واضغط على الأرض', 2600); }, 1500);
+  setTimeout(() => {
+    if (restored) toast(`↩️ رجعت مدينتك زي ما سيبتها (${restored} مبنى)`, 2400);
+    else if (!state.buildings.length) toast('👷 اضغط على الخوذة، اختار مبنى، واضغط على الأرض', 2600);
+  }, 1500);
 }
 init();
 
@@ -846,7 +961,7 @@ function screenOf(gx, gz){
   }
   return { x: lx, y: ly };
 }
-window.__metro = { state, buildAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS };
+window.__metro = { state, buildAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY };
 window.state = state;
 window.clamp = clamp;
 window.updateHUD = updateHUD;
