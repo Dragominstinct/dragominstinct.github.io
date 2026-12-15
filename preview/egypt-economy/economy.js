@@ -202,7 +202,7 @@ const css=`
 .ec-panel select{background:#12283b;color:#eef5fb;border:1px solid rgba(226,196,128,.28);border-radius:8px;padding:6px;font:12px system-ui}
 .ec-theme{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:99998;display:flex;gap:4px;
   background:#07131ef2;border:1px solid rgba(226,196,128,.3);border-radius:999px;padding:3px;direction:rtl}
-.ec-theme button{background:transparent;border:0;color:#cfd8e2;font:11px system-ui;padding:4px 9px;border-radius:999px;cursor:pointer}
+.ec-theme button{background:transparent;border:0;color:#cfd8e2;font:10.5px system-ui;padding:4px 7px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .ec-theme button.on{background:#f2cc6b;color:#1a1408;font-weight:700}
 .ec-toast{position:fixed;left:50%;transform:translateX(-50%);top:96px;z-index:99999;background:#3a2b18;color:#f3e2c2;
   padding:8px 12px;border-radius:9px;font:12px system-ui;display:none;direction:rtl}
@@ -307,9 +307,9 @@ function openPanel(title,html){
 /* ---------- الثيم: (أ) الكحلي الحالي · (ب) كحلي مغمّق #1A1A2E · (ج) فحمي #1A1A1A ---------- */
 const THEME_KEY='eg-theme-v1';
 const THEMES={
-  navy:    {label:'كحلي حالي', ink:'#08141f', base:[8,20,31],  neutral:false, panel:'rgba(7,19,30,.90)',  panel2:'rgba(12,28,43,.94)'},
-  deep:    {label:'كحلي مغمّق', ink:'#1a1a2e', base:[26,26,46], neutral:false, panel:'rgba(34,34,58,.92)', panel2:'rgba(40,40,66,.95)'},
-  charcoal:{label:'فحمي',      ink:'#1a1a1a', base:[26,26,26], neutral:true,  panel:'rgba(38,38,38,.92)', panel2:'rgba(44,44,44,.95)'}
+  navy:    {label:'كحلي حالي #08141F', ink:'#08141f', base:[8,20,31],  neutral:false, panel:'rgba(7,19,30,.90)',  panel2:'rgba(12,28,43,.94)'},
+  deep:    {label:'كحلي أفتح #1A1A2E', ink:'#1a1a2e', base:[26,26,46], neutral:false, panel:'rgba(34,34,58,.92)', panel2:'rgba(40,40,66,.95)'},
+  charcoal:{label:'رمادي فحمي #1A1A1A',ink:'#1a1a1a', base:[26,26,26], neutral:true,  panel:'rgba(38,38,38,.92)', panel2:'rgba(44,44,44,.95)'}
 };
 const OFFWHITE='#e9e6df', MUTED='#b8b2a6';
 const hex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
@@ -417,7 +417,8 @@ function themeBar(){
   if(document.querySelector('.ec-theme'))return;
   const bar=el('div','ec-theme');
   Object.keys(THEMES).forEach(k=>{
-    const b=el('button'); b.dataset.t=k; b.textContent=THEMES[k].label;
+    const b=el('button'); b.dataset.t=k;
+    b.innerHTML=THEMES[k].label.replace(/(#[0-9A-Fa-f]{6})/,'<span dir="ltr" style="unicode-bidi:isolate">$1</span>');
     b.onclick=()=>applyTheme(k); bar.appendChild(b);
   });
   document.body.appendChild(bar);
