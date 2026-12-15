@@ -154,6 +154,7 @@ const ICON={
 };
 const css=`
 .eg-resbar{flex-wrap:nowrap}
+.eg-money .ec-treas{font-style:normal;font-size:8.5px;color:#9fb6c9;margin-inline-end:2px}
 .eg-rescell.ec-cell{display:inline-flex;align-items:center;gap:4px;padding:0 5px;font-variant-numeric:tabular-nums}
 .eg-rescell.ec-cell .ec-ic{display:flex;color:#f2cc6b}
 .eg-rescell.ec-cell .ec-ic svg{width:14px;height:14px}
@@ -189,6 +190,12 @@ function inGame(){ return !!document.querySelector('.eg-resbar'); }
 function mountBar(){
   const bar=document.querySelector('.eg-resbar'); if(!bar)return;
   const money=bar.querySelector('.eg-money');
+  // الخزينة: رقم اللعبة الأصلي (للجواسيس وشراء الذكاء) — نسمّيه حتى لا يُقرأ كعملة ثانية
+  if(money && !money.querySelector('.ec-treas')){
+    money.title='خزينة الدولة — تُستخدم للجواسيس ولشراء الذكاء';
+    const tag=document.createElement('i'); tag.className='ec-treas'; tag.textContent='خزينة';
+    money.insertBefore(tag, money.firstChild);
+  }
   // اشيل خلايا الموارد القديمة (مش زرار المال ولا زراير «بقية الموارد»)
   [...bar.querySelectorAll('.eg-rescell:not(.eg-resmore)')].forEach(e=>e.remove());
   const sig=ORD.map(k=>k+':'+fmt(S.res[k])+':'+n1(rateFor(S.city)[k])).join('|');
@@ -284,7 +291,10 @@ function boot(){
   const cities=gameCities();
   if(!S.city) S.city=cities[0]||'capital';
   advance();
-  const sync=()=>{ backupOnce(); if(inGame()){ mountBar(); render(); } else { unmountBar(); } };
+  const sync=()=>{ backupOnce();
+    const cs=gameCities();
+    if(cs.length && (!S.city || S.city==='capital' || !cs.includes(S.city))){ S.city=cs[0]; save(); }
+    if(inGame()){ mountBar(); render(); } else { unmountBar(); } };
   sync();
   setInterval(sync,800);
   setInterval(()=>{ if(inGame()){advance(); render();} },15000);
