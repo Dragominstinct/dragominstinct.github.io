@@ -1,0 +1,5 @@
+{
+  "build": "93",
+  "stamp": "2026-12-17T03:00:00+02:00",
+  "note": "The economy preview's bundle was compiled as build 93 and compares this value with its own build: a different number makes it delete its caches, unregister the worker and reload itself on every open. Bump this only together with a rebuilt bundle."
+}

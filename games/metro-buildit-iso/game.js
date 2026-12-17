@@ -417,10 +417,43 @@ function afterRoadChange(){
   rebuildCurves();
 }
 
-/* ---------- اقتصاد Metro BuildIt: بناء / ترقية ---------- */
+/* ---------- اقتصاد Metro BuildIt: بناء / ترقية / هدم ---------- */
+/* الهدم: كان مفيش أي طريقة تشيل مبنى اتحط بالغلط، فبقى في الصينية أداة «هدم»
+   بترجّع نص التمن وتسحب اللي المبنى ضافه للسكان والرضا والموارد. */
+const DEMOLISH = { ic: '🚜', name: 'هدم', cost: 0 };
+
+function demolishAt(gx, gz){
+  const b = cellAt(gx, gz);
+  if (!b) { toast('🚜 دوس على مبنى عشان تشيله'); return; }
+  const d = BUILDINGS[b.type];
+  const lv = b.lv || 1;
+  const refund = Math.round(d.cost * 0.5);
+  buildingGroup.remove(b.mesh);
+  state.buildings.splice(state.buildings.indexOf(b), 1);
+  if (b.type === 'road') {
+    roadKeys.delete(cellKey(gx, gz));
+    refreshRoadsAround(gx, gz);
+    afterRoadChange();
+  } else {
+    rebuildGlowLayer();
+  }
+  // اسحب اللي المبنى ضافه: البناء + كل ترقية
+  state.coins += refund;
+  state.pop = Math.max(0, state.pop - d.popAdd - 25 * ((lv - 1) * lv / 2));
+  state.happy = clamp(state.happy - d.happyAdd - 2 * (lv - 1), 10, 100);
+  state.power = clamp(state.power - d.power, 0, state.powerCap);
+  state.water = clamp(state.water - d.water, 0, state.waterCap);
+  state.store = clamp(state.store - 3, 0, state.storeCap);
+  updateHUD();
+  queueSave();
+  buzz(12);
+  toast(`🚜 اتشال ${d.name} · رجعلك ${refund} 🪙`);
+}
+
 function buildAt(gx, gz){
   const trayBox = document.getElementById('buildTray');
   if (trayBox.classList.contains('collapsed')) { toast('👷 اضغط على الخوذة لفتح صينية البناء'); return; }
+  if (state.selectedBuild === 'demolish') { demolishAt(gx, gz); return; }
   const b = cellAt(gx, gz);
   if (!b) {
     const key = state.selectedBuild;
@@ -724,6 +757,10 @@ document.querySelectorAll('.build-item').forEach(btn => {
     document.querySelectorAll('.build-item').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     state.selectedBuild = btn.dataset.build;
+    if (state.selectedBuild === 'demolish') {
+      toast('🚜 دوس على المبنى اللي عايز تشيله ويرجعلك نص تمنه');
+      return;
+    }
     const d = BUILDINGS[state.selectedBuild];
     toast(`اختر مكان على الأرض: ${d.ic} ${d.name} (${d.cost} 🪙)`);
   });
@@ -961,7 +998,7 @@ function screenOf(gx, gz){
   }
   return { x: lx, y: ly };
 }
-window.__metro = { state, buildAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY };
+window.__metro = { state, buildAt, demolishAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY };
 window.state = state;
 window.clamp = clamp;
 window.updateHUD = updateHUD;

@@ -14,7 +14,7 @@ h = open('index.html', encoding='utf-8').read()
 h = re.sub(r'href="\./games/([a-z0-9\-]+)/(\?v=\d+)?"', lambda m: 'href="./games/%s/?v=%d"' % (m.group(1), n), h)
 open('index.html', 'w', encoding='utf-8').write(h)
 for f in ['games/egypt/index.html', 'games/snake/index.html', 'games/global-command/index.html',
-          'games/metropolis/index.html', 'games/metropolis-preview/index.html']:
+          'games/metropolis/index.html', 'games/metropolis-preview/index.html', 'games/metro-buildit-iso/index.html']:
     if not os.path.exists(f):
         continue
     s = open(f, encoding='utf-8').read()
