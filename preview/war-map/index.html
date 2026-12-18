@@ -286,16 +286,20 @@ function drawCities(g){
   const cxs = innerWidth/2, cys = innerHeight/2;
   g.setTransform(dpr,0,0,dpr,0,0);
   const P = ppd();
-  const labelCap = P >= 5, labelAll = P >= 55;
-  const minPop = P < 6 ? 5e6 : P < 20 ? 2e6 : P < 60 ? 8e5 : 0;
+  const labelCap = P >= 20, labelAll = P >= 55;
+  const far = P < 6, mid = P < 20;
+  const minPop = far ? 8e6 : mid ? 3e6 : P < 60 ? 8e5 : 0;
+  const capSize = Math.max(3.0, Math.min(6.4, 2.6 + P*0.055));
+  const citySize = Math.max(2.6, Math.min(5.6, 2.2 + P*0.05));
   const boxes = [];
   const overlaps = (x,y,w,h) => boxes.some(b => !(x+w < b[0] || x > b[0]+b[2] || y+h < b[1] || y > b[1]+b[3]));
-  for (const [lon, lat, cap, pop, name] of state.cities){
+  for (const [lon, lat, cap, pop, maj, name] of state.cities){
     if (!cap && pop < minPop) continue;
+    if (cap && far && !maj) continue;
     const wx = proj(lon, lat)[0], wy = proj(lon, lat)[1];
     const sx = (wx - state.cam.cx)*s + cxs, sy = (wy - state.cam.cy)*s + cys;
     if (sx < -40 || sy < -40 || sx > innerWidth+40 || sy > innerHeight+40) continue;
-    const r = cap ? 4.8 : 3.6;
+    const r = cap ? capSize : citySize;
     polyMarker(g, sx, sy, r, cap ? 5 : 6, cap ? -Math.PI/2 : Math.PI/6);
     g.fillStyle = cap ? '#ffd166' : '#f2e7d0';
     g.fill();
