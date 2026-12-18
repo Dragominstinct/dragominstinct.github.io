@@ -137,12 +137,19 @@ function buildNetPaths(){
     target.moveTo(a[0], a[1]);
     for (let i=1;i<pts.length;i++){ const b = proj(pts[i][0], pts[i][1]); target.lineTo(b[0], b[1]); }
   };
+  let dbgShort = 0, dbgLong = 0, dbgSea = 0, dbgCoast = 0;
   n.edges.forEach((e, ix) => {
     const k = n.edgeKind[ix];
-    if (k === 'sea'){ add(seaPath, e[2]); return; }
-    if (k === 'coast'){ if (keepCoast.has(ix)) add(landPath, e[2]); return; }
-    if (n.edgeKm[ix] > 500) add(landLongPath, e[2]); else add(landPath, e[2]);
+    if (k === 'sea'){ add(seaPath, e[2]); dbgSea++; return; }
+    if (k === 'coast'){
+      if (!keepCoast.has(ix)) return;
+      if (n.edgeKm[ix] > 500){ add(landLongPath, e[2]); dbgLong++; } else { add(landPath, e[2]); dbgShort++; }
+      dbgCoast++;
+      return;
+    }
+    if (n.edgeKm[ix] > 500){ add(landLongPath, e[2]); dbgLong++; } else { add(landPath, e[2]); dbgShort++; }
   });
+  window.__netDbg = {short: dbgShort, long: dbgLong, sea: dbgSea, coastKept: keepCoast.size};
 }
 
 // ---------- data ----------
