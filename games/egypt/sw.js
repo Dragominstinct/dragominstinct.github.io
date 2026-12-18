@@ -15,7 +15,7 @@
 //   - activate deletes every cache that is not the current build's.
 //
 // CACHE carries the build number. Bump it in the same commit as version.json.
-const BUILD = '102';
+const BUILD = '103';
 const CACHE = 'empires-gen' + BUILD;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './version.json'];
 
