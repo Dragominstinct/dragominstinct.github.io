@@ -29,19 +29,37 @@ function loadAll(){
       .catch(()=>{});
   });
 }
+/* التوقيع الصوتي بيتحمّل من أول ما الصفحة تفتح في <audio> لوحده، ويتشغل لحظة أول لمسة.
+   قبل كده كان بيتنزّل ويتفك ترميزه بعد اللمسة وبعدين ندوّر عليه كل 150 مللي — فكان بيتأخر. */
+const sig=new Audio(BASE+'signature.mp3');
+sig.preload='auto'; sig.setAttribute('playsinline',''); sig.volume=1;
+try{ sig.load() }catch(e){}
+let sigPlayed=false;
+function playSig(){
+  if(sigPlayed||!isOn())return;
+  sigPlayed=true;
+  try{
+    sig.currentTime=0;
+    const p=sig.play();
+    if(p&&p.then)p.then(()=>log.push({name:'signature-el',at:Date.now()})).catch(()=>{ sigPlayed=false; log.push({name:'signature-el-blocked',at:Date.now()}); fallbackSig() });
+    else log.push({name:'signature-el',at:Date.now()});
+  }catch(e){ sigPlayed=false; fallbackSig() }
+}
+function fallbackSig(){
+  let tries=0;
+  const trySig=()=>{
+    if(buffers.signature){ play('signature'); return }
+    if(tries++<40) setTimeout(trySig,150);
+  };
+  trySig();
+}
 /* الصوت مايشتغلش غير بعد لمسة المستخدم (سياسة الموبايل) */
 function unlock(){
   if(unlocked)return; unlocked=true;
   const c=init(); if(!c)return;
   if(c.state!=='running'&&c.resume)c.resume();
   loadAll();
-  // التوقيع الصوتي أول ما الصفحة تتفتح (شاشة البداية) — بعد ما الملف يتحمّل
-  let tries=0;
-  const trySig=()=>{
-    if(buffers.signature){ play('signature'); return }
-    if(tries++<40) setTimeout(trySig,150);
-  };
-  setTimeout(trySig,250);
+  playSig();
 }
 function play(name){
   if(!isOn())return false;
@@ -82,7 +100,7 @@ function syncPanel(){
   if(idx>=0&&idx!==want&&btns[want]){ row.dataset.sfxSynced='1'; btns[want].click(); }
 }
 try{ new MutationObserver(syncPanel).observe(document.documentElement,{childList:true,subtree:true}) }catch(e){}
-window.__sfx={play,setOn,isOn,log:()=>log.slice(),
+window.__sfx={play,setOn,isOn,playSig,sig:()=>({rs:sig.readyState,net:sig.networkState,paused:sig.paused,ct:+sig.currentTime.toFixed(2),src:sig.currentSrc,played:sigPlayed}),log:()=>log.slice(),
   state:()=>({unlocked,ctx:ctx?ctx.state:null,loaded:Object.keys(buffers),on:isOn(),
     bytes:Object.keys(buffers).reduce((a,k)=>a+buffers[k].length,0)})};
 try{ document.documentElement.setAttribute('data-sfx', isOn()?'on':'off') }catch(e){}
