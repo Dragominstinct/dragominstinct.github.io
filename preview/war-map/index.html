@@ -122,7 +122,7 @@ function buildNetPaths(){
   landPath = new Path2D(); seaPath = new Path2D();
   n.edges.forEach((e, ix) => {
     const k = n.edgeKind[ix];
-    const target = (k === 'land') ? landPath : seaPath;
+    const target = (k === 'sea') ? seaPath : landPath;
     const pts = e[2];
     const a = proj(pts[0][0], pts[0][1]);
     target.moveTo(a[0], a[1]);
