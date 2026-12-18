@@ -91,7 +91,7 @@ function fitWorld(){
 }
 
 // ---------- pre-projected geometry (built once, drawn as Path2D) ----------
-let countryPaths = null, landPath = null, seaPath = null, oceanPath = null;
+let countryPaths = null, landPath = null, landLongPath = null, seaPath = null, oceanPath = null;
 
 function buildCountryPaths(){
   countryPaths = state.countries.map(co => {
@@ -119,14 +119,29 @@ function buildCountryPaths(){
 
 function buildNetPaths(){
   const n = state.net;
-  landPath = new Path2D(); seaPath = new Path2D();
+  landPath = new Path2D(); landLongPath = new Path2D(); seaPath = new Path2D();
+  const coastBy = new Map();
   n.edges.forEach((e, ix) => {
-    const k = n.edgeKind[ix];
-    const target = (k === 'sea') ? seaPath : landPath;
-    const pts = e[2];
+    if (n.edgeKind[ix] !== 'coast') return;
+    const land = n.nodes[e[0]][2] === 'sea' ? e[1] : e[0];
+    if (!coastBy.has(land)) coastBy.set(land, []);
+    coastBy.get(land).push(ix);
+  });
+  const keepCoast = new Set();
+  for (const [land, list] of coastBy){
+    list.sort((a,b) => n.edgeKm[a] - n.edgeKm[b]);
+    for (const ix of list.slice(0, 2)) keepCoast.add(ix);
+  }
+  const add = (target, pts) => {
     const a = proj(pts[0][0], pts[0][1]);
     target.moveTo(a[0], a[1]);
     for (let i=1;i<pts.length;i++){ const b = proj(pts[i][0], pts[i][1]); target.lineTo(b[0], b[1]); }
+  };
+  n.edges.forEach((e, ix) => {
+    const k = n.edgeKind[ix];
+    if (k === 'sea'){ add(seaPath, e[2]); return; }
+    if (k === 'coast'){ if (keepCoast.has(ix)) add(landPath, e[2]); return; }
+    if (n.edgeKm[ix] > 500) add(landLongPath, e[2]); else add(landPath, e[2]);
   });
 }
 
@@ -239,6 +254,10 @@ function renderBase(){
     bctx.lineWidth = Math.max(0.7/s, 1.1/s);
     bctx.strokeStyle = 'rgba(255,228,166,' + (0.62*alpha).toFixed(3) + ')';
     bctx.stroke(landPath);
+    if (ppd() >= 120){
+      bctx.strokeStyle = 'rgba(255,228,166,' + (0.34*alpha).toFixed(3) + ')';
+      bctx.stroke(landLongPath);
+    }
     bctx.strokeStyle = 'rgba(158,216,244,' + (0.60*alpha).toFixed(3) + ')';
     bctx.stroke(seaPath);
 
