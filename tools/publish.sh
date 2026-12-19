@@ -22,6 +22,6 @@ for f in ['games/egypt/index.html', 'games/snake/index.html', 'games/global-comm
     open(f, 'w', encoding='utf-8').write(s)
 print('build', n)
 PY
-git add -A build.json index.html games/egypt/index.html games/snake/index.html games/global-command/index.html games/metropolis/index.html games/metropolis-preview/index.html
+git add -A build.json index.html games/egypt/index.html games/snake/index.html games/global-command/index.html games/metropolis/index.html games/metropolis-preview/index.html games/metro-buildit-iso/index.html
 git -c user.name="Instinct Agent" -c user.email="agent@instinct.com" commit -q -m "build stamp: hub links carry ?v= and every game page reloads itself when the published build is newer"
 echo "publish.sh: committed build $(python3 -c "import json;print(json.load(open('build.json'))['build'])")"
