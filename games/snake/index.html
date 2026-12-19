@@ -67,7 +67,7 @@
       #home.show { display: flex; pointer-events: auto; }
       #home .ico { width: 58%; height: 58%; display: block; fill: currentColor; }
     </style>
-  <script data-build="25">
+  <script data-build="26">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -128,7 +128,7 @@
           '8': ['111', '101', '111', '101', '111'],
           '9': ['111', '101', '111', '001', '111'],
           'A': ['010', '101', '111', '101', '101'],
-          'B': ['110', '101', '110', '101', '110'],
+          'B': ['1111', '1001', '1111', '1001', '1111'],
           'C': ['111', '100', '100', '100', '111'],
           'E': ['111', '100', '111', '100', '111'],
           'G': ['111', '100', '101', '101', '111'],
@@ -146,7 +146,13 @@
           ' ': ['000', '000', '000', '000', '000']
         };
 
-        function textWidth(str, s) { return str.length * 4 * s - s; }
+        function glyphW(g) { return g[0].length; }
+        // كل حرف بياخد عرضه + مسافة واحدة، فاللي عرضه 3 زي ما هو والـ B عرضه 4
+        function textWidth(str, s) {
+          var w = 0;
+          for (var i = 0; i < str.length; i++) w += glyphW(FONT[str[i]] || ['111']) + 1;
+          return w * s - s;
+        }
         function textHeight(s) { return 5 * s; }
 
         function drawText(str, x, y, s) {
@@ -156,11 +162,11 @@
             var g = FONT[str[i]] || ['111', '111', '111', '111', '111'];
             for (var r = 0; r < 5; r++) {
               var row = g[r];
-              for (var c = 0; c < 3; c++) {
+              for (var c = 0; c < row.length; c++) {
                 if (row[c] === '1') ctx.fillRect(cx + c * s, Math.round(y) + r * s, s, s);
               }
             }
-            cx += 4 * s;
+            cx += (glyphW(g) + 1) * s;
           }
         }
 
