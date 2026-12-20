@@ -72,11 +72,30 @@ function play(name){
   }catch(e){ return false }
 }
 ['pointerdown','touchstart','keydown'].forEach(t=>window.addEventListener(t,unlock,{once:true,passive:true}));
-/* نقرة على أي زرار في اللعبة */
+/* النقرة: أي زرار، وأي مقاطعة أو مدينة على الخريطة (المقاطعات والمدن عناصر SVG مش أزرار،
+   فكانت من غير صوت خالص). وبنحاول نشغّل الصوت تاني مع كل لمسة، لأن المتصفح بيعلّقه. */
+let lastTap=0;
+function tapTarget(e){
+  const t=e.target;
+  if(!t||!t.closest)return null;
+  return t.closest('button,.eg-rescell,.eg-menu-row,[data-prov],[data-city],[data-baked-city],[data-atlas-city],.eg-citymark,.eg-citybtn');
+}
 document.addEventListener('pointerdown',e=>{
-  const el=e.target&&e.target.closest&&e.target.closest('button,.eg-rescell,.eg-menu-row');
-  if(el)play('tap');
+  const c=init();
+  if(c&&c.state!=='running'&&c.resume){ try{c.resume()}catch(_){} }
+  if(!tapTarget(e))return;
+  const now=Date.now();
+  if(now-lastTap<60)return;
+  lastTap=now;
+  play('tap');
 },{passive:true});
+/* صوت فتح وغلق شاشة المقاطعة/المدينة */
+let hadSheet=false;
+function watchSheets(){
+  const has=!!document.querySelector('.eg-sheet');
+  if(has!==hadSheet){ hadSheet=has; play(has?'open':'close') }
+}
+try{ new MutationObserver(watchSheets).observe(document.documentElement,{childList:true,subtree:true}) }catch(e){}
 /* زرار الصوت في الإعدادات: هو الحكم، وإحنا بنحفظ قيمته */
 document.addEventListener('click',e=>{
   const seg=e.target&&e.target.closest&&e.target.closest('.eg-menu-toggle .eg-seg');
