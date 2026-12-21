@@ -1,6 +1,7 @@
 {
-  "build": "108",
+  "build": "109",
   "files": [
+    "./worldmode.js",
     "./mapfit.js",
     "./pickzoom.js",
     "./assets/index-8237291a.js",

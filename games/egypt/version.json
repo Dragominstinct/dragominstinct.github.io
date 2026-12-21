@@ -1,5 +1,5 @@
 {
-  "build": "108",
-  "stamp": "2026-12-20T16:30:23+02:00",
+  "build": "109",
+  "stamp": "2026-12-21T17:18:12+02:00",
   "note": "Bumped on every publish. The installed app compares this against the build it booted with and reloads itself once when they differ."
 }
