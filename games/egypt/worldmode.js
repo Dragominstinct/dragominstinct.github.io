@@ -49,7 +49,7 @@
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
                 'fill-opacity': 0.72,
-                stroke: '#0d1a22',
+                stroke: c.id === 'ATA' ? 'none' : '#0d1a22',
                 'stroke-width': 1.2,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
@@ -85,7 +85,8 @@
                 fill: own ? '#c9a227' : 'transparent',
                 'fill-opacity': own ? 0.35 : 0,
                 stroke: '#f3e6c8',
-                'stroke-width': 0.6,
+                'stroke-width': 0.5,
+                'stroke-opacity': Math.min(0.55, Math.max(0, (view.k - 3.2) * 0.18)),
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
             }, g);
@@ -93,7 +94,7 @@
     }
 
     function maybeLoadDistricts() {
-        if (!idx || view.k < 2.2) return;
+        if (!idx || view.k < 3.4) return;
         var cw = W / view.k, ch = H / view.k;
         var x0 = view.x - cw / 2, y0 = view.y - ch / 2, x1 = view.x + cw / 2, y1 = view.y + ch / 2;
         idx.countries.forEach(function (c) {
@@ -148,7 +149,7 @@
                 drawCountries();
                 applyView();
                 info.textContent = idx.countries.length + ' دولة · ' + net.nodes.length + ' عقدة';
-                window.__egw = { idx: idx, net: net, state: state, view: view, applyView: applyView, drawDistricts: drawDistricts };
+                window.__egw = { idx: idx, net: net, state: state, view: view, applyView: applyView, drawDistricts: drawDistricts, route: route, drawRoute: drawRoute };
             })
             .catch(function (e) {
                 info.textContent = 'فشل تحميل الخريطة';
@@ -210,6 +211,116 @@
         svg.addEventListener('pointercancel', end);
     }
 
+    function animate(r) {
+        if (!gMark || !r || !r.hops.length) return;
+        var pts = [];
+        r.hops.forEach(function (e) {
+            (e.path || []).forEach(function (p) { pts.push(p); });
+        });
+        if (pts.length < 2) return;
+        gMark.innerHTML = '';
+        var dot = el('circle', { r: 6, fill: '#fff2c6', stroke: '#0b1220', 'stroke-width': 1.4 }, gMark);
+        var i = 0;
+        var timer = setInterval(function () {
+            if (i >= pts.length) { clearInterval(timer); return; }
+            dot.setAttribute('cx', pts[i][0]);
+            dot.setAttribute('cy', pts[i][1]);
+            i++;
+        }, 40);
+        r.__timer = timer;
+    }
+
+    function nodeIndex() {
+        if (!net) return null;
+        if (net.__i) return net.__i;
+        var i = {};
+        net.nodes.forEach(function (n) { i[n.id] = n; });
+        var adj = {};
+        net.edges.forEach(function (e) {
+            (adj[e.a] = adj[e.a] || []).push([e.b, e.km || 1, e]);
+            (adj[e.b] = adj[e.b] || []).push([e.a, e.km || 1, e]);
+        });
+        net.__i = { node: i, adj: adj };
+        return net.__i;
+    }
+
+    function route(fromId, toId, opts) {
+        var ix = nodeIndex();
+        if (!ix || !ix.node[fromId] || !ix.node[toId]) return null;
+        var allow = Array.isArray(opts) ? opts : (opts && opts.allow) || null;
+        var dist = {}, prev = {}, seen = {};
+        dist[fromId] = 0;
+        var pq = [[0, fromId]];
+        while (pq.length) {
+            pq.sort(function (a, b) { return a[0] - b[0]; });
+            var cur = pq.shift(), id = cur[1];
+            if (seen[id]) continue;
+            seen[id] = 1;
+            if (id === toId) break;
+            (ix.adj[id] || []).forEach(function (nb) {
+                if (allow && allow.indexOf(nb[2].kind) < 0) return;
+                var nd = dist[id] + nb[1];
+                if (dist[nb[0]] == null || nd < dist[nb[0]]) {
+                    dist[nb[0]] = nd; prev[nb[0]] = [id, nb[2]];
+                    pq.push([nd, nb[0]]);
+                }
+            });
+        }
+        if (dist[toId] == null) return null;
+        var hops = [], c = toId;
+        while (prev[c]) { hops.push(prev[c][1]); c = prev[c][0]; }
+        hops.reverse();
+        return { km: dist[toId], hops: hops };
+    }
+
+    // خط التاريخ: الضلع اللي بين طرفي اللوحة بيتقسم عند الحد بدل ما يترسم خط عبر الشاشة
+    function seamSafePath(pts) {
+        var out = [], cur = null;
+        for (var i = 1; i < pts.length; i++) {
+            var a = pts[i - 1], b = pts[i];
+            var dx = b[0] - a[0];
+            if (Math.abs(dx) > W / 2) {
+                // crossing the seam: split at x=0 or x=W
+                var edge = dx > 0 ? 0 : W;
+                var t = (edge - a[0]) / dx;
+                var ya = a[1] + (b[1] - a[1]) * t;
+                if (cur) { cur.push([edge, ya]); out.push(cur); }
+                else out.push([[a[0], a[1]], [edge, ya]]);
+                cur = [[edge === 0 ? W : 0, ya], [b[0], b[1]]];
+            } else {
+                if (!cur) cur = [[a[0], a[1]]];
+                cur.push([b[0], b[1]]);
+            }
+        }
+        if (cur) out.push(cur);
+        return out
+            .filter(function (seg) { return seg.length > 1; })
+            .map(function (seg) { return 'M' + seg.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' L'); })
+            .join(' ');
+    }
+
+    function drawRoute(r) {
+        if (!gRoute) return;
+        gRoute.innerHTML = '';
+        if (!r) return;
+        r.hops.forEach(function (e) {
+            var pts = e.path && e.path.length > 1 ? e.path : [[e.ax, e.ay], [e.bx, e.by]];
+            if (!pts || !pts.length) return;
+            var d = seamSafePath(pts);
+            if (!d) return;
+            el('path', {
+                d: d,
+                fill: 'none',
+                stroke: e.kind === 'sea' ? '#5fd0e6' : e.kind === 'coast' ? '#ffd27d' : '#ffe798',
+                'stroke-width': 2.4,
+                'stroke-opacity': 0.95,
+                'vector-effect': 'non-scaling-stroke',
+                'stroke-linejoin': 'round',
+                'stroke-linecap': 'round',
+            }, gRoute);
+        });
+    }
+
     function tap(e) {
         var t = document.elementFromPoint(e.clientX, e.clientY);
         var d = t && t.closest ? t.closest('[data-wd]') : null;
@@ -217,10 +328,18 @@
         var info = root && root.querySelector('#egw-info');
         if (d && info) {
             var id = d.getAttribute('data-wd');
-            sel = id;
-            info.textContent = id;
-            d.setAttribute('fill', '#ffe798');
-            d.setAttribute('fill-opacity', '0.55');
+            if (sel && sel !== id) {
+                var r = route(sel, id);
+                drawRoute(r);
+                info.textContent = r ? sel + ' ← ' + id + ' · ' + Math.round(r.km) + ' كم · ' + r.hops.length + ' خطوة' : 'مفيش مسار';
+                if (r) animate(r);
+                sel = null;
+            } else {
+                sel = id;
+                info.textContent = id;
+                d.setAttribute('fill', '#ffe798');
+                d.setAttribute('fill-opacity', '0.55');
+            }
         } else if (c && info) {
             info.textContent = c.getAttribute('data-wc');
         }
@@ -228,8 +347,11 @@
 
     // زر الدخول: بيظهر على شاشة اختيار نطاق الخريطة
     function ensureEntry() {
-        if (document.querySelector('.egw-entry')) return;
         var host = document.querySelector('.eg-root');
+        var onScope = host && /اختر نطاق الخريطة/.test(host.innerText || '');
+        var cur = document.querySelector('.egw-entry');
+        if (!onScope) { if (cur) cur.remove(); return; }
+        if (cur) return;
         if (!host) return;
         var b = document.createElement('button');
         b.type = 'button';
