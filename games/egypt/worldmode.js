@@ -37,6 +37,10 @@
         if (d && d.districts) for (var i = 0; i < d.districts.length; i++) if (d.districts[i].id === id) return d.districts[i].nameAr || id;
         return id;
     }
+    function diffName(id) {
+        return id === 'pro' ? 'محترف' : id === 'bot' ? 'بوت' : 'هاوي';
+    }
+    function speedName(id) { return id === 'fast' ? 'أسرع' : 'عادي'; }
     function money(n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n); }
 
     function el(tag, attrs, parent) {
@@ -162,7 +166,8 @@
                 applyView();
                 var dsum = 0;
                 idx.countries.forEach(function (cc) { dsum += cc.districts || 0; });
-                info.textContent = idx.countries.length + ' دولة · ' + dsum + ' مقاطعة';
+                info.textContent = (state.country ? countryName(state.country) + ' · ' : '') +
+                    diffName(state.difficulty) + ' · ' + speedName(state.speed) + ' · اليوم ' + (state.day || 1);
                 window.__egw = { idx: idx, net: net, state: state, view: view, applyView: applyView, drawDistricts: drawDistricts, route: route, drawRoute: drawRoute };
             })
             .catch(function (e) {
@@ -367,7 +372,8 @@
         var now = Date.now();
         if (now - openedAt < 900) return;
         openedAt = now;
-        open();
+        if (window.__egwFlow && window.__egwFlow.start) window.__egwFlow.start();
+        else open();
     }
     function ensureEntry() {
         var rows = document.querySelectorAll('button.eg-menu-row, .eg-menu-list button, .eg-menu-list [role=button]');
