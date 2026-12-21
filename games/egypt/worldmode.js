@@ -64,9 +64,9 @@
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': 0.72,
-                stroke: c.id === 'ATA' ? 'none' : '#0d1a22',
-                'stroke-width': 1.2,
+                'fill-opacity': c.id === (state && state.country) ? 0.95 : 0.72,
+                stroke: c.id === (state && state.country) ? '#ffe7aa' : (c.id === 'ATA' ? 'none' : '#0d1a22'),
+                'stroke-width': c.id === (state && state.country) ? 2.6 : 1.2,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
             }, gWorld);
