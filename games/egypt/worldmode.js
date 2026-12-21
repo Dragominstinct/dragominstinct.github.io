@@ -25,6 +25,18 @@
         save();
         return state;
     }
+    function countryName(iso) {
+        if (!idx) return iso;
+        for (var i = 0; i < idx.countries.length; i++) if (idx.countries[i].id === iso) return idx.countries[i].nameAr || iso;
+        return iso;
+    }
+    function districtName(id) {
+        if (!id) return '';
+        var iso = String(id).split('-')[0];
+        var d = loaded[iso];
+        if (d && d.districts) for (var i = 0; i < d.districts.length; i++) if (d.districts[i].id === id) return d.districts[i].nameAr || id;
+        return id;
+    }
     function money(n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n); }
 
     function el(tag, attrs, parent) {
@@ -148,7 +160,9 @@
                 net = res[1];
                 drawCountries();
                 applyView();
-                info.textContent = idx.countries.length + ' دولة · ' + net.nodes.length + ' عقدة';
+                var dsum = 0;
+                idx.countries.forEach(function (cc) { dsum += cc.districts || 0; });
+                info.textContent = idx.countries.length + ' دولة · ' + dsum + ' مقاطعة';
                 window.__egw = { idx: idx, net: net, state: state, view: view, applyView: applyView, drawDistricts: drawDistricts, route: route, drawRoute: drawRoute };
             })
             .catch(function (e) {
@@ -328,37 +342,54 @@
         var info = root && root.querySelector('#egw-info');
         if (d && info) {
             var id = d.getAttribute('data-wd');
+            var nm = districtName(id);
             if (sel && sel !== id) {
                 var r = route(sel, id);
                 drawRoute(r);
-                info.textContent = r ? sel + ' ← ' + id + ' · ' + Math.round(r.km) + ' كم · ' + r.hops.length + ' خطوة' : 'مفيش مسار';
+                info.textContent = r ? (districtName(sel) || sel) + ' ← ' + (nm || id) + ' · ' + Math.round(r.km) + ' كم · ' + r.hops.length + ' خطوة' : 'مفيش مسار';
                 if (r) animate(r);
                 sel = null;
             } else {
                 sel = id;
-                info.textContent = id;
+                info.textContent = nm || id;
                 d.setAttribute('fill', '#ffe798');
                 d.setAttribute('fill-opacity', '0.55');
             }
         } else if (c && info) {
-            info.textContent = c.getAttribute('data-wc');
+            info.textContent = countryName(c.getAttribute('data-wc'));
         }
     }
 
-    // زر الدخول: بيظهر على شاشة اختيار نطاق الخريطة
+    // المدخل جوه قائمة نطاق الخريطة: بنفتح صف «الحرب الكبرى» المقفول بدل ما نحط زرار برّه
+    var openedAt = 0;
+    function fromRow(ev) {
+        if (ev) { ev.stopPropagation(); if (ev.cancelable) ev.preventDefault(); }
+        var now = Date.now();
+        if (now - openedAt < 900) return;
+        openedAt = now;
+        open();
+    }
     function ensureEntry() {
-        var host = document.querySelector('.eg-root');
-        var onScope = host && /اختر نطاق الخريطة/.test(host.innerText || '');
-        var cur = document.querySelector('.egw-entry');
-        if (!onScope) { if (cur) cur.remove(); return; }
-        if (cur) return;
-        if (!host) return;
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'egw-entry';
-        b.textContent = 'الحرب الكبرى (معاينة)';
-        b.addEventListener('click', function (ev) { ev.stopPropagation(); open(); });
-        host.appendChild(b);
+        var rows = document.querySelectorAll('button.eg-menu-row, .eg-menu-list button, .eg-menu-list [role=button]');
+        for (var i = 0; i < rows.length; i++) {
+            var r = rows[i];
+            if (r.getAttribute('data-egw-hooked') === '2') continue;
+            if ((r.innerText || '').replace(/\s+/g, ' ').indexOf('الحرب الكبرى') < 0) continue;
+            r.setAttribute('data-egw-hooked', '2');
+            r.classList.remove('locked');
+            r.removeAttribute('disabled');
+            var lk = r.querySelector('.eg-menu-lock');
+            if (lk) lk.remove();
+            var walk = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), n;
+            while ((n = walk.nextNode())) {
+                if (/قريبًا|قريبا/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/قريبًا|قريبا/g, '٢٤٣ دولة');
+            }
+            r.style.opacity = '1';
+            r.style.cursor = 'pointer';
+            r.addEventListener('pointerdown', fromRow, true);
+            r.addEventListener('touchstart', fromRow, true);
+            r.addEventListener('click', fromRow, true);
+        }
     }
     try {
         new MutationObserver(function () { ensureEntry(); }).observe(document.documentElement, { childList: true, subtree: true });
