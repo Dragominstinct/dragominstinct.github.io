@@ -23,7 +23,7 @@
         '.egw-svg .egw-plabel{display:none}.egw-svg[data-z=deep] .egw-plabel{display:block}.egw-svg .egw-plabel[data-hide="1"]{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
-    var root = null, svg = null, gWorld = null, gInner = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
+    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
     var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
@@ -155,6 +155,7 @@
         }, gInner);
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
         setTimeout(function () { ensureSea(); }, 250);
+        gGreen = el('g', { 'class': 'egw-greenlayer' }, gInner);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gInner);
@@ -514,6 +515,17 @@
             var px = rv.r <= 1 ? '3.0' : rv.r <= 2 ? '1.8' : rv.r <= 4 ? '1.2' : '0.9';
             cls[px] += rv.d;
         });
+        // شريط أخضر حوالين النيل والفرعين (الوادي والدلتا) — التضاريس لوحدها مش كفاية
+        if (gGreen) gGreen.innerHTML = '';
+        if (cls['3.0'] && gGreen) {
+            [[34, 0.16], [20, 0.26], [11, 0.34]].forEach(function (g) {
+                el('path', {
+                    d: cls['3.0'], fill: 'none', stroke: '#5f8f3d', 'stroke-width': g[0],
+                    'stroke-opacity': g[1], 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                    'class': 'egw-green', 'data-nosw': '1',
+                }, gGreen);
+            });
+        }
         Object.keys(cls).forEach(function (px) {
             if (!cls[px]) return;
             el('path', {
@@ -745,12 +757,15 @@
             var hudEl = root ? root.querySelector('.eg-top') : null;
             if (hudEl) { var hr = hudEl.getBoundingClientRect(); if (hr.height > 0) topCut = hr.bottom + 2; }
         } catch (e) {}
-        if (topCut > 0) {
-            var allL = svg.querySelectorAll('.egw-slabel,.egw-clabel,.egw-plabel');
-            for (var ti = 0; ti < allL.length; ti++) {
-                var tr = allL[ti].getBoundingClientRect();
-                if (tr.width && tr.top < topCut) allL[ti].setAttribute('data-hide', '1');
-            }
+        var srect = null;
+        try { srect = svg.getBoundingClientRect(); } catch (e) {}
+        var allL = svg.querySelectorAll('.egw-slabel,.egw-clabel,.egw-plabel');
+        for (var ti = 0; ti < allL.length; ti++) {
+            var tr = allL[ti].getBoundingClientRect();
+            if (!tr.width) continue;
+            // أي اسم بيدخل تحت الـHUD أو بيخرج بره الشاشة بيتشال — مش بيتقص
+            if (topCut > 0 && tr.top < topCut) { allL[ti].setAttribute('data-hide', '1'); continue; }
+            if (srect && (tr.left < srect.left + 2 || tr.right > srect.right - 2 || tr.bottom > srect.bottom - 2)) allL[ti].setAttribute('data-hide', '1');
         }
         var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
         for (var q = 0; q < seas2.length; q++) {
@@ -804,7 +819,7 @@
         }
         var bd0 = visibleBoard(), pad0 = 260;
         if (gRiver) gRiver.style.display = k >= 4.5 ? 'inline' : 'none';
-        if (gRiver) { var sc1 = svgScale(); var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / (k * sc1)).toFixed(2)); } }
+        if (gRiver) { var sc1 = svgScale(); var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.getAttribute && rv2.getAttribute('data-nosw') === '1') continue; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / (k * sc1)).toFixed(2)); } }
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
         var scC = svgScale();
         var cds = svg.querySelectorAll('.egw-city');
