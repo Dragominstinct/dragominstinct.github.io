@@ -174,7 +174,6 @@
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
         setTimeout(function () { ensureSea(); }, 250);
         gGreen = el('g', { 'class': 'egw-greenlayer' }, gInner);
-        if (gGreen) gGreen.style.display = 'none';
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gInner);
@@ -530,7 +529,7 @@
         if (!gGreen || !green) return;
         gGreen.innerHTML = '';
         var col = green.color || '#4f8b39';
-        [['delta', 0.46], ['valley', 0.44]].forEach(function (pair) {
+        [['valley', 0.5]].forEach(function (pair) {
             var d = green[pair[0]];
             if (!d) return;
             el('path', {
@@ -599,6 +598,7 @@
         var gg = el('g', {
             'class': (c.capital ? 'egw-city egw-cap' : 'egw-city') + ' egw-citymark',
             'data-s': R, 'data-wx': c.wx, 'data-wy': c.wy,
+            style: 'pointer-events:none',
         }, g);
         var pts = [];
         for (var i = 0; i < 6; i++) {
@@ -1246,6 +1246,19 @@
         if (!svg) return;
         var info = root && root.querySelector('#egw-info');
         var p = toWorld(e.clientX, e.clientY);
+        // الضغط على المدينة/المقاطعة يروح للعبة نفسها (تفتح شاشة المدينة/المقاطعة)
+        try {
+            var stack = document.elementsFromPoint(e.clientX, e.clientY) || [];
+            for (var q = 0; q < stack.length; q++) {
+                var el2 = stack[q];
+                if (!el2 || el2 === svg || el2.ownerSVGElement === svg) continue;
+                var hitEl = el2.closest && el2.closest('[data-city],[data-baked-city],[data-prov]');
+                if (hitEl) {
+                    hitEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+                    return;
+                }
+            }
+        } catch (err) { window.__egTapErr = String(err && err.message || err); }
         var city = pickCity(e.clientX, e.clientY);
         var snd = function () { try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (err) {} };
         if (city && info) {
