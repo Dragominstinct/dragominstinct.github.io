@@ -628,10 +628,9 @@
             var clash = false;
             for (var p3 = 0; p3 < keepRects.length; p3++) {
                 var kb = keepRects[p3];
-                if (rb.left < kb.right + 3 && rb.right > kb.left - 3 && rb.top < kb.bottom + 1 && rb.bottom > kb.top - 1) { clash = true; break; }
+                if (rb.left < kb.right + 7 && rb.right > kb.left - 7 && rb.top < kb.bottom + 4 && rb.bottom > kb.top - 4) { clash = true; break; }
             }
-            var isHome2 = (t3.getAttribute('class') || '').indexOf('egw-clabel-mine') >= 0;
-            if (clash && !isHome2) { t3.setAttribute('data-hide', '1'); }
+            if (clash) { t3.setAttribute('data-hide', '1'); }
             else { keepRects.push(rb); }
         }
         var _hid = 0; for (var _q = 0; _q < labs.length; _q++) if (labs[_q].getAttribute('data-hide') === '1') _hid++;
