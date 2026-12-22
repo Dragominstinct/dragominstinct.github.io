@@ -13,6 +13,7 @@
         '.egw-hud .eg-resbar{direction:rtl}' +
         '.egw-hud .eg-rescell{flex-direction:row;gap:4px;min-width:0;padding:3px 8px}' +
         '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}' +
+        '.egw-svg[data-z=far] .egw-city,' +
         '.egw-svg[data-z=far] .egw-city:not(.egw-cap),.egw-svg[data-z=mid] .egw-city:not(.egw-cap),.egw-svg[data-z=near] .egw-city.egw-minor{display:none}' +
         '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}.egw-svg .egw-clabel[data-hide=\"1\"]{display:none}' + '.egw-svg[data-z=far] .egw-slabel{display:none}.egw-svg .egw-slabel[data-hide="1"]{display:none}.egw-svg .egw-portdot,.egw-svg .egw-plink{display:none}.egw-svg[data-z=near] .egw-portdot,.egw-svg[data-z=deep] .egw-portdot,.egw-svg[data-z=near] .egw-plink,.egw-svg[data-z=deep] .egw-plink{display:block}' +
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
@@ -848,7 +849,12 @@
         var yt = H - k * H / 2, yb = k * H / 2;
         view.y = yt > yb ? H / 2 : Math.min(Math.max(view.y, yt), yb);
     }
-    function svgScale() { var r = svg ? svg.getBoundingClientRect() : null; return r && r.width && r.height ? Math.min(r.width / W, r.height / H) : 0.0428; }
+    var lastSc = 0.0376;
+    function svgScale() {
+        var r = svg ? svg.getBoundingClientRect() : null;
+        if (r && r.width > 200 && r.height > 120) { var v = Math.min(r.width / W, r.height / H); if (v > 0.004 && v < 0.2) lastSc = v; }
+        return lastSc;
+    }
     function wrapX(x) { var v = ((x % W) + W) % W; return v; }
 
     function bindGestures() {
