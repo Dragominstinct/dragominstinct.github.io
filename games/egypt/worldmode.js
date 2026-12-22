@@ -6,7 +6,8 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-root>.eg-top,body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
+    st.textContent = 'body.egw-open .eg-svg{display:none!important}.egw-root{background:#0a1a24}' +
+        'body.egw-open .eg-root>.eg-top,body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
         '.egw-hud .eg-resbar{direction:rtl}' +
@@ -602,18 +603,37 @@
             var half = (t.textContent || '').length * 0.42 * fs * kk;
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
-            var marg = 2.4;
+            var marg = 5;
             var side = labelSide(t, wxp, wyp, fs);
-            var hide = isHome ? 0 : (hits(x, y, half, fh, marg) > 0 ? 1 : 0);
+            var ly = sy(side > 0 ? (wyp - fs * 0.95) : (wyp + fs * 1.45));
+            var hide = isHome ? 0 : (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
-            if (isHome && hits(x, y, half, fh, marg) > 0) cdy = -side * fh * 2.0;
-            if (isHome && cdy && hits(x, y + cdy, half, fh, marg) > 0) cdy = side * fh * 2.0;
-            if (!hide) placed.push([x, y + cdy, half, fh]);
+            if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 2.0;
+            if (isHome && cdy && hits(x, ly + cdy, half, fh, marg) > 0) cdy = side * fh * 2.0;
+            if (!hide) placed.push([x, ly + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
             var baseY = side > 0 ? (wyp - fs * 0.95) : (wyp + fs * 1.45);
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
             t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
         }
+        // تمريرة أخيرة بالقياس الحقيقي للصندوق: أي اسم بيتصادم فعليًا مع اسم أعلى أولوية يتشال
+        var keepRects = [];
+        for (var q2 = 0; q2 < labs.length; q2++) {
+            var t3 = labs[q2];
+            if (t3.getAttribute('data-hide') === '1') continue;
+            var rb = t3.getBoundingClientRect();
+            if (!rb.width) continue;
+            var clash = false;
+            for (var p3 = 0; p3 < keepRects.length; p3++) {
+                var kb = keepRects[p3];
+                if (rb.left < kb.right + 3 && rb.right > kb.left - 3 && rb.top < kb.bottom + 1 && rb.bottom > kb.top - 1) { clash = true; break; }
+            }
+            var isHome2 = (t3.getAttribute('class') || '').indexOf('egw-clabel-mine') >= 0;
+            if (clash && !isHome2) { t3.setAttribute('data-hide', '1'); }
+            else { keepRects.push(rb); }
+        }
+        var _hid = 0; for (var _q = 0; _q < labs.length; _q++) if (labs[_q].getAttribute('data-hide') === '1') _hid++;
+        window.__cullDbg = { ver: 'v6', n: labs.length, hid: _hid, kk: +kk.toFixed(3), k: k };
         var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
         for (var q = 0; q < seas2.length; q++) {
             var st = seas2[q];
@@ -675,7 +695,7 @@
             plsz[pj].setAttribute('font-size', (fs * 0.82).toFixed(1));
             plsz[pj].setAttribute('y', (parseFloat(plsz[pj].getAttribute('data-py') || 0) + fs * 0.95).toFixed(1));
         }
-        if (typeof cullLabels === 'function') cullLabels(k);
+        if (typeof cullLabels === 'function') { try { cullLabels(k); } catch (e) { window.__cullErr = String(e && e.message || e); } }
         if (blurEl) blurEl.setAttribute('stdDeviation', Math.max(1.5, Math.min(16, 11 / k)).toFixed(1));
         var nop = Math.min(0.2, Math.max(0, (k - 5.6) * 0.085));
         var lns = svg.querySelectorAll('.egw-net-land');
