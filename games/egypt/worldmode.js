@@ -106,7 +106,7 @@
             if (typeof syncZoomLayers === 'function') syncZoomLayers();
         } else {
             clearTimeout(labT);
-            labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 170);
+            labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 120);
         }
         if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 260); }
         clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
@@ -250,8 +250,12 @@
     }
 
     function netOp() { return Math.min(0.2, Math.max(0, (view.k - 5.6) * 0.085)).toFixed(2); }
+    var lastNetKey = '';
     function drawNet() {
         if (!gRoute) return;
+        var netKey = view.k.toFixed(3) + '|' + Math.round(view.x) + '|' + Math.round(view.y);
+        if (netKey === lastNetKey) return;
+        lastNetKey = netKey;
         gRoute.innerHTML = '';
         var b = visibleBoard();
         var pad = 300, n = 0, wet = 0;
@@ -311,7 +315,7 @@
         window.__egwNetWet = wet;
         drawSeaRoutes();
         clearTimeout(labT);
-        labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 200);
+        labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(true); }, 200);
     }
 
     function districtsFor(iso) {
@@ -546,7 +550,7 @@
             t.textContent = c.nameAr || '';
         });
         clearTimeout(labT);
-        labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 200);
+        labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(true); }, 200);
     }
 
     // سطر الاسم فوق النقطة ولا تحتها: نختار الجهة اللي على الأرض مش على البحر.
@@ -678,9 +682,13 @@
         }
     }
 
-    function syncZoomLayers() {
+    var lastLayKey = '';
+    function syncZoomLayers(force) {
         if (!svg) return;
         var k = view.k;
+        var layKey = k.toFixed(4) + '|' + Math.round(view.x / 300) + '|' + Math.round(view.y / 300);
+        if (!force && layKey === lastLayKey) return;
+        lastLayKey = layKey;
         var z = k >= 6 ? 'deep' : k >= 3.4 ? 'near' : k >= 2.2 ? 'mid' : 'far';
         if (svg.getAttribute('data-z') !== z) svg.setAttribute('data-z', z);
         var fs = Math.max(0.4, 9.5 / (k * 0.03621));
