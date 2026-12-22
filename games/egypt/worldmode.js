@@ -6,7 +6,7 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:auto!important}.egw-root{background:#0a1a24}' +
+    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:290px!important;max-width:86vw!important;left:auto!important;right:8px!important;top:64px!important;bottom:74px!important}.egw-root{background:#0a1a24}' +
         'body.egw-open .eg-root>.eg-top,body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
@@ -1091,6 +1091,22 @@
         svg.addEventListener('pointercancel', end);
     }
 
+    // خريطة اللعبة بتحتاج ضغطة واحدة عشان تعرّف __egOpenCity — بنعملها في نقطة ميتة
+    function primeGameMap(tries) {
+        tries = tries == null ? 6 : tries;
+        if (window.__egOpenCity || tries <= 0) return;
+        try {
+            var sv = document.querySelector('.eg-svg');
+            if (!sv) return;
+            var r = sv.getBoundingClientRect();
+            var x = r.left + 4, y = r.top + r.height - 6;
+            ['pointerdown', 'pointerup'].forEach(function (tp) {
+                sv.dispatchEvent(new PointerEvent(tp, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 9, pointerType: 'touch', isPrimary: true }));
+            });
+        } catch (e) { window.__egPrimeErr = String(e && e.message || e); }
+        setTimeout(function () { primeGameMap(tries - 1); }, 450);
+    }
+
     function animate(r) {
         if (!gMark || !r || !r.hops.length) return;
         var pts = [];
@@ -1244,15 +1260,27 @@
         if (!svg) return;
         var info = root && root.querySelector('#egw-info');
         var p = toWorld(e.clientX, e.clientY);
-        // لو اللعبة لسه ما بدأتش: نبدأها بالدولة والمدينة دي بدوال اللعبة نفسها (v8/z8)
+        // اللعبة: (١) أول ضغطة على مدينة بتبدأ الحملة بدوال اللعبة نفسها (v8/z8)
+        // (٢) بعد كده كل ضغطة على مدينة بتنادي __egOpenCity بتاع اللعبة فالبانل يفتح فوق خريطتي
         try {
             var c0 = pickCity(e.clientX, e.clientY);
-            if (c0 && !window.__egState && window.__egStartWorld && window.__egSet) {
-                var stt = window.__egStartWorld(0, c0.iso, c0.ci || 1);
-                if (stt) {
-                    window.__egSet(stt);
-                    try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (e3) {}
-                    setTimeout(function () { close(); }, 220);
+            if (c0) {
+                if (!window.__egState && window.__egStartWorld && window.__egSet) {
+                    var stt = window.__egStartWorld(0, c0.iso, c0.ci || 1);
+                    if (stt) {
+                        window.__egSet(stt);
+                        window.__egwCity = c0;
+                        try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (e3) {}
+                        setTimeout(primeGameMap, 260);
+                        if (info) info.textContent = (c0.name || 'مدينة') + ' · بدأت الحملة';
+                        return;
+                    }
+                }
+                if (window.__egState && window.__egOpenCity) {
+                    try { window.__egOpenCity(c0.ci || 1); } catch (e5) { window.__egOpenErr = String(e5 && e5.message || e5); }
+                    try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (e6) {}
+                    markAt(c0.wx, c0.wy);
+                    if (info) info.textContent = (c0.name || 'مدينة') + ' · ' + countryName(c0.iso);
                     return;
                 }
             }
