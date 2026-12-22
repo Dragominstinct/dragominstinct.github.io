@@ -6,7 +6,7 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:none!important}body.egw-open .eg-root>.eg-top{display:block!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
+    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:none!important}body.egw-open .eg-root .eg-top-left{display:none!important}body.egw-open .eg-root svg text{display:none!important}body.egw-open .eg-labels,body.egw-open .eg-labellayer,body.egw-open .eg-citylabels{display:none!important}body.egw-open .eg-root>.eg-top{display:block!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
         'body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
@@ -1160,30 +1160,48 @@
         if (!st || !st.owner) return false;
         var provN = document.querySelectorAll('.eg-svg [data-prov]').length;
         if (!ownerMapCache || Object.keys(ownerMapCache).length < Math.max(4, provN * 0.6)) buildOwnerMap();
-        var byMy = {};
-        for (var gid in ownerMapCache) {
-            var ow = st.owner[gid];
+        // الربط المباشر (نفس المعرّف) بيغلب أي ربط هندسي — من غير كده مقاطعات
+        // الجيران بتسرق لونها فوق مقاطعاتي
+        var byMy = {}, gid, ow;
+        for (gid in ownerMapCache) {
+            if (ownerMapCache[gid] === gid) continue;
+            ow = st.owner[gid];
             if (ow === undefined || ow === null) continue;
             byMy[ownerMapCache[gid]] = ow;
         }
+        for (gid in ownerMapCache) {
+            if (ownerMapCache[gid] !== gid) continue;
+            ow = st.owner[gid];
+            if (ow === undefined || ow === null) continue;
+            byMy[ownerMapCache[gid]] = ow;
+        }
+        // قاعدة حمو: في البداية بلده بس هو الملوّن، والجيران فاضيين/محايدين
+        var myF = 0;
+        if (st.capital !== undefined && st.owner[st.capital] !== undefined && st.owner[st.capital] !== null) myF = st.owner[st.capital];
+        else if (st.player && typeof st.player === 'number') myF = st.player;
+        window.__egMyFaction = myF;
         var paths = svg.querySelectorAll('[data-dg] path[data-wd]');
         var painted = 0;
         for (var i = 0; i < paths.length; i++) {
-            var id = paths[i].getAttribute('data-wd');
+            var pth = paths[i];
+            var id = pth.getAttribute('data-wd');
             var o = byMy[id];
-            if (o === undefined) {
-                // محايد: لون محايد خفيف بدل ما يفضل شفاف
-                paths[i].setAttribute('fill', '#9aa3ad');
-                paths[i].setAttribute('fill-opacity', '0.14');
-                paths[i].removeAttribute('data-own');
+            if (!pth.hasAttribute('data-ofill')) pth.setAttribute('data-ofill', pth.getAttribute('fill') || '');
+            if (o !== undefined && o === myF) {
+                pth.setAttribute('fill', '#c9a227');
+                pth.setAttribute('fill-opacity', '0.52');
+                pth.setAttribute('stroke', '#c9a227');
+                pth.setAttribute('stroke-opacity', '0.60');
+                pth.setAttribute('data-own', String(o));
+                painted++;
                 continue;
             }
-            paths[i].setAttribute('fill', OWNCOL[o % OWNCOL.length]);
-            paths[i].setAttribute('fill-opacity', o === 0 ? '0.55' : '0.40');
-            paths[i].setAttribute('stroke', OWNCOL[o % OWNCOL.length]);
-            paths[i].setAttribute('stroke-opacity', '0.55');
-            paths[i].setAttribute('data-own', String(o));
-            painted++;
+            var of = pth.getAttribute('data-ofill');
+            if (of) pth.setAttribute('fill', of); else pth.removeAttribute('fill');
+            pth.removeAttribute('fill-opacity');
+            pth.removeAttribute('stroke');
+            pth.removeAttribute('stroke-opacity');
+            pth.removeAttribute('data-own');
         }
         window.__egOwnPainted = painted;
         return painted > 0;
