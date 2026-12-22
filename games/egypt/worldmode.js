@@ -112,9 +112,9 @@
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.70 : 0.56,
+                'fill-opacity': mine ? 0.78 : 0.66,
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
-                'stroke-width': mine ? 2.0 : 1.0,
+                'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
             }, gWorld);
@@ -322,7 +322,7 @@
             });
             if (!d) return;
             var tone = 0.10;
-            var sd = f.st ? coastStroke(f) : '';
+            var sd = '';
             el('path', {
                 d: d, fill: '#2f6f86', 'fill-opacity': tone, 'fill-rule': 'evenodd',
                 stroke: 'none',
@@ -391,7 +391,7 @@
         var b = visibleBoard(), pad = 120;
         ports.f.forEach(function (pt) {
             if (pt.x < b.x0 - pad || pt.x > b.x1 + pad || pt.y < b.y0 - pad || pt.y > b.y1 + pad) return;
-            if (pt.dx != null) {
+            if (pt.dx != null && (pt.dx - pt.x) * (pt.dx - pt.x) + (pt.dy - pt.y) * (pt.dy - pt.y) < 4900) {
                 el('path', {
                     d: 'M' + pt.x + ' ' + pt.y + ' L' + pt.dx + ' ' + pt.dy,
                     fill: 'none', stroke: '#9fd0e0', 'stroke-width': 0.6, 'stroke-opacity': 0.5,
@@ -536,22 +536,14 @@
             var half = (t.textContent || '').length * 0.42 * fs * kk;
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
-            var cand = isHome
-                ? [[0, 0], [0, fh * 1.25], [0, -fh * 1.25], [half * 1.2, 0], [-half * 1.2, 0],
-                   [half * 1.2, fh * 1.25], [-half * 1.2, fh * 1.25], [half * 1.2, -fh * 1.25], [-half * 1.2, -fh * 1.25],
-                   [0, fh * 2.5], [0, -fh * 2.5], [half * 2.4, 0], [-half * 2.4, 0]]
-                : [[0, 0], [0, fh * 1.25], [0, -fh * 1.25]];
-            var marg = isHome ? 2.2 : 2.6;
-            var hide = 1, cdx = 0, cdy = 0, bestCost = 1e9;
-            for (var oi = 0; oi < cand.length; oi++) {
-                var cost = hits(x + cand[oi][0], y + cand[oi][1], half, fh, marg);
-                if (cost === 0) { hide = 0; cdx = cand[oi][0]; cdy = cand[oi][1]; bestCost = 0; break; }
-                if (cost < bestCost) { bestCost = cost; cdx = cand[oi][0]; cdy = cand[oi][1]; }
-            }
-            if (isHome) hide = 0;
-            if (!hide) placed.push([x + cdx, y + cdy, half, fh]);
+            var marg = 2.4;
+            var hide = isHome ? 0 : (hits(x, y, half, fh, marg) > 0 ? 1 : 0);
+            var cdx = 0, cdy = 0;
+            if (isHome && hits(x, y, half, fh, marg) > 0) cdy = -fh * 2.0;
+            if (isHome && cdy && hits(x, y + cdy, half, fh, marg) > 0) cdy = fh * 2.0;
+            if (!hide) placed.push([x, y + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
-            var baseY = wyp - fs * 0.85;
+            var baseY = wyp - fs * 0.95;
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
             t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
         }
