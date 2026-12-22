@@ -16,7 +16,8 @@
         '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}.egw-svg .egw-clabel[data-hide=\"1\"]{display:none}' + '.egw-svg[data-z=far] .egw-slabel{display:none}.egw-svg .egw-portdot,.egw-svg .egw-plink{display:none}.egw-svg[data-z=near] .egw-portdot,.egw-svg[data-z=deep] .egw-portdot,.egw-svg[data-z=near] .egw-plink,.egw-svg[data-z=deep] .egw-plink{display:block}' +
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
         '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
-        '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}';
+        '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}' +
+        '.egw-svg[data-z=far] .egw-netline,.egw-svg[data-z=mid] .egw-netline{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
@@ -153,12 +154,51 @@
         return best;
     }
 
+    var _lm = null;
+    function landMask() {
+        if (_lm !== null) return _lm;
+        _lm = false;
+        try {
+            var cw = 1820, ch = 912;
+            var cv = document.createElement('canvas');
+            cv.width = cw; cv.height = ch;
+            var cx = cv.getContext('2d');
+            if (!cx || !idx) return _lm;
+            cx.fillStyle = '#000'; cx.fillRect(0, 0, cw, ch);
+            cx.fillStyle = '#fff';
+            cx.setTransform(cw / W, 0, 0, ch / H, 0, 0);
+            idx.countries.forEach(function (c) {
+                if (!c.outline || c.id === 'ATA') return;
+                try { cx.fill(new Path2D(c.outline), 'nonzero'); } catch (e) {}
+            });
+            var data = cx.getImageData(0, 0, cw, ch).data;
+            var bits = new Uint8Array(cw * ch);
+            for (var i = 0; i < bits.length; i++) bits[i] = data[i * 4] > 110 ? 1 : 0;
+            _lm = { bits: bits, w: cw, h: ch };
+        } catch (e) { _lm = false; }
+        return _lm;
+    }
+    function onLand(x, y) {
+        var m = landMask();
+        if (!m) return true;
+        var px = Math.floor(x * m.w / W), py = Math.floor(y * m.h / H);
+        if (px < 0 || py < 0 || px >= m.w || py >= m.h) return false;
+        return m.bits[py * m.w + px] === 1;
+    }
+    function dryLine(a, b) {
+        for (var i = 1; i < 12; i++) {
+            var t = i / 12;
+            if (!onLand(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false;
+        }
+        return true;
+    }
+
     function drawNet() {
         if (!gRoute) return;
         gRoute.innerHTML = '';
         var b = visibleBoard();
-        var pad = 300, n = 0;
-        if (view.k < 1.7) { window.__egwNetDrawn = 0; return; }
+        var pad = 300, n = 0, wet = 0;
+        if (view.k < 3.4) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
         Object.keys(loaded).forEach(function (iso) {
             var d = loaded[iso];
             if (!d || !d.districts) return;
@@ -172,9 +212,10 @@
             mst(nodes).forEach(function (pair) {
                 var ddx = pair[0].x - pair[1].x, ddy = pair[0].y - pair[1].y;
                 if (ddx * ddx + ddy * ddy > 48000) return;
+                if (!dryLine(pair[0], pair[1])) { wet++; return; }
                 el('path', {
                     d: 'M' + pair[0].x.toFixed(1) + ' ' + pair[0].y.toFixed(1) + ' L' + pair[1].x.toFixed(1) + ' ' + pair[1].y.toFixed(1),
-                    fill: 'none', stroke: '#fff1c4', 'stroke-width': 0.9,
+                    fill: 'none', stroke: '#101820', 'stroke-width': 0.55,
                     'stroke-opacity': 0, 'stroke-linecap': 'round',
                     'vector-effect': 'non-scaling-stroke',
                     'class': 'egw-netline egw-net-land',
@@ -183,6 +224,7 @@
             });
         });
         window.__egwNetDrawn = n;
+        window.__egwNetWet = wet;
         syncZoomLayers();
     }
 
@@ -205,6 +247,22 @@
         'Foothills': '#9b8a55', 'Tundra': '#b9c2b0', 'Wetlands': '#6f8f7a',
     };
 
+    // حدود المناطق البحرية ترسم على الساحل فقط: أي حافة بعيدة عن الأرض (حدود مع محيط مفتوح) تتشال.
+    function coastStroke(f) {
+        var out = '';
+        f.r.forEach(function (ring) {
+            for (var i = 0; i < ring.length; i++) {
+                var a = ring[i], b = ring[(i + 1) % ring.length];
+                var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+                var dx = b[0] - a[0], dy = b[1] - a[1], L = Math.sqrt(dx * dx + dy * dy) || 1;
+                dx /= L; dy /= L;
+                if (!onLand(mx - dy * 14, my + dx * 14) && !onLand(mx + dy * 14, my - dx * 14)) continue;
+                out += 'M' + a[0] + ' ' + a[1] + 'L' + b[0] + ' ' + b[1];
+            }
+        });
+        return out;
+    }
+
     function drawSea() {
         if (!gSea || !sea || !sea.f) return;
         gSea.innerHTML = '';
@@ -214,18 +272,26 @@
                 d += 'M' + ring.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z';
             });
             if (!d) return;
+            var tone = 0.22;
+            var sd = f.st ? coastStroke(f) : '';
             el('path', {
-                d: d, fill: '#2f6f86', 'fill-opacity': 0.22, 'fill-rule': 'evenodd',
-                stroke: '#9fd0e0', 'stroke-width': 0.7, 'stroke-opacity': 0.30,
+                d: d, fill: '#2f6f86', 'fill-opacity': tone, 'fill-rule': 'evenodd',
+                stroke: 'none',
                 'vector-effect': 'non-scaling-stroke', 'class': 'egw-seaf',
+            }, gSea);
+            if (sd) el('path', {
+                d: sd, fill: 'none', stroke: '#9fd0e0', 'stroke-width': 0.7, 'stroke-opacity': 0.26,
+                'vector-effect': 'non-scaling-stroke', 'class': 'egw-seac',
             }, gSea);
             var big = (f.a || 0) >= 90000 || /Persian Gulf|Gulf of Aden|Gulf of Oman|Gulf of Sidra|Levantine|Suez/.test(f.n || '');
             if (f.ar && big) {
-                var t = el('text', {
+                var attrs = {
                     x: f.c[0], y: f.c[1], 'class': 'egw-slabel', 'text-anchor': 'middle',
                     fill: '#d6ecf4', stroke: '#0a1a24', 'stroke-width': 3, 'paint-order': 'stroke', 'font-style': 'italic',
-                    'data-cx': f.c[0], 'data-cy': f.c[1], 'data-z2': 'mid',
-                }, gSea);
+                    'data-cx': f.c[0], 'data-cy': f.c[1], 'data-hw': f.hw || 0, 'data-z2': 'mid',
+                };
+                if (f.ang) attrs.transform = 'rotate(' + f.ang + ' ' + f.c[0] + ' ' + f.c[1] + ')';
+                var t = el('text', attrs, gSea);
                 t.textContent = f.ar;
             }
         });
@@ -347,7 +413,8 @@
             var st = seas2[q];
             var wx2 = parseFloat(st.getAttribute('data-cx')), wy2 = parseFloat(st.getAttribute('data-cy'));
             var sx2 = wx2 * sc, sy2 = wy2 * sc;
-            var half2 = (st.textContent || '').length * 9.5 * 0.42;
+            var fs2 = parseFloat(st.getAttribute('font-size') || '9.5');
+            var half2 = (st.textContent || '').length * 0.42 * fs2 * sc;
             var hide2 = 0;
             for (var p2 = 0; p2 < placed.length; p2++) {
                 if (Math.abs(placed[p2][1] - sy2) < 13 && Math.abs(placed[p2][0] - sx2) < placed[p2][2] + half2) { hide2 = 1; break; }
@@ -365,7 +432,11 @@
         var fs = Math.max(0.4, 9.5 / (k * 0.03621));
         var sl = svg.querySelectorAll('.egw-slabel');
         for (var si2 = 0; si2 < sl.length; si2++) {
-            sl[si2].setAttribute('font-size', (fs * 1.05).toFixed(1));
+            var sbase = fs * 1.05;
+            var shw = parseFloat(sl[si2].getAttribute('data-hw') || '0');
+            var slen = (sl[si2].textContent || '').length || 1;
+            var scap = shw > 0 ? (2 * shw * 0.92) / (slen * 0.52) : sbase;
+            sl[si2].setAttribute('font-size', Math.min(sbase, scap).toFixed(1));
             sl[si2].setAttribute('dominant-baseline', 'middle');
         }
         var gs = svg.querySelectorAll('.egw-clabel');
@@ -375,7 +446,7 @@
         }
         if (typeof cullLabels === 'function') cullLabels(k);
         if (blurEl) blurEl.setAttribute('stdDeviation', Math.max(1.5, Math.min(16, 11 / k)).toFixed(1));
-        var nop = Math.min(0.6, Math.max(0, (k - 1.7) * 0.24));
+        var nop = Math.min(0.2, Math.max(0, (k - 3.1) * 0.14));
         var lns = svg.querySelectorAll('.egw-net-land');
         for (var li = 0; li < lns.length; li++) lns[li].setAttribute('stroke-opacity', nop.toFixed(2));
         var sns = svg.querySelectorAll('.egw-net-sea');
