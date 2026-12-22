@@ -324,15 +324,15 @@
             for (var i = 0; i < arr.length; i++) {
                 for (var j = i + 1; j < arr.length; j++) {
                     var dx = arr[i].x - arr[j].x, dy = arr[i].y - arr[j].y, dd = dx * dx + dy * dy;
-                    if (dd > 490000) continue;
+                    if (dd > 90000) continue;
                     cand.push([dd, i, j]);
                 }
             }
             cand.sort(function (p, q) { return p[0] - q[0]; });
             var deg = {}, used = 0;
-            for (var c = 0; c < cand.length && used < arr.length * 1.5; c++) {
+            for (var c = 0; c < cand.length && used < arr.length; c++) {
                 var a = cand[c][1], b2 = cand[c][2];
-                if ((deg[a] || 0) >= 3 || (deg[b2] || 0) >= 3) continue;
+                if ((deg[a] || 0) >= 2 || (deg[b2] || 0) >= 2) continue;
                 if (!wetLine(arr[a], arr[b2])) continue;
                 el('path', {
                     d: 'M' + arr[a].x.toFixed(1) + ' ' + arr[a].y.toFixed(1) + ' L' + arr[b2].x.toFixed(1) + ' ' + arr[b2].y.toFixed(1),
@@ -428,7 +428,7 @@
         });
         d.districts.forEach(function (x) {
             if (x.wx == null) return;
-            el('circle', { cx: x.wx, cy: x.wy, r: 3.4, fill: '#0b1220', stroke: '#f3e6c8', 'stroke-width': 0.6, 'vector-effect': 'non-scaling-stroke', 'class': 'egw-dc' }, g);
+            el('circle', { cx: x.wx, cy: x.wy, r: 2.1, fill: '#0e1720', stroke: '#6f6552', 'stroke-width': 0.5, opacity: 0.5, 'vector-effect': 'non-scaling-stroke', 'class': 'egw-dc' }, g);
         });
         (d.cities || []).forEach(function (c) {
             el('circle', {
