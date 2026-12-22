@@ -338,7 +338,7 @@
                 }, gRoute);
             });
             if (d.districts[0] && d.districts[0].neighbors) {
-                var byId = {}, seenE = {};
+                var byId = {}, seenE = {}, allE = [];
                 d.districts.forEach(function (x) { byId[x.id] = x; });
                 d.districts.forEach(function (x) {
                     if (x.wx == null || !x.neighbors) return;
@@ -347,20 +347,38 @@
                         if (seenE[ek]) return;
                         seenE[ek] = 1;
                         var y = byId[nid];
-                        if (!y || y.wx == null) return;
-                        if (y.wx < b.x0 - pad || y.wx > b.x1 + pad || y.wy < b.y0 - pad || y.wy > b.y1 + pad) return;
+                        if (!y || y.wx == null || y.wy == null) return;
                         var ddx2 = x.wx - y.wx, ddy2 = x.wy - y.wy;
-                        if (ddx2 * ddx2 + ddy2 * ddy2 > 48000) return;
-                        if (!dryLine({ x: x.wx, y: x.wy }, { x: y.wx, y: y.wy })) { wet++; return; }
-                        el('path', {
-                            d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
-                            fill: 'none', stroke: '#33414c', 'stroke-width': 0.85,
-                            'stroke-opacity': netOp(), 'stroke-linecap': 'round',
-                            'vector-effect': 'non-scaling-stroke',
-                            'class': 'egw-netline egw-net-land',
-                        }, gRoute);
-                        n++;
+                        allE.push({ a: x, b: y, len: Math.sqrt(ddx2 * ddx2 + ddy2 * ddy2) });
                     });
+                });
+                var lens = allE.map(function (e) { return e.len; }).sort(function (p, q) { return p - q; });
+                var med = lens.length ? lens[Math.floor(lens.length / 2)] : 0;
+                var cap = med * 2.4;
+                var par = {};
+                d.districts.forEach(function (x) { par[x.id] = x.id; });
+                function findR(a) { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }
+                var keep = {};
+                allE.slice().sort(function (p, q) { return p.len - q.len; }).forEach(function (e) {
+                    var ka = e.a.id + '|' + e.b.id;
+                    var ra = findR(e.a.id), rb = findR(e.b.id);
+                    if (ra !== rb) { par[ra] = rb; keep[ka] = 1; }
+                    else if (e.len <= cap) keep[ka] = 1;
+                });
+                allE.forEach(function (e) {
+                    if (!keep[e.a.id + '|' + e.b.id]) return;
+                    var x = e.a, y = e.b;
+                    if (x.wx < b.x0 - pad || x.wx > b.x1 + pad || x.wy < b.y0 - pad || x.wy > b.y1 + pad) return;
+                    if (y.wx < b.x0 - pad || y.wx > b.x1 + pad || y.wy < b.y0 - pad || y.wy > b.y1 + pad) return;
+                    if (!dryLine({ x: x.wx, y: x.wy }, { x: y.wx, y: y.wy })) { wet++; return; }
+                    el('path', {
+                        d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
+                        fill: 'none', stroke: '#33414c', 'stroke-width': 0.85,
+                        'stroke-opacity': netOp(), 'stroke-linecap': 'round',
+                        'vector-effect': 'non-scaling-stroke',
+                        'class': 'egw-netline egw-net-land',
+                    }, gRoute);
+                    n++;
                 });
                 return;
             }
