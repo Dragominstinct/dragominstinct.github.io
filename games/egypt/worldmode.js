@@ -280,7 +280,7 @@
         return true;
     }
 
-    function netOp() { return Math.min(0.55, Math.max(0, (view.k - 5.4) * 0.16)).toFixed(2); }
+    function netOp() { return Math.min(0.62, Math.max(0, (view.k - 5.2) * 0.2)).toFixed(2); }
     var lastNetKey = '';
     var seaLoading = false;
     function ensureSea() {
@@ -329,11 +329,11 @@
                 nodes.push({ x: x.wx, y: x.wy });
             });
             if (nodes.length < 2 || nodes.length > 400) return;
-            var scN = svgScale() || 0.036, rN = 2.6 / (view.k * scN);
+            var scN = svgScale() || 0.036, rN = 3.2 / (view.k * scN);
             nodes.forEach(function (nd) {
                 el('circle', {
                     cx: nd.x.toFixed(1), cy: nd.y.toFixed(1), r: rN.toFixed(2),
-                    fill: '#3d4a55', 'fill-opacity': Math.min(0.42, netOp() * 1.7).toFixed(2),
+                    fill: '#3d4a55', 'fill-opacity': Math.min(0.5, netOp() * 1.6).toFixed(2),
                     'class': 'egw-netnode',
                 }, gRoute);
             });
@@ -373,7 +373,7 @@
                     if (!dryLine({ x: x.wx, y: x.wy }, { x: y.wx, y: y.wy })) { wet++; return; }
                     el('path', {
                         d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
-                        fill: 'none', stroke: '#33414c', 'stroke-width': 0.85,
+                        fill: 'none', stroke: '#2b3742', 'stroke-width': 1.15,
                         'stroke-opacity': netOp(), 'stroke-linecap': 'round',
                         'vector-effect': 'non-scaling-stroke',
                         'class': 'egw-netline egw-net-land',
@@ -388,7 +388,7 @@
                 if (!dryLine(pair[0], pair[1])) { wet++; return; }
                 el('path', {
                     d: 'M' + pair[0].x.toFixed(1) + ' ' + pair[0].y.toFixed(1) + ' L' + pair[1].x.toFixed(1) + ' ' + pair[1].y.toFixed(1),
-                    fill: 'none', stroke: '#33414c', 'stroke-width': 0.85,
+                    fill: 'none', stroke: '#2b3742', 'stroke-width': 1.15,
                     'stroke-opacity': netOp(), 'stroke-linecap': 'round',
                     'vector-effect': 'non-scaling-stroke',
                     'class': 'egw-netline egw-net-land',
