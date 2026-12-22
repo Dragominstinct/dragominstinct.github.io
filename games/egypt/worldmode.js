@@ -468,8 +468,8 @@
         Object.keys(cls).forEach(function (px) {
             if (!cls[px]) return;
             el('path', {
-                d: cls[px], fill: 'none', stroke: '#3f8fc4', 'stroke-width': (parseFloat(px) / (view.k * sc0)).toFixed(2),
-                'stroke-opacity': px === '3.0' ? 0.95 : px === '1.8' ? 0.8 : 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                d: cls[px], fill: 'none', stroke: px === '3.0' ? '#2b7cb5' : '#3f8fc4', 'stroke-width': (parseFloat(px) / (view.k * sc0)).toFixed(2),
+                'stroke-opacity': px === '3.0' ? 1 : px === '1.8' ? 0.8 : 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
                 'data-sw': px, 'class': 'egw-river',
             }, gRiver);
         });
