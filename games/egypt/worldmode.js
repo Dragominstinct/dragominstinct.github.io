@@ -695,7 +695,7 @@
             var t4 = list[q4], rb2 = rects[q4], clash = false;
             for (var p3 = 0; p3 < keepRects.length; p3++) {
                 var kb = keepRects[p3];
-                if (rb2.left < kb.right + 7 && rb2.right > kb.left - 7 && rb2.top < kb.bottom + 4 && rb2.bottom > kb.top - 4) { clash = true; break; }
+                if (rb2.left < kb.right + 16 && rb2.right > kb.left - 16 && rb2.top < kb.bottom + 6 && rb2.bottom > kb.top - 6) { clash = true; break; }
             }
             var mine4 = (t4.getAttribute('class') || '').indexOf('egw-clabel-mine') >= 0;
             if (clash && mine4) {
@@ -705,7 +705,7 @@
                     var ny4 = rb2.top - tr4 * (h4 + 6), free4 = true;
                     for (var p5 = 0; p5 < keepRects.length; p5++) {
                         var k5 = keepRects[p5];
-                        if (rb2.left < k5.right + 7 && rb2.right > k5.left - 7 && ny4 < k5.bottom + 4 && ny4 + h4 > k5.top - 4) { free4 = false; break; }
+                        if (rb2.left < k5.right + 16 && rb2.right > k5.left - 16 && ny4 < k5.bottom + 6 && ny4 + h4 > k5.top - 6) { free4 = false; break; }
                     }
                     if (free4) {
                         var dyw4 = (ny4 - rb2.top) / (kk > 0 ? kk : 1);
