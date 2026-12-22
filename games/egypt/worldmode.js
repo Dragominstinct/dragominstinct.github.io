@@ -121,7 +121,6 @@
     // الخريطة ملفوفة ٣٦٠°: بنشغّل نسخة واحدة زيادة بس لما تكون حافّة الخريطة على الشاشة.
     function syncWrap() {
         if (!gUseL || !gUseR) return;
-        if (view.k <= 1.6) { gUseL.style.display = 'none'; gUseR.style.display = 'none'; return; }
         var b = visibleBoard();
         gUseL.style.display = b.x0 < 0 ? 'inline' : 'none';
         gUseR.style.display = b.x1 > W ? 'inline' : 'none';
@@ -578,7 +577,7 @@
         });
         d.districts.forEach(function (x) {
             if (x.wx == null) return;
-            el('circle', { cx: x.wx, cy: x.wy, r: 2.1, fill: '#0e1720', stroke: '#6f6552', 'stroke-width': 0.5, opacity: 0.5, 'vector-effect': 'non-scaling-stroke', 'class': 'egw-dc' }, g);
+            // نقطة الالتقاء موجودة في البيانات بس مش بترسم على الخريطة (قاعدة حمو)
         });
         drawNet();
         (d.cities || []).forEach(function (c) {
@@ -619,7 +618,7 @@
         if (!svg) return;
         var r = svg.getBoundingClientRect();
         if (!r || !r.width) return;
-        var sc = Math.min(r.width / W, r.height / H) || 1;
+        var sc = Math.max(r.width / W, r.height / H) || 1;
         var offX = (r.width - W * sc) / 2, offY = (r.height - H * sc) / 2;
         var kk = k * sc;
         function sx(wx) { return (k * (wx - W / 2) + view.x) * sc + offX; }
@@ -824,7 +823,7 @@
     function visibleBoard() {
         var r = svg ? svg.getBoundingClientRect() : null;
         if (!r || !r.width) return { x0: 0, y0: 0, x1: W, y1: H };
-        var sc = Math.min(r.width / W, r.height / H) || 1;
+        var sc = Math.max(r.width / W, r.height / H) || 1;
         var halfW = Math.min(W / 2, (r.width / sc) / 2), halfH = Math.min(H / 2, (r.height / sc) / 2), k = view.k;
         var ax = W / 2 + (W / 2 - halfW - view.x) / k, bx = W / 2 + (W / 2 + halfW - view.x) / k;
         var ay = H / 2 + (H / 2 - halfH - view.y) / k, by = H / 2 + (H / 2 + halfH - view.y) / k;
@@ -857,7 +856,7 @@
             '<span class="egw-title">الحرب الكبرى · خريطة العالم</span>' +
             '<span class="egw-info" id="egw-info">…</span>' +
             '</div>' +
-            '<svg class="egw-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
+            '<svg class="egw-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice">' +
             '<g id="egw-world"></g></svg>' +
             '<div class="eg-top egw-hud" style="top:36px;height:34px;align-items:center;justify-content:space-between;direction:rtl;padding:0 10px">' +
             '<div class="eg-resbar" id="egw-res">' +
@@ -934,17 +933,16 @@
         if (!(view.k > 0)) view.k = 1;
         view.k = Math.max(0.7, Math.min(40, view.k));
         var k = view.k;
-        var xl = W - k * W / 2, xr = k * W / 2;
-        if (xl > xr) view.x = W / 2;
-        else if (k <= 1.6) view.x = Math.min(Math.max(view.x, xl), xr);
-        else { var per = k * W; view.x = ((view.x % per) + per) % per; }
+        // الخريطة بتلف ٣٦٠° على كل الزومات: مفيش حد شرق/غرب، المحيط الهادي بيوصل لأمريكا وروسيا
+        var per = k * W;
+        view.x = ((view.x % per) + per) % per;
         var yt = H - k * H / 2, yb = k * H / 2;
         view.y = yt > yb ? H / 2 : Math.min(Math.max(view.y, yt), yb);
     }
     var lastSc = 0.0376;
     function svgScale() {
         var r = svg ? svg.getBoundingClientRect() : null;
-        if (r && r.width > 200 && r.height > 120) { var v = Math.min(r.width / W, r.height / H); if (v > 0.004 && v < 0.2) lastSc = v; }
+        if (r && r.width > 200 && r.height > 120) { var v = Math.max(r.width / W, r.height / H); if (v > 0.004 && v < 0.2) lastSc = v; }
         return lastSc;
     }
     function wrapX(x) { var v = ((x % W) + W) % W; return v; }
@@ -1107,7 +1105,7 @@
 
     function screenToWorld(cx, cy) {
         var r = svg.getBoundingClientRect();
-        var sc = Math.min(r.width / W, r.height / H) || 1;
+        var sc = Math.max(r.width / W, r.height / H) || 1;
         var offX = (r.width - W * sc) / 2, offY = (r.height - H * sc) / 2;
         return { x: (cx - r.left - offX) / sc, y: (cy - r.top - offY) / sc, sc: sc };
     }
