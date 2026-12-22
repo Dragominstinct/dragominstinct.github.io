@@ -536,7 +536,7 @@
             var t = el('text', {
                 x: c.wx, y: c.wy,
                 'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === (state && state.country) ? ' egw-clabel-home' : '') + (iso === (state && state.country) ? ' egw-clabel-mine' : ''),
-                'text-anchor': 'middle', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke',
+                'text-anchor': 'middle', direction: 'rtl', style: 'unicode-bidi:isolate', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke',
                 'data-cy': c.wy, 'data-wx': c.wx, 'data-pop': (c.capital ? 1e9 : 0) + (c.pop || 0),
             }, g);
             t.textContent = c.nameAr || '';
@@ -617,6 +617,11 @@
             var baseY = side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15);
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
             t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
+            // النص العربي بيتوسّط على البكسلة مش على نقطة المدينة — نعيد توسيطه على صندوقه الحقيقي
+            try {
+                var bbx = t.getBBox(), ax = wxp + (kk > 0 ? cdx / kk : 0), cur = bbx.x + bbx.width / 2;
+                if (Math.abs(cur - ax) > 0.8) t.setAttribute('x', (ax - (cur - ax)).toFixed(1));
+            } catch (e) {}
         }
         // تمريرة أخيرة بالقياس الحقيقي للصندوق: أي اسم بيتصادم فعليًا مع اسم أعلى أولوية يتشال
         var keepRects = [];
