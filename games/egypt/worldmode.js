@@ -136,7 +136,8 @@
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.78 : 0.66,
+                'fill-opacity': mine ? 0.66 : 0.54,
+                style: 'mix-blend-mode:multiply',
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
@@ -450,16 +451,17 @@
     function drawRivers() {
         if (!gRiver || !rivers || !rivers.rivers) return;
         gRiver.innerHTML = '';
-        var cls = { '1.5': '', '1.1': '', '0.8': '' };
+        var sc0 = svgScale();
+        var cls = { '2.4': '', '1.6': '', '1.1': '', '0.9': '' };
         rivers.rivers.forEach(function (rv) {
-            var px = rv.r <= 2 ? '1.5' : rv.r <= 4 ? '1.1' : '0.8';
+            var px = rv.r <= 1 ? '2.4' : rv.r <= 2 ? '1.6' : rv.r <= 4 ? '1.1' : '0.9';
             cls[px] += rv.d;
         });
         Object.keys(cls).forEach(function (px) {
             if (!cls[px]) return;
             el('path', {
-                d: cls[px], fill: 'none', stroke: '#4d94c0', 'stroke-width': (parseFloat(px) / view.k).toFixed(3),
-                'stroke-opacity': 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                d: cls[px], fill: 'none', stroke: '#3f8fc4', 'stroke-width': (parseFloat(px) / (view.k * sc0)).toFixed(2),
+                'stroke-opacity': px === '2.4' ? 0.9 : px === '1.6' ? 0.78 : 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
                 'data-sw': px, 'class': 'egw-river',
             }, gRiver);
         });
@@ -681,7 +683,7 @@
         }
         var bd0 = visibleBoard(), pad0 = 260;
         if (gRiver) gRiver.style.display = k >= 4.5 ? 'inline' : 'none';
-        if (gRiver) { var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / k).toFixed(3)); } }
+        if (gRiver) { var sc1 = svgScale(); var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / (k * sc1)).toFixed(2)); } }
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
@@ -795,6 +797,7 @@
                 ports = res[4];
                 rivers = res[5];
                 drawCountries();
+                drawRivers();
                 if (state && state.country) districtsFor(state.country);
                 applyView();
         loadStats();
@@ -829,6 +832,7 @@
         var yt = H - k * H / 2, yb = k * H / 2;
         view.y = yt > yb ? H / 2 : Math.min(Math.max(view.y, yt), yb);
     }
+    function svgScale() { var r = svg ? svg.getBoundingClientRect() : null; return r && r.width && r.height ? Math.min(r.width / W, r.height / H) : 0.0428; }
     function wrapX(x) { var v = ((x % W) + W) % W; return v; }
 
     function bindGestures() {
