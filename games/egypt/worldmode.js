@@ -373,7 +373,7 @@
                     fill: '#d6ecf4', stroke: '#0a1a24', 'stroke-width': 3, 'paint-order': 'stroke', 'font-style': 'italic',
                     'data-cx': f.c[0], 'data-cy': f.c[1], 'data-hw': f.hw || 0, 'data-z2': 'mid',
                 };
-                if (f.ang) attrs.transform = 'rotate(' + f.ang + ' ' + f.c[0] + ' ' + f.c[1] + ')';
+                if (f.ang && Math.abs(f.ang) < 32) attrs.transform = 'rotate(' + f.ang + ' ' + f.c[0] + ' ' + f.c[1] + ')';
                 var t = el('text', attrs, gSea);
                 t.textContent = f.ar;
             }
@@ -527,7 +527,7 @@
         drawNet();
         (d.cities || []).forEach(function (c) {
             el('circle', {
-                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6,
+                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6, 'data-r': c.capital ? 4.6 : 3.6,
                 fill: c.capital ? '#ffe7aa' : '#f3e6c8', stroke: '#0b1220', 'stroke-width': 1.1,
                 'vector-effect': 'non-scaling-stroke', 'class': c.capital ? 'egw-city egw-cap' : 'egw-city',
             }, g);
@@ -673,7 +673,7 @@
         fs *= Math.min(2.2, Math.max(1, 1 + (k - 4.5) * 0.15));
         var sl = svg.querySelectorAll('.egw-slabel');
         for (var si2 = 0; si2 < sl.length; si2++) {
-            var sbase = fs * 1.05;
+            var sbase = fs * 0.74;
             var shw = parseFloat(sl[si2].getAttribute('data-hw') || '0');
             var slen = (sl[si2].textContent || '').length || 1;
             var scap = shw > 0 ? (2 * shw * 0.92) / (slen * 0.52) : sbase;
@@ -684,6 +684,9 @@
         if (gRiver) gRiver.style.display = k >= 4.5 ? 'inline' : 'none';
         if (gRiver) { var sc1 = svgScale(); var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / (k * sc1)).toFixed(2)); } }
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
+        var scC = svgScale();
+        var cds = svg.querySelectorAll('.egw-city');
+        for (var ci2 = 0; ci2 < cds.length; ci2++) { var dr = parseFloat(cds[ci2].getAttribute('data-r') || 3.6); cds[ci2].setAttribute('r', (dr / (k * scC)).toFixed(2)); cds[ci2].setAttribute('stroke-width', (1.2 / (k * scC)).toFixed(2)); }
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
             var gx = parseFloat(gs[i].getAttribute('data-wx')), gy = parseFloat(gs[i].getAttribute('data-cy'));
