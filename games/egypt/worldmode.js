@@ -20,7 +20,7 @@
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
-    var idx = null, net = null, netT, loaded = {};
+    var idx = null, net = null, terr = null, gTerr = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
     var sel = null;
@@ -112,6 +112,8 @@
                 'data-wc': c.id,
             }, gWorld);
         });
+        gTerr = el('g', { 'class': 'egw-terr' }, gWorld);
+        drawTerrain();
         gDist = el('g', {}, gWorld);
         gRoute = el('g', {}, gWorld);
         gMark = el('g', {}, gWorld);
@@ -193,6 +195,28 @@
         return null;
     }
 
+    var TERR_COL = {
+        'Desert': '#d8b25c', 'Range/mtn': '#6d5a3a', 'Plateau': '#a98f52', 'Plain': '#8fa15c',
+        'Basin': '#7d6a44', 'Lowland': '#9aa869', 'Delta': '#7fa05a', 'Valley': '#8a7a4e',
+        'Foothills': '#9b8a55', 'Tundra': '#b9c2b0', 'Wetlands': '#6f8f7a',
+    };
+
+    function drawTerrain() {
+        if (!gTerr || !terr || !terr.f) return;
+        gTerr.innerHTML = '';
+        terr.f.forEach(function (f) {
+            var d = '';
+            f.r.forEach(function (ring) {
+                d += 'M' + ring.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z';
+            });
+            if (!d) return;
+            el('path', {
+                d: d, fill: TERR_COL[f.c] || '#8a8a6a', 'fill-opacity': 0.34,
+                'fill-rule': 'evenodd', stroke: 'none', 'class': 'egw-terrf',
+            }, gTerr);
+        });
+    }
+
     function mix(fg, bg, a) {
         function px(h) { h = h.replace('#', ''); return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)]; }
         var f = px(fg), b = px(bg), o = '#';
@@ -210,25 +234,15 @@
         g = el('g', { 'data-dg': iso }, gDist);
         var col = '#7d8a5f';
         for (var i = 0; i < idx.countries.length; i++) if (idx.countries[i].id === iso) col = idx.countries[i].color || col;
-        var op = Math.min(0.55, Math.max(0, (view.k - 1.6) * 0.12));
-        // رقعة سدساوية بنفس لون الأرض المركّب (تغطي فتحة المدينة من غير ما تبان)
-        var patchCol = mix(col, '#20323d', 0.72);
-        (d.cities || []).forEach(function (c) {
-            var r = 52, pts = [];
-            for (var i = 0; i < 6; i++) {
-                var a = Math.PI / 3 * i + Math.PI / 6;
-                pts.push((c.wx + r * Math.cos(a)).toFixed(1) + ' ' + (c.wy + r * Math.sin(a)).toFixed(1));
-            }
-            el('path', { d: 'M' + pts.join(' L') + ' Z', fill: patchCol, 'fill-opacity': 1, stroke: 'none', 'class': 'egw-patch' }, g);
-        });
+        var op = Math.min(0.34, Math.max(0, (view.k - 1.8) * 0.14));
         d.districts.forEach(function (x) {
             var own = state.owner[x.id];
             el('path', {
                 d: x.worldD,
                 fill: own ? '#c9a227' : 'transparent',
                 'fill-opacity': own ? 0.35 : 0,
-                stroke: '#f3e6c8',
-                'stroke-width': 0.5,
+                stroke: '#0b1220',
+                'stroke-width': 0.6,
                 'stroke-opacity': op,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
@@ -292,7 +306,7 @@
         for (var li = 0; li < lns.length; li++) lns[li].setAttribute('stroke-opacity', nop.toFixed(2));
         var sns = svg.querySelectorAll('.egw-net-sea');
         for (var si = 0; si < sns.length; si++) sns[si].setAttribute('stroke-opacity', Math.min(0.5, nop * 1.3).toFixed(2));
-        var dop = Math.min(0.55, Math.max(0, (k - 1.6) * 0.12));
+        var dop = Math.min(0.34, Math.max(0, (k - 1.8) * 0.14));
         var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
         for (var j = 0; j < ds.length; j++) ds[j].setAttribute('stroke-opacity', dop.toFixed(2));
     }
@@ -365,10 +379,12 @@
         Promise.all([
             fetch('./world/index.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
             fetch('./world/network.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
+            fetch('./world/terrain.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
         ])
             .then(function (res) {
                 idx = res[0];
                 net = res[1];
+                terr = res[2];
                 drawCountries();
                 if (state && state.country) districtsFor(state.country);
                 applyView();
