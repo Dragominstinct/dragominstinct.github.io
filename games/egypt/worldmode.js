@@ -6,7 +6,7 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-svg{display:none!important}.egw-root{background:#0a1a24}' +
+    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:auto!important}.egw-root{background:#0a1a24}' +
         'body.egw-open .eg-root>.eg-top,body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
@@ -721,7 +721,7 @@
             var half = (t.textContent || '').length * 0.42 * fs * kk;
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
-            var marg = 5;
+            var marg = 13;
             var side = labelSide(t, wxp, wyp, fs) > 0 ? 1 : -1;
             var ly = sy(side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15));
             if (hits(x, ly, half, fh, 5) > 0) { var lyAlt = sy(side > 0 ? (wyp + fs * 1.15) : (wyp - fs * 0.62)); if (hits(x, lyAlt, half, fh, 5) === 0) { ly = lyAlt; side = -side; } }
@@ -1244,18 +1244,25 @@
         if (!svg) return;
         var info = root && root.querySelector('#egw-info');
         var p = toWorld(e.clientX, e.clientY);
-        // الضغط على المدينة/المقاطعة يروح للعبة نفسها (تفتح شاشة المدينة/المقاطعة)
+        // الضغط على المدينة يروح للعبة نفسها: بنخفي طبقتي لجزء من الثانية عشان
+        // elementFromPoint بتاع اللعبة يشوف عناصرها هي، وبنبعت له نفس الحدث
         try {
-            var stack = document.elementsFromPoint(e.clientX, e.clientY) || [];
-            for (var q = 0; q < stack.length; q++) {
-                var el2 = stack[q];
-                if (!el2 || el2 === svg || el2.ownerSVGElement === svg) continue;
-                var hitEl = el2.closest && el2.closest('[data-city],[data-baked-city],[data-prov]');
-                if (hitEl) {
-                    hitEl.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, pointerId: 1, pointerType: 'touch', isPrimary: true }));
-                    return;
-                }
+            var sent = false;
+            var prevVis = svg.style.visibility;
+            svg.style.visibility = 'hidden';
+            var hitEl = document.elementFromPoint(e.clientX, e.clientY);
+            svg.style.visibility = prevVis;
+            var target = hitEl && hitEl.closest && hitEl.closest('[data-pick-city],[data-city],[data-baked-city],[data-prov]');
+            if (target) {
+                ['pointerdown', 'pointerup'].forEach(function (tp) {
+                    try {
+                        target.dispatchEvent(new PointerEvent(tp, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY, pointerId: 1, pointerType: 'touch', isPrimary: true }));
+                    } catch (er2) {}
+                });
+                sent = true;
             }
+            window.__egTapSent = sent ? (target.getAttribute('data-pick-city') || target.getAttribute('data-city') || target.getAttribute('data-prov') || 'yes') : 'none';
+            if (sent) return;
         } catch (err) { window.__egTapErr = String(err && err.message || err); }
         var city = pickCity(e.clientX, e.clientY);
         var snd = function () { try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (err) {} };
