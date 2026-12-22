@@ -111,6 +111,7 @@
         if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 260); }
         clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
         if (gRoute) gRoute.style.display = (view.k >= 7 && view.k <= 13) ? 'inline' : 'none';
+        if (view.k >= 6.5) ensureNet();
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
         syncWrap();
@@ -250,8 +251,18 @@
 
     function netOp() { return Math.min(0.2, Math.max(0, (view.k - 5.6) * 0.085)).toFixed(2); }
     var lastNetKey = '';
+    var netLoading = false;
+    function ensureNet() {
+        if (net || netLoading) return;
+        netLoading = true;
+        fetch('./world/network.json').then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { net = d; netLoading = false; lastNetKey = ''; drawNet(); })
+            .catch(function () { netLoading = false; });
+    }
+
     function drawNet() {
         if (!gRoute) return;
+        if (!net) { ensureNet(); return; }
         var netKey = view.k.toFixed(3) + '|' + Math.round(view.x) + '|' + Math.round(view.y);
         if (netKey === lastNetKey) return;
         lastNetKey = netKey;
@@ -807,7 +818,7 @@
         info.textContent = 'بحمّل الخريطة…';
         Promise.all([
             fetch('./world/index.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
-            fetch('./world/network.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
+            Promise.resolve(null),
             fetch('./world/terrain.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/sea.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/ports.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
@@ -815,7 +826,7 @@
         ])
             .then(function (res) {
                 idx = res[0];
-                net = res[1];
+                if (res[1]) net = res[1];
                 terr = res[2];
                 sea = res[3];
                 ports = res[4];
