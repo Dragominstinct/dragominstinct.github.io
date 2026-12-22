@@ -5,6 +5,14 @@
  */
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
+    var st = document.createElement('style');
+    st.textContent = 'body.egw-open .eg-root>.eg-top,body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
+        '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
+        '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
+        '.egw-hud .eg-resbar{direction:rtl}' +
+        '.egw-hud .eg-rescell{flex-direction:row;gap:4px;min-width:0;padding:3px 8px}' +
+        '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}';
+    (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
     var idx = null, net = null, loaded = {};
@@ -36,6 +44,31 @@
         var d = loaded[iso];
         if (d && d.districts) for (var i = 0; i < d.districts.length; i++) if (d.districts[i].id === id) return d.districts[i].nameAr || id;
         return id;
+    }
+    var stats = null;
+    function loadStats() {
+        if (stats) return;
+        stats = {};
+        fetch('./world/stats.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
+            .then(function (j) { stats = j || {}; fillHud(); }).catch(function () {});
+    }
+    function fmt(n) {
+        n = Math.round(n || 0);
+        if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+        if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+        return String(n);
+    }
+    function fillHud() {
+        var t = document.getElementById('egw-treas');
+        if (!t) return;
+        var c = state && state.country ? (stats || {})[state.country] : null;
+        var inc = c ? c.income : 0, pop = c ? c.pop : 0, army = c ? c.army : 0;
+        if (state && c && (state.treasury == null || state.treasury === 0)) { state.treasury = Math.round(inc * 10); save(); }
+        t.textContent = '$' + fmt(state && state.treasury ? state.treasury : 0);
+        var i1 = document.getElementById('egw-inc'); if (i1) i1.textContent = '+' + fmt(inc);
+        var i2 = document.getElementById('egw-pop'); if (i2) i2.textContent = fmt(pop);
+        var i3 = document.getElementById('egw-army'); if (i3) i3.textContent = fmt(army);
+        var d = document.getElementById('egw-day'); if (d) d.textContent = 'اليوم ' + ((state && state.day) || 1);
     }
     function diffName(id) {
         return id === 'pro' ? 'محترف' : id === 'bot' ? 'بوت' : 'هاوي';
@@ -134,12 +167,22 @@
             '</div>' +
             '<svg class="egw-svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet">' +
             '<g id="egw-world"></g></svg>' +
+            '<div class="eg-top egw-hud" style="top:36px;height:34px;align-items:center;justify-content:space-between;direction:rtl;padding:0 10px">' +
+            '<div class="eg-resbar" id="egw-res">' +
+            '<div class="eg-money" title="خزينة الدولة"><b id="egw-treas">$0</b></div>' +
+            '<div class="eg-rescell ec-cell" title="الدخل اليومي"><i class="egw-lbl">دخل</i><b id="egw-inc">0</b></div>' +
+            '<div class="eg-rescell ec-cell" title="السكان"><i class="egw-lbl">سكان</i><b id="egw-pop">0</b></div>' +
+            '<div class="eg-rescell ec-cell" title="الجيش"><i class="egw-lbl">جيش</i><b id="egw-army">0</b></div>' +
+            '</div>' +
+            '<div class="egw-daypill"><i class="eg-daybar" id="egw-daybar"><b style="height:100%"></b></i><span id="egw-day">اليوم 1</span></div>' +
+            '</div>' +
             '<div class="egw-zoom">' +
             '<button type="button" data-z="in" aria-label="تكبير">+</button>' +
             '<button type="button" data-z="out" aria-label="تصغير">−</button>' +
             '<button type="button" data-z="fit" aria-label="الخريطة كلها">⤢</button>' +
             '</div>';
         document.body.appendChild(root);
+        document.body.classList.add('egw-open');
         svg = root.querySelector('.egw-svg');
         gWorld = root.querySelector('#egw-world');
         root.querySelector('.egw-x').addEventListener('click', close);
@@ -164,6 +207,8 @@
                 net = res[1];
                 drawCountries();
                 applyView();
+        loadStats();
+        fillHud();
                 var dsum = 0;
                 idx.countries.forEach(function (cc) { dsum += cc.districts || 0; });
                 info.textContent = (state.country ? countryName(state.country) + ' · ' : '') +
@@ -176,6 +221,7 @@
     }
 
     function close() {
+        document.body.classList.remove('egw-open');
         if (root && root.parentNode) root.parentNode.removeChild(root);
         root = null; svg = null; gWorld = null; gDist = null;
     }
@@ -183,7 +229,7 @@
     function clamp() {
         if (!(view.k > 0)) view.k = 1;
         view.k = Math.max(0.7, Math.min(40, view.k));
-        var hw = W / (2 * view.k), hh = H / (2 * view.k);
+        var hw = Math.min(W / (2 * view.k), W / 2), hh = Math.min(H / (2 * view.k), H / 2);
         view.x = Math.min(Math.max(view.x, hw), W - hw);
         view.y = Math.min(Math.max(view.y, hh), H - hh);
     }
@@ -212,8 +258,8 @@
                 moved = true;
                 var r = svg.getBoundingClientRect();
                 var u = Math.max(W / r.width, H / r.height) / view.k;
-                view.x = drag.vx - dx * u;
-                view.y = drag.vy - dy * u;
+                view.x = drag.vx + dx * u;
+                view.y = drag.vy + dy * u;
                 clamp(); applyView();
             }
         });
