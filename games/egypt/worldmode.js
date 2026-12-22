@@ -13,14 +13,14 @@
         '.egw-hud .eg-rescell{flex-direction:row;gap:4px;min-width:0;padding:3px 8px}' +
         '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}' +
         '.egw-svg[data-z=far] .egw-city:not(.egw-cap),.egw-svg[data-z=mid] .egw-city:not(.egw-cap),.egw-svg[data-z=near] .egw-city.egw-minor{display:none}' +
-        '.egw-svg[data-z=far] .egw-clabel{display:none}' +
+        '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}' +
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
         '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
         '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
-    var idx = null, net = null, loaded = {};
+    var idx = null, net = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
     var sel = null;
@@ -92,6 +92,7 @@
         if (!gWorld) return;
         if (typeof syncZoomLayers === 'function') syncZoomLayers();
         if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 60); }
+        clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 80);
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
     }
@@ -114,6 +115,67 @@
         gDist = el('g', {}, gWorld);
         gRoute = el('g', {}, gWorld);
         gMark = el('g', {}, gWorld);
+        drawNet();
+    }
+
+    function mst(nodes) {
+        if (nodes.length < 2) return [];
+        var inT = [0], left = nodes.slice(1), out = [];
+        while (left.length) {
+            var bj = 0, bd = Infinity;
+            for (var i = 0; i < inT.length; i++) {
+                for (var j = 0; j < left.length; j++) {
+                    var dx = nodes[inT[i]].x - left[j].x, dy = nodes[inT[i]].y - left[j].y, dd = dx * dx + dy * dy;
+                    if (dd < bd) { bd = dd; bj = j; }
+                }
+            }
+            var pick = left[bj];
+            out.push([nodes[inT[0] === undefined ? 0 : 0], pick]);
+            out[out.length - 1] = [nearestIn(nodes, inT, pick), pick];
+            inT.push(nodes.indexOf(pick));
+            left.splice(bj, 1);
+        }
+        return out;
+    }
+
+    function nearestIn(nodes, inT, p) {
+        var best = nodes[inT[0]], bd = Infinity;
+        for (var i = 0; i < inT.length; i++) {
+            var n = nodes[inT[i]], dx = n.x - p.x, dy = n.y - p.y, dd = dx * dx + dy * dy;
+            if (dd < bd) { bd = dd; best = n; }
+        }
+        return best;
+    }
+
+    function drawNet() {
+        if (!gRoute) return;
+        gRoute.innerHTML = '';
+        var b = visibleBoard();
+        var pad = 300, n = 0;
+        if (view.k < 1.7) { window.__egwNetDrawn = 0; return; }
+        Object.keys(loaded).forEach(function (iso) {
+            var d = loaded[iso];
+            if (!d || !d.districts) return;
+            var nodes = [];
+            d.districts.forEach(function (x) {
+                if (x.wx == null || x.wy == null) return;
+                if (x.wx < b.x0 - pad || x.wx > b.x1 + pad || x.wy < b.y0 - pad || x.wy > b.y1 + pad) return;
+                nodes.push({ x: x.wx, y: x.wy });
+            });
+            if (nodes.length < 2 || nodes.length > 400) return;
+            mst(nodes).forEach(function (pair) {
+                el('path', {
+                    d: 'M' + pair[0].x.toFixed(1) + ' ' + pair[0].y.toFixed(1) + ' L' + pair[1].x.toFixed(1) + ' ' + pair[1].y.toFixed(1),
+                    fill: 'none', stroke: '#ffe7aa', 'stroke-width': 0.6,
+                    'stroke-opacity': 0, 'stroke-linecap': 'round',
+                    'vector-effect': 'non-scaling-stroke',
+                    'class': 'egw-netline egw-net-land',
+                }, gRoute);
+                n++;
+            });
+        });
+        window.__egwNetDrawn = n;
+        syncZoomLayers();
     }
 
     function districtsFor(iso) {
@@ -180,7 +242,7 @@
             }, g);
             var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
             var t = el('text', {
-                x: c.wx, y: c.wy, 'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor'),
+                x: c.wx, y: c.wy, 'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === (state && state.country) ? ' egw-clabel-home' : ''),
                 'text-anchor': 'middle', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke', 'data-cy': c.wy,
             }, g);
             t.textContent = c.nameAr || '';
@@ -199,6 +261,11 @@
             gs[i].setAttribute('font-size', fs.toFixed(1));
             gs[i].setAttribute('y', (parseFloat(gs[i].getAttribute('data-cy') || 0) - fs * 0.85).toFixed(1));
         }
+        var nop = Math.min(0.42, Math.max(0, (k - 1.7) * 0.16));
+        var lns = svg.querySelectorAll('.egw-net-land');
+        for (var li = 0; li < lns.length; li++) lns[li].setAttribute('stroke-opacity', nop.toFixed(2));
+        var sns = svg.querySelectorAll('.egw-net-sea');
+        for (var si = 0; si < sns.length; si++) sns[si].setAttribute('stroke-opacity', Math.min(0.5, nop * 1.3).toFixed(2));
         var dop = Math.min(0.55, Math.max(0, (k - 1.6) * 0.12));
         var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
         for (var j = 0; j < ds.length; j++) ds[j].setAttribute('stroke-opacity', dop.toFixed(2));
@@ -277,6 +344,7 @@
                 idx = res[0];
                 net = res[1];
                 drawCountries();
+                if (state && state.country) districtsFor(state.country);
                 applyView();
         loadStats();
         fillHud();
