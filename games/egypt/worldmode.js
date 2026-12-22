@@ -6,8 +6,8 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:290px!important;max-width:86vw!important;left:auto!important;right:8px!important;top:64px!important;bottom:74px!important}.egw-root{background:#0a1a24}' +
-        'body.egw-open .eg-root>.eg-top,body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
+    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:none!important}body.egw-open .eg-root>.eg-top{display:block!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
+        'body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
         '.egw-hud .eg-resbar{direction:rtl}' +
@@ -173,6 +173,7 @@
         }, gInner);
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
         setTimeout(function () { ensureSea(); }, 250);
+        setInterval(function () { try { if (window.__egState) paintOwners(); } catch (e9) {} }, 1600);
         gGreen = el('g', { 'class': 'egw-greenlayer' }, gInner);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
@@ -1107,6 +1108,87 @@
         setTimeout(function () { primeGameMap(tries - 1); }, 450);
     }
 
+    // تلوين المقاطعات بلون صاحبها من حالة اللعبة نفسها (__egState.owner)
+    var OWNCOL = ['#c9a227', '#b0503c', '#3f7f6f', '#7a5aa8', '#4f6f9e', '#a8803c', '#8f5c8f'];
+    var ownerMapCache = null;
+    function buildOwnerMap() {
+        ownerMapCache = {};
+        var provs = document.querySelectorAll('.eg-svg [data-prov]');
+        var mine = svg.querySelectorAll('[data-dg] path[data-wd]');
+        if (!provs.length || !mine.length) return;
+        // نفس مساحة المعرفات (EGY-dN) في اللعبة وخريطتي: اربطها مباشرة قبل أي هندسة
+        var st0 = window.__egState || {}, ow0 = st0.owner || {};
+        for (var q = 0; q < mine.length; q++) {
+            var wid = mine[q].getAttribute('data-wd');
+            if (wid && ow0[wid] !== undefined && ow0[wid] !== null) ownerMapCache[wid] = wid;
+        }
+        window.__egOwnerDirect = Object.keys(ownerMapCache).length;
+        for (var i = 0; i < provs.length; i++) {
+            var pid0 = provs[i].getAttribute('data-prov');
+            if (pid0 && ownerMapCache[pid0]) continue;
+            var p = provs[i], bb = p.getBBox ? p.getBBox() : null;
+            if (!bb || !bb.width) continue;
+            var ctm = p.getScreenCTM && p.getScreenCTM();
+            if (!ctm) continue;
+            var pt = svg.createSVGPoint(); pt.x = bb.x + bb.width / 2; pt.y = bb.y + bb.height / 2;
+            var sp = pt.matrixTransform(ctm);
+            var w = toWorld(sp.x, sp.y);
+            var hit = null;
+            for (var j = 0; j < mine.length; j++) {
+                if (inFill(mine[j], w.x, w.y)) { hit = mine[j].getAttribute('data-wd'); break; }
+            }
+            if (!hit) {
+                // مفيش احتواء: ناخد أقرب مقاطعة عندي بالمسافة
+                var best = 1e18;
+                for (var k2 = 0; k2 < mine.length; k2++) {
+                    var mb = mine[k2].getBBox ? mine[k2].getBBox() : null;
+                    if (!mb || !mb.width) continue;
+                    var mc = mine[k2].getScreenCTM && mine[k2].getScreenCTM();
+                    if (!mc) continue;
+                    var mp = svg.createSVGPoint(); mp.x = mb.x + mb.width / 2; mp.y = mb.y + mb.height / 2;
+                    var mw = toWorld(mp.matrixTransform(mc).x, mp.matrixTransform(mc).y);
+                    var dd = (mw.x - w.x) * (mw.x - w.x) + (mw.y - w.y) * (mw.y - w.y);
+                    if (dd < best) { best = dd; hit = mine[k2].getAttribute('data-wd'); }
+                }
+            }
+            if (hit) ownerMapCache[p.getAttribute('data-prov')] = hit;
+        }
+        window.__egOwnerMap = Object.keys(ownerMapCache).length;
+    }
+    function paintOwners() {
+        var st = window.__egState;
+        if (!st || !st.owner) return false;
+        var provN = document.querySelectorAll('.eg-svg [data-prov]').length;
+        if (!ownerMapCache || Object.keys(ownerMapCache).length < Math.max(4, provN * 0.6)) buildOwnerMap();
+        var byMy = {};
+        for (var gid in ownerMapCache) {
+            var ow = st.owner[gid];
+            if (ow === undefined || ow === null) continue;
+            byMy[ownerMapCache[gid]] = ow;
+        }
+        var paths = svg.querySelectorAll('[data-dg] path[data-wd]');
+        var painted = 0;
+        for (var i = 0; i < paths.length; i++) {
+            var id = paths[i].getAttribute('data-wd');
+            var o = byMy[id];
+            if (o === undefined) {
+                // محايد: لون محايد خفيف بدل ما يفضل شفاف
+                paths[i].setAttribute('fill', '#9aa3ad');
+                paths[i].setAttribute('fill-opacity', '0.14');
+                paths[i].removeAttribute('data-own');
+                continue;
+            }
+            paths[i].setAttribute('fill', OWNCOL[o % OWNCOL.length]);
+            paths[i].setAttribute('fill-opacity', o === 0 ? '0.55' : '0.40');
+            paths[i].setAttribute('stroke', OWNCOL[o % OWNCOL.length]);
+            paths[i].setAttribute('stroke-opacity', '0.55');
+            paths[i].setAttribute('data-own', String(o));
+            painted++;
+        }
+        window.__egOwnPainted = painted;
+        return painted > 0;
+    }
+
     function animate(r) {
         if (!gMark || !r || !r.hops.length) return;
         var pts = [];
@@ -1272,6 +1354,7 @@
                         window.__egwCity = c0;
                         try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (e3) {}
                         setTimeout(primeGameMap, 260);
+                        setTimeout(paintOwners, 350); setTimeout(paintOwners, 900); setTimeout(paintOwners, 1800); setTimeout(paintOwners, 3000);
                         if (info) info.textContent = (c0.name || 'مدينة') + ' · بدأت الحملة';
                         return;
                     }
