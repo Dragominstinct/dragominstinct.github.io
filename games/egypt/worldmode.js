@@ -130,17 +130,22 @@
             preserveAspectRatio: 'none', 'class': 'egw-relief',
         }, gInner);
         idx.countries.forEach(function (c) {
+            if (c.id === 'ATA') { c.color = '#e7edf0'; }
             var mine = c.id === (state && state.country);
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.7 : 0.56,
+                'fill-opacity': mine ? 0.86 : 0.76,
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
             }, gInner);
         });
+        el('image', {
+            href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
+            preserveAspectRatio: 'none', opacity: 0.3, 'class': 'egw-relief-top',
+        }, gInner);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gInner);
