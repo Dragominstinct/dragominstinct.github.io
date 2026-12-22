@@ -112,6 +112,7 @@
         clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
         if (gRoute) gRoute.style.display = (view.k >= 7 && view.k <= 13) ? 'inline' : 'none';
         if (view.k >= 6.5) ensureNet();
+        if (view.k >= 1.6) ensureTerr();
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
         syncWrap();
@@ -148,11 +149,12 @@
                 'data-wc': c.id,
             }, gInner);
         });
-        el('image', {
-            href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
+        var reliefTop = el('image', {
+            x: 0, y: 0, width: W, height: H,
             preserveAspectRatio: 'none', opacity: 0.42,
             style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
         }, gInner);
+        setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gInner);
@@ -251,6 +253,15 @@
 
     function netOp() { return Math.min(0.2, Math.max(0, (view.k - 5.6) * 0.085)).toFixed(2); }
     var lastNetKey = '';
+    var terrLoading = false;
+    function ensureTerr() {
+        if (terr || terrLoading) return;
+        terrLoading = true;
+        fetch('./world/terrain.json').then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { terr = d; terrLoading = false; if (gTerr) { gTerr.innerHTML = ''; drawTerrain(); } })
+            .catch(function () { terrLoading = false; });
+    }
+
     var netLoading = false;
     function ensureNet() {
         if (net || netLoading) return;
@@ -819,7 +830,7 @@
         Promise.all([
             fetch('./world/index.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
             Promise.resolve(null),
-            fetch('./world/terrain.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
+            Promise.resolve(null),
             fetch('./world/sea.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/ports.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/rivers.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
@@ -827,7 +838,7 @@
             .then(function (res) {
                 idx = res[0];
                 if (res[1]) net = res[1];
-                terr = res[2];
+                if (res[2]) terr = res[2];
                 sea = res[3];
                 ports = res[4];
                 rivers = res[5];
