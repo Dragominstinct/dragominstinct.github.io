@@ -13,7 +13,7 @@
         '.egw-hud .eg-rescell{flex-direction:row;gap:4px;min-width:0;padding:3px 8px}' +
         '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}' +
         '.egw-svg[data-z=far] .egw-city:not(.egw-cap),.egw-svg[data-z=mid] .egw-city:not(.egw-cap),.egw-svg[data-z=near] .egw-city.egw-minor{display:none}' +
-        '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}.egw-svg .egw-clabel[data-hide=\"1\"]{display:none}' + '.egw-svg[data-z=far] .egw-slabel{display:none}.egw-svg .egw-portdot,.egw-svg .egw-plink{display:none}.egw-svg[data-z=near] .egw-portdot,.egw-svg[data-z=deep] .egw-portdot,.egw-svg[data-z=near] .egw-plink,.egw-svg[data-z=deep] .egw-plink{display:block}' +
+        '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}.egw-svg .egw-clabel[data-hide=\"1\"]{display:none}' + '.egw-svg[data-z=far] .egw-slabel{display:none}.egw-svg .egw-slabel[data-hide="1"]{display:none}.egw-svg .egw-portdot,.egw-svg .egw-plink{display:none}.egw-svg[data-z=near] .egw-portdot,.egw-svg[data-z=deep] .egw-portdot,.egw-svg[data-z=near] .egw-plink,.egw-svg[data-z=deep] .egw-plink{display:block}' +
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
         '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
         '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}' +
@@ -519,6 +519,7 @@
             }
             return n;
         }
+
         var labs = [].slice.call(svg.querySelectorAll('.egw-clabel'));
         var homeIso = state && state.country;
         labs.sort(function (a, b) {
@@ -554,6 +555,17 @@
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
             t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
         }
+        var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
+        for (var q = 0; q < seas2.length; q++) {
+            var st = seas2[q];
+            var sfs = parseFloat(st.getAttribute('font-size') || '9.5');
+            var x2 = sx(parseFloat(st.getAttribute('data-cx'))), y2 = sy(parseFloat(st.getAttribute('data-cy')));
+            var half2 = (st.textContent || '').length * 0.42 * sfs * kk;
+            var hide2 = hits(x2, y2, half2, sfs * kk, 10) > 0;
+            if (!hide2) placed.push([x2, y2, half2, sfs * kk]);
+            if (hide2) st.setAttribute('data-hide', '1'); else st.removeAttribute('data-hide');
+        }
+
         var shown = {};
         for (var ci = 0; ci < labs.length; ci++) {
             if (labs[ci].getAttribute('data-hide') !== '1') shown[(labs[ci].textContent || '').trim()] = 1;
@@ -568,16 +580,6 @@
             var phide = hits(px, py, phalf, pfs * kk, 2.6) > 0;
             if (!phide) placed.push([px, py, phalf, pfs * kk]);
             if (phide) pt.setAttribute('data-hide', '1'); else pt.removeAttribute('data-hide');
-        }
-        var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
-        for (var q = 0; q < seas2.length; q++) {
-            var st = seas2[q];
-            var sfs = parseFloat(st.getAttribute('font-size') || '9.5');
-            var x2 = sx(parseFloat(st.getAttribute('data-cx'))), y2 = sy(parseFloat(st.getAttribute('data-cy')));
-            var half2 = (st.textContent || '').length * 0.42 * sfs * kk;
-            var hide2 = hits(x2, y2, half2, sfs * kk, 3) > 0;
-            if (!hide2) placed.push([x2, y2, half2, sfs * kk]);
-            if (hide2) st.setAttribute('data-hide', '1'); else st.removeAttribute('data-hide');
         }
     }
 
