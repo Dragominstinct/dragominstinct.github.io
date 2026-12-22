@@ -609,9 +609,9 @@
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
             var marg = 5;
-            var side = 1;
-            var ly = sy(wyp - fs * 0.62);
-            if (hits(x, ly, half, fh, 5) > 0) { var lyb = sy(wyp + fs * 1.15); if (hits(x, lyb, half, fh, 5) === 0) { ly = lyb; side = -1; } }
+            var side = labelSide(t, wxp, wyp, fs) > 0 ? 1 : -1;
+            var ly = sy(side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15));
+            if (hits(x, ly, half, fh, 5) > 0) { var lyAlt = sy(side > 0 ? (wyp + fs * 1.15) : (wyp - fs * 0.62)); if (hits(x, lyAlt, half, fh, 5) === 0) { ly = lyAlt; side = -side; } }
             var hide = isHome ? 0 : (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
             if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 2.0;
