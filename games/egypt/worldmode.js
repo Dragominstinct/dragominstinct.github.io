@@ -626,7 +626,7 @@
         g = el('g', { 'data-dg': iso }, gDist);
         var col = '#7d8a5f';
         for (var i = 0; i < idx.countries.length; i++) if (idx.countries[i].id === iso) col = idx.countries[i].color || col;
-        var op = Math.min(0.58, Math.max(0, (view.k - 1.8) * 0.22));
+        var op = Math.min(0.78, Math.max(0, (view.k - 1.8) * 0.30));
         d.districts.forEach(function (x) {
             var own = state.owner[x.id];
             el('path', {
@@ -634,7 +634,7 @@
                 fill: own ? '#c9a227' : 'transparent',
                 'fill-opacity': own ? 0.35 : 0,
                 stroke: '#0b1220',
-                'stroke-width': 1.0,
+                'stroke-width': 1.15,
                 'stroke-opacity': op,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
@@ -652,7 +652,7 @@
             var t = el('text', {
                 x: c.wx, y: c.wy,
                 'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === focusIso() ? ' egw-clabel-home' : '') + (iso === focusIso() ? ' egw-clabel-mine' : ''),
-                'text-anchor': 'middle', direction: 'rtl', style: 'unicode-bidi:isolate', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke',
+                'text-anchor': 'middle', direction: 'rtl', style: 'unicode-bidi:isolate', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.0, 'paint-order': 'stroke',
                 'data-cy': c.wy, 'data-wx': c.wx, 'data-pop': (c.capital ? 1e9 : 0) + (c.pop || 0),
             }, g);
             t.textContent = c.nameAr || '';
@@ -725,10 +725,8 @@
             var side = labelSide(t, wxp, wyp, fs) > 0 ? 1 : -1;
             var ly = sy(side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15));
             if (hits(x, ly, half, fh, 5) > 0) { var lyAlt = sy(side > 0 ? (wyp + fs * 1.15) : (wyp - fs * 0.62)); if (hits(x, lyAlt, half, fh, 5) === 0) { ly = lyAlt; side = -side; } }
-            var hide = isHome ? 0 : (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
+            var hide = (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
-            if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 1.0;
-            if (isHome && cdy && hits(x, ly + cdy, half, fh, marg) > 0) cdy = side * fh * 1.0;
             if (!hide) placed.push([x, ly + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
             var baseY = side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15);
