@@ -725,6 +725,19 @@
         }
         var _hid = 0; for (var _q = 0; _q < labs.length; _q++) if (labs[_q].getAttribute('data-hide') === '1') _hid++;
         window.__cullDbg = { ver: 'v6', n: labs.length, hid: _hid, kk: +kk.toFixed(3), k: k };
+        // اسم الميناء ما يقعدش جنب اسم مدينة: لو بيتزاحم مع أي اسم ظاهر يتشال (الميناء بيفضل نقطة)
+        var pls3 = svg.querySelectorAll('.egw-plabel');
+        for (var pi3 = 0; pi3 < pls3.length; pi3++) {
+            var pn3 = pls3[pi3];
+            var prb3 = pn3.getBoundingClientRect();
+            if (!prb3.width) continue;
+            var phide3 = false;
+            for (var pk3 = 0; pk3 < keepRects.length; pk3++) {
+                var kr3 = keepRects[pk3];
+                if (prb3.left < kr3.right + 6 && prb3.right > kr3.left - 6 && prb3.top < kr3.bottom + 3 && prb3.bottom > kr3.top - 3) { phide3 = true; break; }
+            }
+            if (phide3) pn3.setAttribute('data-hide', '1'); else pn3.removeAttribute('data-hide');
+        }
         var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
         for (var q = 0; q < seas2.length; q++) {
             var st = seas2[q];
