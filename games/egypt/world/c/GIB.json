@@ -1,1 +1,1 @@
-{"id":"GIB","districts":[{"id":"GIB-d1","nameAr":"جبل طارق","nameEn":"GIB 1","wx":8824.3,"wy":2727.7,"worldBbox":[8823.7,2727.2,8824.7,2728.8],"seat":false,"pop":141000,"army":450,"income":37,"src":0,"worldD":"M8824.7 2727.2 L8824.5 2728.8 L8823.7 2727.2 Z","neighbors":[]}],"cities":[]}
+{"id":"GIB","districts":[{"id":"GIB-d1","nameAr":"جبل طارق","nameEn":"GIB 1","wx":8824.3,"wy":2727.7,"worldBbox":[8823.7,2727.2,8824.7,2728.8],"seat":false,"pop":141000,"army":450,"income":37,"src":0,"worldD":"M8824.6 2728.1 L8823.9 2727.4 L8824.6 2728.4 Z","neighbors":[]}],"cities":[]}

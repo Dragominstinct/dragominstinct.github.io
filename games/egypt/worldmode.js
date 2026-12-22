@@ -136,12 +136,12 @@
             preserveAspectRatio: 'none', 'class': 'egw-relief',
         }, gInner);
         idx.countries.forEach(function (c) {
-            if (c.id === 'ATA') { c.color = '#e7edf0'; }
+            if (c.id === 'ATA') { c.color = '#2a627f'; }
             var mine = c.id === (state && state.country);
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.78 : 0.66,
+                'fill-opacity': mine ? 0.62 : 0.52,
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
@@ -478,6 +478,8 @@
             dd.districts.forEach(function (x) { var nn = normName(x.nameAr); if (nn) dupNames[nn] = 1; });
         });
         for (var ci4 = 0; ci4 < cityIndex.length; ci4++) { var nc4 = normName(cityIndex[ci4].name); if (nc4) dupNames[nc4] = 1; }
+        // أسماء محافظات مصر: أي ميناء اسمه اسم محافظة ما يترسمش (قاعدة حمو) — النقطة تفضل
+        ['القاهرة','الجيزة','القليوبية','الشرقية','الدقهلية','دمياط','كفر الشيخ','الغربية','المنوفية','البحيرة','الإسكندرية','الفيوم','المنيا','أسيوط','سوهاج','الأقصر','أسوان','شمال سيناء','جنوب سيناء','الوادي الجديد','بورسعيد','السويس','الإسماعيلية','مطروح','البحر الأحمر','بني سويف','قنا'].forEach(function (gn) { dupNames[normName(gn)] = 1; });
         var b = visibleBoard(), pad = 120;
         ports.f.forEach(function (pt) {
             if (pt.x < b.x0 - pad || pt.x > b.x1 + pad || pt.y < b.y0 - pad || pt.y > b.y1 + pad) return;
