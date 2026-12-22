@@ -447,8 +447,8 @@
             if (pt.n) {
                 var pt2 = el('text', {
                     x: pt.x, y: pt.y, 'class': 'egw-plabel', 'text-anchor': 'middle',
-                    fill: '#d8ecf5', stroke: '#06121a', 'stroke-width': 2.2, 'paint-order': 'stroke',
-                    'data-px': pt.x, 'data-py': pt.y,
+                    fill: '#bfe0ec', stroke: '#06121a', 'stroke-width': 1.1, 'paint-order': 'stroke', opacity: 0.72,
+                    'font-style': 'italic', 'data-px': pt.x, 'data-py': pt.y,
                 }, gPort);
                 pt2.textContent = pt.n;
             }
@@ -718,7 +718,7 @@
         }
         var plsz = svg.querySelectorAll('.egw-plabel');
         for (var pj = 0; pj < plsz.length; pj++) {
-            plsz[pj].setAttribute('font-size', (fs * 0.82).toFixed(1));
+            plsz[pj].setAttribute('font-size', (fs * 0.62).toFixed(1));
             plsz[pj].setAttribute('y', (parseFloat(plsz[pj].getAttribute('data-py') || 0) + fs * 0.95).toFixed(1));
         }
         if (typeof cullLabels === 'function') { try { cullLabels(k); } catch (e) { window.__cullErr = String(e && e.message || e); } }
