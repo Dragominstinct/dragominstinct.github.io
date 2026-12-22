@@ -155,6 +155,7 @@
             style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
         }, gInner);
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
+        setTimeout(function () { ensureSea(); }, 250);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gInner);
@@ -253,6 +254,15 @@
 
     function netOp() { return Math.min(0.2, Math.max(0, (view.k - 5.6) * 0.085)).toFixed(2); }
     var lastNetKey = '';
+    var seaLoading = false;
+    function ensureSea() {
+        if (sea || seaLoading) return;
+        seaLoading = true;
+        fetch('./world/sea.json').then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { sea = d; seaLoading = false; if (gSea) { gSea.innerHTML = ''; drawSea(); } })
+            .catch(function () { seaLoading = false; });
+    }
+
     var terrLoading = false;
     function ensureTerr() {
         if (terr || terrLoading) return;
@@ -831,7 +841,7 @@
             fetch('./world/index.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
             Promise.resolve(null),
             Promise.resolve(null),
-            fetch('./world/sea.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
+            Promise.resolve(null),
             fetch('./world/ports.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/rivers.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
         ])
@@ -839,7 +849,7 @@
                 idx = res[0];
                 if (res[1]) net = res[1];
                 if (res[2]) terr = res[2];
-                sea = res[3];
+                if (res[3]) sea = res[3];
                 ports = res[4];
                 rivers = res[5];
                 drawCountries();
