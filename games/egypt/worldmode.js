@@ -93,6 +93,8 @@
 
     function applyView() {
         if (!gWorld) return;
+        if (view.k > 12) view.k = 12;
+        if (view.k < 0.9) view.k = 0.9;
         if (dragging) {
             gWorld.setAttribute('transform', 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')');
             return;
@@ -107,6 +109,7 @@
         }
         if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 260); }
         clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
+        if (gRoute) gRoute.style.display = view.k >= 7 ? 'inline' : 'none';
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
         syncWrap();
@@ -251,7 +254,7 @@
         gRoute.innerHTML = '';
         var b = visibleBoard();
         var pad = 300, n = 0, wet = 0;
-        if (view.k < 6) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
+        if (view.k < 7) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
         Object.keys(loaded).forEach(function (iso) {
             var d = loaded[iso];
             if (!d || !d.districts) return;
@@ -527,8 +530,8 @@
         drawNet();
         (d.cities || []).forEach(function (c) {
             el('circle', {
-                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6, 'data-r': c.capital ? 3.2 : 2.6,
-                fill: c.capital ? '#ffe7aa' : '#f3e6c8', stroke: '#0b1220', 'stroke-width': 1.1,
+                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6, 'data-r': c.capital ? 2.6 : 2.2,
+                fill: c.capital ? '#fff6e0' : '#f6ecd4', stroke: '#243447', 'stroke-width': 0.85,
                 'vector-effect': 'non-scaling-stroke', 'class': c.capital ? 'egw-city egw-cap' : 'egw-city',
             }, g);
             cityIndex.push({ iso: iso, wx: c.wx, wy: c.wy, name: c.nameAr || '', cap: !!c.capital });
@@ -606,8 +609,9 @@
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
             var marg = 5;
-            var side = labelSide(t, wxp, wyp, fs);
-            var ly = sy(side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15));
+            var side = 1;
+            var ly = sy(wyp - fs * 0.62);
+            if (hits(x, ly, half, fh, 5) > 0) { var lyb = sy(wyp + fs * 1.15); if (hits(x, lyb, half, fh, 5) === 0) { ly = lyb; side = -1; } }
             var hide = isHome ? 0 : (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
             if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 2.0;
@@ -691,7 +695,7 @@
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
         var scC = svgScale();
         var cds = svg.querySelectorAll('.egw-city');
-        for (var ci2 = 0; ci2 < cds.length; ci2++) { var dr = parseFloat(cds[ci2].getAttribute('data-r') || 3.6); cds[ci2].setAttribute('r', (dr / (k * scC)).toFixed(2)); cds[ci2].setAttribute('stroke-width', (1.1 / (k * scC)).toFixed(2)); }
+        for (var ci2 = 0; ci2 < cds.length; ci2++) { var dr = parseFloat(cds[ci2].getAttribute('data-r') || 3.6); cds[ci2].setAttribute('r', (dr / (k * scC)).toFixed(2)); cds[ci2].setAttribute('stroke-width', (0.85 / (k * scC)).toFixed(2)); }
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
             var gx = parseFloat(gs[i].getAttribute('data-wx')), gy = parseFloat(gs[i].getAttribute('data-cy'));
