@@ -647,7 +647,7 @@
         drawNet();
         (d.cities || []).forEach(function (c) {
             cityHex(c, g);
-            cityIndex.push({ iso: iso, wx: c.wx, wy: c.wy, name: c.nameAr || '', cap: !!c.capital });
+            cityIndex.push({ iso: iso, wx: c.wx, wy: c.wy, name: c.nameAr || '', cap: !!c.capital, ci: (d.cities || []).indexOf(c) + 1 });
             var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
             var t = el('text', {
                 x: c.wx, y: c.wy,
@@ -1244,6 +1244,19 @@
         if (!svg) return;
         var info = root && root.querySelector('#egw-info');
         var p = toWorld(e.clientX, e.clientY);
+        // لو اللعبة لسه ما بدأتش: نبدأها بالدولة والمدينة دي بدوال اللعبة نفسها (v8/z8)
+        try {
+            var c0 = pickCity(e.clientX, e.clientY);
+            if (c0 && !window.__egState && window.__egStartWorld && window.__egSet) {
+                var stt = window.__egStartWorld(0, c0.iso, c0.ci || 1);
+                if (stt) {
+                    window.__egSet(stt);
+                    try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (e3) {}
+                    setTimeout(function () { close(); }, 220);
+                    return;
+                }
+            }
+        } catch (e4) { window.__egStartErr = String(e4 && e4.message || e4); }
         // الضغط على المدينة يروح للعبة نفسها: بنخفي طبقتي لجزء من الثانية عشان
         // elementFromPoint بتاع اللعبة يشوف عناصرها هي، وبنبعت له نفس الحدث
         try {
