@@ -218,6 +218,33 @@
                 nodes.push({ x: x.wx, y: x.wy });
             });
             if (nodes.length < 2 || nodes.length > 400) return;
+            if (d.districts[0] && d.districts[0].neighbors) {
+                var byId = {}, seenE = {};
+                d.districts.forEach(function (x) { byId[x.id] = x; });
+                d.districts.forEach(function (x) {
+                    if (x.wx == null || !x.neighbors) return;
+                    x.neighbors.forEach(function (nid) {
+                        var ek = x.id < nid ? x.id + '|' + nid : nid + '|' + x.id;
+                        if (seenE[ek]) return;
+                        seenE[ek] = 1;
+                        var y = byId[nid];
+                        if (!y || y.wx == null) return;
+                        if (y.wx < b.x0 - pad || y.wx > b.x1 + pad || y.wy < b.y0 - pad || y.wy > b.y1 + pad) return;
+                        var ddx2 = x.wx - y.wx, ddy2 = x.wy - y.wy;
+                        if (ddx2 * ddx2 + ddy2 * ddy2 > 48000) return;
+                        if (!dryLine(x, y)) { wet++; return; }
+                        el('path', {
+                            d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
+                            fill: 'none', stroke: '#101820', 'stroke-width': 0.55,
+                            'stroke-opacity': 0, 'stroke-linecap': 'round',
+                            'vector-effect': 'non-scaling-stroke',
+                            'class': 'egw-netline egw-net-land',
+                        }, gRoute);
+                        n++;
+                    });
+                });
+                return;
+            }
             mst(nodes).forEach(function (pair) {
                 var ddx = pair[0].x - pair[1].x, ddy = pair[0].y - pair[1].y;
                 if (ddx * ddx + ddy * ddy > 48000) return;
@@ -439,7 +466,7 @@
             var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
             var t = el('text', {
                 x: c.wx, y: c.wy,
-                'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === (state && state.country) ? ' egw-clabel-home' : ''),
+                'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === (state && state.country) ? ' egw-clabel-home' : '') + (iso === (state && state.country) ? ' egw-clabel-mine' : ''),
                 'text-anchor': 'middle', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke',
                 'data-cy': c.wy, 'data-wx': c.wx, 'data-pop': (c.capital ? 1e9 : 0) + (c.pop || 0),
             }, g);
@@ -465,15 +492,40 @@
             return false;
         }
         var labs = [].slice.call(svg.querySelectorAll('.egw-clabel'));
-        labs.sort(function (a, b) { return parseFloat(b.getAttribute('data-pop') || 0) - parseFloat(a.getAttribute('data-pop') || 0); });
+        var homeIso = state && state.country;
+        labs.sort(function (a, b) {
+            var ah = a.getAttribute('class').indexOf('egw-clabel-mine') >= 0 ? 1 : 0;
+            var bh = b.getAttribute('class').indexOf('egw-clabel-mine') >= 0 ? 1 : 0;
+            if (ah !== bh) return bh - ah;
+            return parseFloat(b.getAttribute('data-pop') || 0) - parseFloat(a.getAttribute('data-pop') || 0);
+        });
         for (var i = 0; i < labs.length; i++) {
             var t = labs[i];
             var fs = parseFloat(t.getAttribute('font-size') || '9.5');
-            var x = sx(parseFloat(t.getAttribute('data-wx'))), y = sy(parseFloat(t.getAttribute('data-cy')));
+            var wxp = parseFloat(t.getAttribute('data-wx')), wyp = parseFloat(t.getAttribute('data-cy'));
+            var x = sx(wxp), y = sy(wyp);
             var half = (t.textContent || '').length * 0.42 * fs * kk;
-            var hide = hit(x, y, half, 11.5);
-            if (!hide) placed.push([x, y, half]);
+            var fh = Math.max(7, fs * kk);
+            var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
+            var cand = isHome
+                ? [[0, 0], [0, fh * 1.3], [0, -fh * 1.3], [half * 1.15, 0], [-half * 1.15, 0], [half * 1.15, fh * 1.3], [-half * 1.15, fh * 1.3]]
+                : [[0, 0]];
+            var marg = isHome ? 6.2 : 11.2;
+            var hide = 1, cdx = 0, cdy = 0;
+            for (var oi = 0; oi < cand.length; oi++) {
+                if (!hit(x + cand[oi][0], y + cand[oi][1], half, marg)) { hide = 0; cdx = cand[oi][0]; cdy = cand[oi][1]; break; }
+            }
+            if (isHome) {
+                hide = 0;
+                if (cdx === 0 && cdy === 0) {
+                    cdx = cand[cand.length - 1][0]; cdy = cand[cand.length - 1][1];
+                }
+            }
+            if (!hide) placed.push([x + cdx, y + cdy, half]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
+            var baseY = wyp - fs * 0.85;
+            t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
+            t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
         }
         var shown = {};
         for (var ci = 0; ci < labs.length; ci++) {
@@ -486,7 +538,7 @@
             var pfs = parseFloat(pt.getAttribute('font-size') || '8');
             var px = sx(parseFloat(pt.getAttribute('data-px'))), py = sy(parseFloat(pt.getAttribute('data-py'))) + 8;
             var phalf = (pt.textContent || '').length * 0.42 * pfs * kk;
-            var phide = hit(px, py, phalf, 10);
+            var phide = hit(px, py, phalf, 8.4);
             if (!phide) placed.push([px, py, phalf]);
             if (phide) pt.setAttribute('data-hide', '1'); else pt.removeAttribute('data-hide');
         }
@@ -496,7 +548,7 @@
             var sfs = parseFloat(st.getAttribute('font-size') || '9.5');
             var x2 = sx(parseFloat(st.getAttribute('data-cx'))), y2 = sy(parseFloat(st.getAttribute('data-cy')));
             var half2 = (st.textContent || '').length * 0.42 * sfs * kk;
-            var hide2 = hit(x2, y2, half2, 13);
+            var hide2 = hit(x2, y2, half2, 11);
             if (!hide2) placed.push([x2, y2, half2]);
             if (hide2) st.setAttribute('data-hide', '1'); else st.removeAttribute('data-hide');
         }
