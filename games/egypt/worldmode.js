@@ -628,19 +628,24 @@
             } catch (e) {}
         }
         // تمريرة أخيرة بالقياس الحقيقي للصندوق: أي اسم بيتصادم فعليًا مع اسم أعلى أولوية يتشال
-        var keepRects = [];
+        // قياس واحد لكل الأسماء (قراءة) وبعدين القرار (كتابة) — عشان ما نعملش reflow لكل اسم
+        var list = [], rects = [];
         for (var q2 = 0; q2 < labs.length; q2++) {
             var t3 = labs[q2];
             if (t3.getAttribute('data-hide') === '1') continue;
             var rb = t3.getBoundingClientRect();
             if (!rb.width) continue;
-            var clash = false;
+            list.push(t3); rects.push(rb);
+        }
+        var keepRects = [];
+        for (var q4 = 0; q4 < list.length; q4++) {
+            var rb2 = rects[q4], clash = false;
             for (var p3 = 0; p3 < keepRects.length; p3++) {
                 var kb = keepRects[p3];
-                if (rb.left < kb.right + 7 && rb.right > kb.left - 7 && rb.top < kb.bottom + 4 && rb.bottom > kb.top - 4) { clash = true; break; }
+                if (rb2.left < kb.right + 7 && rb2.right > kb.left - 7 && rb2.top < kb.bottom + 4 && rb2.bottom > kb.top - 4) { clash = true; break; }
             }
-            if (clash) { t3.setAttribute('data-hide', '1'); }
-            else { keepRects.push(rb); }
+            if (clash) { list[q4].setAttribute('data-hide', '1'); }
+            else { keepRects.push(rb2); }
         }
         var _hid = 0; for (var _q = 0; _q < labs.length; _q++) if (labs[_q].getAttribute('data-hide') === '1') _hid++;
         window.__cullDbg = { ver: 'v6', n: labs.length, hid: _hid, kk: +kk.toFixed(3), k: k };
