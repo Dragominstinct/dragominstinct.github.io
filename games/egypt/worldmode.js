@@ -13,14 +13,14 @@
         '.egw-hud .eg-rescell{flex-direction:row;gap:4px;min-width:0;padding:3px 8px}' +
         '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}' +
         '.egw-svg[data-z=far] .egw-city:not(.egw-cap),.egw-svg[data-z=mid] .egw-city:not(.egw-cap),.egw-svg[data-z=near] .egw-city.egw-minor{display:none}' +
-        '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}.egw-svg .egw-clabel[data-hide=\"1\"]{display:none}' +
+        '.egw-svg[data-z=far] .egw-clabel:not(.egw-clabel-home){display:none}.egw-svg .egw-clabel[data-hide=\"1\"]{display:none}' + '.egw-svg[data-z=far] .egw-slabel{display:none}.egw-svg .egw-portdot,.egw-svg .egw-plink{display:none}.egw-svg[data-z=near] .egw-portdot,.egw-svg[data-z=deep] .egw-portdot,.egw-svg[data-z=near] .egw-plink,.egw-svg[data-z=deep] .egw-plink{display:block}' +
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
         '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
         '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
-    var idx = null, net = null, terr = null, gTerr = null, netT, loaded = {};
+    var idx = null, net = null, terr = null, sea = null, ports = null, gTerr = null, gSea = null, gPort = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
     var sel = null;
@@ -112,11 +112,15 @@
                 'data-wc': c.id,
             }, gWorld);
         });
+        gSea = el('g', { 'class': 'egw-sea' }, gWorld);
+        drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gWorld);
         drawTerrain();
         gDist = el('g', {}, gWorld);
         gRoute = el('g', {}, gWorld);
         gMark = el('g', {}, gWorld);
+        gPort = el('g', { 'class': 'egw-port' }, gWorld);
+        drawPorts();
         drawNet();
     }
 
@@ -201,9 +205,60 @@
         'Foothills': '#9b8a55', 'Tundra': '#b9c2b0', 'Wetlands': '#6f8f7a',
     };
 
+    function drawSea() {
+        if (!gSea || !sea || !sea.f) return;
+        gSea.innerHTML = '';
+        sea.f.forEach(function (f) {
+            var d = '';
+            f.r.forEach(function (ring) {
+                d += 'M' + ring.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z';
+            });
+            if (!d) return;
+            el('path', {
+                d: d, fill: '#2f6f86', 'fill-opacity': 0.22, 'fill-rule': 'evenodd',
+                stroke: '#9fd0e0', 'stroke-width': 0.7, 'stroke-opacity': 0.30,
+                'vector-effect': 'non-scaling-stroke', 'class': 'egw-seaf',
+            }, gSea);
+            var big = (f.a || 0) >= 90000 || /Persian Gulf|Gulf of Aden|Gulf of Oman|Gulf of Sidra|Levantine|Suez/.test(f.n || '');
+            if (f.ar && big) {
+                var t = el('text', {
+                    x: f.c[0], y: f.c[1], 'class': 'egw-slabel', 'text-anchor': 'middle',
+                    fill: '#d6ecf4', stroke: '#0a1a24', 'stroke-width': 3, 'paint-order': 'stroke', 'font-style': 'italic',
+                    'data-cx': f.c[0], 'data-cy': f.c[1], 'data-z2': 'mid',
+                }, gSea);
+                t.textContent = f.ar;
+            }
+        });
+    }
+
+    function drawPorts() {
+        if (!gPort || !ports || !ports.f) return;
+        gPort.innerHTML = '';
+        var b = visibleBoard(), pad = 120;
+        ports.f.forEach(function (pt) {
+            if (pt.x < b.x0 - pad || pt.x > b.x1 + pad || pt.y < b.y0 - pad || pt.y > b.y1 + pad) return;
+            if (pt.dx != null) {
+                el('path', {
+                    d: 'M' + pt.x + ' ' + pt.y + ' L' + pt.dx + ' ' + pt.dy,
+                    fill: 'none', stroke: '#9fd0e0', 'stroke-width': 0.6, 'stroke-opacity': 0.5,
+                    'stroke-dasharray': '2 2.5', 'vector-effect': 'non-scaling-stroke', 'class': 'egw-plink',
+                }, gPort);
+            }
+            el('circle', {
+                cx: pt.x, cy: pt.y, r: 3.2, fill: '#ffe7aa', stroke: '#0b1220', 'stroke-width': 1,
+                'vector-effect': 'non-scaling-stroke', 'class': 'egw-portdot',
+            }, gPort);
+        });
+    }
+
     function drawTerrain() {
         if (!gTerr || !terr || !terr.f) return;
         gTerr.innerHTML = '';
+        var defs = svg.querySelector('defs');
+        if (!defs) { defs = el('defs', {}, svg); }
+        var fl = el('filter', { id: 'egw-terr-blur', x: '-10%', y: '-10%', width: '120%', height: '120%' }, defs);
+        blurEl = el('feGaussianBlur', { stdDeviation: 8 }, fl);
+        gTerr.setAttribute('filter', 'url(#egw-terr-blur)');
         terr.f.forEach(function (f) {
             var d = '';
             f.r.forEach(function (ring) {
@@ -211,7 +266,7 @@
             });
             if (!d) return;
             el('path', {
-                d: d, fill: TERR_COL[f.c] || '#8a8a6a', 'fill-opacity': 0.34,
+                d: d, fill: TERR_COL[f.c] || '#8a8a6a', 'fill-opacity': 0.32,
                 'fill-rule': 'evenodd', stroke: 'none', 'class': 'egw-terrf',
             }, gTerr);
         });
@@ -287,6 +342,19 @@
             if (!hide) placed.push([sx, sy, half]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
         }
+        var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
+        for (var q = 0; q < seas2.length; q++) {
+            var st = seas2[q];
+            var wx2 = parseFloat(st.getAttribute('data-cx')), wy2 = parseFloat(st.getAttribute('data-cy'));
+            var sx2 = wx2 * sc, sy2 = wy2 * sc;
+            var half2 = (st.textContent || '').length * 9.5 * 0.42;
+            var hide2 = 0;
+            for (var p2 = 0; p2 < placed.length; p2++) {
+                if (Math.abs(placed[p2][1] - sy2) < 13 && Math.abs(placed[p2][0] - sx2) < placed[p2][2] + half2) { hide2 = 1; break; }
+            }
+            if (!hide2) placed.push([sx2, sy2, half2]);
+            if (hide2) st.setAttribute('data-hide', '1'); else st.removeAttribute('data-hide');
+        }
     }
 
     function syncZoomLayers() {
@@ -295,12 +363,18 @@
         var z = k >= 6 ? 'deep' : k >= 3.4 ? 'near' : k >= 2.2 ? 'mid' : 'far';
         if (svg.getAttribute('data-z') !== z) svg.setAttribute('data-z', z);
         var fs = Math.max(0.4, 9.5 / (k * 0.03621));
+        var sl = svg.querySelectorAll('.egw-slabel');
+        for (var si2 = 0; si2 < sl.length; si2++) {
+            sl[si2].setAttribute('font-size', (fs * 1.05).toFixed(1));
+            sl[si2].setAttribute('dominant-baseline', 'middle');
+        }
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
             gs[i].setAttribute('font-size', fs.toFixed(1));
             gs[i].setAttribute('y', (parseFloat(gs[i].getAttribute('data-cy') || 0) - fs * 0.85).toFixed(1));
         }
         if (typeof cullLabels === 'function') cullLabels(k);
+        if (blurEl) blurEl.setAttribute('stdDeviation', Math.max(1.5, Math.min(16, 11 / k)).toFixed(1));
         var nop = Math.min(0.6, Math.max(0, (k - 1.7) * 0.24));
         var lns = svg.querySelectorAll('.egw-net-land');
         for (var li = 0; li < lns.length; li++) lns[li].setAttribute('stroke-opacity', nop.toFixed(2));
@@ -380,11 +454,15 @@
             fetch('./world/index.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
             fetch('./world/network.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }),
             fetch('./world/terrain.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
+            fetch('./world/sea.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
+            fetch('./world/ports.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
         ])
             .then(function (res) {
                 idx = res[0];
                 net = res[1];
                 terr = res[2];
+                sea = res[3];
+                ports = res[4];
                 drawCountries();
                 if (state && state.country) districtsFor(state.country);
                 applyView();
