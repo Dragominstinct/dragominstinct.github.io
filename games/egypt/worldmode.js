@@ -205,6 +205,15 @@
     }
 
     var cityIndex = [];
+    // بلد اللاعب (أو مصر قبل ما يختار): أسماؤها ليها أولوية ومش بتتشال أبدًا
+    function focusIso() { return (state && state.country) || 'EGY'; }
+    function normName(x) {
+        if (!x) return '';
+        var t = String(x).replace(/[\u064B-\u0652\u0640]/g, '').replace(/^(مقاطعة|محافظة)\s*/, '').trim();
+        t = t.replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, '');
+        if (t.indexOf('ال') === 0 && t.length > 3) t = t.slice(2);
+        return t;
+    }
     var dragging = false;
     var _lm = null;
     function landMask() {
@@ -356,7 +365,7 @@
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) {
                 loaded[iso] = d;
-                if (d) drawDistricts(iso, d);
+                if (d) { drawDistricts(iso, d); drawPorts(); }
             })
             .catch(function () {});
         return null;
@@ -462,6 +471,14 @@
     function drawPorts() {
         if (!gPort || !ports || !ports.f) return;
         gPort.innerHTML = '';
+        // اسم الميناء ما يتكررش لو نفس الاسم مرسوم أصلًا كمقاطعة أو مدينة — الميناء بيفضل نقطة ووصل
+        var dupNames = {};
+        Object.keys(loaded).forEach(function (iso) {
+            var dd = loaded[iso];
+            if (!dd || !dd.districts) return;
+            dd.districts.forEach(function (x) { var nn = normName(x.nameAr); if (nn) dupNames[nn] = 1; });
+        });
+        for (var ci4 = 0; ci4 < cityIndex.length; ci4++) { var nc4 = normName(cityIndex[ci4].name); if (nc4) dupNames[nc4] = 1; }
         var b = visibleBoard(), pad = 120;
         ports.f.forEach(function (pt) {
             if (pt.x < b.x0 - pad || pt.x > b.x1 + pad || pt.y < b.y0 - pad || pt.y > b.y1 + pad) return;
@@ -476,7 +493,7 @@
                 cx: pt.x, cy: pt.y, r: 3.2, fill: '#ffe7aa', stroke: '#0b1220', 'stroke-width': 1,
                 'vector-effect': 'non-scaling-stroke', 'class': 'egw-portdot',
             }, gPort);
-            if (pt.n) {
+            if (pt.n && !(dupNames[normName(pt.n)])) {
                 var pt2 = el('text', {
                     x: pt.x, y: pt.y, 'class': 'egw-plabel', 'text-anchor': 'middle',
                     fill: '#bfe0ec', stroke: '#06121a', 'stroke-width': 1.1, 'paint-order': 'stroke', opacity: 0.72,
@@ -574,7 +591,7 @@
             var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
             var t = el('text', {
                 x: c.wx, y: c.wy,
-                'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === (state && state.country) ? ' egw-clabel-home' : '') + (iso === (state && state.country) ? ' egw-clabel-mine' : ''),
+                'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor') + (c.capital && iso === focusIso() ? ' egw-clabel-home' : '') + (iso === focusIso() ? ' egw-clabel-mine' : ''),
                 'text-anchor': 'middle', direction: 'rtl', style: 'unicode-bidi:isolate', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke',
                 'data-cy': c.wy, 'data-wx': c.wx, 'data-pop': (c.capital ? 1e9 : 0) + (c.pop || 0),
             }, g);
@@ -675,12 +692,30 @@
         }
         var keepRects = [];
         for (var q4 = 0; q4 < list.length; q4++) {
-            var rb2 = rects[q4], clash = false;
+            var t4 = list[q4], rb2 = rects[q4], clash = false;
             for (var p3 = 0; p3 < keepRects.length; p3++) {
                 var kb = keepRects[p3];
                 if (rb2.left < kb.right + 7 && rb2.right > kb.left - 7 && rb2.top < kb.bottom + 4 && rb2.bottom > kb.top - 4) { clash = true; break; }
             }
-            if (clash) { list[q4].setAttribute('data-hide', '1'); }
+            var mine4 = (t4.getAttribute('class') || '').indexOf('egw-clabel-mine') >= 0;
+            if (clash && mine4) {
+                // أسماء بلدك ما تختفيش أبدًا: بنزحزحها سطر فوق أو تحت بدل ما تتشال
+                var h4 = rb2.bottom - rb2.top, moved = false;
+                for (var tr4 = 1; tr4 <= 3 && !moved; tr4++) {
+                    var ny4 = rb2.top - tr4 * (h4 + 6), free4 = true;
+                    for (var p5 = 0; p5 < keepRects.length; p5++) {
+                        var k5 = keepRects[p5];
+                        if (rb2.left < k5.right + 7 && rb2.right > k5.left - 7 && ny4 < k5.bottom + 4 && ny4 + h4 > k5.top - 4) { free4 = false; break; }
+                    }
+                    if (free4) {
+                        var dyw4 = (ny4 - rb2.top) / (kk > 0 ? kk : 1);
+                        t4.setAttribute('y', (parseFloat(t4.getAttribute('y') || '0') + dyw4).toFixed(1));
+                        rb2 = { left: rb2.left, right: rb2.right, top: ny4, bottom: ny4 + h4 };
+                        moved = true;
+                    }
+                }
+                keepRects.push(rb2);
+            } else if (clash) { t4.setAttribute('data-hide', '1'); }
             else { keepRects.push(rb2); }
         }
         var _hid = 0; for (var _q = 0; _q < labs.length; _q++) if (labs[_q].getAttribute('data-hide') === '1') _hid++;
