@@ -1,1 +1,1 @@
-{"id":"ATA","districts":[],"cities":[{"id":"ATA-c1","nameAr":"قاعدة ماك موردو","wx":17527.08,"wy":8493.1,"capital":true,"seat":null,"level":5,"pop":1000}]}
+{"id": "ATA", "districts": [], "cities": [{"id": "ATA-c1", "nameAr": "قاعدة ماك موردو", "wx": 17527.08, "wy": 8493.1, "capital": true, "seat": null, "level": 5, "pop": 1000, "ter": "sand"}]}

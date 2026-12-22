@@ -1,1 +1,1 @@
-{"id":"ATF","districts":[],"cities":[{"id":"ATF-c1","nameAr":"بورت أو فرانسيه","wx":12642.96,"wy":7056.12,"capital":true,"seat":null,"level":5,"pop":120}]}
+{"id": "ATF", "districts": [], "cities": [{"id": "ATF-c1", "nameAr": "بورت أو فرانسيه", "wx": 12642.96, "wy": 7056.12, "capital": true, "seat": null, "level": 5, "pop": 120, "ter": "sand"}]}

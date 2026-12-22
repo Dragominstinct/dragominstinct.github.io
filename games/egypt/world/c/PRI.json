@@ -1,1 +1,1 @@
-{"id":"PRI","districts":[],"cities":[{"id":"PRI-c1","nameAr":"سان خوان","wx":5752.67,"wy":3623.51,"capital":true,"seat":null,"level":5,"pop":2478905}]}
+{"id": "PRI", "districts": [], "cities": [{"id": "PRI-c1", "nameAr": "سان خوان", "wx": 5752.67, "wy": 3623.51, "capital": true, "seat": null, "level": 5, "pop": 2478905, "ter": "sand"}]}

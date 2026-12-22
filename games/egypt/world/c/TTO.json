@@ -1,1 +1,1 @@
-{"id":"TTO","districts":[],"cities":[{"id":"TTO-c1","nameAr":"بورت أوف سبين","wx":5985.78,"wy":4017.85,"capital":true,"seat":null,"level":5,"pop":294934}]}
+{"id": "TTO", "districts": [], "cities": [{"id": "TTO-c1", "nameAr": "بورت أوف سبين", "wx": 5985.78, "wy": 4017.85, "capital": true, "seat": null, "level": 5, "pop": 294934, "ter": "sand"}]}

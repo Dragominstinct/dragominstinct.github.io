@@ -1,1 +1,1 @@
-{"id":"GMB","districts":[],"cities":[{"id":"GMB-c1","nameAr":"بانجول","wx":8256.04,"wy":3875.98,"capital":true,"seat":null,"level":5,"pop":43094}]}
+{"id": "GMB", "districts": [], "cities": [{"id": "GMB-c1", "nameAr": "بانجول", "wx": 8256.04, "wy": 3875.98, "capital": true, "seat": null, "level": 5, "pop": 43094, "ter": "sand"}]}

@@ -1,1 +1,1 @@
-{"id":"MNE","districts":[],"cities":[{"id":"MNE-c1","nameAr":"بودغوريتسا","wx":10068.1,"wy":2406.98,"capital":true,"seat":null,"level":5,"pop":145850}]}
+{"id": "MNE", "districts": [], "cities": [{"id": "MNE-c1", "nameAr": "بودغوريتسا", "wx": 10068.1, "wy": 2406.98, "capital": true, "seat": null, "level": 5, "pop": 145850, "ter": "sand"}]}

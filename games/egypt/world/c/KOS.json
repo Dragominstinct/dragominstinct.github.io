@@ -1,1 +1,1 @@
-{"id":"KOS","districts":[],"cities":[{"id":"KOS-c1","nameAr":"بريشتينا","wx":10164.09,"wy":2396.81,"capital":true,"seat":null,"level":5,"pop":465186}]}
+{"id": "KOS", "districts": [], "cities": [{"id": "KOS-c1", "nameAr": "بريشتينا", "wx": 10164.09, "wy": 2396.81, "capital": true, "seat": null, "level": 5, "pop": 465186, "ter": "sand"}]}

@@ -1,1 +1,1 @@
-{"id":"BRN","districts":[],"cities":[{"id":"BRN-c1","nameAr":"بندر سري بكاوان","wx":14902.54,"wy":4309.94,"capital":true,"seat":null,"level":5,"pop":296500}]}
+{"id": "BRN", "districts": [], "cities": [{"id": "BRN-c1", "nameAr": "بندر سري بكاوان", "wx": 14902.54, "wy": 4309.94, "capital": true, "seat": null, "level": 5, "pop": 296500, "ter": "sand"}]}

@@ -1,1 +1,1 @@
-{"id":"FLK","districts":[],"cities":[{"id":"FLK-c1","nameAr":"ستانلي","wx":6171.09,"wy":7174.98,"capital":true,"seat":null,"level":5,"pop":2213}]}
+{"id": "FLK", "districts": [], "cities": [{"id": "FLK-c1", "nameAr": "ستانلي", "wx": 6171.09, "wy": 7174.98, "capital": true, "seat": null, "level": 5, "pop": 2213, "ter": "sand"}]}

@@ -23,7 +23,7 @@
         '.egw-svg .egw-plabel{display:none}.egw-svg[data-z=deep] .egw-plabel{display:block}.egw-svg .egw-plabel[data-hide="1"]{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
-    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
+    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gLand = null, defsEl = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
     var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, green = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
@@ -141,12 +141,30 @@
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.62 : 0.52,
+                'fill-opacity': mine ? 0.34 : 0.26,
+                'data-op': mine ? 0.34 : 0.26,
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
             }, gInner);
+        });
+        // تضاريس حقيقية لكل دولة من maps/<ISO>.webp (بيانات غطاء أرضي) مقصوصة على حدود الدولة
+        if (!defsEl) { defsEl = svg.querySelector('defs'); if (!defsEl) defsEl = el('defs', {}, svg); }
+        gLand = el('g', { 'class': 'egw-land' }, gInner);
+        idx.countries.forEach(function (c) {
+            if (!c.bbox || !c.wbbox || !c.canvas) return;
+            var cp = 'egc-' + c.id;
+            var cpe = el('clipPath', { id: cp }, defsEl);
+            el('path', { d: c.outline }, cpe);
+            var bb = c.bbox, wb = c.wbbox, cv = c.canvas;
+            var sx = (wb[2] - wb[0]) / (bb[2] - bb[0]), sy = (wb[3] - wb[1]) / (bb[3] - bb[1]);
+            el('image', {
+                x: (wb[0] - bb[0] * sx).toFixed(1), y: (wb[1] - bb[1] * sy).toFixed(1),
+                width: (cv.w * sx).toFixed(1), height: (cv.h * sy).toFixed(1),
+                preserveAspectRatio: 'none', 'clip-path': 'url(#' + cp + ')',
+                opacity: 0.92, 'class': 'egw-landimg', 'data-src': './maps/' + c.id + '.webp',
+            }, gLand);
         });
         var reliefTop = el('image', {
             x: 0, y: 0, width: W, height: H,
@@ -156,6 +174,7 @@
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
         setTimeout(function () { ensureSea(); }, 250);
         gGreen = el('g', { 'class': 'egw-greenlayer' }, gInner);
+        if (gGreen) gGreen.style.display = 'none';
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gInner);
@@ -299,7 +318,7 @@
         gRoute.innerHTML = '';
         var b = visibleBoard();
         var pad = 300, n = 0, wet = 0;
-        if (view.k < 7 || view.k > 13) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
+        if (view.k < 3.2) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
         Object.keys(loaded).forEach(function (iso) {
             var d = loaded[iso];
             if (!d || !d.districts) return;
@@ -573,6 +592,33 @@
         return o;
     }
 
+    // المدينة = هيكساجون كبير فيه مباني جوّاه، لونه من تضاريس المكان (زرع/رمل/صخر/تلج)
+    var TERCOL = { green: '#6f9a4a', sand: '#d8c08a', rock: '#9c8b72', snow: '#e6edf2' };
+    function cityHex(c, g) {
+        var R = c.capital ? 15 : 11;
+        var gg = el('g', {
+            'class': (c.capital ? 'egw-city egw-cap' : 'egw-city') + ' egw-citymark',
+            'data-s': R, 'data-wx': c.wx, 'data-wy': c.wy,
+        }, g);
+        var pts = [];
+        for (var i = 0; i < 6; i++) {
+            var a = Math.PI / 2 + i * Math.PI / 3;
+            pts.push((Math.cos(a)).toFixed(3) + ' ' + (Math.sin(a)).toFixed(3));
+        }
+        el('path', {
+            d: 'M' + pts.join(' L') + ' Z', fill: TERCOL[c.ter] || TERCOL.sand,
+            'fill-opacity': 0.97, stroke: '#16232c', 'stroke-width': 0.085,
+            'stroke-opacity': 0.95, 'stroke-linejoin': 'round',
+        }, gg);
+        [[-0.52, -0.34, 0.40, 0.34], [-0.06, -0.40, 0.34, 0.28], [-0.34, 0.08, 0.30, 0.34], [0.06, 0.02, 0.36, 0.30]].forEach(function (b) {
+            el('rect', {
+                x: b[0], y: b[1], width: b[2], height: b[3],
+                fill: '#1d2c37', 'fill-opacity': 0.5, stroke: '#0c161d', 'stroke-width': 0.035,
+            }, gg);
+        });
+        return gg;
+    }
+
     function drawDistricts(iso, d) {
         if (!gDist || !d) return;
         var g = gDist.querySelector('[data-dg="' + iso + '"]');
@@ -580,7 +626,7 @@
         g = el('g', { 'data-dg': iso }, gDist);
         var col = '#7d8a5f';
         for (var i = 0; i < idx.countries.length; i++) if (idx.countries[i].id === iso) col = idx.countries[i].color || col;
-        var op = Math.min(0.34, Math.max(0, (view.k - 1.8) * 0.14));
+        var op = Math.min(0.58, Math.max(0, (view.k - 1.8) * 0.22));
         d.districts.forEach(function (x) {
             var own = state.owner[x.id];
             el('path', {
@@ -588,7 +634,7 @@
                 fill: own ? '#c9a227' : 'transparent',
                 'fill-opacity': own ? 0.35 : 0,
                 stroke: '#0b1220',
-                'stroke-width': 0.8,
+                'stroke-width': 1.0,
                 'stroke-opacity': op,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
@@ -600,11 +646,7 @@
         });
         drawNet();
         (d.cities || []).forEach(function (c) {
-            el('circle', {
-                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6, 'data-r': c.capital ? 2.6 : 2.2,
-                fill: c.capital ? '#fff6e0' : '#f6ecd4', stroke: '#243447', 'stroke-width': 0.85,
-                'vector-effect': 'non-scaling-stroke', 'class': c.capital ? 'egw-city egw-cap' : 'egw-city',
-            }, g);
+            cityHex(c, g);
             cityIndex.push({ iso: iso, wx: c.wx, wy: c.wy, name: c.nameAr || '', cap: !!c.capital });
             var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
             var t = el('text', {
@@ -826,9 +868,28 @@
         if (gRiver) gRiver.style.display = k >= 4.5 ? 'inline' : 'none';
         if (gRiver) { var sc1 = svgScale(); var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.getAttribute && rv2.getAttribute('data-nosw') === '1') continue; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / (k * sc1)).toFixed(2)); } }
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
+        if (gLand && k >= 1.7) {
+            var limgs = gLand.childNodes;
+            for (var li = 0; li < limgs.length; li++) {
+                var im2 = limgs[li];
+                if (!im2.getAttribute || im2.getAttribute('href')) continue;
+                var ds = im2.getAttribute('data-src');
+                if (ds) im2.setAttribute('href', ds);
+            }
+        }
+        var wcs = svg.querySelectorAll('[data-wc]');
+        var addop = k < 1.5 ? 0.30 : k < 2.6 ? 0.15 : 0;
+        for (var wi = 0; wi < wcs.length; wi++) {
+            var ob = parseFloat(wcs[wi].getAttribute('data-op') || '0.26');
+            wcs[wi].setAttribute('fill-opacity', (ob + addop).toFixed(2));
+        }
         var scC = svgScale();
-        var cds = svg.querySelectorAll('.egw-city');
-        for (var ci2 = 0; ci2 < cds.length; ci2++) { var dr = parseFloat(cds[ci2].getAttribute('data-r') || 3.6); cds[ci2].setAttribute('r', (dr / (k * scC)).toFixed(2)); cds[ci2].setAttribute('stroke-width', (0.85 / (k * scC)).toFixed(2)); }
+        var cds = svg.querySelectorAll('.egw-citymark');
+        for (var ci2 = 0; ci2 < cds.length; ci2++) {
+            var dr = parseFloat(cds[ci2].getAttribute('data-s') || 8);
+            var cwx = cds[ci2].getAttribute('data-wx'), cwy = cds[ci2].getAttribute('data-wy');
+            cds[ci2].setAttribute('transform', 'translate(' + cwx + ' ' + cwy + ') scale(' + (dr / (k * scC)).toFixed(4) + ')');
+        }
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
             var gx = parseFloat(gs[i].getAttribute('data-wx')), gy = parseFloat(gs[i].getAttribute('data-cy'));

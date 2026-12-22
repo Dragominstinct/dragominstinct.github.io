@@ -1,1 +1,1 @@
-{"id":"LBN","districts":[],"cities":[{"id":"LBN-c1","nameAr":"بيروت","wx":10888.81,"wy":2842.13,"capital":true,"seat":"LBN-d4","level":5,"pop":500000}]}
+{"id": "LBN", "districts": [], "cities": [{"id": "LBN-c1", "nameAr": "بيروت", "wx": 10888.81, "wy": 2842.13, "capital": true, "seat": "LBN-d4", "level": 5, "pop": 500000, "ter": "sand"}]}

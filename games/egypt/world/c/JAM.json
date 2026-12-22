@@ -1,1 +1,1 @@
-{"id":"JAM","districts":[],"cities":[{"id":"JAM-c1","nameAr":"كينغستون","wx":5215.12,"wy":3646.95,"capital":true,"seat":null,"level":5,"pop":937700}]}
+{"id": "JAM", "districts": [], "cities": [{"id": "JAM-c1", "nameAr": "كينغستون", "wx": 5215.12, "wy": 3646.95, "capital": true, "seat": null, "level": 5, "pop": 937700, "ter": "sand"}]}

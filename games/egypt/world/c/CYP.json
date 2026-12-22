@@ -1,1 +1,1 @@
-{"id":"CYP","districts":[],"cities":[{"id":"CYP-c1","nameAr":"نيقوسيا","wx":10780.64,"wy":2776.57,"capital":true,"seat":null,"level":5,"pop":224300}]}
+{"id": "CYP", "districts": [], "cities": [{"id": "CYP-c1", "nameAr": "نيقوسيا", "wx": 10780.64, "wy": 2776.57, "capital": true, "seat": null, "level": 5, "pop": 224300, "ter": "sand"}]}

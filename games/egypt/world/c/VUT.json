@@ -1,1 +1,1 @@
-{"id":"VUT","districts":[],"cities":[{"id":"VUT-c1","nameAr":"بورت فيلا","wx":17600.22,"wy":5455.11,"capital":true,"seat":null,"level":5,"pop":44040}]}
+{"id": "VUT", "districts": [], "cities": [{"id": "VUT-c1", "nameAr": "بورت فيلا", "wx": 17600.22, "wy": 5455.11, "capital": true, "seat": null, "level": 5, "pop": 44040, "ter": "sand"}]}
