@@ -17,11 +17,11 @@
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
         '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
         '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}' +
-        '.egw-svg[data-z=far] .egw-netline,.egw-svg[data-z=mid] .egw-netline{display:none}' +
+        '.egw-svg[data-z=far] .egw-netline,.egw-svg[data-z=mid] .egw-netline,.egw-svg[data-z=near] .egw-netline{display:none}' +
         '.egw-svg .egw-plabel{display:none}.egw-svg[data-z=deep] .egw-plabel{display:block}.egw-svg .egw-plabel[data-hide="1"]{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
-    var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
+    var root = null, svg = null, gWorld = null, gInner = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
     var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
@@ -92,21 +92,39 @@
 
     function applyView() {
         if (!gWorld) return;
-        if (typeof syncZoomLayers === 'function') syncZoomLayers();
-        if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 60); }
-        clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 80);
+        // شغل الأسماء تقيل، فبنعمله لما الزوم يتغيّر أو لما التحريك يستقر — مش في كل فريم.
+        if (view.k !== lastK) {
+            lastK = view.k;
+            if (typeof syncZoomLayers === 'function') syncZoomLayers();
+        } else {
+            clearTimeout(labT);
+            labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 170);
+        }
+        if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 90); }
+        clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
+        syncWrap();
+    }
+
+    // الخريطة ملفوفة ٣٦٠°: بنشغّل نسخة واحدة زيادة بس لما تكون حافّة الخريطة على الشاشة.
+    function syncWrap() {
+        if (!gUseL || !gUseR) return;
+        if (view.k <= 1.6) { gUseL.style.display = 'none'; gUseR.style.display = 'none'; return; }
+        var b = visibleBoard();
+        gUseL.style.display = b.x0 < 0 ? 'inline' : 'none';
+        gUseR.style.display = b.x1 > W ? 'inline' : 'none';
     }
 
     function drawCountries() {
         if (!idx) return;
         gWorld.innerHTML = '';
-        el('rect', { x: 0, y: 0, width: W, height: H, fill: '#2a627f' }, gWorld);
+        gInner = el('g', { 'id': 'egw-inner' }, gWorld);
+        el('rect', { x: 0, y: 0, width: W, height: H, fill: '#2a627f' }, gInner);
         el('image', {
             href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
             preserveAspectRatio: 'none', 'class': 'egw-relief',
-        }, gWorld);
+        }, gInner);
         idx.countries.forEach(function (c) {
             var mine = c.id === (state && state.country);
             el('path', {
@@ -117,26 +135,30 @@
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
-            }, gWorld);
+            }, gInner);
         });
         el('image', {
             href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
             preserveAspectRatio: 'none', opacity: 0.42,
             style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
-        }, gWorld);
-        gSea = el('g', { 'class': 'egw-sea' }, gWorld);
+        }, gInner);
+        gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
-        gTerr = el('g', { 'class': 'egw-terr' }, gWorld);
+        gTerr = el('g', { 'class': 'egw-terr' }, gInner);
         drawTerrain();
-        gRiver = el('g', { 'class': 'egw-rivers' }, gWorld);
+        gRiver = el('g', { 'class': 'egw-rivers' }, gInner);
         drawRivers();
-        gDist = el('g', {}, gWorld);
-        gRoute = el('g', {}, gWorld);
-        gMark = el('g', {}, gWorld);
-        gPort = el('g', { 'class': 'egw-port' }, gWorld);
-        gSeaRoute = el('g', { 'class': 'egw-searoute' }, gWorld);
+        gDist = el('g', {}, gInner);
+        gRoute = el('g', {}, gInner);
+        gPath = el('g', {}, gInner);
+        gMark = el('g', {}, gInner);
+        gPort = el('g', { 'class': 'egw-port' }, gInner);
+        gSeaRoute = el('g', { 'class': 'egw-searoute' }, gInner);
         drawPorts();
         drawNet();
+        gUseL = el('use', { href: '#egw-inner', x: -W, 'class': 'egw-wrap' }, gWorld);
+        gUseR = el('use', { href: '#egw-inner', x: W, 'class': 'egw-wrap' }, gWorld);
+        gUseL.style.display = 'none'; gUseR.style.display = 'none';
     }
 
     function mst(nodes) {
@@ -168,6 +190,7 @@
         return best;
     }
 
+    var cityIndex = [];
     var _lm = null;
     function landMask() {
         if (_lm !== null) return _lm;
@@ -214,12 +237,13 @@
         return true;
     }
 
+    function netOp() { return Math.min(0.2, Math.max(0, (view.k - 5.6) * 0.085)).toFixed(2); }
     function drawNet() {
         if (!gRoute) return;
         gRoute.innerHTML = '';
         var b = visibleBoard();
         var pad = 300, n = 0, wet = 0;
-        if (view.k < 3.4) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
+        if (view.k < 6) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
         Object.keys(loaded).forEach(function (iso) {
             var d = loaded[iso];
             if (!d || !d.districts) return;
@@ -247,8 +271,8 @@
                         if (!dryLine({ x: x.wx, y: x.wy }, { x: y.wx, y: y.wy })) { wet++; return; }
                         el('path', {
                             d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
-                            fill: 'none', stroke: '#101820', 'stroke-width': 0.55,
-                            'stroke-opacity': 0, 'stroke-linecap': 'round',
+                            fill: 'none', stroke: '#46545f', 'stroke-width': 0.38,
+                            'stroke-opacity': netOp(), 'stroke-linecap': 'round',
                             'vector-effect': 'non-scaling-stroke',
                             'class': 'egw-netline egw-net-land',
                         }, gRoute);
@@ -263,8 +287,8 @@
                 if (!dryLine(pair[0], pair[1])) { wet++; return; }
                 el('path', {
                     d: 'M' + pair[0].x.toFixed(1) + ' ' + pair[0].y.toFixed(1) + ' L' + pair[1].x.toFixed(1) + ' ' + pair[1].y.toFixed(1),
-                    fill: 'none', stroke: '#101820', 'stroke-width': 0.55,
-                    'stroke-opacity': 0, 'stroke-linecap': 'round',
+                    fill: 'none', stroke: '#46545f', 'stroke-width': 0.38,
+                    'stroke-opacity': netOp(), 'stroke-linecap': 'round',
                     'vector-effect': 'non-scaling-stroke',
                     'class': 'egw-netline egw-net-land',
                 }, gRoute);
@@ -274,7 +298,8 @@
         window.__egwNetDrawn = n;
         window.__egwNetWet = wet;
         drawSeaRoutes();
-        syncZoomLayers();
+        clearTimeout(labT);
+        labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 200);
     }
 
     function districtsFor(iso) {
@@ -350,7 +375,7 @@
         if (!gSeaRoute || !ports || !ports.f) return;
         gSeaRoute.innerHTML = '';
         var n = 0;
-        if (view.k < 3.4) { window.__egwSeaRoute = 0; return; }
+        if (view.k < 5) { window.__egwSeaRoute = 0; return; }
         var b = visibleBoard(), pad = 420, bySea = {};
         ports.f.forEach(function (pt) {
             if (pt.x < b.x0 - pad || pt.x > b.x1 + pad || pt.y < b.y0 - pad || pt.y > b.y1 + pad) return;
@@ -489,6 +514,7 @@
                 fill: c.capital ? '#ffe7aa' : '#f3e6c8', stroke: '#0b1220', 'stroke-width': 1.1,
                 'vector-effect': 'non-scaling-stroke', 'class': c.capital ? 'egw-city egw-cap' : 'egw-city',
             }, g);
+            cityIndex.push({ iso: iso, wx: c.wx, wy: c.wy, name: c.nameAr || '', cap: !!c.capital });
             var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
             var t = el('text', {
                 x: c.wx, y: c.wy,
@@ -498,7 +524,22 @@
             }, g);
             t.textContent = c.nameAr || '';
         });
-        syncZoomLayers();
+        clearTimeout(labT);
+        labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 200);
+    }
+
+    // سطر الاسم فوق النقطة ولا تحتها: نختار الجهة اللي على الأرض مش على البحر.
+    function labelSide(t, wx, wy, fs) {
+        var len = (t.textContent || '').length || 1;
+        var hw = len * 0.42 * fs * 0.5;
+        function wet(yy) {
+            var w = 0;
+            for (var s = -2; s <= 2; s++) { if (!onLand(wx + s * hw * 0.5, yy)) w++; }
+            return w;
+        }
+        var up = wet(wy - fs * 1.15), dn = wet(wy + fs * 1.55);
+        if (up >= 2 && dn <= 1) return -1;
+        return 1;
     }
 
     function cullLabels(k) {
@@ -520,7 +561,18 @@
             return n;
         }
 
-        var labs = [].slice.call(svg.querySelectorAll('.egw-clabel'));
+        var bd = visibleBoard(), bpad = 160;
+        var rawL = svg.querySelectorAll('.egw-clabel');
+        var labs = [];
+        for (var ri = 0; ri < rawL.length; ri++) {
+            var rl = rawL[ri], rcl = rl.getAttribute('class') || '';
+            if (k < 2.2 && rcl.indexOf('egw-clabel-home') < 0) continue;        // بعيد: بلدك بس
+            else if (k < 3.4 && rcl.indexOf('egw-clabel-cap') < 0) continue;    // متوسط: العواصم
+            if (k < 6 && rcl.indexOf('egw-clabel-minor') >= 0) continue;
+            var rwx = parseFloat(rl.getAttribute('data-wx')), rwy = parseFloat(rl.getAttribute('data-cy'));
+            if (!(rwx >= bd.x0 - bpad && rwx <= bd.x1 + bpad && rwy >= bd.y0 - bpad && rwy <= bd.y1 + bpad)) continue;
+            labs.push(rl);
+        }
         var homeIso = state && state.country;
         labs.sort(function (a, b) {
             var ah = a.getAttribute('class').indexOf('egw-clabel-mine') >= 0 ? 1 : 0;
@@ -537,13 +589,14 @@
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
             var marg = 2.4;
+            var side = labelSide(t, wxp, wyp, fs);
             var hide = isHome ? 0 : (hits(x, y, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
-            if (isHome && hits(x, y, half, fh, marg) > 0) cdy = -fh * 2.0;
-            if (isHome && cdy && hits(x, y + cdy, half, fh, marg) > 0) cdy = fh * 2.0;
+            if (isHome && hits(x, y, half, fh, marg) > 0) cdy = -side * fh * 2.0;
+            if (isHome && cdy && hits(x, y + cdy, half, fh, marg) > 0) cdy = side * fh * 2.0;
             if (!hide) placed.push([x, y + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
-            var baseY = wyp - fs * 0.95;
+            var baseY = side > 0 ? (wyp - fs * 0.95) : (wyp + fs * 1.45);
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
             t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
         }
@@ -590,10 +643,15 @@
             sl[si2].setAttribute('font-size', Math.min(sbase, scap).toFixed(1));
             sl[si2].setAttribute('dominant-baseline', 'middle');
         }
+        var bd0 = visibleBoard(), pad0 = 260;
+        if (gRiver) gRiver.style.display = k >= 3.6 ? 'inline' : 'none';
+        if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
+            var gx = parseFloat(gs[i].getAttribute('data-wx')), gy = parseFloat(gs[i].getAttribute('data-cy'));
+            if (gx < bd0.x0 - pad0 || gx > bd0.x1 + pad0 || gy < bd0.y0 - pad0 || gy > bd0.y1 + pad0) continue;
             gs[i].setAttribute('font-size', fs.toFixed(1));
-            gs[i].setAttribute('y', (parseFloat(gs[i].getAttribute('data-cy') || 0) - fs * 0.85).toFixed(1));
+            gs[i].setAttribute('y', (gy - fs * 0.85).toFixed(1));
         }
         var plsz = svg.querySelectorAll('.egw-plabel');
         for (var pj = 0; pj < plsz.length; pj++) {
@@ -602,13 +660,13 @@
         }
         if (typeof cullLabels === 'function') cullLabels(k);
         if (blurEl) blurEl.setAttribute('stdDeviation', Math.max(1.5, Math.min(16, 11 / k)).toFixed(1));
-        var nop = Math.min(0.2, Math.max(0, (k - 3.1) * 0.14));
+        var nop = Math.min(0.2, Math.max(0, (k - 5.6) * 0.085));
         var lns = svg.querySelectorAll('.egw-net-land');
         for (var li = 0; li < lns.length; li++) lns[li].setAttribute('stroke-opacity', nop.toFixed(2));
         var sns = svg.querySelectorAll('.egw-net-sea');
         for (var si = 0; si < sns.length; si++) sns[si].setAttribute('stroke-opacity', Math.min(0.5, nop * 1.3).toFixed(2));
         var sls = svg.querySelectorAll('.egw-sealine');
-        var slop = Math.min(0.4, Math.max(0, (k - 3.2) * 0.22));
+        var slop = Math.min(0.3, Math.max(0, (k - 4.9) * 0.16));
         for (var si3 = 0; si3 < sls.length; si3++) sls[si3].setAttribute('stroke-opacity', slop.toFixed(2));
         var dop = Math.min(0.36, Math.max(0, (k - 1.8) * 0.15));
         var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
@@ -619,7 +677,7 @@
         var r = svg ? svg.getBoundingClientRect() : null;
         if (!r || !r.width) return { x0: 0, y0: 0, x1: W, y1: H };
         var sc = Math.min(r.width / W, r.height / H) || 1;
-        var halfW = (r.width / sc) / 2, halfH = (r.height / sc) / 2, k = view.k;
+        var halfW = Math.min(W / 2, (r.width / sc) / 2), halfH = Math.min(H / 2, (r.height / sc) / 2), k = view.k;
         var ax = W / 2 + (W / 2 - halfW - view.x) / k, bx = W / 2 + (W / 2 + halfW - view.x) / k;
         var ay = H / 2 + (H / 2 - halfH - view.y) / k, by = H / 2 + (H / 2 + halfH - view.y) / k;
         return { x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) };
@@ -717,13 +775,20 @@
         root = null; svg = null; gWorld = null; gDist = null;
     }
 
+    // view.x/view.y هما مكان مركز الخريطة على الـ viewBox، فحدود التحريك بتتحسب من الزوم نفسه:
+    // مركز العالم لازم يفضل بين نص شباك العرض و(العرض - نص الشباك) عشان الخريطة تغطي الشاشة كلها.
     function clamp() {
         if (!(view.k > 0)) view.k = 1;
         view.k = Math.max(0.7, Math.min(40, view.k));
-        var hw = Math.min(W / (2 * view.k), W / 2), hh = Math.min(H / (2 * view.k), H / 2);
-        view.x = Math.min(Math.max(view.x, hw), W - hw);
-        view.y = Math.min(Math.max(view.y, hh), H - hh);
+        var k = view.k;
+        var xl = W - k * W / 2, xr = k * W / 2;
+        if (xl > xr) view.x = W / 2;
+        else if (k <= 1.6) view.x = Math.min(Math.max(view.x, xl), xr);
+        else { var per = k * W; view.x = ((view.x % per) + per) % per; }
+        var yt = H - k * H / 2, yb = k * H / 2;
+        view.y = yt > yb ? H / 2 : Math.min(Math.max(view.y, yt), yb);
     }
+    function wrapX(x) { var v = ((x % W) + W) % W; return v; }
 
     function bindGestures() {
         var pts = new Map(), drag = null, pinch = null, moved = false;
@@ -748,10 +813,13 @@
                 if (!moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
                 moved = true;
                 var r = svg.getBoundingClientRect();
-                var u = Math.max(W / r.width, H / r.height) / view.k;
-                view.x = drag.vx + dx * u;
+                var u = Math.max(W / r.width, H / r.height);
+                var px0 = drag.vx + dx * u;
+                view.x = px0;
                 view.y = drag.vy + dy * u;
-                clamp(); applyView();
+                clamp();
+                if (Math.abs(view.x - px0) > view.k * W / 2) drag.vx += view.x - px0;
+                applyView();
             }
         });
         function end(e) {
@@ -856,8 +924,8 @@
     }
 
     function drawRoute(r) {
-        if (!gRoute) return;
-        gRoute.innerHTML = '';
+        if (!gPath) return;
+        gPath.innerHTML = '';
         if (!r) return;
         r.hops.forEach(function (e) {
             var pts = e.path && e.path.length > 1 ? e.path : [[e.ax, e.ay], [e.bx, e.by]];
@@ -873,18 +941,69 @@
                 'vector-effect': 'non-scaling-stroke',
                 'stroke-linejoin': 'round',
                 'stroke-linecap': 'round',
-            }, gRoute);
+            }, gPath);
         });
     }
 
+    function screenToWorld(cx, cy) {
+        var r = svg.getBoundingClientRect();
+        var sc = Math.min(r.width / W, r.height / H) || 1;
+        var offX = (r.width - W * sc) / 2, offY = (r.height - H * sc) / 2;
+        return { x: (cx - r.left - offX) / sc, y: (cy - r.top - offY) / sc, sc: sc };
+    }
+    function toWorld(cx, cy) {
+        var p = screenToWorld(cx, cy);
+        return { x: (p.x - view.x) / view.k + W / 2, y: (p.y - view.y) / view.k + H / 2, sc: p.sc };
+    }
+    function inFill(node, wx, wy) {
+        try {
+            for (var i = -1; i <= 1; i++) {
+                if (node.isPointInFill(new DOMPoint(wx + i * W, wy))) return true;
+            }
+        } catch (err) {}
+        return false;
+    }
+    function pickCity(cx, cy) {
+        var p = toWorld(cx, cy);
+        var best = null, bd = Infinity;
+        for (var i = 0; i < cityIndex.length; i++) {
+            var c = cityIndex[i];
+            var dx = c.wx - p.x; dx -= Math.round(dx / W) * W;
+            var dy = c.wy - p.y;
+            var dd = dx * dx + dy * dy;
+            if (dd < bd) { bd = dd; best = c; }
+        }
+        if (!best) return null;
+        var lim = 16 / (p.sc * view.k);
+        return bd <= lim * lim ? best : null;
+    }
+    function markAt(wx, wy) {
+        if (!gMark) return;
+        gMark.innerHTML = '';
+        var p = screenToWorld(0, 0);
+        var rr = 13 / (p.sc * view.k);
+        el('circle', { cx: wx, cy: wy, r: rr, fill: 'none', stroke: '#ffe798', 'stroke-width': 2, 'stroke-opacity': 0.95, 'vector-effect': 'non-scaling-stroke' }, gMark);
+    }
     function tap(e) {
-        var t = document.elementFromPoint(e.clientX, e.clientY);
-        var d = t && t.closest ? t.closest('[data-wd]') : null;
-        var c = t && t.closest ? t.closest('[data-wc]') : null;
+        if (!svg) return;
         var info = root && root.querySelector('#egw-info');
-        if (d && info) {
+        var p = toWorld(e.clientX, e.clientY);
+        var city = pickCity(e.clientX, e.clientY);
+        var snd = function () { try { if (window.__sfx && window.__sfx.play) window.__sfx.play('tap'); } catch (err) {} };
+        if (city && info) {
+            snd();
+            markAt(city.wx, city.wy);
+            info.textContent = (city.name || 'مدينة') + ' · ' + countryName(city.iso) + (city.cap ? ' · العاصمة' : '');
+            return;
+        }
+        var nodes = svg.querySelectorAll('[data-dg] path[data-wd]');
+        for (var i = 0; i < nodes.length; i++) {
+            var d = nodes[i];
+            if (!inFill(d, p.x, p.y)) continue;
+            snd();
             var id = d.getAttribute('data-wd');
             var nm = districtName(id);
+            markAt(p.x, p.y);
             if (sel && sel !== id) {
                 var r = route(sel, id);
                 drawRoute(r);
@@ -897,8 +1016,14 @@
                 d.setAttribute('fill', '#ffe798');
                 d.setAttribute('fill-opacity', '0.55');
             }
-        } else if (c && info) {
-            info.textContent = countryName(c.getAttribute('data-wc'));
+            return;
+        }
+        var cs = svg.querySelectorAll('path[data-wc]');
+        for (var j = 0; j < cs.length; j++) {
+            if (!inFill(cs[j], p.x, p.y)) continue;
+            snd();
+            info.textContent = countryName(cs[j].getAttribute('data-wc'));
+            return;
         }
     }
 
