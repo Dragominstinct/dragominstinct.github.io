@@ -1,5 +1,5 @@
 {
-  "build": "109",
+  "build": "121",
   "files": [
     "./worldmode.js",
     "./mapfit.js",
@@ -75,6 +75,8 @@
     "./terrain-region.jpg",
     "./tur-detail-lo.jpg",
     "./tur-detail.jpg",
-    "./economy.js"
+    "./economy.js",
+    "./world/rivers.json",
+    "./maps/world-relief.webp"
   ]
 }
