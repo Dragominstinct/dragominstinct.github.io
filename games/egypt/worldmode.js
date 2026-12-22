@@ -527,7 +527,7 @@
         drawNet();
         (d.cities || []).forEach(function (c) {
             el('circle', {
-                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6, 'data-r': c.capital ? 4.6 : 3.6,
+                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6, 'data-r': c.capital ? 3.2 : 2.6,
                 fill: c.capital ? '#ffe7aa' : '#f3e6c8', stroke: '#0b1220', 'stroke-width': 1.1,
                 'vector-effect': 'non-scaling-stroke', 'class': c.capital ? 'egw-city egw-cap' : 'egw-city',
             }, g);
@@ -607,14 +607,14 @@
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
             var marg = 5;
             var side = labelSide(t, wxp, wyp, fs);
-            var ly = sy(side > 0 ? (wyp - fs * 0.95) : (wyp + fs * 1.45));
+            var ly = sy(side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15));
             var hide = isHome ? 0 : (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
             if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 2.0;
             if (isHome && cdy && hits(x, ly + cdy, half, fh, marg) > 0) cdy = side * fh * 2.0;
             if (!hide) placed.push([x, ly + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
-            var baseY = side > 0 ? (wyp - fs * 0.95) : (wyp + fs * 1.45);
+            var baseY = side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15);
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
             t.setAttribute('x', (wxp + (kk > 0 ? cdx / kk : 0)).toFixed(1));
         }
@@ -686,13 +686,13 @@
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
         var scC = svgScale();
         var cds = svg.querySelectorAll('.egw-city');
-        for (var ci2 = 0; ci2 < cds.length; ci2++) { var dr = parseFloat(cds[ci2].getAttribute('data-r') || 3.6); cds[ci2].setAttribute('r', (dr / (k * scC)).toFixed(2)); cds[ci2].setAttribute('stroke-width', (1.2 / (k * scC)).toFixed(2)); }
+        for (var ci2 = 0; ci2 < cds.length; ci2++) { var dr = parseFloat(cds[ci2].getAttribute('data-r') || 3.6); cds[ci2].setAttribute('r', (dr / (k * scC)).toFixed(2)); cds[ci2].setAttribute('stroke-width', (1.1 / (k * scC)).toFixed(2)); }
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
             var gx = parseFloat(gs[i].getAttribute('data-wx')), gy = parseFloat(gs[i].getAttribute('data-cy'));
             if (gx < bd0.x0 - pad0 || gx > bd0.x1 + pad0 || gy < bd0.y0 - pad0 || gy > bd0.y1 + pad0) continue;
             gs[i].setAttribute('font-size', fs.toFixed(1));
-            gs[i].setAttribute('y', (gy - fs * 0.85).toFixed(1));
+            gs[i].setAttribute('y', (gy - fs * 0.55).toFixed(1));
         }
         var plsz = svg.querySelectorAll('.egw-plabel');
         for (var pj = 0; pj < plsz.length; pj++) {
