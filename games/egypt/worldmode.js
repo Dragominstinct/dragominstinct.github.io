@@ -140,7 +140,7 @@
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.72 : 0.6,
+                'fill-opacity': mine ? 0.78 : 0.66,
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
@@ -149,7 +149,8 @@
         });
         el('image', {
             href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
-            preserveAspectRatio: 'none', opacity: 0.5, 'class': 'egw-relief-top',
+            preserveAspectRatio: 'none', opacity: 0.42,
+            style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
         }, gInner);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
