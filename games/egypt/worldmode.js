@@ -17,11 +17,12 @@
         '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
         '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
         '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}' +
-        '.egw-svg[data-z=far] .egw-netline,.egw-svg[data-z=mid] .egw-netline{display:none}';
+        '.egw-svg[data-z=far] .egw-netline,.egw-svg[data-z=mid] .egw-netline{display:none}' +
+        '.egw-svg .egw-plabel{display:none}.egw-svg[data-z=deep] .egw-plabel{display:block}.egw-svg .egw-plabel[data-hide="1"]{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
-    var idx = null, net = null, terr = null, sea = null, ports = null, gTerr = null, gSea = null, gPort = null, blurEl = null, netT, loaded = {};
+    var idx = null, net = null, terr = null, sea = null, ports = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
     var sel = null;
@@ -121,6 +122,7 @@
         gRoute = el('g', {}, gWorld);
         gMark = el('g', {}, gWorld);
         gPort = el('g', { 'class': 'egw-port' }, gWorld);
+        gSeaRoute = el('g', { 'class': 'egw-searoute' }, gWorld);
         drawPorts();
         drawNet();
     }
@@ -185,6 +187,13 @@
         if (px < 0 || py < 0 || px >= m.w || py >= m.h) return false;
         return m.bits[py * m.w + px] === 1;
     }
+    function wetLine(a, b) {
+        for (var i = 2; i <= 10; i++) {
+            var t = i / 12;
+            if (onLand(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)) return false;
+        }
+        return true;
+    }
     function dryLine(a, b) {
         for (var i = 1; i < 12; i++) {
             var t = i / 12;
@@ -225,6 +234,7 @@
         });
         window.__egwNetDrawn = n;
         window.__egwNetWet = wet;
+        drawSeaRoutes();
         syncZoomLayers();
     }
 
@@ -297,6 +307,36 @@
         });
     }
 
+    function drawSeaRoutes() {
+        if (!gSeaRoute || !ports || !ports.f) return;
+        gSeaRoute.innerHTML = '';
+        var n = 0;
+        if (view.k < 3.4) { window.__egwSeaRoute = 0; return; }
+        var b = visibleBoard(), pad = 420, bySea = {};
+        ports.f.forEach(function (pt) {
+            if (pt.x < b.x0 - pad || pt.x > b.x1 + pad || pt.y < b.y0 - pad || pt.y > b.y1 + pad) return;
+            (bySea[pt.sea] = bySea[pt.sea] || []).push(pt);
+        });
+        Object.keys(bySea).forEach(function (sid) {
+            var arr = bySea[sid];
+            if (arr.length < 2) return;
+            var nodes = arr.map(function (q) { return { x: q.x, y: q.y }; });
+            mst(nodes).forEach(function (pair) {
+                var ddx = pair[0].x - pair[1].x, ddy = pair[0].y - pair[1].y;
+                if (ddx * ddx + ddy * ddy > 490000) return;
+                if (!wetLine(pair[0], pair[1])) return;
+                el('path', {
+                    d: 'M' + pair[0].x.toFixed(1) + ' ' + pair[0].y.toFixed(1) + ' L' + pair[1].x.toFixed(1) + ' ' + pair[1].y.toFixed(1),
+                    fill: 'none', stroke: '#8fbccb', 'stroke-width': 0.6, 'stroke-opacity': 0,
+                    'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke',
+                    'class': 'egw-sealine',
+                }, gSeaRoute);
+                n++;
+            });
+        });
+        window.__egwSeaRoute = n;
+    }
+
     function drawPorts() {
         if (!gPort || !ports || !ports.f) return;
         gPort.innerHTML = '';
@@ -314,6 +354,14 @@
                 cx: pt.x, cy: pt.y, r: 3.2, fill: '#ffe7aa', stroke: '#0b1220', 'stroke-width': 1,
                 'vector-effect': 'non-scaling-stroke', 'class': 'egw-portdot',
             }, gPort);
+            if (pt.n) {
+                var pt2 = el('text', {
+                    x: pt.x, y: pt.y, 'class': 'egw-plabel', 'text-anchor': 'middle',
+                    fill: '#d8ecf5', stroke: '#06121a', 'stroke-width': 2.2, 'paint-order': 'stroke',
+                    'data-px': pt.x, 'data-py': pt.y,
+                }, gPort);
+                pt2.textContent = pt.n;
+            }
         });
     }
 
@@ -393,33 +441,49 @@
 
     function cullLabels(k) {
         if (!svg) return;
+        var r = svg.getBoundingClientRect();
+        if (!r || !r.width) return;
+        var sc = Math.min(r.width / W, r.height / H) || 1;
+        var offX = (r.width - W * sc) / 2, offY = (r.height - H * sc) / 2;
+        var kk = k * sc;
+        function sx(wx) { return (k * (wx - W / 2) + view.x) * sc + offX; }
+        function sy(wy) { return (k * (wy - H / 2) + view.y) * sc + offY; }
+        var placed = [];
+        function hit(x, y, half, pad) {
+            for (var p = 0; p < placed.length; p++) {
+                if (Math.abs(placed[p][1] - y) < pad && Math.abs(placed[p][0] - x) < placed[p][2] + half) return true;
+            }
+            return false;
+        }
         var labs = [].slice.call(svg.querySelectorAll('.egw-clabel'));
         labs.sort(function (a, b) { return parseFloat(b.getAttribute('data-pop') || 0) - parseFloat(a.getAttribute('data-pop') || 0); });
-        var placed = [], sc = k * 0.03621;
         for (var i = 0; i < labs.length; i++) {
             var t = labs[i];
-            var wx = parseFloat(t.getAttribute('data-wx')), wy = parseFloat(t.getAttribute('data-cy'));
-            var sx = wx * sc, sy = wy * sc;
-            var half = (t.textContent || '').length * 9.5 * 0.40;
-            var hide = 0;
-            for (var p = 0; p < placed.length; p++) {
-                if (Math.abs(placed[p][1] - sy) < 11.5 && Math.abs(placed[p][0] - sx) < placed[p][2] + half) { hide = 1; break; }
-            }
-            if (!hide) placed.push([sx, sy, half]);
+            var fs = parseFloat(t.getAttribute('font-size') || '9.5');
+            var x = sx(parseFloat(t.getAttribute('data-wx'))), y = sy(parseFloat(t.getAttribute('data-cy')));
+            var half = (t.textContent || '').length * 0.42 * fs * kk;
+            var hide = hit(x, y, half, 11.5);
+            if (!hide) placed.push([x, y, half]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
+        }
+        var pls = [].slice.call(svg.querySelectorAll('.egw-plabel'));
+        for (var pl = 0; pl < pls.length; pl++) {
+            var pt = pls[pl];
+            var pfs = parseFloat(pt.getAttribute('font-size') || '8');
+            var px = sx(parseFloat(pt.getAttribute('data-px'))), py = sy(parseFloat(pt.getAttribute('data-py'))) + 8;
+            var phalf = (pt.textContent || '').length * 0.42 * pfs * kk;
+            var phide = hit(px, py, phalf, 10);
+            if (!phide) placed.push([px, py, phalf]);
+            if (phide) pt.setAttribute('data-hide', '1'); else pt.removeAttribute('data-hide');
         }
         var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
         for (var q = 0; q < seas2.length; q++) {
             var st = seas2[q];
-            var wx2 = parseFloat(st.getAttribute('data-cx')), wy2 = parseFloat(st.getAttribute('data-cy'));
-            var sx2 = wx2 * sc, sy2 = wy2 * sc;
-            var fs2 = parseFloat(st.getAttribute('font-size') || '9.5');
-            var half2 = (st.textContent || '').length * 0.42 * fs2 * sc;
-            var hide2 = 0;
-            for (var p2 = 0; p2 < placed.length; p2++) {
-                if (Math.abs(placed[p2][1] - sy2) < 13 && Math.abs(placed[p2][0] - sx2) < placed[p2][2] + half2) { hide2 = 1; break; }
-            }
-            if (!hide2) placed.push([sx2, sy2, half2]);
+            var sfs = parseFloat(st.getAttribute('font-size') || '9.5');
+            var x2 = sx(parseFloat(st.getAttribute('data-cx'))), y2 = sy(parseFloat(st.getAttribute('data-cy')));
+            var half2 = (st.textContent || '').length * 0.42 * sfs * kk;
+            var hide2 = hit(x2, y2, half2, 13);
+            if (!hide2) placed.push([x2, y2, half2]);
             if (hide2) st.setAttribute('data-hide', '1'); else st.removeAttribute('data-hide');
         }
     }
@@ -444,6 +508,11 @@
             gs[i].setAttribute('font-size', fs.toFixed(1));
             gs[i].setAttribute('y', (parseFloat(gs[i].getAttribute('data-cy') || 0) - fs * 0.85).toFixed(1));
         }
+        var plsz = svg.querySelectorAll('.egw-plabel');
+        for (var pj = 0; pj < plsz.length; pj++) {
+            plsz[pj].setAttribute('font-size', (fs * 0.82).toFixed(1));
+            plsz[pj].setAttribute('y', (parseFloat(plsz[pj].getAttribute('data-py') || 0) + fs * 0.95).toFixed(1));
+        }
         if (typeof cullLabels === 'function') cullLabels(k);
         if (blurEl) blurEl.setAttribute('stdDeviation', Math.max(1.5, Math.min(16, 11 / k)).toFixed(1));
         var nop = Math.min(0.2, Math.max(0, (k - 3.1) * 0.14));
@@ -451,6 +520,9 @@
         for (var li = 0; li < lns.length; li++) lns[li].setAttribute('stroke-opacity', nop.toFixed(2));
         var sns = svg.querySelectorAll('.egw-net-sea');
         for (var si = 0; si < sns.length; si++) sns[si].setAttribute('stroke-opacity', Math.min(0.5, nop * 1.3).toFixed(2));
+        var sls = svg.querySelectorAll('.egw-sealine');
+        var slop = Math.min(0.3, Math.max(0, (k - 3.2) * 0.18));
+        for (var si3 = 0; si3 < sls.length; si3++) sls[si3].setAttribute('stroke-opacity', slop.toFixed(2));
         var dop = Math.min(0.34, Math.max(0, (k - 1.8) * 0.14));
         var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
         for (var j = 0; j < ds.length; j++) ds[j].setAttribute('stroke-opacity', dop.toFixed(2));
