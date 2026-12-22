@@ -92,6 +92,10 @@
 
     function applyView() {
         if (!gWorld) return;
+        if (dragging) {
+            gWorld.setAttribute('transform', 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')');
+            return;
+        }
         // شغل الأسماء تقيل، فبنعمله لما الزوم يتغيّر أو لما التحريك يستقر — مش في كل فريم.
         if (view.k !== lastK) {
             lastK = view.k;
@@ -100,7 +104,7 @@
             clearTimeout(labT);
             labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(); }, 170);
         }
-        if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 90); }
+        if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 260); }
         clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
@@ -186,6 +190,7 @@
     }
 
     var cityIndex = [];
+    var dragging = false;
     var _lm = null;
     function landMask() {
         if (_lm !== null) return _lm;
@@ -335,19 +340,20 @@
     function drawSea() {
         if (!gSea || !sea || !sea.f) return;
         gSea.innerHTML = '';
+        var merged = el('path', {
+            d: '', fill: '#2f6f86', 'fill-opacity': 0.10, 'fill-rule': 'nonzero',
+            stroke: 'none', 'class': 'egw-seaf',
+        }, gSea);
+        var allD = '';
         sea.f.forEach(function (f) {
             var d = '';
             f.r.forEach(function (ring) {
                 d += 'M' + ring.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z';
             });
             if (!d) return;
+            allD += d;
             var tone = 0.10;
             var sd = '';
-            el('path', {
-                d: d, fill: '#2f6f86', 'fill-opacity': tone, 'fill-rule': 'evenodd',
-                stroke: 'none',
-                'vector-effect': 'non-scaling-stroke', 'class': 'egw-seaf',
-            }, gSea);
             if (sd) el('path', {
                 d: sd, fill: 'none', stroke: '#9fd0e0', 'stroke-width': 0.7, 'stroke-opacity': 0.14,
                 'vector-effect': 'non-scaling-stroke', 'class': 'egw-seac',
@@ -364,6 +370,7 @@
                 t.textContent = f.ar;
             }
         });
+        merged.setAttribute('d', allD);
     }
 
     function drawSeaRoutes() {
@@ -436,11 +443,17 @@
     function drawRivers() {
         if (!gRiver || !rivers || !rivers.rivers) return;
         gRiver.innerHTML = '';
+        var cls = { '1.5': '', '1.1': '', '0.8': '' };
         rivers.rivers.forEach(function (rv) {
+            var px = rv.r <= 2 ? '1.5' : rv.r <= 4 ? '1.1' : '0.8';
+            cls[px] += rv.d;
+        });
+        Object.keys(cls).forEach(function (px) {
+            if (!cls[px]) return;
             el('path', {
-                d: rv.d, fill: 'none', stroke: '#4d94c0', 'stroke-width': rv.r <= 2 ? 1.5 : rv.r <= 4 ? 1.1 : 0.8,
+                d: cls[px], fill: 'none', stroke: '#4d94c0', 'stroke-width': (parseFloat(px) / view.k).toFixed(3),
                 'stroke-opacity': 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-                'vector-effect': 'non-scaling-stroke', 'class': 'egw-river',
+                'data-sw': px, 'class': 'egw-river',
             }, gRiver);
         });
     }
@@ -641,7 +654,8 @@
             sl[si2].setAttribute('dominant-baseline', 'middle');
         }
         var bd0 = visibleBoard(), pad0 = 260;
-        if (gRiver) gRiver.style.display = k >= 3.6 ? 'inline' : 'none';
+        if (gRiver) gRiver.style.display = k >= 4.5 ? 'inline' : 'none';
+        if (gRiver) { var rvs = gRiver.childNodes; for (var ri2 = 0; ri2 < rvs.length; ri2++) { var rv2 = rvs[ri2]; if (rv2.setAttribute) rv2.setAttribute('stroke-width', (parseFloat(rv2.getAttribute('data-sw') || 1) / k).toFixed(3)); } }
         if (gPort) gPort.style.display = k >= 2.6 ? 'inline' : 'none';
         var gs = svg.querySelectorAll('.egw-clabel');
         for (var i = 0; i < gs.length; i++) {
@@ -680,15 +694,19 @@
         return { x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) };
     }
 
+    // بنحمّل مقاطعات بلدين في المرة عشان مايتعملش كل الشغل في فريم واحد ويتلخّم التحريك
     function maybeLoadDistricts() {
         if (!idx || view.k < 1.8) return;
-        var b = visibleBoard();
+        var b = visibleBoard(), n = 0, more = false;
         idx.countries.forEach(function (c) {
             var w = c.wbbox;
             if (!w) return;
             var inside = !(w[2] < b.x0 || w[0] > b.x1 || w[3] < b.y0 || w[1] > b.y1);
-            if (inside && !loaded[c.id]) districtsFor(c.id);
+            if (!inside || loaded[c.id]) return;
+            if (n >= 2) { more = true; return; }
+            n++; districtsFor(c.id);
         });
+        if (more) { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 180); }
     }
 
     function open() {
@@ -804,11 +822,11 @@
             var p = Array.from(pts.values());
             if (p.length >= 2 && pinch) {
                 var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
-                if (pinch.d > 8) { view.k = pinch.k * (d / pinch.d); clamp(); applyView(); moved = true; }
+                if (pinch.d > 8) { view.k = pinch.k * (d / pinch.d); clamp(); dragging = true; applyView(); moved = true; }
             } else if (p.length === 1 && drag) {
                 var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
                 if (!moved && Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-                moved = true;
+                moved = true; dragging = true;
                 var r = svg.getBoundingClientRect();
                 var u = Math.max(W / r.width, H / r.height);
                 var px0 = drag.vx + dx * u;
@@ -826,6 +844,7 @@
             if (pts.size === 0) {
                 if (!moved) tap(e);
                 drag = null; moved = false;
+                if (dragging) { dragging = false; applyView(); maybeLoadDistricts(); }
             }
         }
         svg.addEventListener('pointerup', end);
