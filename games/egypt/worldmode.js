@@ -634,6 +634,8 @@
         var z = k >= 6 ? 'deep' : k >= 3.4 ? 'near' : k >= 2.2 ? 'mid' : 'far';
         if (svg.getAttribute('data-z') !== z) svg.setAttribute('data-z', z);
         var fs = Math.max(0.4, 9.5 / (k * 0.03621));
+        // الأسماء تكبر شوية مع التقريب عشان تبقى مقروءة في الزوم العميق
+        fs *= Math.min(1.8, Math.max(1, 1 + (k - 6) * 0.09));
         var sl = svg.querySelectorAll('.egw-slabel');
         for (var si2 = 0; si2 < sl.length; si2++) {
             var sbase = fs * 1.05;
