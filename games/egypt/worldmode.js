@@ -135,7 +135,7 @@
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': mine ? 0.86 : 0.76,
+                'fill-opacity': mine ? 0.78 : 0.66,
                 stroke: c.id === 'ATA' ? 'none' : '#0b1220',
                 'stroke-width': mine ? 1.5 : 0.7,
                 'vector-effect': 'non-scaling-stroke',
@@ -144,7 +144,8 @@
         });
         el('image', {
             href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
-            preserveAspectRatio: 'none', opacity: 0.3, 'class': 'egw-relief-top',
+            preserveAspectRatio: 'none', opacity: 0.42,
+            style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
         }, gInner);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
@@ -510,7 +511,7 @@
                 fill: own ? '#c9a227' : 'transparent',
                 'fill-opacity': own ? 0.35 : 0,
                 stroke: '#0b1220',
-                'stroke-width': 0.62,
+                'stroke-width': 0.8,
                 'stroke-opacity': op,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
@@ -648,7 +649,7 @@
         if (svg.getAttribute('data-z') !== z) svg.setAttribute('data-z', z);
         var fs = Math.max(0.4, 9.5 / (k * 0.03621));
         // الأسماء تكبر شوية مع التقريب عشان تبقى مقروءة في الزوم العميق
-        fs *= Math.min(1.8, Math.max(1, 1 + (k - 6) * 0.09));
+        fs *= Math.min(2.2, Math.max(1, 1 + (k - 4.5) * 0.15));
         var sl = svg.querySelectorAll('.egw-slabel');
         for (var si2 = 0; si2 < sl.length; si2++) {
             var sbase = fs * 1.05;
@@ -684,7 +685,7 @@
         var sls = svg.querySelectorAll('.egw-sealine');
         var slop = Math.min(0.3, Math.max(0, (k - 4.9) * 0.16));
         for (var si3 = 0; si3 < sls.length; si3++) sls[si3].setAttribute('stroke-opacity', slop.toFixed(2));
-        var dop = Math.min(0.36, Math.max(0, (k - 1.8) * 0.15));
+        var dop = Math.min(0.52, Math.max(0, (k - 1.8) * 0.2));
         var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
         for (var j = 0; j < ds.length; j++) ds[j].setAttribute('stroke-opacity', dop.toFixed(2));
     }
