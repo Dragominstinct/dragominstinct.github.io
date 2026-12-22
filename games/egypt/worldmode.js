@@ -22,7 +22,7 @@
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
-    var idx = null, net = null, terr = null, sea = null, ports = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, blurEl = null, netT, loaded = {};
+    var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
     var sel = null;
@@ -102,22 +102,34 @@
     function drawCountries() {
         if (!idx) return;
         gWorld.innerHTML = '';
-        el('rect', { x: 0, y: 0, width: W, height: H, fill: '#20323d' }, gWorld);
+        el('rect', { x: 0, y: 0, width: W, height: H, fill: '#2a627f' }, gWorld);
+        el('image', {
+            href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
+            preserveAspectRatio: 'none', 'class': 'egw-relief',
+        }, gWorld);
         idx.countries.forEach(function (c) {
+            var mine = c.id === (state && state.country);
             el('path', {
                 d: c.outline,
                 fill: c.color || '#7d8a5f',
-                'fill-opacity': c.id === (state && state.country) ? 0.95 : 0.72,
-                stroke: c.id === (state && state.country) ? '#ffe7aa' : (c.id === 'ATA' ? 'none' : '#0d1a22'),
-                'stroke-width': c.id === (state && state.country) ? 2.6 : 1.2,
+                'fill-opacity': mine ? 0.70 : 0.56,
+                stroke: c.id === 'ATA' ? 'none' : '#0b1220',
+                'stroke-width': mine ? 2.0 : 1.0,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wc': c.id,
             }, gWorld);
         });
+        el('image', {
+            href: './maps/world-relief.webp', x: 0, y: 0, width: W, height: H,
+            preserveAspectRatio: 'none', opacity: 0.42,
+            style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
+        }, gWorld);
         gSea = el('g', { 'class': 'egw-sea' }, gWorld);
         drawSea();
         gTerr = el('g', { 'class': 'egw-terr' }, gWorld);
         drawTerrain();
+        gRiver = el('g', { 'class': 'egw-rivers' }, gWorld);
+        drawRivers();
         gDist = el('g', {}, gWorld);
         gRoute = el('g', {}, gWorld);
         gMark = el('g', {}, gWorld);
@@ -232,7 +244,7 @@
                         if (y.wx < b.x0 - pad || y.wx > b.x1 + pad || y.wy < b.y0 - pad || y.wy > b.y1 + pad) return;
                         var ddx2 = x.wx - y.wx, ddy2 = x.wy - y.wy;
                         if (ddx2 * ddx2 + ddy2 * ddy2 > 48000) return;
-                        if (!dryLine(x, y)) { wet++; return; }
+                        if (!dryLine({ x: x.wx, y: x.wy }, { x: y.wx, y: y.wy })) { wet++; return; }
                         el('path', {
                             d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
                             fill: 'none', stroke: '#101820', 'stroke-width': 0.55,
@@ -309,7 +321,7 @@
                 d += 'M' + ring.map(function (q) { return q[0] + ' ' + q[1]; }).join(' L') + ' Z';
             });
             if (!d) return;
-            var tone = 0.22;
+            var tone = 0.10;
             var sd = f.st ? coastStroke(f) : '';
             el('path', {
                 d: d, fill: '#2f6f86', 'fill-opacity': tone, 'fill-rule': 'evenodd',
@@ -317,7 +329,7 @@
                 'vector-effect': 'non-scaling-stroke', 'class': 'egw-seaf',
             }, gSea);
             if (sd) el('path', {
-                d: sd, fill: 'none', stroke: '#9fd0e0', 'stroke-width': 0.7, 'stroke-opacity': 0.26,
+                d: sd, fill: 'none', stroke: '#9fd0e0', 'stroke-width': 0.7, 'stroke-opacity': 0.14,
                 'vector-effect': 'non-scaling-stroke', 'class': 'egw-seac',
             }, gSea);
             var big = (f.a || 0) >= 90000 || /Persian Gulf|Gulf of Aden|Gulf of Oman|Gulf of Sidra|Levantine|Suez/.test(f.n || '');
@@ -351,7 +363,7 @@
             for (var i = 0; i < arr.length; i++) {
                 for (var j = i + 1; j < arr.length; j++) {
                     var dx = arr[i].x - arr[j].x, dy = arr[i].y - arr[j].y, dd = dx * dx + dy * dy;
-                    if (dd > 90000) continue;
+                    if (dd > 16900) continue;
                     cand.push([dd, i, j]);
                 }
             }
@@ -401,9 +413,22 @@
         });
     }
 
+    function drawRivers() {
+        if (!gRiver || !rivers || !rivers.rivers) return;
+        gRiver.innerHTML = '';
+        rivers.rivers.forEach(function (rv) {
+            el('path', {
+                d: rv.d, fill: 'none', stroke: '#4d94c0', 'stroke-width': rv.r <= 2 ? 1.5 : rv.r <= 4 ? 1.1 : 0.8,
+                'stroke-opacity': 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                'vector-effect': 'non-scaling-stroke', 'class': 'egw-river',
+            }, gRiver);
+        });
+    }
+
     function drawTerrain() {
         if (!gTerr || !terr || !terr.f) return;
         gTerr.innerHTML = '';
+        return;
         var defs = svg.querySelector('defs');
         if (!defs) { defs = el('defs', {}, svg); }
         var fl = el('filter', { id: 'egw-terr-blur', x: '-10%', y: '-10%', width: '120%', height: '120%' }, defs);
@@ -447,7 +472,7 @@
                 fill: own ? '#c9a227' : 'transparent',
                 'fill-opacity': own ? 0.35 : 0,
                 stroke: '#0b1220',
-                'stroke-width': 0.6,
+                'stroke-width': 0.62,
                 'stroke-opacity': op,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
@@ -457,6 +482,7 @@
             if (x.wx == null) return;
             el('circle', { cx: x.wx, cy: x.wy, r: 2.1, fill: '#0e1720', stroke: '#6f6552', 'stroke-width': 0.5, opacity: 0.5, 'vector-effect': 'non-scaling-stroke', 'class': 'egw-dc' }, g);
         });
+        drawNet();
         (d.cities || []).forEach(function (c) {
             el('circle', {
                 cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6,
@@ -485,11 +511,13 @@
         function sx(wx) { return (k * (wx - W / 2) + view.x) * sc + offX; }
         function sy(wy) { return (k * (wy - H / 2) + view.y) * sc + offY; }
         var placed = [];
-        function hit(x, y, half, pad) {
+        function hits(x, y, half, fh, pad) {
+            var n = 0;
             for (var p = 0; p < placed.length; p++) {
-                if (Math.abs(placed[p][1] - y) < pad && Math.abs(placed[p][0] - x) < placed[p][2] + half) return true;
+                if (Math.abs(placed[p][1] - y) < (placed[p][3] + fh) / 2 + pad &&
+                    Math.abs(placed[p][0] - x) < placed[p][2] + half + pad) n++;
             }
-            return false;
+            return n;
         }
         var labs = [].slice.call(svg.querySelectorAll('.egw-clabel'));
         var homeIso = state && state.country;
@@ -508,20 +536,19 @@
             var fh = Math.max(7, fs * kk);
             var isHome = t.getAttribute('class').indexOf('egw-clabel-mine') >= 0;
             var cand = isHome
-                ? [[0, 0], [0, fh * 1.3], [0, -fh * 1.3], [half * 1.15, 0], [-half * 1.15, 0], [half * 1.15, fh * 1.3], [-half * 1.15, fh * 1.3]]
-                : [[0, 0]];
-            var marg = isHome ? 6.2 : 11.2;
-            var hide = 1, cdx = 0, cdy = 0;
+                ? [[0, 0], [0, fh * 1.25], [0, -fh * 1.25], [half * 1.2, 0], [-half * 1.2, 0],
+                   [half * 1.2, fh * 1.25], [-half * 1.2, fh * 1.25], [half * 1.2, -fh * 1.25], [-half * 1.2, -fh * 1.25],
+                   [0, fh * 2.5], [0, -fh * 2.5], [half * 2.4, 0], [-half * 2.4, 0]]
+                : [[0, 0], [0, fh * 1.25], [0, -fh * 1.25]];
+            var marg = isHome ? 2.2 : 2.6;
+            var hide = 1, cdx = 0, cdy = 0, bestCost = 1e9;
             for (var oi = 0; oi < cand.length; oi++) {
-                if (!hit(x + cand[oi][0], y + cand[oi][1], half, marg)) { hide = 0; cdx = cand[oi][0]; cdy = cand[oi][1]; break; }
+                var cost = hits(x + cand[oi][0], y + cand[oi][1], half, fh, marg);
+                if (cost === 0) { hide = 0; cdx = cand[oi][0]; cdy = cand[oi][1]; bestCost = 0; break; }
+                if (cost < bestCost) { bestCost = cost; cdx = cand[oi][0]; cdy = cand[oi][1]; }
             }
-            if (isHome) {
-                hide = 0;
-                if (cdx === 0 && cdy === 0) {
-                    cdx = cand[cand.length - 1][0]; cdy = cand[cand.length - 1][1];
-                }
-            }
-            if (!hide) placed.push([x + cdx, y + cdy, half]);
+            if (isHome) hide = 0;
+            if (!hide) placed.push([x + cdx, y + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
             var baseY = wyp - fs * 0.85;
             t.setAttribute('y', (baseY + (kk > 0 ? cdy / kk : 0)).toFixed(1));
@@ -538,8 +565,8 @@
             var pfs = parseFloat(pt.getAttribute('font-size') || '8');
             var px = sx(parseFloat(pt.getAttribute('data-px'))), py = sy(parseFloat(pt.getAttribute('data-py'))) + 8;
             var phalf = (pt.textContent || '').length * 0.42 * pfs * kk;
-            var phide = hit(px, py, phalf, 8.4);
-            if (!phide) placed.push([px, py, phalf]);
+            var phide = hits(px, py, phalf, pfs * kk, 2.6) > 0;
+            if (!phide) placed.push([px, py, phalf, pfs * kk]);
             if (phide) pt.setAttribute('data-hide', '1'); else pt.removeAttribute('data-hide');
         }
         var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
@@ -548,8 +575,8 @@
             var sfs = parseFloat(st.getAttribute('font-size') || '9.5');
             var x2 = sx(parseFloat(st.getAttribute('data-cx'))), y2 = sy(parseFloat(st.getAttribute('data-cy')));
             var half2 = (st.textContent || '').length * 0.42 * sfs * kk;
-            var hide2 = hit(x2, y2, half2, 11);
-            if (!hide2) placed.push([x2, y2, half2]);
+            var hide2 = hits(x2, y2, half2, sfs * kk, 3) > 0;
+            if (!hide2) placed.push([x2, y2, half2, sfs * kk]);
             if (hide2) st.setAttribute('data-hide', '1'); else st.removeAttribute('data-hide');
         }
     }
@@ -589,7 +616,7 @@
         var sls = svg.querySelectorAll('.egw-sealine');
         var slop = Math.min(0.4, Math.max(0, (k - 3.2) * 0.22));
         for (var si3 = 0; si3 < sls.length; si3++) sls[si3].setAttribute('stroke-opacity', slop.toFixed(2));
-        var dop = Math.min(0.34, Math.max(0, (k - 1.8) * 0.14));
+        var dop = Math.min(0.36, Math.max(0, (k - 1.8) * 0.15));
         var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
         for (var j = 0; j < ds.length; j++) ds[j].setAttribute('stroke-opacity', dop.toFixed(2));
     }
@@ -665,6 +692,7 @@
             fetch('./world/terrain.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/sea.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/ports.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
+            fetch('./world/rivers.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
         ])
             .then(function (res) {
                 idx = res[0];
@@ -672,6 +700,7 @@
                 terr = res[2];
                 sea = res[3];
                 ports = res[4];
+                rivers = res[5];
                 drawCountries();
                 if (state && state.country) districtsFor(state.country);
                 applyView();
@@ -681,7 +710,7 @@
                 idx.countries.forEach(function (cc) { dsum += cc.districts || 0; });
                 info.textContent = (state.country ? countryName(state.country) + ' · ' : '') +
                     diffName(state.difficulty) + ' · ' + speedName(state.speed) + ' · اليوم ' + (state.day || 1);
-                window.__egw = { idx: idx, net: net, state: state, view: view, applyView: applyView, drawDistricts: drawDistricts, route: route, drawRoute: drawRoute };
+                window.__egw = { idx: idx, net: net, state: state, view: view, applyView: applyView, drawDistricts: drawDistricts, route: route, drawRoute: drawRoute, drawNet: drawNet, drawSeaRoutes: drawSeaRoutes, loaded: loaded, onLand: onLand, landMask: landMask, dryLine: dryLine, wetLine: wetLine };
             })
             .catch(function (e) {
                 info.textContent = 'فشل تحميل الخريطة';
