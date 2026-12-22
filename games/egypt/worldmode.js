@@ -667,8 +667,8 @@
             if (hits(x, ly, half, fh, 5) > 0) { var lyAlt = sy(side > 0 ? (wyp + fs * 1.15) : (wyp - fs * 0.62)); if (hits(x, lyAlt, half, fh, 5) === 0) { ly = lyAlt; side = -side; } }
             var hide = isHome ? 0 : (hits(x, ly, half, fh, marg) > 0 ? 1 : 0);
             var cdx = 0, cdy = 0;
-            if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 2.0;
-            if (isHome && cdy && hits(x, ly + cdy, half, fh, marg) > 0) cdy = side * fh * 2.0;
+            if (isHome && hits(x, ly, half, fh, marg) > 0) cdy = -side * fh * 1.0;
+            if (isHome && cdy && hits(x, ly + cdy, half, fh, marg) > 0) cdy = side * fh * 1.0;
             if (!hide) placed.push([x, ly + cdy, half, fh]);
             if (hide) t.setAttribute('data-hide', '1'); else t.removeAttribute('data-hide');
             var baseY = side > 0 ? (wyp - fs * 0.62) : (wyp + fs * 1.15);
@@ -695,26 +695,31 @@
             var t4 = list[q4], rb2 = rects[q4], clash = false;
             for (var p3 = 0; p3 < keepRects.length; p3++) {
                 var kb = keepRects[p3];
-                if (rb2.left < kb.right + 16 && rb2.right > kb.left - 16 && rb2.top < kb.bottom + 6 && rb2.bottom > kb.top - 6) { clash = true; break; }
+                if (rb2.left < kb.right + 10 && rb2.right > kb.left - 10 && rb2.top < kb.bottom + 2 && rb2.bottom > kb.top - 2) { clash = true; break; }
             }
             var mine4 = (t4.getAttribute('class') || '').indexOf('egw-clabel-mine') >= 0;
             if (clash && mine4) {
-                // أسماء بلدك ما تختفيش أبدًا: بنزحزحها سطر فوق أو تحت بدل ما تتشال
-                var h4 = rb2.bottom - rb2.top, moved = false;
-                for (var tr4 = 1; tr4 <= 3 && !moved; tr4++) {
-                    var ny4 = rb2.top - tr4 * (h4 + 6), free4 = true;
-                    for (var p5 = 0; p5 < keepRects.length; p5++) {
-                        var k5 = keepRects[p5];
-                        if (rb2.left < k5.right + 16 && rb2.right > k5.left - 16 && ny4 < k5.bottom + 6 && ny4 + h4 > k5.top - 6) { free4 = false; break; }
-                    }
-                    if (free4) {
-                        var dyw4 = (ny4 - rb2.top) / (kk > 0 ? kk : 1);
-                        t4.setAttribute('y', (parseFloat(t4.getAttribute('y') || '0') + dyw4).toFixed(1));
-                        rb2 = { left: rb2.left, right: rb2.right, top: ny4, bottom: ny4 + h4 };
-                        moved = true;
-                    }
+                // الاسم ما يبعدش عن نقطته أكتر من سطر واحد: سطر واحد بس، ولو لسه متزاحم يتشال
+                var h4 = rb2.bottom - rb2.top;
+                var ny4 = rb2.top - (h4 + 6), free4 = true;
+                for (var p5 = 0; p5 < keepRects.length; p5++) {
+                    var k5 = keepRects[p5];
+                    if (rb2.left < k5.right + 10 && rb2.right > k5.left - 10 && ny4 < k5.bottom + 2 && ny4 + h4 > k5.top - 2) { free4 = false; break; }
                 }
-                keepRects.push(rb2);
+                if (!free4) {
+                    // سطر واحد تحت كمان قبل ما نشيل الاسم
+                    var ny5 = rb2.top + (h4 + 6); free4 = true;
+                    for (var p6 = 0; p6 < keepRects.length; p6++) {
+                        var k6 = keepRects[p6];
+                        if (rb2.left < k6.right + 10 && rb2.right > k6.left - 10 && ny5 < k6.bottom + 2 && ny5 + h4 > k6.top - 2) { free4 = false; break; }
+                    }
+                    if (free4) ny4 = ny5;
+                }
+                if (free4) {
+                    var dyw4 = (ny4 - rb2.top) / (kk > 0 ? kk : 1);
+                    t4.setAttribute('y', (parseFloat(t4.getAttribute('y') || '0') + dyw4).toFixed(1));
+                    keepRects.push({ left: rb2.left, right: rb2.right, top: ny4, bottom: ny4 + h4 });
+                } else { t4.setAttribute('data-hide', '1'); }
             } else if (clash) { t4.setAttribute('data-hide', '1'); }
             else { keepRects.push(rb2); }
         }
