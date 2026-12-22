@@ -737,6 +737,19 @@
             }
             if (phide3) pn3.setAttribute('data-hide', '1'); else pn3.removeAttribute('data-hide');
         }
+        // مفيش اسم يترسم تحت الـHUD: بنحسب آخر الشريط العلوي وبنشيل أي اسم داخل فيه
+        var topCut = 0;
+        try {
+            var hudEl = root ? root.querySelector('.eg-top') : null;
+            if (hudEl) { var hr = hudEl.getBoundingClientRect(); if (hr.height > 0) topCut = hr.bottom + 2; }
+        } catch (e) {}
+        if (topCut > 0) {
+            var allL = svg.querySelectorAll('.egw-slabel,.egw-clabel,.egw-plabel');
+            for (var ti = 0; ti < allL.length; ti++) {
+                var tr = allL[ti].getBoundingClientRect();
+                if (tr.width && tr.top < topCut) allL[ti].setAttribute('data-hide', '1');
+            }
+        }
         var seas2 = [].slice.call(svg.querySelectorAll('.egw-slabel'));
         for (var q = 0; q < seas2.length; q++) {
             var st = seas2[q];
@@ -774,7 +787,8 @@
         lastLayKey = layKey;
         var z = k >= 6 ? 'deep' : k >= 3.4 ? 'near' : k >= 2.2 ? 'mid' : 'far';
         if (svg.getAttribute('data-z') !== z) svg.setAttribute('data-z', z);
-        var fs = Math.max(0.4, 9.5 / (k * 0.03621));
+        // حجم الاسم ثابت على الشاشة: بنستخدم مقياس الـSVG الحقيقي مش رقم ثابت (البورتريه بقى slice فالمقياس اتغيّر)
+        var fs = Math.max(0.4, 9.5 / (k * (svgScale() || 0.03621)));
         // الأسماء تكبر شوية مع التقريب عشان تبقى مقروءة في الزوم العميق
         fs *= Math.min(2.2, Math.max(1, 1 + (k - 4.5) * 0.15));
         var sl = svg.querySelectorAll('.egw-slabel');
