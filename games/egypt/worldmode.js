@@ -109,7 +109,7 @@
         }
         if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 260); }
         clearTimeout(netT); netT = setTimeout(function () { drawNet(); }, 140);
-        if (gRoute) gRoute.style.display = view.k >= 7 ? 'inline' : 'none';
+        if (gRoute) gRoute.style.display = (view.k >= 7 && view.k <= 13) ? 'inline' : 'none';
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
         syncWrap();
@@ -254,7 +254,7 @@
         gRoute.innerHTML = '';
         var b = visibleBoard();
         var pad = 300, n = 0, wet = 0;
-        if (view.k < 7) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
+        if (view.k < 7 || view.k > 13) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
         Object.keys(loaded).forEach(function (iso) {
             var d = loaded[iso];
             if (!d || !d.districts) return;
