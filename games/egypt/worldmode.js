@@ -24,7 +24,7 @@
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
-    var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
+    var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, green = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
     var sel = null;
@@ -506,6 +506,22 @@
         });
     }
 
+    // الزراعة: الدلتا كلها + شريط الوادي — حدود حادة، مفيش هالة
+    function drawGreen() {
+        if (!gGreen || !green) return;
+        gGreen.innerHTML = '';
+        var col = green.color || '#4f8b39';
+        [['delta', 0.46], ['valley', 0.44]].forEach(function (pair) {
+            var d = green[pair[0]];
+            if (!d) return;
+            el('path', {
+                d: d, fill: col, 'fill-opacity': pair[1], stroke: col,
+                'stroke-width': 0.6, 'stroke-opacity': pair[1],
+                'class': 'egw-green', 'data-nosw': '1', 'shape-rendering': 'geometricPrecision',
+            }, gGreen);
+        });
+    }
+
     function drawRivers() {
         if (!gRiver || !rivers || !rivers.rivers) return;
         gRiver.innerHTML = '';
@@ -515,17 +531,6 @@
             var px = rv.r <= 1 ? '3.0' : rv.r <= 2 ? '1.8' : rv.r <= 4 ? '1.2' : '0.9';
             cls[px] += rv.d;
         });
-        // شريط أخضر حوالين النيل والفرعين (الوادي والدلتا) — التضاريس لوحدها مش كفاية
-        if (gGreen) gGreen.innerHTML = '';
-        if (cls['3.0'] && gGreen) {
-            [[34, 0.16], [20, 0.26], [11, 0.34]].forEach(function (g) {
-                el('path', {
-                    d: cls['3.0'], fill: 'none', stroke: '#5f8f3d', 'stroke-width': g[0],
-                    'stroke-opacity': g[1], 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
-                    'class': 'egw-green', 'data-nosw': '1',
-                }, gGreen);
-            });
-        }
         Object.keys(cls).forEach(function (px) {
             if (!cls[px]) return;
             el('path', {
@@ -927,6 +932,7 @@
             Promise.resolve(null),
             fetch('./world/ports.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
             fetch('./world/rivers.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
+            fetch('./world/green.json', { cache: 'force-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
         ])
             .then(function (res) {
                 idx = res[0];
@@ -935,7 +941,9 @@
                 if (res[3]) sea = res[3];
                 ports = res[4];
                 rivers = res[5];
+                green = res[6];
                 drawCountries();
+                drawGreen();
                 drawRivers();
                 if (state && state.country) districtsFor(state.country);
                 applyView();
