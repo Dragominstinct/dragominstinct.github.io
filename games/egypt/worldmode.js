@@ -93,7 +93,7 @@
 
     function applyView() {
         if (!gWorld) return;
-        if (view.k > 12) view.k = 12;
+        if (view.k > 60) view.k = 60;
         if (view.k < 0.9) view.k = 0.9;
         if (dragging) {
             gWorld.setAttribute('transform', 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')');
