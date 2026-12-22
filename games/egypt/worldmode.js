@@ -456,16 +456,16 @@
         if (!gRiver || !rivers || !rivers.rivers) return;
         gRiver.innerHTML = '';
         var sc0 = svgScale();
-        var cls = { '2.4': '', '1.6': '', '1.1': '', '0.9': '' };
+        var cls = { '3.0': '', '1.8': '', '1.2': '', '0.9': '' };
         rivers.rivers.forEach(function (rv) {
-            var px = rv.r <= 1 ? '2.4' : rv.r <= 2 ? '1.6' : rv.r <= 4 ? '1.1' : '0.9';
+            var px = rv.r <= 1 ? '3.0' : rv.r <= 2 ? '1.8' : rv.r <= 4 ? '1.2' : '0.9';
             cls[px] += rv.d;
         });
         Object.keys(cls).forEach(function (px) {
             if (!cls[px]) return;
             el('path', {
                 d: cls[px], fill: 'none', stroke: '#3f8fc4', 'stroke-width': (parseFloat(px) / (view.k * sc0)).toFixed(2),
-                'stroke-opacity': px === '2.4' ? 0.9 : px === '1.6' ? 0.78 : 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+                'stroke-opacity': px === '3.0' ? 0.95 : px === '1.8' ? 0.8 : 0.62, 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
                 'data-sw': px, 'class': 'egw-river',
             }, gRiver);
         });
