@@ -11,7 +11,12 @@
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
         '.egw-hud .eg-resbar{direction:rtl}' +
         '.egw-hud .eg-rescell{flex-direction:row;gap:4px;min-width:0;padding:3px 8px}' +
-        '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}';
+        '.egw-lbl{font-style:normal;font-size:10px;opacity:.7;font-weight:700}' +
+        '.egw-svg[data-z=far] .egw-city:not(.egw-cap),.egw-svg[data-z=mid] .egw-city:not(.egw-cap),.egw-svg[data-z=near] .egw-city.egw-minor{display:none}' +
+        '.egw-svg[data-z=far] .egw-clabel{display:none}' +
+        '.egw-svg[data-z=mid] .egw-clabel:not(.egw-clabel-cap){display:none}' +
+        '.egw-svg[data-z=near] .egw-clabel-minor{display:none}' +
+        '.egw-svg[data-z=far] .egw-dc,.egw-svg[data-z=mid] .egw-dc,.egw-svg[data-z=near] .egw-dc{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
     var root = null, svg = null, gWorld = null, gDist = null, gRoute = null, gMark = null;
@@ -45,7 +50,7 @@
         if (d && d.districts) for (var i = 0; i < d.districts.length; i++) if (d.districts[i].id === id) return d.districts[i].nameAr || id;
         return id;
     }
-    var stats = null;
+    var stats = null, loadT = 0;
     function loadStats() {
         if (stats) return;
         stats = {};
@@ -85,6 +90,8 @@
 
     function applyView() {
         if (!gWorld) return;
+        if (typeof syncZoomLayers === 'function') syncZoomLayers();
+        if (typeof maybeLoadDistricts === 'function') { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 60); }
         var t = 'translate(' + view.x + ' ' + view.y + ') scale(' + view.k + ') translate(' + (-W / 2) + ' ' + (-H / 2) + ')';
         gWorld.setAttribute('transform', t);
     }
@@ -127,6 +134,18 @@
         var g = gDist.querySelector('[data-dg="' + iso + '"]');
         if (g) return;
         g = el('g', { 'data-dg': iso }, gDist);
+        var col = '#7d8a5f';
+        for (var i = 0; i < idx.countries.length; i++) if (idx.countries[i].id === iso) col = idx.countries[i].color || col;
+        var op = Math.min(0.55, Math.max(0, (view.k - 1.6) * 0.12));
+        // رقعة سدساوية بلون الدولة فوق فتحة المدينة (تحت حدود المقاطعات)
+        (d.cities || []).forEach(function (c) {
+            var r = 52, pts = [];
+            for (var i = 0; i < 6; i++) {
+                var a = Math.PI / 3 * i + Math.PI / 6;
+                pts.push((c.wx + r * Math.cos(a)).toFixed(1) + ' ' + (c.wy + r * Math.sin(a)).toFixed(1));
+            }
+            el('path', { d: 'M' + pts.join(' L') + ' Z', fill: col, 'fill-opacity': 0.72, stroke: 'none' }, g);
+        });
         d.districts.forEach(function (x) {
             var own = state.owner[x.id];
             el('path', {
@@ -135,21 +154,73 @@
                 'fill-opacity': own ? 0.35 : 0,
                 stroke: '#f3e6c8',
                 'stroke-width': 0.5,
-                'stroke-opacity': Math.min(0.55, Math.max(0, (view.k - 3.2) * 0.18)),
+                'stroke-opacity': op,
                 'vector-effect': 'non-scaling-stroke',
                 'data-wd': x.id,
             }, g);
         });
+        d.districts.forEach(function (x) {
+            if (x.wx == null) return;
+            el('circle', { cx: x.wx, cy: x.wy, r: 3.4, fill: '#0b1220', stroke: '#f3e6c8', 'stroke-width': 0.6, 'vector-effect': 'non-scaling-stroke', 'class': 'egw-dc' }, g);
+        });
+        var placed = [];
+        (d.cities || []).slice().sort(function (a, b) { return (b.pop || 0) - (a.pop || 0); }).forEach(function (c) {
+            var nmAr = c.nameAr || '';
+            var pfs = (c.capital || (c.pop || 0) >= 500000) ? 9.5 : 8.5;
+            var psx = c.wx * view.k + view.x, psy = c.wy * view.k + view.y;
+            var phalf = nmAr.length * pfs * 0.28;
+            for (var pi = 0; pi < placed.length; pi++) {
+                if (Math.abs(placed[pi][1] - psy) < pfs * 1.25 && Math.abs(placed[pi][0] - psx) < placed[pi][2] + phalf) return;
+            }
+            placed.push([psx, psy, phalf]);
+            el('circle', {
+                cx: c.wx, cy: c.wy, r: c.capital ? 6 : 4.6,
+                fill: c.capital ? '#ffe7aa' : '#f3e6c8', stroke: '#0b1220', 'stroke-width': 1.1,
+                'vector-effect': 'non-scaling-stroke', 'class': c.capital ? 'egw-city egw-cap' : 'egw-city',
+            }, g);
+            var major = c.capital || (c.pop || 0) >= 500000 || (c.level != null && c.level <= 1);
+            var t = el('text', {
+                x: c.wx, y: c.wy, 'class': 'egw-clabel' + (c.capital ? ' egw-clabel-cap' : major ? ' egw-clabel-major' : ' egw-clabel-minor'),
+                'text-anchor': 'middle', fill: '#fff6dd', stroke: '#060e16', 'stroke-width': 2.6, 'paint-order': 'stroke', 'data-cy': c.wy,
+            }, g);
+            t.textContent = c.nameAr || '';
+        });
+        syncZoomLayers();
+    }
+
+    function syncZoomLayers() {
+        if (!svg) return;
+        var k = view.k;
+        var z = k >= 6 ? 'deep' : k >= 3.4 ? 'near' : k >= 2.2 ? 'mid' : 'far';
+        if (svg.getAttribute('data-z') !== z) svg.setAttribute('data-z', z);
+        var fs = Math.max(0.4, 9.5 / (k * 0.03621));
+        var gs = svg.querySelectorAll('.egw-clabel');
+        for (var i = 0; i < gs.length; i++) {
+            gs[i].setAttribute('font-size', fs.toFixed(1));
+            gs[i].setAttribute('y', (parseFloat(gs[i].getAttribute('data-cy') || 0) - fs * 0.85).toFixed(1));
+        }
+        var dop = Math.min(0.55, Math.max(0, (k - 1.6) * 0.12));
+        var ds = svg.querySelectorAll('[data-dg] path[data-wd]');
+        for (var j = 0; j < ds.length; j++) ds[j].setAttribute('stroke-opacity', dop.toFixed(2));
+    }
+
+    function visibleBoard() {
+        var r = svg ? svg.getBoundingClientRect() : null;
+        if (!r || !r.width) return { x0: 0, y0: 0, x1: W, y1: H };
+        var sc = Math.min(r.width / W, r.height / H) || 1;
+        var halfW = (r.width / sc) / 2, halfH = (r.height / sc) / 2, k = view.k;
+        var ax = W / 2 + (W / 2 - halfW - view.x) / k, bx = W / 2 + (W / 2 + halfW - view.x) / k;
+        var ay = H / 2 + (H / 2 - halfH - view.y) / k, by = H / 2 + (H / 2 + halfH - view.y) / k;
+        return { x0: Math.min(ax, bx), y0: Math.min(ay, by), x1: Math.max(ax, bx), y1: Math.max(ay, by) };
     }
 
     function maybeLoadDistricts() {
-        if (!idx || view.k < 3.4) return;
-        var cw = W / view.k, ch = H / view.k;
-        var x0 = view.x - cw / 2, y0 = view.y - ch / 2, x1 = view.x + cw / 2, y1 = view.y + ch / 2;
+        if (!idx || view.k < 1.8) return;
+        var b = visibleBoard();
         idx.countries.forEach(function (c) {
-            var b = c.wbbox; // [x0,y0,x1,y1] in world coords
-            if (!b) return;
-            var inside = !(b[2] < x0 || b[0] > x1 || b[3] < y0 || b[1] > y1);
+            var w = c.wbbox;
+            if (!w) return;
+            var inside = !(w[2] < b.x0 || w[0] > b.x1 || w[3] < b.y0 || w[1] > b.y1);
             if (inside && !loaded[c.id]) districtsFor(c.id);
         });
     }
