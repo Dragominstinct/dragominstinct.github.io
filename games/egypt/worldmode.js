@@ -6,7 +6,7 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:none!important}body.egw-open .eg-root .eg-top-left{display:none!important}body.egw-open .eg-root svg text{display:none!important}body.egw-open .eg-labels,body.egw-open .eg-labellayer,body.egw-open .eg-citylabels{display:none!important}body.egw-open .eg-root>.eg-top{display:block!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
+    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-map{background:transparent!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:none!important}body.egw-open .eg-root .eg-top-left{display:none!important}body.egw-open .eg-root svg text{display:none!important}body.egw-open .eg-labels,body.egw-open .eg-labellayer,body.egw-open .eg-citylabels{display:none!important}body.egw-open .eg-root>.eg-top{display:block!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
         'body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
@@ -173,7 +173,10 @@
         }, gInner);
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
         setTimeout(function () { ensureSea(); }, 250);
-        setInterval(function () { try { if (window.__egState) paintOwners(); } catch (e9) {} }, 1600);
+        setInterval(function () {
+            try { if (document.body.classList.contains('egw-open')) sweepMenus(); } catch (e8) {}
+            try { if (window.__egState || state) paintOwners(); } catch (e9) {}
+        }, 1600);
         gGreen = el('g', { 'class': 'egw-greenlayer' }, gInner);
         gSea = el('g', { 'class': 'egw-sea' }, gInner);
         drawSea();
@@ -967,6 +970,30 @@
         if (more) { clearTimeout(loadT); loadT = setTimeout(maybeLoadDistricts, 180); }
     }
 
+    // اللانشر بتاع اللعبة بيفضل مرسوم فوق الخريطة لو فتحنا العالم من غير ما اللعبة تقفله،
+    // فبنشيله من الـDOM خالص وقت اللعب ونرجّعه لما نقفل.
+    var parkedMenus = [];
+    function sweepMenus() {
+        var ns = document.querySelectorAll('.eg-intro.eg-menu');
+        for (var i = 0; i < ns.length; i++) {
+            var n = ns[i];
+            if (!n.parentNode) continue;
+            parkedMenus.push({ n: n, p: n.parentNode, next: n.nextSibling });
+            n.parentNode.removeChild(n);
+        }
+    }
+    function restoreMenus() {
+        for (var i = 0; i < parkedMenus.length; i++) {
+            var it = parkedMenus[i];
+            try {
+                if (it.next && it.next.parentNode === it.p) it.p.insertBefore(it.n, it.next);
+                else it.p.appendChild(it.n);
+                it.n.style.display = '';
+            } catch (e) {}
+        }
+        parkedMenus = [];
+    }
+
     function open() {
         if (root) return;
         load();
@@ -996,6 +1023,7 @@
             '</div>';
         document.body.appendChild(root);
         document.body.classList.add('egw-open');
+        sweepMenus();
         svg = root.querySelector('.egw-svg');
         gWorld = root.querySelector('#egw-world');
         root.querySelector('.egw-x').addEventListener('click', close);
@@ -1047,6 +1075,7 @@
     }
 
     function close() {
+        restoreMenus();
         document.body.classList.remove('egw-open');
         if (root && root.parentNode) root.parentNode.removeChild(root);
         root = null; svg = null; gWorld = null; gDist = null;
@@ -1182,43 +1211,57 @@
         window.__egOwnerMap = Object.keys(ownerMapCache).length;
     }
     function paintOwners() {
-        var st = window.__egState;
-        if (!st || !st.owner) return false;
-        var provN = document.querySelectorAll('.eg-svg [data-prov]').length;
-        if (!ownerMapCache || Object.keys(ownerMapCache).length < Math.max(4, provN * 0.6)) buildOwnerMap();
-        // الربط المباشر (نفس المعرّف) بيغلب أي ربط هندسي — من غير كده مقاطعات
-        // الجيران بتسرق لونها فوق مقاطعاتي
-        var byMy = {}, gid, ow;
-        for (gid in ownerMapCache) {
-            if (ownerMapCache[gid] === gid) continue;
-            ow = st.owner[gid];
-            if (ow === undefined || ow === null) continue;
-            byMy[ownerMapCache[gid]] = ow;
-        }
-        for (gid in ownerMapCache) {
-            if (ownerMapCache[gid] !== gid) continue;
-            ow = st.owner[gid];
-            if (ow === undefined || ow === null) continue;
-            byMy[ownerMapCache[gid]] = ow;
-        }
-        // قاعدة حمو: في البداية بلده بس هو الملوّن، والجيران فاضيين/محايدين
-        var myF = 0;
-        if (st.capital !== undefined && st.owner[st.capital] !== undefined && st.owner[st.capital] !== null) myF = st.owner[st.capital];
-        else if (st.player && typeof st.player === 'number') myF = st.player;
-        window.__egMyFaction = myF;
+        if (!svg) return false;
         var paths = svg.querySelectorAll('[data-dg] path[data-wd]');
-        var painted = 0;
-        for (var i = 0; i < paths.length; i++) {
-            var pth = paths[i];
-            var id = pth.getAttribute('data-wd');
-            var o = byMy[id];
+        if (!paths.length) return false;
+        var st = window.__egState;
+        var gold = {}, painted = 0, i, pth, id, gid, ow;
+        var myF = 0;
+        if (st && st.owner) {
+            var provN = document.querySelectorAll('.eg-svg [data-prov]').length;
+            if (!ownerMapCache || Object.keys(ownerMapCache).length < Math.max(4, provN * 0.6)) buildOwnerMap();
+            // الربط المباشر (نفس المعرّف) بيغلب أي ربط هندسي — من غير كده مقاطعات
+            // الجيران بتسرق لونها فوق مقاطعاتي
+            var byMy = {};
+            for (gid in ownerMapCache) {
+                if (ownerMapCache[gid] === gid) continue;
+                ow = st.owner[gid];
+                if (ow === undefined || ow === null) continue;
+                byMy[ownerMapCache[gid]] = ow;
+            }
+            for (gid in ownerMapCache) {
+                if (ownerMapCache[gid] !== gid) continue;
+                ow = st.owner[gid];
+                if (ow === undefined || ow === null) continue;
+                byMy[ownerMapCache[gid]] = ow;
+            }
+            if (st.capital !== undefined && st.owner[st.capital] !== undefined && st.owner[st.capital] !== null) myF = st.owner[st.capital];
+            else if (st.player && typeof st.player === 'number') myF = st.player;
+            for (var mid in byMy) if (byMy[mid] === myF) gold[mid] = 1;
+        } else {
+            // مفيش حالة أطلس (حملة حرب كبرى لوحدها): دولة سيف العالم هي بلد اللاعب،
+            // فكل مقاطعاتها ملوّنة والجيران محايدين — قاعدة حمو.
+            var iso = (state && state.country) || focusIso();
+            var grp = iso ? svg.querySelector('[data-dg="' + iso + '"]') : null;
+            if (grp) {
+                var ps = grp.querySelectorAll('path[data-wd]');
+                for (i = 0; i < ps.length; i++) {
+                    id = ps[i].getAttribute('data-wd');
+                    if (id) gold[id] = 1;
+                }
+            }
+        }
+        window.__egMyFaction = myF;
+        for (i = 0; i < paths.length; i++) {
+            pth = paths[i];
+            id = pth.getAttribute('data-wd');
             if (!pth.hasAttribute('data-ofill')) pth.setAttribute('data-ofill', pth.getAttribute('fill') || '');
-            if (o !== undefined && o === myF) {
+            if (gold[id]) {
                 pth.setAttribute('fill', '#c9a227');
-                pth.setAttribute('fill-opacity', '0.52');
+                pth.setAttribute('fill-opacity', '0.62');
                 pth.setAttribute('stroke', '#c9a227');
-                pth.setAttribute('stroke-opacity', '0.60');
-                pth.setAttribute('data-own', String(o));
+                pth.setAttribute('stroke-opacity', '0.75');
+                pth.setAttribute('data-own', String(myF));
                 painted++;
                 continue;
             }
