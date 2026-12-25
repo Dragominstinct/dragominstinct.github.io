@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f7efdc">
+<title>لَمْحَة</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{
+    font-family:"Noto Naskh Arabic","Droid Arabic Naskh",Georgia,"Times New Roman",serif;
+    background:#e9dfc6;color:#3f3324;user-select:none;touch-action:none;
+  }
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+    background:
+      repeating-linear-gradient(0deg,rgba(150,120,70,.045) 0 1px,transparent 1px 4px),
+      radial-gradient(120% 80% at 50% 0%,#fdf7e8,#efe3c9 70%,#e5d7b7);
+  }
+  /* ---- top bar: letterpress strip ---- */
+  #topbar{position:relative;height:54px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    padding-top:env(safe-area-inset-top);
+    background:linear-gradient(#fdf7e8,#f3e8cf);
+    border-bottom:2px dashed rgba(120,95,55,.35);
+  }
+  #barTitle{font-size:12.5px;font-weight:700;letter-spacing:.30em;color:#8a6b3c;
+    text-transform:uppercase;font-variant:small-caps}
+  .round{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
+    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    font-family:inherit;font-size:17px;font-weight:700;color:#4a3b28;background:#fffaf0;
+    border:2px solid #4a3b28;box-shadow:2px 2px 0 #4a3b28}
+  #btnBack{left:10px}
+  #btnRestart{right:10px}
+  .round:active{transform:translateY(-50%) translate(2px,2px);box-shadow:0 0 0 #4a3b28}
+  .round.dim{opacity:.35;box-shadow:none}
+  /* ---- stage ---- */
+  #stage{position:relative;flex:1 1 auto;display:flex;flex-direction:column;padding:12px 14px 16px;gap:10px}
+  #hudRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#6b5636}
+  #hudRow.hide{visibility:hidden}
+  #lives{display:flex;gap:5px}
+  .leaf{width:15px;height:15px;background:#7d9450;border-radius:60% 0 60% 0;transform:rotate(-15deg);
+    border:1.5px solid #55672f;transition:.2s}
+  .leaf.off{background:transparent;border-color:#c9bda3}
+  #comboLine{flex:0 0 auto;text-align:center;font-size:12.5px;font-weight:700;color:#8a6b3c;
+    height:18px;letter-spacing:.10em}
+  #timeWrap{flex:1 1 auto;height:9px;border-radius:9px;background:#ded0b2;border:1.5px solid #b9a780;overflow:hidden}
+  #timeBar{height:100%;width:100%;background:linear-gradient(90deg,#7d9450,#c65d3b);transition:width .2s linear}
+  #scoreBox{font-size:19px;font-weight:700;color:#3f3324;letter-spacing:.04em}
+  /* ---- board ---- */
+  #boardWrap{width:min(94vw,64vh);aspect-ratio:1/1;align-self:center;margin:auto;position:relative;border-radius:20px;
+    background:#fdf9ef;
+    border:2px solid #cdbb96;
+    box-shadow:inset 0 0 0 8px #fffdf6, inset 0 0 0 9px #e2d4b6, 0 8px 22px -14px rgba(70,50,20,.5);
+    padding:16px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
+  .hole{position:relative;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    background:radial-gradient(circle at 50% 42%,#efe4cb,#e3d5b6 70%,#d9c9a6);
+    box-shadow:inset 0 4px 10px rgba(110,85,45,.22),inset 0 -3px 0 rgba(255,255,255,.7);
+    overflow:hidden}
+  .hole:active{background:radial-gradient(circle at 50% 42%,#e9dcc0,#dccdab 70%,#cfbe98)}
+  .hole .critter{width:64%;height:64%;border-radius:50%;position:relative;
+    background:radial-gradient(circle at 38% 32%,#a7bd6d,#7d9450 62%,#5c7134);
+    box-shadow:0 4px 10px rgba(60,80,30,.35),inset 0 -3px 0 rgba(0,0,0,.15);
+    animation:pop .16s ease-out}
+  .hole .critter:before,.hole .critter:after{content:"";position:absolute;top:34%;width:16%;height:16%;
+    border-radius:50%;background:#2c2418}
+  .hole .critter:before{left:26%} .hole .critter:after{right:26%}
+  .hole .critter i{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:26%;height:12%;
+    border-radius:0 0 40% 40%;border-bottom:2.5px solid #2c2418}
+  .hole .bomb{width:62%;height:62%;border-radius:50%;position:relative;
+    background:radial-gradient(circle at 36% 30%,#d9836a,#c65d3b 60%,#8e3a21);
+    box-shadow:0 4px 10px rgba(120,50,20,.4),inset 0 -3px 0 rgba(0,0,0,.18);
+    animation:pop .16s ease-out}
+  .hole .bomb:after{content:"✳";position:absolute;inset:0;display:grid;place-items:center;
+    color:#ffe9c9;font-size:1.1em}
+  .hole.hit{animation:hitPulse .22s ease-out}
+  .hole.bad{animation:badShake .28s ease-out}
+  @keyframes pop{0%{transform:scale(.3);opacity:.2}100%{transform:scale(1);opacity:1}}
+  @keyframes hitPulse{0%{background:#e6efc9}100%{background:radial-gradient(circle at 50% 42%,#efe4cb,#e3d5b6 70%,#d9c9a6)}}
+  @keyframes badShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  #floatScore{position:absolute;font-weight:700;font-size:22px;color:#5c7134;pointer-events:none;
+    animation:floatUp .7s ease-out forwards;text-shadow:0 1px 0 #fff}
+  @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-46px)}}
+  /* ---- screens ---- */
+  .screen{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:16px;padding:24px;text-align:center;background:#faf4e5}
+  .screen.hide{display:none}
+  .kicker{font-size:11px;letter-spacing:.42em;color:#a98d5a;font-weight:700}
+  h1{margin:0;font-size:clamp(34px,11vw,52px);font-weight:700;line-height:1.4;color:#3f3324;
+    text-shadow:2px 2px 0 #fffdf5,4px 4px 0 rgba(180,150,100,.35)}
+  .sub{margin:0;font-size:14px;line-height:2;color:#6b5636;max-width:310px}
+  .modes{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .mode{font-family:inherit;font-size:13px;font-weight:700;color:#4a3b28;background:#fffaf0;
+    border:2px solid #4a3b28;border-radius:12px;padding:9px 18px;cursor:pointer;box-shadow:3px 3px 0 #4a3b28}
+  .mode[aria-pressed="true"]{background:#7d9450;color:#fffdf5;box-shadow:3px 3px 0 #4a5a2c}
+  .mode:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #4a3b28}
+  .play{margin-top:4px;font-family:inherit;font-size:25px;font-weight:700;letter-spacing:.26em;
+    color:#fffdf5;background:#c65d3b;border:2.5px solid #8e3a21;border-radius:16px;
+    padding:14px 50px;cursor:pointer;box-shadow:5px 5px 0 #8e3a21;text-indent:.26em}
+  .play:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #8e3a21}
+  .bestLine{font-size:13px;font-weight:700;color:#8a6b3c;letter-spacing:.06em}
+  .endScore{font-size:62px;font-weight:700;color:#3f3324;line-height:1.1;text-shadow:3px 3px 0 #fffdf5}
+  .endLabel{font-size:11px;letter-spacing:.4em;color:#a98d5a;font-weight:700}
+  .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px;align-items:center}
+  .ghost{font-family:inherit;font-size:15px;font-weight:700;color:#4a3b28;background:transparent;
+    border:2px solid #4a3b28;border-radius:14px;padding:12px 26px;cursor:pointer}
+  .ghost:active{background:#f0e6cf}
+  @media (max-height:560px){h1{font-size:30px}.sub{font-size:12px}.play{padding:10px 38px;font-size:20px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button class="round" id="btnBack" aria-label="رجوع">←</button>
+    <div id="barTitle">لمحة</div>
+    <button class="round dim" id="btnRestart" aria-label="إعادة">↻</button>
+  </header>
+  <main id="stage">
+    <div id="hudRow">
+      <div id="lives"></div>
+      <div id="timeWrap"><div id="timeBar"></div></div>
+      <div id="scoreBox">0</div>
+    </div>
+    <div id="comboLine"></div>
+    <div id="boardWrap"></div>
+
+    <section class="screen" id="startScreen">
+      <div class="kicker">حـديـقـة سـريـعـة</div>
+      <h1>لَمْحَة</h1>
+      <p class="sub">دوس على الحشرة قبل ما تختفي. خلي بالك من القنبلة الحمرا، لو دوست عليها تخسر قلب.</p>
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="slow" aria-pressed="false">بطيء</button>
+        <button class="mode" data-mode="mid" aria-pressed="true">عادي</button>
+        <button class="mode" data-mode="fast" aria-pressed="false">سريع</button>
+      </div>
+      <button class="play" id="btnPlay">PLAY</button>
+      <p class="bestLine" id="startBest"></p>
+    </section>
+
+    <section class="screen hide" id="endScreen">
+      <div class="kicker">انتهى الوقت</div>
+      <div>
+        <div class="endLabel">النتيجة</div>
+        <div class="endScore" id="endScore">0</div>
+      </div>
+      <p class="bestLine" id="endBest">أفضل نتيجة: 0</p>
+      <div class="row">
+        <button class="play" id="btnAgain" style="font-size:17px;padding:12px 32px">تاني</button>
+        <button class="ghost" id="btnHome">رجوع</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+  "use strict";
+  var board=document.getElementById('boardWrap');
+  var startScreen=document.getElementById('startScreen'), endScreen=document.getElementById('endScreen');
+  var livesEl=document.getElementById('lives'), timeBar=document.getElementById('timeBar');
+  var scoreBox=document.getElementById('scoreBox'), barTitle=document.getElementById('barTitle');
+  var btnBack=document.getElementById('btnBack'), btnRestart=document.getElementById('btnRestart');
+  var BEST_KEY='lamha.best';
+  var MODES={slow:{name:'بطيء',ttl:1150,label:'بطيء'},mid:{name:'عادي',ttl:820,label:'عادي'},fast:{name:'سريع',ttl:560,label:'سريع'}};
+  var mode='mid', st=null, raf=0, last=0;
+  var HOLES=9, holes=[], holeEls=[];
+
+  /* ---------- audio ---------- */
+  var AC=null;
+  function ac(){
+    if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+    if(AC && AC.state==='suspended') AC.resume();
+    return AC;
+  }
+  function tone(f1,f2,dur,type,vol){
+    var a=ac(); if(!a) return;
+    var o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+    o.type=type||'sine';
+    o.frequency.setValueAtTime(f1,t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(Math.max(50,f2),t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||0.09,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.03);
+  }
+  function sHit(n){ tone(520+Math.min(n,10)*40, 900+Math.min(n,10)*50, 0.09,'sine',0.08); }
+  function sDry(){ tone(180,140,0.07,'triangle',0.05); }
+  function sBomb(){ tone(240,50,0.35,'sawtooth',0.12); }
+  function sMiss(){ tone(300,120,0.16,'triangle',0.07); }
+  function sEnd(){ tone(420,120,0.5,'sine',0.1); }
+
+  /* ---------- setup ---------- */
+  for(var i=0;i<HOLES;i++){
+    var d=document.createElement('div');
+    d.className='hole'; d.setAttribute('data-i',String(i));
+    board.appendChild(d); holeEls.push(d);
+  }
+  function best(){ var v=0; try{ v=parseInt(localStorage.getItem(BEST_KEY)||'0',10)||0; }catch(e){} return v; }
+  function setBest(v){ try{ localStorage.setItem(BEST_KEY,String(v)); }catch(e){} }
+  function showStartBest(){ document.getElementById('startBest').textContent='أفضل نتيجة: '+best(); }
+
+  function newGame(){
+    st={ running:true, over:false, score:0, lives:3, combo:0, hits:0, time:60,
+         target:null, nextSpawn:0.25, t:0 };
+    scoreBox.textContent='0';
+    document.getElementById('comboLine').textContent='';
+    barTitle.textContent=MODES[mode].name;
+    livesEl.innerHTML='';
+    for(var i=0;i<3;i++){ var l=document.createElement('div'); l.className='leaf'; livesEl.appendChild(l); }
+    for(var j=0;j<HOLES;j++) holeEls[j].innerHTML='';
+    timeBar.style.width='100%';
+    startScreen.classList.add('hide'); endScreen.classList.add('hide');
+    document.getElementById('hudRow').classList.remove('hide');
+    btnRestart.classList.remove('dim');
+    last=performance.now();
+    if(!raf) raf=requestAnimationFrame(loop);
+    tone(440,660,0.1,'sine',0.06);
+  }
+
+  function endGame(){
+    st.running=false; st.over=true;
+    if(st.target) clearTarget(true);
+    var s=Math.round(st.score), b=best();
+    if(s>b){ b=s; setBest(s); }
+    document.getElementById('endScore').textContent=s;
+    document.getElementById('endBest').textContent='أفضل نتيجة: '+b;
+    document.getElementById('endScreen').querySelector('.kicker').textContent = st.lives<=0 ? 'خسرت القلوب' : 'انتهى الوقت';
+    endScreen.classList.remove('hide');
+    document.getElementById('hudRow').classList.add('hide');
+    btnRestart.classList.add('dim');
+    sEnd();
+  }
+
+  function clearTarget(silent){
+    if(!st.target) return;
+    var h=holeEls[st.target.hole]; if(h) h.innerHTML='';
+    st.target=null;
+  }
+
+  function spawn(){
+    var idx, tries=0;
+    do{ idx=Math.floor(Math.random()*HOLES); tries++; }
+    while(st.target && idx===st.target.hole && tries<8);
+    var bombChance = st.hits>6 ? 0.26 : (st.hits>2 ? 0.15 : 0.06);
+    var kind = Math.random()<bombChance ? 'bomb':'bug';
+    var mult = Math.max(0.55, 1 - st.hits*0.012);
+    var ttl = MODES[mode].ttl*mult*(0.88+Math.random()*0.24);
+    var el=holeEls[idx];
+    el.innerHTML='<div class="'+(kind==='bomb'?'bomb':'critter')+'">'+(kind==='bug'?'<i></i>':'')+'</div>';
+    st.target={hole:idx, kind:kind, left:ttl/1000, total:ttl/1000};
+  }
+
+  function popScore(x,y,txt,color){
+    var d=document.createElement('div');
+    d.id='floatScore'; d.textContent=txt; d.style.color=color||'#5c7134';
+    d.style.left=x+'px'; d.style.top=y+'px';
+    board.appendChild(d);
+    setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },760);
+  }
+
+  function tapHole(i,ev){
+    if(!st||!st.running) return;
+    var el=holeEls[i];
+    if(st.target && st.target.hole===i){
+      if(st.target.kind==='bug'){
+        st.combo++; st.hits++;
+        var pts=10+Math.min(10,st.combo)*2;
+        st.score+=pts;
+        scoreBox.textContent=st.score;
+        document.getElementById('comboLine').textContent = st.combo>=2 ? ('متتالية × '+st.combo) : '';
+        var r=board.getBoundingClientRect(), hr=el.getBoundingClientRect();
+        popScore(hr.left-r.left+hr.width/2, hr.top-r.top+hr.height/2, '+'+pts, '#5c7134');
+        sHit(st.combo);
+        el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); },240);
+      } else {
+        st.lives--; st.combo=0; document.getElementById('comboLine').textContent=''; sBomb();
+        el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); },300);
+        var lv=livesEl.children; if(lv[st.lives]) lv[st.lives].classList.add('off');
+      }
+      clearTarget();
+      st.nextSpawn=0.22;
+      if(st.lives<=0){ endGame(); return; }
+    } else {
+      st.combo=0;
+      st.score=Math.max(0,st.score-3);
+      scoreBox.textContent=st.score;
+      sDry();
+      el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); },280);
+    }
+  }
+
+  for(var k=0;k<holeEls.length;k++){
+    (function(i){
+      holeEls[i].addEventListener('pointerdown',function(ev){ ev.preventDefault(); tapHole(i,ev); },{passive:false});
+    })(k);
+  }
+
+  function update(dt){
+    if(!st||!st.running) return;
+    st.t+=dt;
+    st.time-=dt;
+    if(st.time<=0){ st.time=0; timeBar.style.width='0%'; endGame(); return; }
+    timeBar.style.width=(st.time/60*100).toFixed(1)+'%';
+
+    if(st.target){
+      st.target.left-=dt;
+      if(st.target.left<=0){
+        if(st.target.kind==='bug'){
+          st.lives--; st.combo=0; document.getElementById('comboLine').textContent=''; sMiss();
+          var lv=livesEl.children; if(lv[st.lives]) lv[st.lives].classList.add('off');
+          clearTarget();
+          if(st.lives<=0){ endGame(); return; }
+        } else {
+          clearTarget();
+        }
+        st.nextSpawn=0.28;
+      }
+    } else {
+      st.nextSpawn-=dt;
+      if(st.nextSpawn<=0) spawn();
+    }
+  }
+
+  function loop(now){
+    var dt=Math.min(0.06,(now-last)/1000||0); last=now;
+    update(dt);
+    raf=requestAnimationFrame(loop);
+  }
+
+  /* ---------- buttons ---------- */
+  var modeBtns=document.querySelectorAll('.mode');
+  for(var m=0;m<modeBtns.length;m++){
+    modeBtns[m].addEventListener('click',function(){
+      mode=this.getAttribute('data-mode');
+      for(var j=0;j<modeBtns.length;j++) modeBtns[j].setAttribute('aria-pressed', String(modeBtns[j]===this));
+      tone(560,760,0.06,'sine',0.05);
+    });
+  }
+  document.getElementById('btnPlay').addEventListener('click',function(){ ac(); newGame(); });
+  document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
+  document.getElementById('btnHome').addEventListener('click',function(){
+    endScreen.classList.add('hide'); startScreen.classList.remove('hide');
+    barTitle.textContent='لمحة'; showStartBest(); btnRestart.classList.add('dim');
+    document.getElementById('hudRow').classList.add('hide');
+    for(var j=0;j<HOLES;j++) holeEls[j].innerHTML='';
+  });
+  btnBack.addEventListener('click',function(){
+    if(st&&st.running){
+      st.running=false; st=null; clearTarget(true);
+      startScreen.classList.remove('hide'); endScreen.classList.add('hide');
+      barTitle.textContent='لمحة'; showStartBest(); btnRestart.classList.add('dim');
+      document.getElementById('hudRow').classList.add('hide');
+      for(var j=0;j<HOLES;j++) holeEls[j].innerHTML='';
+      return;
+    }
+    location.href='../index.html';
+  });
+  btnRestart.addEventListener('click',function(){ if(st&&st.running){ ac(); newGame(); } });
+
+  showStartBest(); btnRestart.classList.add('dim');
+  document.getElementById('hudRow').classList.add('hide');
+  raf=requestAnimationFrame(loop);
+  window.__g2={start:newGame,state:function(){return st;},holes:holeEls};
+})();
+</script>
+<script data-build="52">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

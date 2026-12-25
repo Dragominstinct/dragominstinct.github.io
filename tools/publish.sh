@@ -22,6 +22,15 @@ for f in sorted(glob.glob('games/*/index.html')):
     s2 = re.sub(r'data-build="\d+"', 'data-build="%d"' % n, s)
     if s2 != s:
         open(f, 'w', encoding='utf-8').write(s2)
+# الألعاب اللي بتستدعي games/shared/core.js: اللينك بياخد ?v= البيلد
+# عشان تعديل في الملف المشترك يوصل للجهاز بدل نسخة قديمة في كاش المتصفح.
+for f in sorted(glob.glob('games/*/index.html')):
+    s3 = open(f, encoding='utf-8').read()
+    if '../shared/core.js' not in s3:
+        continue
+    s4 = re.sub(r'src="(\.\./shared/core\.js)(\?v=\d+)?"', 'src="\\1?v=%d"' % n, s3)
+    if s4 != s3:
+        open(f, 'w', encoding='utf-8').write(s4)
 print('build', n)
 PY
 git add -A build.json index.html games icons

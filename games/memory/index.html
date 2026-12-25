@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FBF1E6">
+<title>الذاكرة</title>
+<style>
+  :root{
+    --paper:#FBF1E6; --rose:#E8A0A0; --plum:#6B4B57; --sage:#A9BFA0; --sky:#9FC0D8;
+    --gold:#D9A94E; --card:#FFFDF8;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(circle at 18% 12%, rgba(232,160,160,.22), transparent 42%),
+      radial-gradient(circle at 82% 88%, rgba(159,192,216,.24), transparent 45%),
+      var(--paper);
+    color:var(--plum);
+    font-family:'Noto Naskh Arabic','Times New Roman',serif;
+    overflow:hidden;user-select:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px dashed rgba(107,75,87,.22)}
+  .bar a,.bar button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(107,75,87,.28);background:rgba(255,255,255,.6);
+    color:var(--plum);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:15px}
+  .bar .mode{font-size:13px;color:#8a6b76;letter-spacing:.02em}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px 16px}
+  .screen{display:none;flex-direction:column;flex:1;min-height:0;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+  #game{justify-content:center;gap:14px;padding:2px 0 0}
+  .kicker{font-size:10px;letter-spacing:.5em;color:var(--rose);margin-bottom:2px}
+  h1{font-size:46px;margin:0 0 6px;font-weight:400;color:var(--plum);letter-spacing:.01em}
+  .sub{font-size:14.5px;line-height:1.95;text-align:center;color:#8a6b76;margin:0 0 20px;max-width:330px}
+  .orn{font-size:16px;color:var(--gold);letter-spacing:.6em;margin-bottom:18px}
+  .modes{display:flex;gap:9px;width:100%;max-width:340px;margin-bottom:16px}
+  .modes button{flex:1;padding:11px 2px;border-radius:999px;border:1px solid rgba(107,75,87,.25);background:rgba(255,255,255,.55);
+    color:#8a6b76;font-family:inherit;font-size:13.5px;cursor:pointer}
+  .modes button small{display:block;font-size:9.5px;opacity:.6;margin-top:2px}
+  .modes button.sel{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 6px 16px rgba(232,160,160,.4)}
+  .play{width:100%;max-width:340px;padding:15px;border-radius:999px;border:0;background:var(--plum);color:#FBF1E6;
+    font-family:inherit;font-size:19px;letter-spacing:.34em;cursor:pointer;box-shadow:0 8px 22px rgba(107,75,87,.28)}
+  .play:active{transform:translateY(1px)}
+  .best{margin-top:16px;font-size:12.5px;color:#9b7d87}
+  .best b{color:var(--plum)}
+
+  .hud{display:flex;justify-content:space-between;width:100%;max-width:430px;font-size:12.5px;color:#9b7d87}
+  .hud b{display:block;font-size:20px;color:var(--plum);font-weight:400}
+  .grid{display:grid;gap:8px;width:100%;max-width:430px}
+  .card{position:relative;aspect-ratio:1/1;cursor:pointer;perspective:600px}
+  .inner{position:absolute;inset:0;transition:transform .34s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
+  .card.flip .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden}
+  .back{background:linear-gradient(160deg,#fffdf8,#f3e6d8);border:1px solid rgba(107,75,87,.16);box-shadow:0 3px 10px rgba(107,75,87,.08)}
+  .back::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--rose);opacity:.5}
+  .front{transform:rotateY(180deg);background:var(--card);border:1px solid rgba(107,75,87,.12);box-shadow:0 3px 10px rgba(107,75,87,.1)}
+  .front span{font-size:clamp(18px,7vw,34px);line-height:1}
+  .card.matched .front{background:#F2F7EE;border-color:rgba(169,191,160,.7)}
+  .card.matched{animation:settle .35s ease}
+  @keyframes settle{0%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .card.miss .front{animation:shake .3s}
+  @keyframes shake{25%{transform:rotateY(180deg) translateX(-4px)}75%{transform:rotateY(180deg) translateX(4px)}}
+  .over{position:fixed;inset:0;background:rgba(251,241,230,.94);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card2{width:100%;max-width:320px;background:#fffdf8;border:1px solid rgba(107,75,87,.16);border-radius:24px;padding:26px 22px;text-align:center;box-shadow:0 20px 50px rgba(107,75,87,.16)}
+  .card2 .k{font-size:11px;letter-spacing:.3em;color:var(--rose)}
+  .card2 h2{margin:8px 0;font-size:26px;font-weight:400}
+  .card2 p{margin:0 0 18px;font-size:13.5px;color:#8a6b76;line-height:1.9}
+  .card2 button{width:100%;padding:13px;border-radius:999px;border:0;background:var(--plum);color:#FBF1E6;font-family:inherit;font-size:15px;cursor:pointer;margin-bottom:8px}
+  .card2 button.ghost{background:transparent;border:1px solid rgba(107,75,87,.25);color:var(--plum)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="mode" id="modeLabel">الذاكرة</span>
+    <button id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">MEMORY</div>
+      <h1>الذاكرة</h1>
+      <p class="sub">اقلب كرتين في كل دور. لو الرمزين اتطابقوا يفضلوا مكشوفين. افتكر مكان كل رمز قبل ما الوقت يخلص.</p>
+      <div class="orn">✦ ✦ ✦</div>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>٤×٤</span><small>٨ أزواج</small></button>
+        <button data-m="1" class="sel"><span>٤×٥</span><small>١٠ أزواج</small></button>
+        <button data-m="2"><span>٤×٦</span><small>١٢ زوج</small></button>
+      </div>
+      <button class="play" id="play">PLAY</button>
+      <div class="best">أحسن نتيجة <b id="best">0</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div>الوقت<b id="time">--</b></div>
+        <div style="text-align:left">أزواج<b id="pairs">0/10</b></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+</div>
+
+<div class="over hide" id="over">
+  <div class="card2">
+    <div class="k" id="ovK">النتيجة</div>
+    <h2 id="ovT">—</h2>
+    <p id="ovP">—</p>
+    <button id="again">العب تاني</button>
+    <button class="ghost" id="tomenu">القائمة</button>
+  </div>
+</div>
+
+<script src="../shared/core.js"></script>
+<script>
+(function(){
+  var MODES=[{cols:4,rows:4,time:80,name:'٤×٤'},{cols:4,rows:5,time:110,name:'٤×٥'},{cols:4,rows:6,time:140,name:'٤×٦'}];
+  var SYMS=[
+    {g:'★',c:'#D9A94E'},{g:'♥',c:'#E8747C'},{g:'☾',c:'#8E8FC4'},{g:'☀',c:'#E2A93B'},
+    {g:'✿',c:'#D97FA8'},{g:'✦',c:'#7FA8C9'},{g:'☁',c:'#9FB8CC'},{g:'⚡',c:'#C9A227'},
+    {g:'♦',c:'#C97B7B'},{g:'♪',c:'#8C9E76'},{g:'✈',c:'#7B9EB8'},{g:'☂',c:'#A98BC4'}
+  ];
+  var modeIdx=1, best=GC.load('mem.best',0);
+  var cards=[], first=null, second=null, lock=false, pairsFound=0, totalPairs=0;
+  var timeLeft=0, tick=null, mistakes=0, started=false, score=0;
+
+  var $=function(id){return document.getElementById(id)};
+  var gridEl=$('grid'), overEl=$('over');
+
+  function showBest(){ $('best').textContent=best; }
+  function setMode(i){
+    modeIdx=i;
+    var bs=$('modes').children;
+    for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
+    $('modeLabel').textContent='الذاكرة · '+MODES[i].name;
+  }
+
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+
+  function newGame(){
+    var m=MODES[modeIdx];
+    var n=(m.cols*m.rows)/2;
+    totalPairs=n; pairsFound=0; mistakes=0; first=null; second=null; lock=false; started=false; score=0;
+    var pool=shuffle(SYMS.slice()).slice(0,n);
+    var deck=[];
+    pool.forEach(function(s,i){ deck.push({id:i,sym:s}); deck.push({id:i,sym:s}); });
+    shuffle(deck);
+    cards=deck;
+    gridEl.style.gridTemplateColumns='repeat('+m.cols+',1fr)';
+    gridEl.innerHTML='';
+    deck.forEach(function(c,i){
+      var d=document.createElement('div');
+      d.className='card'; d.dataset.i=i;
+      d.innerHTML='<div class="inner"><div class="face back"></div><div class="face front"><span style="color:'+c.sym.c+'">'+c.sym.g+'</span></div></div>';
+      gridEl.appendChild(d);
+    });
+    timeLeft=m.time;
+    $('time').textContent=timeLeft;
+    $('pairs').textContent='0/'+totalPairs;
+    overEl.classList.add('hide');
+    if(tick) clearInterval(tick);
+    tick=setInterval(function(){
+      if(!started) return;
+      timeLeft--;
+      $('time').textContent=Math.max(0,timeLeft);
+      if(timeLeft<=10&&timeLeft>0) GC.beep({f:880,dur:0.05,type:'sine',gain:0.07});
+      if(timeLeft<=0){ clearInterval(tick); lose(); }
+    },1000);
+  }
+
+  gridEl.addEventListener('pointerdown',function(e){
+    var card=e.target.closest('.card');
+    if(!card||lock||overEl.classList.contains('hide')===false) return;
+    var i=+card.dataset.i;
+    if(card.classList.contains('flip')||card.classList.contains('matched')) return;
+    started=true;
+    card.classList.add('flip');
+    GC.beep({f:640,f2:820,dur:0.07,type:'sine',gain:0.1});
+    if(!first){ first={i:i,el:card}; return; }
+    second={i:i,el:card};
+    lock=true;
+    var a=cards[first.i].id, b=cards[second.i].id;
+    if(a===b){
+      setTimeout(function(){
+        first.el.classList.add('matched'); second.el.classList.add('matched');
+        pairsFound++;
+        $('pairs').textContent=pairsFound+'/'+totalPairs;
+        GC.beep({f:784,dur:0.09,type:'sine',gain:0.16});
+        GC.beep({f:1046,dur:0.13,type:'sine',gain:0.14,at:0.08});
+        first=null; second=null; lock=false;
+        if(pairsFound===totalPairs) win();
+      },340);
+    } else {
+      mistakes++;
+      setTimeout(function(){
+        first.el.classList.add('miss'); second.el.classList.add('miss');
+        GC.beep({f:300,f2:200,dur:0.12,type:'sine',gain:0.1});
+        setTimeout(function(){
+          first.el.classList.remove('flip','miss'); second.el.classList.remove('flip','miss');
+          first=null; second=null; lock=false;
+        },330);
+      },340);
+    }
+  });
+
+  function win(){
+    clearInterval(tick);
+    score = totalPairs*100 + Math.max(0,timeLeft)*6 - mistakes*15;
+    if(score<0) score=0;
+    if(score>best){ best=score; GC.save('mem.best',best); }
+    showBest();
+    GC.beep({f:523,dur:0.1,type:'sine',gain:0.18});
+    GC.beep({f:659,dur:0.1,type:'sine',gain:0.18,at:0.09});
+    GC.beep({f:784,dur:0.1,type:'sine',gain:0.18,at:0.18});
+    GC.beep({f:1046,dur:0.28,type:'sine',gain:0.16,at:0.27});
+    $('ovK').textContent='خلصت';
+    $('ovT').textContent='كل الأزواج ✦';
+    $('ovP').textContent='النتيجة '+score+' · غلطات '+mistakes+' · فاضل '+Math.max(0,timeLeft)+' ثانية.';
+    $('again').textContent='العب تاني';
+    overEl.classList.remove('hide');
+  }
+
+  function lose(){
+    GC.beep({f:340,f2:110,dur:0.5,type:'sine',gain:0.16});
+    $('ovK').textContent='الوقت خلص';
+    $('ovT').textContent='لسه فاضل أزواج';
+    $('ovP').textContent='لقيت '+pairsFound+' من '+totalPairs+' زوج. جرّب تحفظ الأماكن أسرع.';
+    $('again').textContent='جرّب تاني';
+    overEl.classList.remove('hide');
+  }
+
+  $('modes').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    setMode(+b.getAttribute('data-m'));
+    GC.beep({f:720,dur:0.05,type:'sine',gain:0.09});
+  });
+  $('play').addEventListener('click',function(){
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    GC.beep({f:500,f2:900,dur:0.14,type:'sine',gain:0.14});
+    newGame();
+  });
+  $('again').addEventListener('click',function(){ newGame(); });
+  $('tomenu').addEventListener('click',function(){
+    if(tick) clearInterval(tick);
+    overEl.classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on'); showBest();
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) newGame();
+    GC.beep({f:300,dur:0.06,type:'square',gain:0.08});
+  });
+
+  setMode(1); showBest();
+})();
+</script>
+<script data-build="52">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

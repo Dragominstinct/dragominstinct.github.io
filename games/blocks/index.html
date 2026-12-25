@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08080F">
+<title>بلوكات</title>
+<style>
+  :root{
+    --bg:#08080F; --panel:#101024; --grid:#1B1B33;
+    --cyan:#22E1FF; --mag:#FF3DAB; --lime:#B6FF3C; --amber:#FFC53D; --violet:#9B6BFF;
+    --txt:#E8F6FF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(90% 60% at 50% 0%, #1a1030 0%, #08080F 60%),
+      #08080F;
+    color:var(--txt);
+    font-family:'DejaVu Sans Mono',ui-monospace,Menlo,Consolas,monospace;
+    overflow:hidden;user-select:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #23233f}
+  .bar a,.bar button{
+    width:36px;height:36px;border-radius:6px;border:1px solid #2f2f55;background:#12122a;color:var(--cyan);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:16px;
+    box-shadow:0 0 12px rgba(34,225,255,.14) inset;
+  }
+  .bar .mode{font-size:11px;letter-spacing:.18em;color:#7b8ab8}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px 14px}
+  .screen{display:none;flex-direction:column;flex:1;min-height:0;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+  #game{justify-content:space-between;padding:6px 0 2px}
+  .kicker{font-size:10px;letter-spacing:.55em;color:var(--mag);margin-bottom:8px;text-shadow:0 0 14px rgba(255,61,171,.7)}
+  h1{font-size:38px;margin:0 0 10px;letter-spacing:.06em;font-weight:400;
+     color:#fff;text-shadow:0 0 8px var(--cyan),0 0 26px rgba(34,225,255,.55)}
+  .sub{font-size:12.5px;line-height:1.9;color:#8ea0cc;text-align:center;margin:0 0 20px;max-width:330px}
+  .modes{display:flex;gap:8px;width:100%;max-width:340px;margin-bottom:16px}
+  .modes button{
+    flex:1;padding:11px 3px;border-radius:6px;background:#101024;border:1px solid #2c2c50;
+    color:#7b8ab8;font-family:inherit;font-size:12px;cursor:pointer;letter-spacing:.06em;
+  }
+  .modes button small{display:block;font-size:9px;opacity:.55;margin-top:3px;letter-spacing:0}
+  .modes button.sel{color:#08080F;background:var(--lime);border-color:var(--lime);box-shadow:0 0 20px rgba(182,255,60,.45)}
+  .play{
+    width:100%;max-width:340px;padding:16px;border:1px solid var(--cyan);border-radius:6px;cursor:pointer;
+    background:linear-gradient(180deg,#0f2a38,#08161d);color:var(--cyan);font-family:inherit;
+    font-size:20px;letter-spacing:.42em;box-shadow:0 0 26px rgba(34,225,255,.3), inset 0 0 22px rgba(34,225,255,.12);
+  }
+  .play:active{transform:translateY(1px)}
+  .best{margin-top:14px;font-size:11px;color:#6d7ba6;letter-spacing:.1em}
+  .best b{color:var(--lime)}
+
+  .hud{display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:440px;margin-bottom:10px}
+  .hud .lbl{font-size:9px;letter-spacing:.24em;color:#63719b}
+  .hud .val{font-size:22px;color:#fff;text-shadow:0 0 14px rgba(34,225,255,.6)}
+  .hud .val.small{font-size:14px;color:var(--amber);text-shadow:0 0 12px rgba(255,197,61,.5)}
+  .board{
+    display:grid;gap:3px;background:#0c0c1a;border:1px solid #24244a;border-radius:8px;padding:6px;
+    width:100%;max-width:440px;box-shadow:0 0 30px rgba(155,107,255,.12);
+  }
+  .cell{aspect-ratio:1/1;border-radius:4px;background:var(--grid);transition:background .08s}
+  .cell.f{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+  .cell.pop{animation:pop .26s ease-out}
+  @keyframes pop{0%{transform:scale(1.18);filter:brightness(2)}100%{transform:scale(1);filter:none}}
+  .tray{display:flex;gap:10px;width:100%;max-width:440px;margin-top:14px;justify-content:center}
+  .piece{
+    flex:1;display:flex;align-items:center;justify-content:center;padding:8px 4px;border-radius:8px;
+    background:#0e0e1e;border:1px solid #22224a;min-height:86px;cursor:pointer;transition:.12s;
+  }
+  .piece.sel{border-color:var(--lime);box-shadow:0 0 20px rgba(182,255,60,.3);background:#121226}
+  .piece.dead{opacity:.28}
+  .piece .pg{display:grid;gap:2px}
+  .piece .pb{width:100%;aspect-ratio:1/1;border-radius:3px}
+  .board.shake{animation:shk .26s}
+  @keyframes shk{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .over{position:fixed;inset:0;background:rgba(4,4,10,.86);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:320px;background:#0c0c1a;border:1px solid #2b2b52;border-radius:12px;padding:22px 18px;text-align:center;box-shadow:0 0 40px rgba(155,107,255,.22)}
+  .card .k{font-size:9px;letter-spacing:.4em;color:var(--mag)}
+  .card h2{margin:8px 0;font-size:22px;color:#fff;text-shadow:0 0 16px rgba(34,225,255,.6)}
+  .card p{margin:0 0 16px;font-size:12px;color:#8ea0cc;line-height:1.9}
+  .card button{width:100%;padding:13px;border-radius:6px;border:1px solid var(--cyan);background:#0f2a38;color:var(--cyan);font-family:inherit;font-size:14px;letter-spacing:.2em;cursor:pointer;margin-bottom:8px}
+  .card button.ghost{background:transparent;border-color:#2b2b52;color:#7b8ab8}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="mode" id="modeLabel">BLOCKS</span>
+    <button id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">BLOCK DROP</div>
+      <h1>بلوكات</h1>
+      <p class="sub">اختار قطعة من تحت، وبعدين اضغط على المربع اللي عايز تحطها فيه. املأ صف أو عمود كامل يتمسح.</p>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>٦×٦</span><small>هادي</small></button>
+        <button data-m="1" class="sel"><span>٨×٨</span><small>عادي</small></button>
+        <button data-m="2"><span>٨×٨</span><small>قطع كبيرة</small></button>
+      </div>
+      <button class="play" id="play">PLAY</button>
+      <div class="best">HI-SCORE <b id="best">0</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div><div class="lbl">SCORE</div><div class="val" id="score">0</div></div>
+        <div style="text-align:left"><div class="lbl">COMBO</div><div class="val small" id="combo">x1</div></div>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="tray" id="tray"></div>
+    </section>
+  </main>
+</div>
+
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k" id="ovK">GAME OVER</div>
+    <h2 id="ovT">—</h2>
+    <p id="ovP">—</p>
+    <button id="again">RETRY</button>
+    <button class="ghost" id="tomenu">MENU</button>
+  </div>
+</div>
+
+<script src="../shared/core.js"></script>
+<script>
+(function(){
+  var MODES=[{n:6,big:false,name:'٦×٦'},{n:8,big:false,name:'٨×٨'},{n:8,big:true,name:'قطع كبيرة'}];
+  var modeIdx=1;
+  var N=8;
+  var COLORS=['#22E1FF','#FF3DAB','#B6FF3C','#FFC53D','#9B6BFF'];
+  var SHAPES=[
+    [[0,0]],
+    [[0,0],[0,1]],
+    [[0,0],[0,1],[0,2]],
+    [[0,0],[0,1],[0,2],[0,3]],
+    [[0,0],[1,0],[2,0]],
+    [[0,0],[1,0],[2,0],[3,0]],
+    [[0,0],[0,1],[1,0],[1,1]],
+    [[0,0],[1,0],[2,0],[2,1]],
+    [[0,1],[1,1],[2,1],[2,0]],
+    [[0,0],[1,0],[1,1],[1,2]],
+    [[0,2],[1,2],[1,1],[1,0]],
+    [[0,0],[0,1],[1,1],[1,2]],
+    [[0,1],[0,2],[1,0],[1,1]],
+    [[0,0],[0,1],[0,2],[1,1]],
+    [[0,1],[1,0],[1,1],[1,2]],
+    [[0,0],[0,1],[0,2],[1,0],[1,1],[1,2]],
+    [[0,0],[1,0],[1,1],[2,1]],
+    [[0,1],[1,1],[1,0],[2,0]]
+  ];
+  var BIG=[15,16,14,7,8,11,2,3,5];
+  var SMALL=[0,1,2,6,7,9,10,12,13,17];
+
+  var grid=[], pieces=[], score=0, combo=1, best=GC.load('blocks.best',0), over=false, sel=-1;
+
+  var $=function(id){return document.getElementById(id)};
+  var boardEl=$('board'), trayEl=$('tray'), overEl=$('over');
+
+  function showBest(){ $('best').textContent=best; }
+
+  function setMode(i){
+    modeIdx=i;
+    var bs=$('modes').children;
+    for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
+    $('modeLabel').textContent='BLOCKS · '+MODES[i].name;
+  }
+
+  function newGame(){
+    N=MODES[modeIdx].n;
+    grid=[]; for(var r=0;r<N;r++){ var row=[]; for(var c=0;c<N;c++) row.push(null); grid.push(row); }
+    score=0; combo=1; over=false; sel=-1;
+    $('score').textContent='0'; $('combo').textContent='x1';
+    overEl.classList.add('hide');
+    buildBoard(); refill(true);
+  }
+
+  function buildBoard(){
+    boardEl.style.gridTemplateColumns='repeat('+N+',1fr)';
+    boardEl.innerHTML='';
+    for(var r=0;r<N;r++)for(var c=0;c<N;c++){
+      var d=document.createElement('div');
+      d.className='cell'; d.dataset.r=r; d.dataset.c=c;
+      boardEl.appendChild(d);
+    }
+  }
+
+  function cellEl(r,c){ return boardEl.children[r*N+c]; }
+
+  function randPiece(){
+    var pool=MODES[modeIdx].big?BIG:SMALL;
+    if(Math.random()<0.35) pool=SHAPES.map(function(_,i){return i});
+    var idx=pool[Math.floor(Math.random()*pool.length)];
+    return {cells:SHAPES[idx], color:COLORS[Math.floor(Math.random()*COLORS.length)], used:false};
+  }
+
+  function refill(first){
+    pieces=[randPiece(),randPiece(),randPiece()];
+    sel = first?0:0;
+    drawTray();
+    if(!anyFit()){ endGame(); }
+  }
+
+  function drawTray(){
+    trayEl.innerHTML='';
+    pieces.forEach(function(p,i){
+      var d=document.createElement('div');
+      d.className='piece'+(i===sel?' sel':'')+(p.used?' dead':'');
+      d.dataset.i=i;
+      var maxR=0,maxC=0;
+      p.cells.forEach(function(cc){ maxR=Math.max(maxR,cc[0]); maxC=Math.max(maxC,cc[1]); });
+      var g=document.createElement('div');
+      g.className='pg';
+      var size=Math.min(15, Math.floor(72/Math.max(maxR+1,maxC+1)));
+      g.style.gridTemplateColumns='repeat('+(maxC+1)+','+size+'px)';
+      for(var r=0;r<=maxR;r++)for(var c=0;c<=maxC;c++){
+        var on=p.cells.some(function(cc){return cc[0]===r&&cc[1]===c});
+        var b=document.createElement('div');
+        b.className='pb';
+        b.style.background=on?p.color:'transparent';
+        if(on) b.style.boxShadow='0 0 8px '+p.color;
+        g.appendChild(b);
+      }
+      d.appendChild(g);
+      trayEl.appendChild(d);
+    });
+  }
+
+  function canPlace(p,ar,ac){
+    for(var i=0;i<p.cells.length;i++){
+      var r=ar+p.cells[i][0], c=ac+p.cells[i][1];
+      if(r<0||r>=N||c<0||c>=N) return false;
+      if(grid[r][c]) return false;
+    }
+    return true;
+  }
+
+  function anyFit(){
+    for(var i=0;i<pieces.length;i++){
+      var p=pieces[i]; if(p.used) continue;
+      for(var r=0;r<N;r++)for(var c=0;c<N;c++) if(canPlace(p,r,c)) return true;
+    }
+    return false;
+  }
+
+  function place(i,ar,ac){
+    var p=pieces[i];
+    if(p.used) return;
+    if(!canPlace(p,ar,ac)){
+      GC.beep({f:110,f2:80,dur:0.1,type:'square',gain:0.1});
+      boardEl.classList.add('shake'); setTimeout(function(){boardEl.classList.remove('shake')},280);
+      return;
+    }
+    p.cells.forEach(function(cc){
+      var r=ar+cc[0], c=ac+cc[1];
+      grid[r][c]=p.color;
+      var el=cellEl(r,c);
+      el.style.background=p.color;
+      el.classList.add('f','pop');
+      setTimeout(function(){el.classList.remove('pop')},260);
+    });
+    p.used=true;
+    score+=p.cells.length;
+    GC.beep({f:520,f2:700,dur:0.06,type:'square',gain:0.12});
+    var cleared=clearLines();
+    if(cleared){
+      combo=Math.min(9,combo+1);
+      var gain=cleared*10*combo;
+      score+=gain;
+      GC.beep({f:660,dur:0.08,type:'square',gain:0.14});
+      GC.beep({f:880,dur:0.08,type:'square',gain:0.14,at:0.07});
+      GC.beep({f:1170,dur:0.12,type:'square',gain:0.12,at:0.14});
+      GC.noise({freq:2400,dur:0.16,gain:0.07});
+    } else {
+      combo=1;
+    }
+    $('score').textContent=score;
+    $('combo').textContent='x'+combo;
+    if(pieces.every(function(x){return x.used})) refill(false);
+    else { sel = nextUnused(); drawTray(); }
+    if(!anyFit()) setTimeout(endGame,260);
+  }
+
+  function nextUnused(){
+    for(var i=0;i<pieces.length;i++) if(!pieces[i].used) return i;
+    return -1;
+  }
+
+  function clearLines(){
+    var rows=[], cols=[], r, c, count=0;
+    for(r=0;r<N;r++){ var ok=true; for(c=0;c<N;c++) if(!grid[r][c]) ok=false; if(ok) rows.push(r); }
+    for(c=0;c<N;c++){ var ok2=true; for(r=0;r<N;r++) if(!grid[r][c]) ok2=false; if(ok2) cols.push(c); }
+    rows.forEach(function(rr){
+      for(var cc=0;cc<N;cc++){
+        var el=cellEl(rr,cc); el.style.background=''; el.classList.remove('f');
+        el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+        grid[rr][cc]=null; count++;
+      }
+    });
+    cols.forEach(function(cc2){
+      for(var rr2=0;rr2<N;rr2++){
+        var el2=cellEl(rr2,cc2); el2.style.background=''; el2.classList.remove('f');
+        grid[rr2][cc2]=null; count++;
+      }
+    });
+    return rows.length+cols.length;
+  }
+
+  function endGame(){
+    if(over) return;
+    over=true;
+    if(score>best){ best=score; GC.save('blocks.best',best); showBest(); }
+    GC.beep({f:300,f2:70,dur:0.5,type:'square',gain:0.14});
+    $('ovK').textContent='GAME OVER';
+    $('ovT').textContent='مفيش مكان';
+    $('ovP').textContent='النتيجة '+score+' · أعلى نتيجة '+best+'. مفيش قطعة من التلاتة بتدخل خلاص.';
+    overEl.classList.remove('hide');
+  }
+
+  boardEl.addEventListener('pointerdown',function(e){
+    var cell=e.target.closest('.cell'); if(!cell||over) return;
+    if(sel<0){ GC.beep({f:200,dur:0.05,type:'square',gain:0.06}); return; }
+    place(sel,+cell.dataset.r,+cell.dataset.c);
+  });
+
+  trayEl.addEventListener('pointerdown',function(e){
+    var p=e.target.closest('.piece'); if(!p||over) return;
+    var i=+p.dataset.i;
+    if(pieces[i].used) return;
+    sel=i; drawTray();
+    GC.beep({f:760,dur:0.05,type:'square',gain:0.1});
+  });
+
+  $('modes').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    setMode(+b.getAttribute('data-m'));
+    GC.beep({f:820,dur:0.05,type:'square',gain:0.1});
+  });
+  $('play').addEventListener('click',function(){
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    GC.beep({f:440,f2:1320,dur:0.18,type:'square',gain:0.12});
+    newGame();
+  });
+  $('again').addEventListener('click',function(){ newGame(); });
+  $('tomenu').addEventListener('click',function(){
+    overEl.classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on'); showBest();
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) newGame();
+    GC.beep({f:300,dur:0.06,type:'square',gain:0.1});
+  });
+
+  setMode(1); showBest();
+})();
+</script>
+<script data-build="52">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

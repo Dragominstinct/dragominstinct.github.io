@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8d5b3f">
+<title>دَمْج</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:"Noto Sans Arabic","Noto Kufi Arabic",Tahoma,sans-serif;color:#3d2213;
+    user-select:none;touch-action:none;
+    background:
+      radial-gradient(circle at 12% 8%,rgba(255,255,255,.35),transparent 40%),
+      repeating-linear-gradient(45deg,rgba(180,120,70,.06) 0 12px,transparent 12px 24px),
+      #f0dfc0}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column}
+  /* ---- top bar : clay plaque ---- */
+  #topbar{position:relative;height:56px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    padding-top:env(safe-area-inset-top);
+    background:linear-gradient(#a96b48,#8d5b3f);
+    box-shadow:0 3px 0 #6d4126,0 8px 18px -10px rgba(80,45,20,.8)}
+  #barTitle{font-size:12px;font-weight:800;letter-spacing:.24em;color:#ffeed8;text-shadow:0 2px 0 rgba(90,50,25,.6)}
+  .clay{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
+    width:42px;height:34px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
+    font-size:16px;font-weight:800;color:#5d3620;background:linear-gradient(#f7e6c8,#e6cca3);
+    border:0;border-radius:9px;box-shadow:0 3px 0 #6d4126}
+  #btnBack{left:10px} #btnRestart{right:10px}
+  .clay:active{transform:translateY(-50%) translateY(2px);box-shadow:0 1px 0 #6d4126}
+  .clay.dim{opacity:.4;box-shadow:none}
+  /* ---- stage ---- */
+  #stage{position:relative;flex:1 1 auto;display:flex;flex-direction:column;min-height:0;padding:10px 12px 12px;gap:8px}
+  #hudRow{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .plaque{background:linear-gradient(#f7e6c8,#e7cda4);border-radius:12px;padding:6px 14px;
+    box-shadow:0 3px 0 #b98d5e,inset 0 1px 0 #fff8ea;font-size:12px;font-weight:800;color:#6b4026}
+  .plaque b{font-size:19px;color:#3d2213;margin-inline-start:6px}
+  #nextWrap{display:flex;align-items:center;gap:8px}
+  #nextTile{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:900;
+    font-size:15px;background:#f6d9a8;color:#7d4a2a;box-shadow:inset 0 -3px 0 rgba(140,90,50,.25)}
+  #boardArea{position:relative;flex:1 1 auto;min-height:0}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #hint{flex:0 0 auto;text-align:center;font-size:10.5px;letter-spacing:.14em;color:#8a5c3a;font-weight:700}
+  /* ---- screens ---- */
+  .screen{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:15px;padding:24px;text-align:center;
+    background:#f0dfc0}
+  .screen.hide{display:none}
+  .kicker{font-size:10px;letter-spacing:.44em;color:#a2714a;font-weight:800}
+  h1{margin:0;font-size:clamp(38px,13vw,58px);font-weight:900;line-height:1.25;color:#8d3f1d;
+    text-shadow:0 3px 0 #f7e6c8,0 6px 0 rgba(140,80,40,.25)}
+  .sub{margin:0;font-size:13px;line-height:2;color:#6b4026;max-width:310px;font-weight:600}
+  .modes{display:flex;gap:9px;flex-wrap:wrap;justify-content:center}
+  .mode{font-family:inherit;font-size:12px;font-weight:800;color:#6b4026;background:linear-gradient(#f7e6c8,#e6cca3);
+    border:0;border-radius:11px;padding:11px 16px;cursor:pointer;box-shadow:0 4px 0 #b98d5e}
+  .mode[aria-pressed="true"]{background:linear-gradient(#e58b4e,#c96a35);color:#fff6ea;box-shadow:0 4px 0 #8d4a22}
+  .mode:active{transform:translateY(2px);box-shadow:0 2px 0 #b98d5e}
+  .play{margin-top:4px;font-family:inherit;font-size:24px;font-weight:900;letter-spacing:.28em;text-indent:.28em;
+    color:#fff6ea;background:linear-gradient(#e58b4e,#b8552a);border:0;border-radius:16px;
+    padding:15px 50px;cursor:pointer;box-shadow:0 6px 0 #7d3419,0 12px 22px -12px rgba(90,45,20,.9)}
+  .play:active{transform:translateY(3px);box-shadow:0 3px 0 #7d3419}
+  .bestLine{font-size:12px;font-weight:800;color:#8a5c3a;letter-spacing:.06em}
+  .endScore{font-size:58px;font-weight:900;color:#8d3f1d;line-height:1.1;text-shadow:0 3px 0 #f7e6c8}
+  .endLabel{font-size:10px;letter-spacing:.4em;color:#a2714a;font-weight:800}
+  .row{display:flex;gap:11px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:6px}
+  .ghost{font-family:inherit;font-size:13px;font-weight:800;color:#6b4026;background:transparent;
+    border:2px solid #b98d5e;border-radius:13px;padding:12px 24px;cursor:pointer}
+  @media (max-height:560px){h1{font-size:30px}.sub{font-size:11px}.play{padding:11px 36px;font-size:19px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button class="clay" id="btnBack" aria-label="رجوع">←</button>
+    <div id="barTitle">دَمْج</div>
+    <button class="clay dim" id="btnRestart" aria-label="إعادة">↻</button>
+  </header>
+  <main id="stage">
+    <div id="hudRow">
+      <div class="plaque">نقاط<b id="hudScore">0</b></div>
+      <div class="plaque">أكبر<b id="hudMax">0</b></div>
+      <div id="nextWrap"><span class="plaque" style="padding:6px 10px">الجاي</span><div id="nextTile">2</div></div>
+    </div>
+    <div id="boardArea"><canvas id="cv"></canvas></div>
+    <div id="hint">المس العمود اللي عايز تنزّل فيه</div>
+
+    <section class="screen" id="startScreen">
+      <div class="kicker">فـخّـار الأرقـام</div>
+      <h1>دَمْج</h1>
+      <p class="sub">نزّل الرقم في عمود. لو نزل فوق رقم زيّه، الاتنين يتدمجوا في رقم أكبر. الهدف ٢٥٦.</p>
+      <div class="modes" id="modes">
+        <button class="mode" data-mode="c4" aria-pressed="false">٤ أعمدة</button>
+        <button class="mode" data-mode="c5" aria-pressed="true">٥ أعمدة</button>
+        <button class="mode" data-mode="c6" aria-pressed="false">٦ أعمدة</button>
+      </div>
+      <button class="play" id="btnPlay">PLAY</button>
+      <p class="bestLine" id="startBest"></p>
+    </section>
+
+    <section class="screen hide" id="endScreen">
+      <div class="kicker" id="endKicker">خلصت الأعمدة</div>
+      <div>
+        <div class="endLabel">النقاط</div>
+        <div class="endScore" id="endScore">0</div>
+      </div>
+      <p class="bestLine" id="endBest">أفضل نتيجة: 0</p>
+      <div class="row">
+        <button class="play" id="btnAgain" style="font-size:16px;padding:12px 32px">تاني</button>
+        <button class="ghost" id="btnHome">رجوع</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+(function(){
+  "use strict";
+  var MODES={c4:{cols:4,rows:5,name:'٤ أعمدة'},c5:{cols:5,rows:6,name:'٥ أعمدة'},c6:{cols:6,rows:6,name:'٦ أعمدة'}};
+  var mode='c5', st=null;
+  var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+  var boardArea=document.getElementById('boardArea');
+  var hudScore=document.getElementById('hudScore'), hudMax=document.getElementById('hudMax');
+  var nextTile=document.getElementById('nextTile'), barTitle=document.getElementById('barTitle');
+  var startScreen=document.getElementById('startScreen'), endScreen=document.getElementById('endScreen');
+  var btnBack=document.getElementById('btnBack'), btnRestart=document.getElementById('btnRestart');
+  var BEST_KEY='damg.best';
+  var W=360,H=480,DPR=1, CELL=60, GAP=8, OX=0, OY=0;
+  var COLORS={2:'#f6d9a8',4:'#f3c98a',8:'#edb06a',16:'#e5954f',32:'#d97a3a',64:'#c45f2c',128:'#a94a22',256:'#8a3a19',512:'#6d2c12',1024:'#4f1f0c',2048:'#34130a'};
+
+  /* ---------- audio ---------- */
+  var AC=null;
+  function ac(){
+    if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+    if(AC && AC.state==='suspended') AC.resume();
+    return AC;
+  }
+  function tone(f1,f2,dur,type,vol){
+    var a=ac(); if(!a) return;
+    var o=a.createOscillator(), g=a.createGain(), t=a.currentTime;
+    o.type=type||'triangle'; o.frequency.setValueAtTime(f1,t);
+    if(f2) o.frequency.exponentialRampToValueAtTime(Math.max(50,f2),t+dur);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(vol||0.07,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+dur+0.03);
+  }
+  function sDrop(){ tone(150,110,0.07,'triangle',0.05); }
+  function sMerge(v,c){ tone(200+Math.log2(v)*60, 320+Math.log2(v)*80, 0.16+c*0.02,'triangle',0.08); }
+  function sFull(){ tone(120,80,0.12,'square',0.05); }
+  function sWin(){ tone(520,1040,0.5,'triangle',0.09); }
+  function sOver(){ tone(300,110,0.55,'triangle',0.09); }
+
+  function best(){ var v=0; try{ v=parseInt(localStorage.getItem(BEST_KEY)||'0',10)||0; }catch(e){} return v; }
+  function setBest(v){ try{ localStorage.setItem(BEST_KEY,String(v)); }catch(e){} }
+  function showStartBest(){ document.getElementById('startBest').textContent='أفضل نتيجة: '+best(); }
+  function ar(n){ return String(n); }
+
+  function resize(){
+    var r=boardArea.getBoundingClientRect();
+    DPR=Math.min(2,window.devicePixelRatio||1);
+    W=Math.max(180,r.width); H=Math.max(180,r.height);
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    layout();
+  }
+  function layout(){
+    if(!st) return;
+    var cols=st.cols, rows=st.rows;
+    var availW=W-14, availH=H-14;
+    CELL=Math.floor(Math.min((availW-(cols-1)*GAP)/cols, (availH-(rows-1)*GAP)/rows));
+    var bw=CELL*cols+(cols-1)*GAP, bh=CELL*rows+(rows-1)*GAP;
+    OX=Math.round((W-bw)/2); OY=Math.round((H-bh)/2);
+  }
+  window.addEventListener('resize',resize);
+
+  function randVal(){
+    var r=Math.random();
+    return r<0.58?2:(r<0.88?4:8);
+  }
+
+  function newGame(){
+    var m=MODES[mode];
+    st={ running:true, over:false, cols:m.cols, rows:m.rows, board:[], score:0, maxTile:0,
+         next:randVal(), pending:null, born:[], floats:[], won:false };
+    for(var i=0;i<m.cols;i++) st.board.push([]);
+    hudScore.textContent='٠'; hudMax.textContent='٠';
+    nextTile.textContent=st.next;
+    barTitle.textContent=m.name;
+    startScreen.classList.add('hide'); endScreen.classList.add('hide');
+    btnRestart.classList.remove('dim');
+    layout();
+    tone(420,660,0.12,'triangle',0.06);
+  }
+
+  function endGame(won){
+    st.running=false; st.over=true; st.won=!!won;
+    var s=st.score, b=best();
+    if(s>b){ b=s; setBest(s); }
+    document.getElementById('endScore').textContent=ar(s);
+    document.getElementById('endBest').textContent='أفضل نتيجة: '+ar(b);
+    document.getElementById('endKicker').textContent = won ? 'وصلت ٢٥٦ 🎉' : 'خلصت الأعمدة';
+    endScreen.classList.remove('hide');
+    btnRestart.classList.add('dim');
+    if(won) sWin(); else sOver();
+  }
+
+  function drop(col){
+    if(!st||!st.running||st.pending) return;
+    if(col<0||col>=st.cols) return;
+    var stack=st.board[col];
+    if(stack.length>=st.rows){ sFull(); return; }
+    st.pending={ col:col, val:st.next, y:-(CELL+GAP), targetY:st.rows-stack.length-1, done:false };
+    st.next=randVal(); nextTile.textContent=st.next;
+    sDrop();
+  }
+
+  function settle(){
+    var p=st.pending; if(!p) return;
+    var col=p.col, val=p.val;
+    var stack=st.board[col];
+    stack.push(val);
+    var cascade=0, gained=0;
+    var idx=stack.length-1;
+    while(idx>0 && stack[idx]===stack[idx-1]){
+      cascade++;
+      stack[idx-1]=stack[idx]*2;
+      stack.pop();
+      gained += stack[idx-1]*cascade;
+      idx--;
+    }
+    if(gained>0){
+      st.score+=gained;
+      sMerge(stack[idx], cascade);
+      var cellPos=cellRect(col, idx);
+      st.floats.push({x:cellPos.x+CELL/2, y:cellPos.y, txt:'+'+gained, t:0});
+      st.born.push({col:col, row:idx, t:0});
+    } else {
+      st.born.push({col:col, row:stack.length-1, t:0});
+    }
+    var top=stack[stack.length-1]||0;
+    if(top>st.maxTile) st.maxTile=top;
+    hudScore.textContent=ar(st.score);
+    hudMax.textContent=ar(st.maxTile);
+    st.pending=null;
+    if(st.maxTile>=256){ endGame(true); return; }
+    var full=0;
+    for(var i=0;i<st.cols;i++) if(st.board[i].length>=st.rows) full++;
+    if(full===st.cols) endGame(false);
+  }
+
+  function cellRect(col,rowFromBottom){
+    var row=st.rows-1-rowFromBottom;
+    return { x: OX+col*(CELL+GAP), y: OY+row*(CELL+GAP) };
+  }
+
+  /* ---------- drawing ---------- */
+  function rr(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+    ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+    ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+  }
+  function tileColor(v){ return COLORS[v]||'#2a0f07'; }
+  function textColor(v){ return v<=8?'#5a3218':'#fff3e2'; }
+
+  function drawTile(x,y,size,v,scale){
+    var s=size*(scale||1);
+    var off=(size-s)/2;
+    ctx.save();
+    ctx.fillStyle=tileColor(v);
+    rr(x+off,y+off,s,s,Math.max(8,s*0.16)); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=2;
+    rr(x+off+1,y+off+1,s-2,s-2,Math.max(7,s*0.15)); ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,.10)';
+    rr(x+off+s*0.10,y+off+s*0.62,s*0.80,s*0.28,Math.max(6,s*0.10)); ctx.fill();
+    ctx.fillStyle=textColor(v);
+    ctx.font='900 '+(s*0.42)+'px "Noto Sans Arabic","Noto Kufi Arabic",Tahoma,sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(String(v), x+off+s/2, y+off+s*0.52);
+    ctx.restore();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    if(!st||!st.cols||!st.born) return;
+    /* clay board */
+    var bw=CELL*st.cols+(st.cols-1)*GAP, bh=CELL*st.rows+(st.rows-1)*GAP;
+    ctx.save();
+    ctx.shadowColor='rgba(90,50,20,.35)'; ctx.shadowBlur=18; ctx.shadowOffsetY=8;
+    ctx.fillStyle='#8d5b3f'; rr(OX-10,OY-10,bw+20,bh+20,22); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle='rgba(255,240,215,.20)'; ctx.lineWidth=2;
+    rr(OX-9,OY-9,bw+18,bh+18,21); ctx.stroke();
+
+    for(var c=0;c<st.cols;c++){
+      for(var r=0;r<st.rows;r++){
+        var cr=cellRect(c, st.rows-1-r);
+        ctx.fillStyle='rgba(70,38,20,.45)';
+        rr(cr.x,cr.y,CELL,CELL,Math.max(8,CELL*0.16)); ctx.fill();
+      }
+    }
+    /* tiles */
+    for(var c2=0;c2<st.cols;c2++){
+      var stack=st.board[c2];
+      for(var k=0;k<stack.length;k++){
+        var cr2=cellRect(c2,k);
+        var sc=1;
+        for(var b=0;b<st.born.length;b++){
+          if(st.born[b].col===c2&&st.born[b].row===k){
+            var t=Math.min(1,st.born[b].t/0.18);
+            sc=0.72+0.28*t;
+          }
+        }
+        drawTile(cr2.x,cr2.y,CELL,stack[k],sc);
+      }
+    }
+    /* falling tile */
+    if(st.pending){
+      var p=st.pending;
+      var cr3=cellRect(p.col, p.targetY);
+      var y=Math.min(cr3.y, p.y);
+      drawTile(cr3.x, y, CELL, p.val, 1);
+    }
+    /* floating score */
+    for(var f=0;f<st.floats.length;f++){
+      var fl=st.floats[f];
+      ctx.save();
+      ctx.globalAlpha=Math.max(0,1-fl.t/0.9);
+      ctx.fillStyle='#fff3e2'; ctx.strokeStyle='rgba(90,50,20,.65)'; ctx.lineWidth=3;
+      ctx.font='900 '+(CELL*0.30)+'px "Noto Sans Arabic",Tahoma,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.strokeText(fl.txt, fl.x, fl.y-fl.t*60);
+      ctx.fillText(fl.txt, fl.x, fl.y-fl.t*60);
+      ctx.restore();
+    }
+  }
+
+  /* ---------- loop ---------- */
+  var last=0;
+  function loop(now){
+    var dt=Math.min(0.05,(now-last)/1000||0); last=now;
+    if(st){
+      for(var i=st.born.length-1;i>=0;i--){ st.born[i].t+=dt; if(st.born[i].t>0.4) st.born.splice(i,1); }
+      for(var j=st.floats.length-1;j>=0;j--){ st.floats[j].t+=dt; if(st.floats[j].t>0.9) st.floats.splice(j,1); }
+      if(st.pending){
+        var p=st.pending, cr=cellRect(p.col,p.targetY);
+        var speed=Math.max(900, H*2.4);
+        p.y+=speed*dt;
+        if(p.y>=cr.y){ p.y=cr.y; settle(); }
+      }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  /* ---------- input ---------- */
+  cv.addEventListener('pointerdown',function(e){
+    if(!st||!st.running) return;
+    var rect=cv.getBoundingClientRect();
+    var x=e.clientX-rect.left;
+    var col=Math.floor((x-OX+GAP/2)/(CELL+GAP));
+    drop(col);
+  },{passive:true});
+
+  window.addEventListener('keydown',function(e){
+    if(!st||!st.running) return;
+    var n=parseInt(e.key,10);
+    if(n>=1&&n<=6){ drop(n-1); e.preventDefault(); }
+    if(e.key==='r'){ newGame(); }
+  });
+
+  /* ---------- buttons ---------- */
+  var modeBtns=document.querySelectorAll('.mode');
+  for(var i=0;i<modeBtns.length;i++){
+    modeBtns[i].addEventListener('click',function(){
+      mode=this.getAttribute('data-mode');
+      for(var j=0;j<modeBtns.length;j++) modeBtns[j].setAttribute('aria-pressed', String(modeBtns[j]===this));
+      tone(380,560,0.06,'triangle',0.05);
+    });
+  }
+  document.getElementById('btnPlay').addEventListener('click',function(){ ac(); newGame(); });
+  document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
+  document.getElementById('btnHome').addEventListener('click',function(){
+    endScreen.classList.add('hide'); startScreen.classList.remove('hide');
+    barTitle.textContent='دَمْج'; showStartBest(); btnRestart.classList.add('dim');
+  });
+  btnBack.addEventListener('click',function(){
+    if(st&&st.running){
+      st.running=false; st=null; st=null;
+      startScreen.classList.remove('hide'); endScreen.classList.add('hide');
+      barTitle.textContent='دَمْج'; showStartBest(); btnRestart.classList.add('dim');
+      ctx.clearRect(0,0,W,H);
+      return;
+    }
+    location.href='../index.html';
+  });
+  btnRestart.addEventListener('click',function(){ if(st&&st.running){ ac(); newGame(); } });
+
+  resize();
+  st={ running:false, cols:MODES[mode].cols, rows:MODES[mode].rows, board:[], born:[], floats:[], pending:null };
+  for(var q=0;q<st.cols;q++) st.board.push([]);
+  layout();
+  showStartBest(); btnRestart.classList.add('dim');
+  requestAnimationFrame(loop);
+  window.__g5={start:newGame,state:function(){return st;},drop:drop};
+})();
+</script>
+<script data-build="52">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

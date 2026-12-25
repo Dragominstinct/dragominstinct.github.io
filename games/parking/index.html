@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0A2036">
+<title>باركنج</title>
+<style>
+  :root{ --bg:#0A2036; --line:#1E4D6B; --ink:#CFE9FF; --dim:#6E96B4; --amber:#FFC53D; --cyan:#63D8FF; }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0/28px 28px,
+      radial-gradient(120% 70% at 50% 0%, #123a5c 0%, #0A2036 55%, #061626 100%);
+    color:var(--ink);
+    font-family:'Noto Sans Arabic','Segoe UI',Tahoma,sans-serif;font-weight:300;
+    overflow:hidden;user-select:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(99,216,255,.18)}
+  .bar a,.bar button{width:34px;height:34px;border-radius:4px;border:1px solid rgba(99,216,255,.3);background:rgba(99,216,255,.05);
+    color:var(--cyan);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:15px}
+  .bar .mode{font-size:11.5px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 16px 14px}
+  .screen{display:none;flex-direction:column;flex:1;min-height:0;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+  #game{justify-content:center;gap:16px;padding:4px 0 0}
+  .kicker{font-size:9.5px;letter-spacing:.55em;color:var(--cyan);opacity:.8;margin-bottom:8px}
+  h1{font-size:36px;font-weight:300;letter-spacing:.1em;margin:0 0 12px;color:#fff}
+  h1 b{font-weight:700;color:var(--amber)}
+  .sub{font-size:13px;line-height:1.95;text-align:center;color:#9dbdd4;margin:0 0 20px;max-width:330px;font-weight:300}
+  .rule{width:60px;height:1px;background:var(--cyan);opacity:.4;margin:0 auto 18px}
+  .modes{display:flex;gap:8px;width:100%;max-width:340px;margin-bottom:16px}
+  .modes button{flex:1;padding:11px 2px;border-radius:4px;border:1px solid rgba(99,216,255,.25);background:rgba(99,216,255,.04);
+    color:var(--dim);font-family:inherit;font-size:12.5px;cursor:pointer;letter-spacing:.04em;font-weight:400}
+  .modes button small{display:block;font-size:9px;opacity:.55;margin-top:3px}
+  .modes button.sel{color:#06202f;background:var(--cyan);border-color:var(--cyan);font-weight:700}
+  .play{width:100%;max-width:340px;padding:15px;border:1px solid var(--cyan);border-radius:4px;background:transparent;
+    color:var(--cyan);font-family:inherit;font-size:17px;letter-spacing:.5em;cursor:pointer;font-weight:400}
+  .play:active{background:rgba(99,216,255,.12)}
+  .best{margin-top:14px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
+  .best b{color:var(--amber)}
+  .hud{display:flex;justify-content:space-between;width:100%;max-width:460px;font-size:10.5px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+  .hud b{display:block;font-size:19px;letter-spacing:0;color:#fff;font-weight:400;margin-top:2px}
+  .hud .warn b{color:var(--amber)}
+  #cv{width:100%;max-width:460px;display:block;touch-action:none}
+  .tip{font-size:11px;color:var(--dim);letter-spacing:.02em;text-align:center}
+  .over{position:fixed;inset:0;background:rgba(4,14,24,.88);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:320px;border:1px solid rgba(99,216,255,.3);background:#0A2036;border-radius:4px;padding:24px 20px;text-align:center}
+  .card .k{font-size:9px;letter-spacing:.4em;color:var(--cyan)}
+  .card h2{margin:8px 0;font-size:22px;font-weight:400;color:#fff}
+  .card p{margin:0 0 18px;font-size:12.5px;color:#9dbdd4;line-height:1.9;font-weight:300}
+  .card button{width:100%;padding:13px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font-family:inherit;font-size:13px;letter-spacing:.24em;cursor:pointer;margin-bottom:8px;border-radius:4px}
+  .card button.ghost{border-color:rgba(99,216,255,.25);color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="mode" id="modeLabel">PARKING</span>
+    <button id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">PARKING JAM</div>
+      <h1>باركنج <b>جام</b></h1>
+      <p class="sub">عربية النجدة اللي لونها أصفر لازم تطلع من البوابة. حرّك العربيات باللمس أو السحب، واحدة واحدة، وطلّعها في عدد الحركات المسموح.</p>
+      <div class="rule"></div>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>مبتدئ</span><small>٣ مراحل</small></button>
+        <button data-m="1" class="sel"><span>عادي</span><small>٣ مراحل</small></button>
+        <button data-m="2"><span>زحمة</span><small>٣ مراحل</small></button>
+      </div>
+      <button class="play" id="play">PLAY</button>
+      <div class="best">أحسن سجل <b id="best">0</b> مستوى</div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div>المرحلة<b id="lvl">1</b></div>
+        <div class="warn" style="text-align:left">الحركات الباقية<b id="moves">10</b></div>
+      </div>
+      <canvas id="cv"></canvas>
+      <div class="tip">اسحب العربية في اتجاه طريقها · اضغط عليها تنزل خطوة</div>
+    </section>
+  </main>
+</div>
+
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k" id="ovK">النتيجة</div>
+    <h2 id="ovT">—</h2>
+    <p id="ovP">—</p>
+    <button id="again">كمّل</button>
+    <button class="ghost" id="tomenu">القائمة</button>
+  </div>
+</div>
+
+<script src="../shared/core.js"></script>
+<script>
+var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,2,"h"],[1,3,2,"h"],[5,2,2,"h"],[0,3,2,"h"],[2,5,3,"v"],[4,0,2,"v"],[4,3,2,"h"],[5,4,2,"h"]]},{"min":4,"cars":[[2,0,2,"h"],[0,0,2,"h"],[4,2,2,"h"],[3,1,3,"h"],[1,3,3,"h"],[5,1,2,"h"],[0,2,2,"h"],[2,4,3,"v"],[3,0,2,"v"],[4,5,2,"v"],[5,3,2,"h"]]},{"min":5,"cars":[[2,0,2,"h"],[5,4,2,"h"],[2,4,2,"v"],[1,1,2,"h"],[5,2,2,"h"],[1,3,2,"v"],[0,1,2,"h"],[4,1,2,"h"],[1,4,2,"h"],[4,4,2,"h"]]}],"normal":[{"min":6,"cars":[[2,0,2,"h"],[2,2,3,"v"],[3,1,2,"v"],[1,5,2,"v"],[0,2,2,"v"],[2,4,2,"v"],[3,3,2,"v"],[5,4,2,"h"],[4,0,2,"v"],[0,3,2,"v"],[5,1,2,"h"]]},{"min":7,"cars":[[2,0,2,"h"],[1,3,2,"h"],[0,5,3,"v"],[4,4,2,"v"],[3,4,2,"h"],[1,2,2,"v"],[3,0,2,"v"],[3,3,3,"v"],[0,1,2,"h"]]},{"min":7,"cars":[[2,0,2,"h"],[0,3,2,"h"],[1,1,2,"h"],[2,5,2,"v"],[4,3,2,"v"],[3,0,2,"h"],[4,2,2,"v"],[1,3,2,"v"],[3,4,2,"v"],[1,4,2,"v"],[2,2,2,"v"]]}],"hard":[{"min":9,"cars":[[2,0,2,"h"],[1,2,3,"v"],[0,5,3,"v"],[1,0,2,"h"],[0,0,2,"h"],[5,1,2,"h"],[1,4,2,"v"],[1,3,2,"v"],[3,0,2,"v"],[3,3,3,"h"]]},{"min":9,"cars":[[2,0,2,"h"],[0,4,3,"v"],[0,5,3,"v"],[3,4,2,"h"],[1,3,2,"v"],[1,0,3,"h"],[5,2,2,"h"],[4,1,2,"h"],[3,0,2,"v"],[5,0,2,"h"],[3,3,2,"v"]]},{"min":9,"cars":[[2,0,2,"h"],[1,4,2,"v"],[4,5,2,"v"],[1,2,2,"v"],[3,0,2,"v"],[0,3,3,"v"],[3,3,2,"h"],[0,1,2,"h"],[4,1,3,"h"]]}]};
+(function(){
+  var MODES=[{name:'مبتدئ',slack:7},{name:'عادي',slack:4},{name:'زحمة',slack:2}];
+  var modeIdx=1, N=6, EXIT=2;
+  var COLORS=['#3E7CA6','#57A0C4','#7FB7D4','#2E6A8C','#5E9DB8','#4A88AD'];
+  var cars=[], level=0, movesLeft=0, over=false, won=0;
+  var best=GC.load('park.best',0);
+  var $=function(id){return document.getElementById(id)};
+  var cv=$('cv'), cx=cv.getContext('2d');
+  var S=360, PAD=10, LANE=26;
+
+  function setMode(i){
+    modeIdx=i;
+    var bs=$('modes').children;
+    for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
+    $('modeLabel').textContent='PARKING · '+MODES[i].name;
+  }
+
+  function cellSize(){ return (S-PAD*2-LANE)/N; }
+
+  function loadLevel(i){
+    var pack=LEVELS[['easy','normal','hard'][modeIdx]];
+    var L=pack[i];
+    cars=[];
+    for(var k=0;k<L.cars.length;k++){
+      var d=L.cars[k];
+      cars.push({r:d[0],c:d[1],len:d[2],axis:d[3],target:k===0,color:k===0?'#FFC53D':COLORS[(k*3)%COLORS.length],id:k});
+    }
+    movesLeft=L.min+MODES[modeIdx].slack;
+    over=false;
+    $('lvl').textContent=(i+1)+'/3';
+    $('moves').textContent=movesLeft;
+    draw();
+  }
+
+  function startGame(){
+    level=0; won=0;
+    loadLevel(0);
+  }
+
+  function occupied(except){
+    var occ={};
+    for(var i=0;i<cars.length;i++){
+      var ca=cars[i]; if(ca===except) continue;
+      for(var j=0;j<ca.len;j++){
+        var r=ca.axis==='h'?ca.r:ca.r+j, c=ca.axis==='h'?ca.c+j:ca.c;
+        occ[r+','+c]=1;
+      }
+    }
+    return occ;
+  }
+
+  function canBeAt(car,r,c,occ){
+    for(var j=0;j<car.len;j++){
+      var rr=car.axis==='h'?r:r+j, cc=car.axis==='h'?c+j:c;
+      if(rr<0||rr>=N||cc<0||cc>=N) return false;
+      if(occ[rr+','+cc]) return false;
+    }
+    return true;
+  }
+
+  function carRect(car){
+    var cs=cellSize();
+    var x=PAD+car.c*cs, y=PAD+car.r*cs;
+    var w=car.axis==='h'?car.len*cs:cs, h=car.axis==='h'?cs:car.len*cs;
+    return {x:x,y:y,w:w,h:h};
+  }
+
+  function rr(x,y,w,h,r){
+    cx.beginPath();
+    cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r);
+    cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath();
+  }
+
+  function draw(){
+    var cs=cellSize();
+    cx.clearRect(0,0,S,S);
+    // tarmac
+    rr(0,0,S,S,10); cx.fillStyle='#08283F'; cx.fill();
+    cx.strokeStyle='rgba(99,216,255,.18)'; cx.lineWidth=1; cx.stroke();
+    // grid
+    cx.strokeStyle='rgba(99,216,255,.10)'; cx.lineWidth=1;
+    for(var i=0;i<=N;i++){
+      cx.beginPath(); cx.moveTo(PAD+i*cs,PAD); cx.lineTo(PAD+i*cs,PAD+N*cs); cx.stroke();
+      cx.beginPath(); cx.moveTo(PAD,PAD+i*cs); cx.lineTo(PAD+N*cs,PAD+i*cs); cx.stroke();
+    }
+    // exit lane
+    var ey=PAD+EXIT*cs;
+    cx.save();
+    cx.setLineDash([6,5]);
+    cx.strokeStyle='rgba(255,197,61,.65)'; cx.lineWidth=2;
+    cx.beginPath(); cx.moveTo(PAD+N*cs+3, ey+cs/2); cx.lineTo(PAD+N*cs+LANE-4, ey+cs/2); cx.stroke();
+    cx.restore();
+    cx.fillStyle='rgba(255,197,61,.9)';
+    cx.beginPath();
+    cx.moveTo(PAD+N*cs+LANE-2, ey+cs/2);
+    cx.lineTo(PAD+N*cs+LANE-11, ey+cs/2-6);
+    cx.lineTo(PAD+N*cs+LANE-11, ey+cs/2+6);
+    cx.closePath(); cx.fill();
+    cx.font='9px "DejaVu Sans Mono",monospace';
+    cx.fillStyle='rgba(255,197,61,.55)';
+    cx.textAlign='center';
+    cx.save(); cx.translate(PAD+N*cs+LANE/2, PAD-2); cx.fillText('EXIT', 0, 0); cx.restore();
+
+    // cars
+    for(var i=0;i<cars.length;i++){
+      var car=cars[i], R=carRect(car);
+      var m=3;
+      rr(R.x+m,R.y+m,R.w-m*2,R.h-m*2,7);
+      var g=cx.createLinearGradient(R.x,R.y,R.x,R.y+R.h);
+      if(car.target){ g.addColorStop(0,'#FFD873'); g.addColorStop(1,'#E9A21E'); }
+      else { g.addColorStop(0,car.color); g.addColorStop(1,'#1d4f6e'); }
+      cx.fillStyle=g; cx.fill();
+      cx.strokeStyle=car.target?'rgba(255,255,255,.85)':'rgba(160,220,255,.45)';
+      cx.lineWidth=car.target?1.6:1; cx.stroke();
+      // windshield / cabin
+      cx.fillStyle='rgba(6,22,38,.55)';
+      if(car.axis==='h'){
+        var ww=Math.min(R.w*0.34, R.h*0.5);
+        rr(R.x+R.w*0.5-ww/2, R.y+m+4, ww, R.h-m*2-8, 4); cx.fill();
+      } else {
+        var hh=Math.min(R.h*0.34, R.w*0.5);
+        rr(R.x+m+4, R.y+R.h*0.5-hh/2, R.w-m*2-8, hh, 4); cx.fill();
+      }
+      if(car.target){
+        cx.fillStyle='#06202f';
+        cx.font='700 '+Math.min(11,cs*0.22)+'px "Noto Kufi Arabic",sans-serif';
+        cx.textAlign='center'; cx.textBaseline='middle';
+        cx.fillText('★', R.x+R.w/2, R.y+R.h/2);
+      }
+    }
+  }
+
+  function resize(){
+    var w=cv.parentElement.clientWidth;
+    var maxH=window.innerHeight*0.62;
+    S=Math.min(w, maxH);
+    cv.style.width=S+'px'; cv.style.height=S+'px';
+    var dpr=Math.min(2.5,window.devicePixelRatio||1);
+    cv.width=Math.round(S*dpr); cv.height=Math.round(S*dpr);
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    draw();
+  }
+
+  // ---------- interaction ----------
+  var drag=null;
+  function localPt(e){
+    var r=cv.getBoundingClientRect();
+    return {x:e.clientX-r.left, y:e.clientY-r.top};
+  }
+  function carAt(p){
+    for(var i=cars.length-1;i>=0;i--){
+      var R=carRect(cars[i]);
+      if(p.x>=R.x&&p.x<=R.x+R.w&&p.y>=R.y&&p.y<=R.y+R.h) return cars[i];
+    }
+    return null;
+  }
+
+  function trySlide(car, delta){
+    if(delta===0) return false;
+    var occ=occupied(car);
+    var step=delta>0?1:-1;
+    var moved=false;
+    for(var k=0;k<Math.abs(delta);k++){
+      var r=car.r+(car.axis==='v'?step:0), c=car.c+(car.axis==='h'?step:0);
+      if(!canBeAt(car,r,c,occ)) break;
+      car.r=r; car.c=c; moved=true;
+    }
+    return moved;
+  }
+
+  function commitMove(car, fromR, fromC){
+    if(car.r===fromR&&car.c===fromC) return false;
+    movesLeft--;
+    $('moves').textContent=Math.max(0,movesLeft);
+    GC.beep({f:220+Math.random()*60,f2:160,dur:0.07,type:'triangle',gain:0.1});
+    GC.noise({freq:700,dur:0.04,gain:0.04});
+    if(car.target&&car.c+car.len===N){ win(); return true; }
+    if(movesLeft<=0){ lose(); return true; }
+    return true;
+  }
+
+  cv.addEventListener('pointerdown',function(e){
+    if(over) return;
+    var p=localPt(e);
+    var car=carAt(p);
+    if(!car){ return; }
+    drag={car:car,x0:p.x,y0:p.y,r0:car.r,c0:car.c,dirty:false};
+    cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+  });
+
+  cv.addEventListener('pointermove',function(e){
+    if(!drag||over) return;
+    var p=localPt(e);
+    var cs=cellSize(), car=drag.car;
+    var d = car.axis==='h' ? Math.round((p.x-drag.x0)/cs) : Math.round((p.y-drag.y0)/cs);
+    // reset to origin then apply
+    car.r=drag.r0; car.c=drag.c0;
+    var moved=trySlide(car, d);
+    if(moved) drag.dirty=true;
+    draw();
+  });
+
+  cv.addEventListener('pointerup',function(e){
+    if(!drag||over){ drag=null; return; }
+    var car=drag.car;
+    if(!drag.dirty){
+      // tap = nudge one cell toward tap
+      var p=localPt(e);
+      var cs=cellSize();
+      var R=carRect(car);
+      var dir=0;
+      if(car.axis==='h') dir = p.x < R.x+R.w/2 ? -1 : 1;
+      else dir = p.y < R.y+R.h/2 ? -1 : 1;
+      car.r=drag.r0; car.c=drag.c0;
+      if(trySlide(car,dir)) drag.dirty=true;
+    }
+    commitMove(car, drag.r0, drag.c0);
+    drag=null;
+    draw();
+  });
+  cv.addEventListener('pointercancel',function(){
+    if(drag){ drag.car.r=drag.r0; drag.car.c=drag.c0; drag=null; draw(); }
+  });
+
+  function win(){
+    over=true;
+    GC.beep({f:523,dur:0.1,type:'triangle',gain:0.18});
+    GC.beep({f:659,dur:0.1,type:'triangle',gain:0.18,at:0.09});
+    GC.beep({f:784,dur:0.1,type:'triangle',gain:0.18,at:0.18});
+    GC.beep({f:1046,dur:0.26,type:'triangle',gain:0.16,at:0.27});
+    // drive out animation
+    var car=cars[0], t0=performance.now();
+    (function anim(){
+      var k=Math.min(1,(performance.now()-t0)/380);
+      car.c = 4 + k*2.2;
+      draw();
+      if(k<1) requestAnimationFrame(anim);
+      else setTimeout(nextLevel,120);
+    })();
+  }
+
+  function nextLevel(){
+    level++;
+    won=Math.max(won,level);
+    if(level>=3){
+      if(won>best){ best=won; GC.save('park.best',best); }
+      $('ovK').textContent='خلصت الباك';
+      $('ovT').textContent='طلّعت الـ٣ عربيات';
+      $('ovP').textContent='خلصت المراحل التلاتة. أقصى مستوى وصلته '+best+'. جرّب الصعوبة اللي بعدها.';
+      $('again').textContent='من الأول';
+      $('over').classList.remove('hide');
+      over=true;
+      $('best').textContent=best;
+      return;
+    }
+    loadLevel(level);
+  }
+
+  function lose(){
+    over=true;
+    GC.beep({f:300,f2:90,dur:0.4,type:'sine',gain:0.16});
+    $('ovK').textContent='خلاص حركات';
+    $('ovT').textContent='العربية اتزنقت';
+    $('ovP').textContent='الحركات خلصت والطريق لسه مقفول. جرّب ترتّب العربيات بطريقة تانية.';
+    $('again').textContent='جرّب المرحلة تاني';
+    $('over').classList.remove('hide');
+  }
+
+  $('modes').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    setMode(+b.getAttribute('data-m'));
+    GC.beep({f:700,dur:0.05,type:'sine',gain:0.09});
+  });
+  $('play').addEventListener('click',function(){
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    GC.beep({f:400,f2:900,dur:0.16,type:'triangle',gain:0.14});
+    resize(); startGame();
+  });
+  $('again').addEventListener('click',function(){
+    $('over').classList.add('hide');
+    if(level>=3){ startGame(); } else { loadLevel(level); }
+  });
+  $('tomenu').addEventListener('click',function(){
+    $('over').classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on');
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) loadLevel(level);
+    GC.beep({f:300,dur:0.06,type:'square',gain:0.08});
+  });
+  window.addEventListener('resize',resize);
+
+  setMode(1); $('best').textContent=best; resize();
+})();
+</script>
+<script data-build="52">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>
