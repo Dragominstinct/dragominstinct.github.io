@@ -14,7 +14,7 @@ header{display:flex;align-items:center;justify-content:space-between;direction:r
 header .ic{width:42px;height:42px;border:2px solid #3a2c1e;background:#f6efdd;color:#3a2c1e;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;cursor:pointer;padding:0}
 header .ic:active{background:#dcc9a3}
 header .mode{font-size:15px;font-weight:bold;color:#3a2c1e;letter-spacing:1px}
-#stage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 calc(14px + env(safe-area-inset-bottom));overflow:hidden}
+#stage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:8px 0 calc(14px + env(safe-area-inset-bottom));overflow:hidden}
 #hud{display:none;width:calc(100% - 24px);max-width:460px;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:15px;font-weight:bold;letter-spacing:.5px}
 #hud.on{display:flex}
 #hint{display:none;max-width:460px;font-size:11.5px;line-height:1.8;color:#6b5942;margin-top:12px;text-align:center}
@@ -364,12 +364,21 @@ document.getElementById('btnRestart').addEventListener('click',function(){ start
 setMode('normal');
 })();
 </script>
-<script data-build="55">
+<script data-build="56">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
 if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
 </script>
 
+<script>(function(){var A='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669',SKIP=/(time|timer|clock)/i;
+function ok(el){for(var n=el;n&&n.nodeType===1;n=n.parentElement){var c=String(n.className||'')+' '+(n.id||'');if(SKIP.test(c))return false}return true}
+function walk(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];while(n=w.nextNode())list.push(n);
+for(var i=0;i<list.length;i++){var t=list[i],v=t.nodeValue;if(!/[0-9]/.test(v)||!/[\u0600-\u06FF]/.test(v))continue;if(t.parentElement&&!ok(t.parentElement))continue;
+var nv=v.replace(/[0-9]/g,function(d){return A[+d]});if(nv!==v)t.nodeValue=nv}}
+var pend=0;function run(){if(pend)return;pend=1;setTimeout(function(){pend=0;walk()},70)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+})();</script>
 </body>
 </html>
