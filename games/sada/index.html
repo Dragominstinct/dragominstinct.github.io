@@ -22,6 +22,7 @@
   #topbar:after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:1px;
     background:linear-gradient(90deg,transparent,rgba(232,196,106,.55),transparent)}
   #barTitle{font-size:12px;font-weight:300;letter-spacing:.52em;color:#e8c46a;text-transform:uppercase}
+  #barSub{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;letter-spacing:.16em;opacity:.72;pointer-events:none}
   .ring{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
     width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
     font-family:inherit;font-size:15px;font-weight:300;color:#e8c46a;background:transparent;
@@ -91,6 +92,7 @@
   <header id="topbar">
     <button class="ring" id="btnBack" aria-label="رجوع">←</button>
     <div id="barTitle">صَدَى</div>
+    <div id="barSub"></div>
     <button class="ring dim" id="btnRestart" aria-label="إعادة">↻</button>
   </header>
   <main id="stage">
@@ -201,7 +203,7 @@
     buildPads();
     lvlNum.textContent='1';
     hudScore.textContent='0';
-    barTitle.textContent=MODES[mode].name;
+    document.getElementById('barSub').textContent=MODES[mode].name;
     livesEl.innerHTML='';
     for(var i=0;i<3;i++){ var d=document.createElement('div'); d.className='dot'; livesEl.appendChild(d); }
     startScreen.classList.add('hide'); endScreen.classList.add('hide');
@@ -295,13 +297,13 @@
   document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
   document.getElementById('btnHome').addEventListener('click',function(){
     endScreen.classList.add('hide'); startScreen.classList.remove('hide');
-    barTitle.textContent='صَدَى'; showStartBest(); btnRestart.classList.add('dim'); gen++;
+    barTitle.textContent='صَدَى'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim'); gen++;
   });
   btnBack.addEventListener('click',function(){
     if(st&&st.running){
       st.running=false; st=null; gen++;
       startScreen.classList.remove('hide'); endScreen.classList.add('hide');
-      barTitle.textContent='صَدَى'; showStartBest(); btnRestart.classList.add('dim'); setMsg('');
+      barTitle.textContent='صَدَى'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim'); setMsg('');
       return;
     }
     location.href='../index.html';
@@ -312,7 +314,7 @@
   window.__g3={start:newGame,state:function(){return st;},pads:function(){return padEls;}};
 })();
 </script>
-<script data-build="52">
+<script data-build="53">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

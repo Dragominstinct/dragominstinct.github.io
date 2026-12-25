@@ -27,6 +27,7 @@
   }
   #barTitle{font-size:13px;font-weight:800;letter-spacing:.22em;color:#9ef4ff;text-transform:uppercase;
     text-shadow:0 0 12px rgba(34,230,255,.8)}
+  #barSub{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;letter-spacing:.16em;opacity:.72;pointer-events:none}
   .iconBtn{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
     width:42px;height:38px;display:grid;place-items:center;cursor:pointer;
     font-family:inherit;font-size:19px;font-weight:900;color:#ff2d95;background:rgba(255,45,149,.08);
@@ -87,7 +88,8 @@
 <div id="app">
   <header id="topbar">
     <button class="iconBtn" id="btnBack" aria-label="رجوع">←</button>
-    <div id="barTitle">نيون رَن</div>
+    <div id="barTitle">عدّاء النيون</div>
+    <div id="barSub"></div>
     <button class="iconBtn dim" id="btnRestart" aria-label="إعادة">↻</button>
   </header>
   <main id="stage">
@@ -187,7 +189,7 @@
     st.px=laneX(1);
     heartsEl.innerHTML=''; for(var i=0;i<3;i++){ var d=document.createElement('div'); d.className='hp'; heartsEl.appendChild(d); }
     scoreChip.textContent='0';
-    barTitle.textContent=m.name;
+    document.getElementById('barSub').textContent=m.name;
     startScreen.classList.add('hide'); endScreen.classList.add('hide');
     btnRestart.classList.remove('dim');
     last=performance.now();
@@ -415,11 +417,11 @@
   document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
   document.getElementById('btnHome').addEventListener('click',function(){
     endScreen.classList.add('hide'); startScreen.classList.remove('hide');
-    barTitle.textContent='نيون رَن'; showStartBest(); btnRestart.classList.add('dim');
+    barTitle.textContent='عدّاء النيون'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
   });
   btnBack.addEventListener('click',function(){
     if(st && st.running){ st.running=false; st=null; startScreen.classList.remove('hide'); endScreen.classList.add('hide');
-      barTitle.textContent='نيون رَن'; showStartBest(); btnRestart.classList.add('dim'); return; }
+      barTitle.textContent='عدّاء النيون'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim'); return; }
     location.href='../index.html';
   });
   btnRestart.addEventListener('click',function(){ if(st&&st.running){ ac(); newGame(); } });
@@ -429,7 +431,7 @@
   window.__g1={start:newGame,state:function(){return st;}};
 })();
 </script>
-<script data-build="52">
+<script data-build="53">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

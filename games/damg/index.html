@@ -196,7 +196,7 @@
     if(s>b){ b=s; setBest(s); }
     document.getElementById('endScore').textContent=ar(s);
     document.getElementById('endBest').textContent='أفضل نتيجة: '+ar(b);
-    document.getElementById('endKicker').textContent = won ? 'وصلت ٢٥٦ 🎉' : 'خلصت الأعمدة';
+    document.getElementById('endKicker').textContent = won ? 'وصلت ٢٥٦' : 'خلصت الأعمدة';
     endScreen.classList.remove('hide');
     btnRestart.classList.add('dim');
     if(won) sWin(); else sOver();
@@ -404,7 +404,7 @@
   window.__g5={start:newGame,state:function(){return st;},drop:drop};
 })();
 </script>
-<script data-build="52">
+<script data-build="53">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

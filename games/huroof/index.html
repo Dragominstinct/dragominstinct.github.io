@@ -21,6 +21,7 @@
   #topbar:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:3px;
     border-top:1px solid #b08948;border-bottom:1px solid rgba(176,137,72,.5)}
   #barTitle{font-size:14px;font-weight:700;letter-spacing:.30em;color:#14342b}
+  #barSub{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;letter-spacing:.16em;opacity:.72;pointer-events:none}
   .gold{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
     width:38px;height:36px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
     font-size:16px;color:#7a5a26;background:linear-gradient(#fdf6e6,#eddfbe);
@@ -92,6 +93,7 @@
   <header id="topbar">
     <button class="gold" id="btnBack" aria-label="رجوع">←</button>
     <div id="barTitle">حُروف</div>
+    <div id="barSub"></div>
     <button class="gold dim" id="btnRestart" aria-label="إعادة">↻</button>
   </header>
   <main id="stage">
@@ -266,7 +268,7 @@
     hudScore.textContent='٠'; hudCount.textContent='٠';
     timeBar.style.width='100%';
     curWord.textContent=''; curWord.classList.remove('err');
-    barTitle.textContent=MODES[mode].name;
+    document.getElementById('barSub').textContent=MODES[mode].name;
     startScreen.classList.add('hide'); endScreen.classList.add('hide');
     btnRestart.classList.remove('dim');
     tone(500,760,0.12,'sine',0.05);
@@ -390,13 +392,13 @@
   document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
   document.getElementById('btnHome').addEventListener('click',function(){
     endScreen.classList.add('hide'); startScreen.classList.remove('hide');
-    barTitle.textContent='حُروف'; showStartBest(); btnRestart.classList.add('dim');
+    barTitle.textContent='حُروف'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
   });
   btnBack.addEventListener('click',function(){
     if(st&&st.running){
       st.running=false; st=null;
       startScreen.classList.remove('hide'); endScreen.classList.add('hide');
-      barTitle.textContent='حُروف'; showStartBest(); btnRestart.classList.add('dim');
+      barTitle.textContent='حُروف'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
       curWord.textContent='';
       return;
     }
@@ -411,7 +413,7 @@
     words:function(){return WORDLIST.slice();},submit:submit,add:addCell};
 })();
 </script>
-<script data-build="52">
+<script data-build="53">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

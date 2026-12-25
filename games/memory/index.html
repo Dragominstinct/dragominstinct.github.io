@@ -115,14 +115,14 @@
   </div>
 </div>
 
-<script src="../shared/core.js"></script>
+<script src="../shared/core.js?v=53"></script>
 <script>
 (function(){
   var MODES=[{cols:4,rows:4,time:80,name:'٤×٤'},{cols:4,rows:5,time:110,name:'٤×٥'},{cols:4,rows:6,time:140,name:'٤×٦'}];
   var SYMS=[
-    {g:'★',c:'#D9A94E'},{g:'♥',c:'#E8747C'},{g:'☾',c:'#8E8FC4'},{g:'☀',c:'#E2A93B'},
-    {g:'✿',c:'#D97FA8'},{g:'✦',c:'#7FA8C9'},{g:'☁',c:'#9FB8CC'},{g:'⚡',c:'#C9A227'},
-    {g:'♦',c:'#C97B7B'},{g:'♪',c:'#8C9E76'},{g:'✈',c:'#7B9EB8'},{g:'☂',c:'#A98BC4'}
+    {g:'★',c:'#D9A94E'},{g:'♥',c:'#E8747C'},{g:'☾',c:'#8E8FC4'},{g:'✹',c:'#E2A93B'},
+    {g:'✿',c:'#D97FA8'},{g:'✦',c:'#7FA8C9'},{g:'❂',c:'#9FB8CC'},{g:'✚',c:'#C9A227'},
+    {g:'♦',c:'#C97B7B'},{g:'♪',c:'#8C9E76'},{g:'➤',c:'#7B9EB8'},{g:'⚘',c:'#A98BC4'}
   ];
   var modeIdx=1, best=GC.load('mem.best',0);
   var cards=[], first=null, second=null, lock=false, pairsFound=0, totalPairs=0;
@@ -259,7 +259,7 @@
   setMode(1); showBest();
 })();
 </script>
-<script data-build="52">
+<script data-build="53">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

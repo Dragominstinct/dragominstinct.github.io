@@ -22,8 +22,8 @@
   /* ---- top bar: drawing sheet ---- */
   #topbar{position:relative;height:52px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
     background:#f7fbff;border-bottom:2px solid #16324d;padding-top:env(safe-area-inset-top)}
-  #topbar:before{content:"PLAN 04";position:absolute;left:8px;bottom:2px;font-size:8px;letter-spacing:.18em;color:#8aa8c2}
   #barTitle{font-size:12px;font-weight:700;letter-spacing:.16em;color:#16324d}
+  #barSub{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;letter-spacing:.16em;opacity:.72;pointer-events:none}
   .sq{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
     width:36px;height:32px;display:grid;place-items:center;cursor:pointer;background:#fff;
     font-family:inherit;font-size:15px;font-weight:700;color:#16324d;border:1.5px solid #16324d;
@@ -36,7 +36,8 @@
   #hudRow{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;
     padding:7px 12px 4px;font-size:11px;letter-spacing:.10em;color:#2c5175}
   #hudRow b{color:#16324d}
-  #boardArea{position:relative;flex:1 1 auto;min-height:0}
+  #playStack{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  #boardArea{position:relative;flex:0 0 auto;width:100%;max-height:60vh}
   #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
   #toast{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:#16324d;color:#f7fbff;
     font-size:12px;letter-spacing:.16em;padding:8px 16px;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -83,6 +84,7 @@
   <header id="topbar">
     <button class="sq" id="btnBack" aria-label="رجوع">←</button>
     <div id="barTitle">المخزن</div>
+    <div id="barSub"></div>
     <button class="sq dim" id="btnRestart" aria-label="إعادة">↻</button>
   </header>
   <main id="stage">
@@ -91,6 +93,7 @@
       <div>حركات <b id="hudMoves">0</b></div>
       <div>صناديق <b id="hudBoxes">0 من 0</b></div>
     </div>
+    <div id="playStack">
     <div id="boardArea">
       <canvas id="cv"></canvas>
       <div id="toast"></div>
@@ -100,6 +103,7 @@
       <button class="key" id="kLeft" aria-label="شمال">←</button>
       <button class="key" id="kDown" aria-label="تحت">↓</button>
       <button class="key" id="kRight" aria-label="يمين">→</button>
+    </div>
     </div>
 
     <section class="screen" id="startScreen">
@@ -192,6 +196,7 @@
   function layout(){
     if(!st) return;
     var rows=st.rows, cols=st.cols;
+    boardArea.style.aspectRatio = cols+' / '+rows;
     CELL=Math.floor(Math.min((W-16)/cols,(H-16)/rows));
     OX=Math.round((W-CELL*cols)/2); OY=Math.round((H-CELL*rows)/2);
   }
@@ -215,7 +220,7 @@
     st.boxes=boxes; st.player=player; st.moves=0; st.pushes=0; st.done=false;
     st.levelIndex=i;
     layout(); updateHud();
-    barTitle.textContent='مستوى '+ar(i+1);
+    document.getElementById('barSub').textContent='مستوى '+ar(i+1)+' · '+MODES[mode].name;
   }
 
   function newGame(){
@@ -401,13 +406,13 @@
   document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
   document.getElementById('btnHome').addEventListener('click',function(){
     endScreen.classList.add('hide'); startScreen.classList.remove('hide');
-    barTitle.textContent='المخزن'; showStartBest(); btnRestart.classList.add('dim');
+    barTitle.textContent='المخزن'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
   });
   btnBack.addEventListener('click',function(){
     if(st&&st.running){
       st.running=false; st=null;
       startScreen.classList.remove('hide'); endScreen.classList.add('hide');
-      barTitle.textContent='المخزن'; showStartBest(); btnRestart.classList.add('dim');
+      barTitle.textContent='المخزن'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
       ctx.clearRect(0,0,W,H);
       return;
     }
@@ -424,14 +429,14 @@
   st={ running:false, levelIndex:0 };
   loadLevel(0);
   st.running=false;
-  barTitle.textContent='المخزن';
+  barTitle.textContent='المخزن'; document.getElementById('barSub').textContent='';
   ctx.clearRect(0,0,W,H);
   showStartBest(); btnRestart.classList.add('dim');
   requestAnimationFrame(frame);
   window.__g4={start:newGame,state:function(){return st;},move:move,load:loadLevel};
 })();
 </script>
-<script data-build="52">
+<script data-build="53">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
