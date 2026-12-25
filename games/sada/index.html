@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#04201f">
@@ -27,7 +28,7 @@
     width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
     font-family:inherit;font-size:15px;font-weight:300;color:#e8c46a;background:transparent;
     border:1px solid rgba(232,196,106,.55)}
-  #btnBack{left:16px} #btnRestart{right:16px}
+  #btnBack{right:16px} #btnRestart{left:16px}
   .ring:active{background:rgba(232,196,106,.16)}
   .ring.dim{opacity:.25}
   /* ---- stage ---- */
@@ -90,7 +91,7 @@
 <body>
 <div id="app">
   <header id="topbar">
-    <button class="ring" id="btnBack" aria-label="رجوع">←</button>
+    <button class="ring" id="btnBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="barTitle">صَدَى</div>
     <div id="barSub"></div>
     <button class="ring dim" id="btnRestart" aria-label="إعادة">↻</button>
@@ -328,7 +329,7 @@
   window.__g3={start:newGame,state:function(){return st;},pads:function(){return padEls;}};
 })();
 </script>
-<script data-build="54">
+<script data-build="55">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f4e8cf">
@@ -27,7 +28,7 @@
     font-size:16px;color:#7a5a26;background:linear-gradient(#fdf6e6,#eddfbe);
     border:1px solid #b08948;border-radius:6px;
     box-shadow:inset 0 0 0 2px #fdf6e6,0 2px 0 rgba(120,90,40,.35)}
-  #btnBack{left:12px} #btnRestart{right:12px}
+  #btnBack{right:12px} #btnRestart{left:12px}
   .gold:active{transform:translateY(-50%) translateY(2px);box-shadow:inset 0 0 0 2px #fdf6e6}
   .gold.dim{opacity:.35}
   /* ---- stage ---- */
@@ -99,7 +100,7 @@
 <body>
 <div id="app">
   <header id="topbar">
-    <button class="gold" id="btnBack" aria-label="رجوع">←</button>
+    <button class="gold" id="btnBack" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="barTitle">حُروف</div>
     <div id="barSub"></div>
     <button class="gold dim" id="btnRestart" aria-label="إعادة">↻</button>
@@ -507,7 +508,7 @@
     words:function(){return WORDLIST.slice();},submit:submit,add:addCell};
 })();
 </script>
-<script data-build="54">
+<script data-build="55">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

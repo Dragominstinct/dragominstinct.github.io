@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f3e3c8">
@@ -9,7 +10,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:'Trebuchet MS',Tahoma,Arial,sans-serif;background:#f3e3c8;color:#4a2f1b;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-header{display:flex;align-items:center;justify-content:space-between;direction:ltr;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#e9d3ab;border-bottom:3px solid #d9bf90;flex:0 0 auto}
+header{display:flex;align-items:center;justify-content:space-between;direction:rtl;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:#e9d3ab;border-bottom:3px solid #d9bf90;flex:0 0 auto}
 header .ic{width:44px;height:44px;border-radius:14px;border:2px solid #c9a876;background:#f9edd6;color:#4a2f1b;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;cursor:pointer;padding:0}
 header .ic:active{transform:translateY(2px)}
 header .mode{font-size:16px;font-weight:bold;color:#7a5322;letter-spacing:.5px}
@@ -34,7 +35,7 @@ h1{margin:0 0 8px;font-size:44px;letter-spacing:1px;color:#8a4b12;text-shadow:0 
 </head>
 <body>
 <header>
-  <a class="ic" href="../index.html" aria-label="رجوع">←</a>
+  <a class="ic" href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="mode" id="modeName">عادي</div>
   <button class="ic" id="btnRestart" aria-label="إعادة">↻</button>
 </header>
@@ -338,7 +339,7 @@ draw();
 })();
 })();
 </script>
-<script data-build="54">
+<script data-build="55">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

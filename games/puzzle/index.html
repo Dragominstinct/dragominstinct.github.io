@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d0b09">
@@ -9,7 +10,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:Georgia,'Times New Roman',serif;background:#0d0b09;color:#e8dfc9;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-header{display:flex;align-items:center;justify-content:space-between;direction:ltr;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0d0b09;border-bottom:1px solid rgba(201,162,74,.45);flex:0 0 auto}
+header{display:flex;align-items:center;justify-content:space-between;direction:rtl;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#0d0b09;border-bottom:1px solid rgba(201,162,74,.45);flex:0 0 auto}
 header .ic{width:42px;height:42px;border:1px solid rgba(201,162,74,.55);background:transparent;color:#c9a24a;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;cursor:pointer;padding:0}
 header .ic:active{background:rgba(201,162,74,.14)}
 header .mode{font-size:14px;color:#c9a24a;letter-spacing:3px}
@@ -50,7 +51,7 @@ h1{margin:0 0 6px;font-size:34px;font-weight:normal;letter-spacing:8px;color:#e8
 </head>
 <body>
 <header>
-  <a class="ic" href="../index.html" aria-label="رجوع">←</a>
+  <a class="ic" href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="display:block"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   <div class="mode" id="modeName">٤ × ٤</div>
   <button class="ic" id="btnRestart" aria-label="إعادة">↻</button>
 </header>
@@ -349,7 +350,7 @@ document.getElementById('btnNums').addEventListener('click',function(){
 setMode('4');
 })();
 </script>
-<script data-build="54">
+<script data-build="55">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
