@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#fdeaf3">
+<title>مطابقة حلوى</title>
+<style>
+  :root{
+    --bg:#fdeaf3; --paper:#fff8fb; --ink:#5b2b45; --ink2:#8d5b74;
+    --rose:#f2689a; --mint:#5ec8a0; --lemon:#f6cd4f; --grape:#a98be0; --sky:#67b6e8; --orange:#f5915a;
+    --edge:#ffffff; --shadow:rgba(150,80,110,.22);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(80% 50% at 50% 0%, #fff6fb 0%, #fdeaf3 55%, #f8dcec 100%);
+    color:var(--ink);
+    font-family:"Noto Sans Arabic","Noto Kufi Arabic",Tahoma,sans-serif;
+    overflow:hidden;user-select:none;touch-action:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  /* shared bar */
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 10px;
+    border-bottom:2px dotted rgba(190,120,150,.45)}
+  .bar a,.bar button{width:44px;height:44px;border-radius:14px;border:2px solid #fff;
+    background:linear-gradient(#fff,#ffeef6);color:var(--rose);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;font-family:inherit;font-size:18px;box-shadow:0 3px 0 rgba(190,120,150,.30)}
+  .bar a:active,.bar button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(190,120,150,.30)}
+  .bar .mid{text-align:center;line-height:1.15}
+  .bar .mode{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--ink)}
+  .bar .sub2{display:block;font-size:9.5px;letter-spacing:.14em;color:var(--ink2);margin-top:2px}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 12px}
+  .screen{display:none;flex-direction:column;flex:1;min-height:0;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+  .kicker{font-size:10px;letter-spacing:.44em;color:var(--rose);margin-bottom:10px;font-weight:800}
+  h1{font-size:38px;margin:0 0 10px;font-weight:900;letter-spacing:.02em;color:#fff;
+     text-shadow:0 2px 0 var(--rose),0 6px 18px rgba(242,104,154,.45)}
+  .sub{font-size:13px;line-height:1.95;color:var(--ink2);text-align:center;margin:0 0 18px;max-width:320px}
+  .modes{display:flex;gap:9px;width:100%;max-width:340px;margin-bottom:16px}
+  .modes button{flex:1;padding:11px 4px;border-radius:14px;border:2px solid #fff;background:#fff;
+    color:var(--ink2);font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    box-shadow:0 3px 0 rgba(190,120,150,.22)}
+  .modes button small{display:block;font-size:9px;opacity:.7;margin-top:3px;font-weight:500}
+  .modes button.sel{background:linear-gradient(#ff9dc0,#f2689a);color:#fff;border-color:#fff;
+    box-shadow:0 3px 0 #d94f80}
+  .play{width:100%;max-width:340px;padding:16px;border:0;border-radius:18px;cursor:pointer;
+    background:linear-gradient(#ff9dc0,#ef5b93);color:#fff;font-family:inherit;font-size:21px;font-weight:900;
+    letter-spacing:.34em;text-indent:.34em;box-shadow:0 6px 0 #cf4478,0 12px 22px -10px rgba(207,68,120,.7)}
+  .play:active{transform:translateY(3px);box-shadow:0 3px 0 #cf4478}
+  .best{margin-top:14px;font-size:11.5px;color:var(--ink2);letter-spacing:.06em;font-weight:700}
+  .best b{color:var(--rose)}
+  /* game */
+  #game{justify-content:center}
+  .hud{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:8px;gap:8px}
+  .pill{background:#fff;border:2px solid #fff;border-radius:14px;padding:6px 12px;box-shadow:0 3px 0 rgba(190,120,150,.18)}
+  .pill .lbl{font-size:9px;letter-spacing:.2em;color:var(--ink2);font-weight:700}
+  .pill .val{font-size:19px;font-weight:900;color:var(--ink)}
+  .pill.goal .val{color:var(--rose)}
+  .boardWrap{position:relative;width:100%;display:flex;justify-content:center;margin:6px 0}
+  .board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:100%;max-width:420px;
+    padding:7px;border-radius:18px;background:linear-gradient(#ffeaf4,#ffd9ea);
+    border:2px solid #fff;box-shadow:0 10px 26px -18px rgba(150,80,110,.9),inset 0 0 0 2px rgba(255,255,255,.7)}
+  .cell{position:relative;aspect-ratio:1/1;border-radius:11px;background:rgba(255,255,255,.55);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s}
+  .candy{width:86%;height:86%;border-radius:50%;position:relative;transition:transform .12s;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 3px 0 rgba(255,255,255,.5),0 2px 4px rgba(120,60,90,.18)}
+  .candy.r{background:radial-gradient(circle at 36% 30%,#ffa8c6,#f2689a 62%,#cf4478)}
+  .candy.m{background:radial-gradient(circle at 36% 30%,#a5ecd0,#5ec8a0 62%,#33946f)}
+  .candy.l{background:radial-gradient(circle at 36% 30%,#ffe9a3,#f6cd4f 62%,#c9a02a)}
+  .candy.g{background:radial-gradient(circle at 36% 30%,#cfbdf5,#a98be0 62%,#7c5cb8)}
+  .candy.s{background:radial-gradient(circle at 36% 30%,#a9dcf7,#67b6e8 62%,#3a86b8)}
+  .candy.o{background:radial-gradient(circle at 36% 30%,#ffc0a0,#f5915a 62%,#c96a34)}
+  .candy:after{content:"";position:absolute;left:22%;top:16%;width:26%;height:20%;border-radius:50%;
+    background:rgba(255,255,255,.65);filter:blur(1px)}
+  .cell.sel .candy{transform:scale(1.16)}
+  .cell.sel{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--rose)}
+  .cell.pop .candy{animation:pop .22s ease-out forwards}
+  @keyframes pop{0%{transform:scale(1)}55%{transform:scale(1.3);filter:brightness(1.5)}100%{transform:scale(0)}}
+  .cell.drop .candy{animation:drop .2s ease-out}
+  @keyframes drop{0%{transform:translateY(-40%)}100%{transform:none}}
+  .over{position:fixed;inset:0;background:rgba(253,234,243,.94);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:320px;background:#fff;border:2px solid #fff;border-radius:20px;padding:22px 18px;text-align:center;
+    box-shadow:0 18px 40px -22px rgba(150,80,110,.9)}
+  .card .k{font-size:9.5px;letter-spacing:.4em;color:var(--rose);font-weight:800}
+  .card h2{margin:8px 0 4px;font-size:30px;color:var(--ink);font-weight:900}
+  .card p{margin:0 0 16px;font-size:12.5px;color:var(--ink2);line-height:1.9}
+  .card button{width:100%;padding:13px;border-radius:14px;border:0;background:linear-gradient(#ff9dc0,#ef5b93);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.16em;cursor:pointer;margin-bottom:9px;box-shadow:0 4px 0 #cf4478}
+  .card button.ghost{background:#fff;color:var(--ink2);border:2px solid #ffe0ee;box-shadow:0 3px 0 rgba(190,120,150,.18)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <span class="mid"><span class="mode" id="modeLabel">مطابقة حلوى</span><span class="sub2" id="modeSub">عادي</span></span>
+    <button id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">حلويات</div>
+      <h1>مطابقة حلوى</h1>
+      <p class="sub">بدّل حلويتين جنب بعض عشان تعمل ٣ زي بعض أو أكتر. كل تبديل بياخد حركة من حركاتك.</p>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>20 حركة</span><small>هادي</small></button>
+        <button data-m="1" class="sel"><span>24 حركة</span><small>عادي</small></button>
+        <button data-m="2"><span>28 حركة</span><small>خبير</small></button>
+      </div>
+      <button class="play" id="play">PLAY</button>
+      <div class="best">أفضل نتيجة <b id="best">0</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div class="pill"><div class="lbl">النقاط</div><div class="val" id="score">0</div></div>
+        <div class="pill goal"><div class="lbl">الهدف</div><div class="val" id="goal">1500</div></div>
+        <div class="pill"><div class="lbl">حركات</div><div class="val" id="moves">24</div></div>
+      </div>
+      <div class="boardWrap"><div class="board" id="board"></div></div>
+    </section>
+  </main>
+</div>
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k" id="ovk">خلصت الحركات</div>
+    <h2 id="ovh">1500</h2>
+    <p id="ovp">أفضل نتيجة 0</p>
+    <button id="again">تاني</button>
+    <button class="ghost" id="tomenu">رجوع للقائمة</button>
+  </div>
+</div>
+<script src="../shared/core.js?v=57"></script>
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+  var COLS=8, ROWS=8, TYPES=['r','m','l','g','s','o'];
+  var MODES=[{moves:20,goal:1200,label:'هادي'},{moves:24,goal:1500,label:'عادي'},{moves:28,goal:1800,label:'خبير'}];
+  var board=[], cells=[], sel=-1, busy=false, score=0, moves=0, goal=0, mode=1, ended=false;
+  var boardEl=$('board'), overEl=$('over');
+
+  function idx(r,c){ return r*COLS+c; }
+  function randType(){ return TYPES[Math.floor(Math.random()*TYPES.length)]; }
+
+  function buildCells(){
+    boardEl.innerHTML=''; cells=[];
+    for(var i=0;i<COLS*ROWS;i++){
+      var d=document.createElement('div');
+      d.className='cell'; d.setAttribute('data-i',String(i));
+      d.innerHTML='<div class="candy r"></div>';
+      boardEl.appendChild(d); cells.push(d);
+    }
+  }
+
+  function render(anim){
+    for(var i=0;i<board.length;i++){
+      var c=cells[i].firstChild;
+      c.className='candy '+board[i];
+      if(anim){ cells[i].classList.remove('drop'); void cells[i].offsetWidth; cells[i].classList.add('drop'); }
+      cells[i].classList.toggle('sel', i===sel);
+    }
+  }
+
+  function hasMatchAt(r,c){
+    var t=board[idx(r,c)];
+    var n=1;
+    for(var x=c-1;x>=0&&board[idx(r,x)]===t;x--) n++;
+    for(var x2=c+1;x2<COLS&&board[idx(r,x2)]===t;x2++) n++;
+    if(n>=3) return true;
+    n=1;
+    for(var y=r-1;y>=0&&board[idx(y,c)]===t;y--) n++;
+    for(var y2=r+1;y2<ROWS&&board[idx(y2,c)]===t;y2++) n++;
+    return n>=3;
+  }
+
+  function findMatches(){
+    var out={};
+    for(var r=0;r<ROWS;r++){
+      var run=1;
+      for(var c=1;c<=COLS;c++){
+        var same = c<COLS && board[idx(r,c)]===board[idx(r,c-1)] && board[idx(r,c)]!=null;
+        if(same) run++;
+        else { if(run>=3){ for(var k=1;k<=run;k++) out[idx(r,c-k)]=true; } run=1; }
+      }
+    }
+    for(var c2=0;c2<COLS;c2++){
+      var run2=1;
+      for(var r2=1;r2<=ROWS;r2++){
+        var same2 = r2<ROWS && board[idx(r2,c2)]===board[idx(r2-1,c2)] && board[idx(r2,c2)]!=null;
+        if(same2) run2++;
+        else { if(run2>=3){ for(var k2=1;k2<=run2;k2++) out[idx(r2-k2,c2)]=true; } run2=1; }
+      }
+    }
+    return out;
+  }
+
+  function anyMove(){
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+      if(c+1<COLS){ swapCells(idx(r,c),idx(r,c+1)); var ok=Object.keys(findMatches()).length>0; swapCells(idx(r,c),idx(r,c+1)); if(ok) return true; }
+      if(r+1<ROWS){ swapCells(idx(r,c),idx(r+1,c)); var ok2=Object.keys(findMatches()).length>0; swapCells(idx(r,c),idx(r+1,c)); if(ok2) return true; }
+    }
+    return false;
+  }
+  function swapCells(a,b){ var t=board[a]; board[a]=board[b]; board[b]=t; }
+
+  function fillBoard(){
+    for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++){
+      var t, guard=0;
+      do{ t=randType(); guard++; }while(guard<30 && (
+        (c>=2 && board[idx(r,c-1)]===t && board[idx(r,c-2)]===t) ||
+        (r>=2 && board[idx(r-1,c)]===t && board[idx(r-2,c)]===t)
+      ));
+      board[idx(r,c)]=t;
+    }
+    if(!anyMove()) fillBoard();
+  }
+
+  function gravityAndRefill(){
+    for(var c=0;c<COLS;c++){
+      var stack=[];
+      for(var r=ROWS-1;r>=0;r--){ if(board[idx(r,c)]!=null) stack.push(board[idx(r,c)]); }
+      while(stack.length<ROWS) stack.push(randType());
+      for(var r2=ROWS-1, k=0; r2>=0; r2--, k++) board[idx(r2,c)]=stack[k];
+    }
+  }
+
+  function resolve(){
+    var cascade=0;
+    function step(){
+      var m=findMatches(), keys=Object.keys(m);
+      if(!keys.length){ finishTurn(); return; }
+      cascade++;
+      var pts=0;
+      for(var i=0;i<keys.length;i++){ pts+=20; board[+keys[i]]=null; cells[+keys[i]].classList.add('pop'); }
+      score+=pts*cascade;
+      $('score').textContent=score;
+      GC.beep({f:520+cascade*90,f2:900+cascade*120,dur:.10,type:'triangle',gain:.10});
+      setTimeout(function(){
+        for(var i=0;i<keys.length;i++) cells[+keys[i]].classList.remove('pop');
+        gravityAndRefill();
+        render(true);
+        setTimeout(step,110);
+      },200);
+    }
+    step();
+  }
+
+  function finishTurn(){
+    busy=false;
+    if(score>=goal){ endGame(true); return; }
+    if(moves<=0){ endGame(false); return; }
+    if(!anyMove()){
+      // reshuffle
+      fillBoard(); render(true);
+      GC.beep({f:300,f2:600,dur:.2,type:'sine',gain:.08});
+    }
+  }
+
+  function trySwap(a,b){
+    if(busy||ended) return;
+    var ar=Math.floor(a/COLS), ac=a%COLS, br=Math.floor(b/COLS), bc=b%COLS;
+    if(Math.abs(ar-br)+Math.abs(ac-bc)!==1) return;
+    busy=true;
+    swapCells(a,b);
+    render(false);
+    if(Object.keys(findMatches()).length===0){
+      setTimeout(function(){
+        swapCells(a,b); render(false); busy=false;
+        GC.beep({f:220,dur:.09,type:'square',gain:.07});
+      },160);
+      return;
+    }
+    moves--; $('moves').textContent=moves;
+    GC.beep({f:620,f2:820,dur:.07,type:'sine',gain:.09});
+    setTimeout(resolve,90);
+  }
+
+  function endGame(won){
+    ended=true; busy=false;
+    var b=GC.load('match3.best',0);
+    if(score>b){ b=score; GC.save('match3.best',b); }
+    $('ovk').textContent = won?'وصلت الهدف':'خلصت الحركات';
+    $('ovh').textContent = score;
+    $('ovp').textContent = (won?'هدف المرحلة كان ':'الهدف كان ')+goal+' · أفضل نتيجة '+b;
+    overEl.classList.remove('hide');
+    GC.beep({f:won?520:260,f2:won?1040:130,dur:.4,type:'triangle',gain:.12});
+  }
+
+  function newGame(){
+    var m=MODES[mode];
+    score=0; moves=m.moves; goal=m.goal; sel=-1; busy=false; ended=false;
+    $('score').textContent='0'; $('moves').textContent=m.moves; $('goal').textContent=m.goal;
+    $('modeSub').textContent=m.label;
+    overEl.classList.add('hide');
+    board=new Array(COLS*ROWS).fill(null);
+    fillBoard(); render(false);
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+  }
+
+  function showBest(){ $('best').textContent=GC.load('match3.best',0); }
+
+  boardEl.addEventListener('pointerdown',function(e){
+    var t=e.target.closest ? e.target.closest('.cell') : null;
+    if(!t) return;
+    var i=+t.getAttribute('data-i');
+    if(sel<0){ sel=i; render(false); GC.beep({f:760,dur:.05,type:'sine',gain:.06}); return; }
+    if(sel===i){ sel=-1; render(false); return; }
+    var a=sel; sel=-1;
+    trySwap(a,i);
+    render(false);
+  },{passive:true});
+
+  var modeBtns=document.querySelectorAll('#modes button');
+  for(var i=0;i<modeBtns.length;i++){
+    modeBtns[i].addEventListener('click',function(){
+      mode=+this.getAttribute('data-m');
+      for(var j=0;j<modeBtns.length;j++) modeBtns[j].classList.toggle('sel', modeBtns[j]===this);
+      $('modeSub').textContent=MODES[mode].label;
+      GC.beep({f:640,dur:.05,type:'sine',gain:.06});
+    });
+  }
+  $('play').addEventListener('click',function(){ GC.ready(); newGame(); });
+  $('again').addEventListener('click',function(){ newGame(); });
+  $('tomenu').addEventListener('click',function(){
+    overEl.classList.add('hide');
+    $('game').classList.remove('on'); $('menu').classList.add('on');
+    $('modeSub').textContent=MODES[mode].label; showBest();
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) newGame();
+    GC.beep({f:320,dur:.06,type:'square',gain:.08});
+  });
+
+  buildCells(); showBest();
+})();
+</script>
+<script data-build="57">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

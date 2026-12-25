@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FBF3E7">
+<title>درجات</title>
+<style>
+  :root{
+    --paper:#FBF3E7; --ink:#2A2622; --soft:#8A7F73; --line:#E6DAC8;
+    --accent:#D9542B; --ok:#2E9E5B; --warn:#C9821E;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:radial-gradient(120% 70% at 50% 0%,#FFF9F0 0%,#F4E9D6 75%);
+    color:var(--ink);
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+    overflow:hidden;user-select:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .bar .ic{width:44px;height:44px;flex:0 0 auto;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;font-family:inherit;cursor:pointer}
+  .bar .ic:active{transform:translateY(1px)}
+  .bar .ttl{text-align:center;line-height:1.2;min-width:0}
+  .bar .ttl b{display:block;font-size:15px;letter-spacing:.02em}
+  .bar .ttl small{display:block;font-size:11px;color:var(--soft);margin-top:3px}
+
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 14px 14px}
+  .screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+
+  .kicker{font-size:10px;letter-spacing:.5em;color:var(--accent);margin-bottom:10px}
+  h1{font-size:40px;margin:0 0 10px;letter-spacing:.02em}
+  .sub{font-size:13px;line-height:1.95;color:#6C6257;text-align:center;margin:0 0 22px;max-width:320px}
+  .modes{display:flex;gap:8px;width:100%;max-width:330px;margin-bottom:16px}
+  .modes button{flex:1;min-height:52px;padding:8px 4px;border-radius:14px;background:#fff;border:1px solid var(--line);
+    color:#6C6257;font-family:inherit;font-size:13px;cursor:pointer}
+  .modes button small{display:block;font-size:10px;opacity:.7;margin-top:3px}
+  .modes button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+  .play{width:100%;max-width:330px;min-height:60px;border-radius:18px;border:none;background:var(--ink);color:#FFF6E8;
+    font-family:inherit;font-size:20px;letter-spacing:0;cursor:pointer;box-shadow:0 10px 24px rgba(42,38,34,.18)}
+  .play:active{transform:translateY(1px)}
+  .best{margin-top:16px;font-size:12px;color:var(--soft);letter-spacing:.06em}
+  .best b{color:var(--ink)}
+
+  /* ---------- game ---------- */
+  #game{justify-content:flex-start;padding-top:4px}
+  .hud{display:grid;grid-template-columns:1fr 1fr;align-items:start;width:100%;margin-bottom:10px}
+  .hud .lbl{font-size:10px;letter-spacing:.16em;color:var(--soft)}
+  .hud .val{font-size:26px;font-weight:700;line-height:1.1}
+  .hud .val.small{font-size:16px;font-weight:600;color:var(--warn)}
+
+  .swwrap{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .swrow{display:flex;align-items:stretch;gap:10px;flex:1;min-height:0}
+  .swrow .cap{width:58px;flex:0 0 auto;font-size:12px;color:var(--soft);align-self:center}
+  .sw{flex:1;min-height:86px;height:auto;border-radius:18px;border:1px solid rgba(42,38,34,.14);box-shadow:inset 0 -6px 14px rgba(0,0,0,.08)}
+  .sw.target{box-shadow:inset 0 -6px 14px rgba(0,0,0,.08), 0 0 0 3px #fff}
+
+  .meter{width:100%;height:12px;border-radius:7px;background:#EDE1CD;overflow:hidden;margin:2px 0 6px}
+  .pct{width:100%;display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-bottom:14px}
+  .pct b{color:var(--ink);font-size:14px}
+  .meter i{display:block;height:100%;width:0%;background:var(--warn);transition:width .08s linear,background .2s}
+
+  .sliders{width:100%;display:flex;flex-direction:column;gap:6px}
+  .sl{display:flex;align-items:center;gap:10px}
+  .sl .nm{width:44px;flex:0 0 auto;font-size:12px;color:var(--soft)}
+  .sl .vv{width:34px;flex:0 0 auto;text-align:left;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:52px;background:transparent;margin:0;direction:ltr;cursor:pointer}
+  input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:9px;background:var(--tr);border:1px solid rgba(42,38,34,.12)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;
+    border:3px solid var(--ink);margin-top:-8px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-track{height:16px;border-radius:9px;background:var(--tr);border:1px solid rgba(42,38,34,.12)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--ink)}
+
+  .send{width:100%;min-height:56px;margin-top:auto;border-radius:18px;border:none;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:17px;letter-spacing:.06em;cursor:pointer;box-shadow:0 8px 20px rgba(217,84,43,.28)}
+  .send:active{transform:translateY(1px)}
+
+  .float{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;
+    font-size:40px;font-weight:800;color:var(--ok);text-shadow:0 6px 18px rgba(0,0,0,.15);z-index:8}
+  .float.go{animation:fl .8s ease-out}
+  @keyframes fl{0%{opacity:0;transform:translate(-50%,-40%) scale(.85)}25%{opacity:1;transform:translate(-50%,-52%) scale(1)}100%{opacity:0;transform:translate(-50%,-72%) scale(1)}}
+
+  .over{position:fixed;inset:0;background:rgba(42,38,34,.55);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:330px;background:var(--paper);border-radius:24px;padding:26px 22px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.28)}
+  .card .k{font-size:11px;letter-spacing:0;color:var(--accent);margin-bottom:8px}
+  .card h2{font-size:34px;margin:0 0 6px}
+  .card p{font-size:13px;color:#6C6257;margin:0 0 18px}
+  .card button{width:100%;min-height:52px;border-radius:16px;border:none;font-family:inherit;font-size:16px;cursor:pointer;margin-bottom:10px}
+  .card #again{background:var(--ink);color:#FFF6E8}
+  .card #tomenu{background:#fff;border:1px solid var(--line);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a class="ic" href="../../index.html" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="ttl"><b>درجات</b><small id="modeLabel">عادي</small></div>
+    <button class="ic" id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">مـزج ألوان</div>
+      <h1>درجات</h1>
+      <p class="sub">قدّامك لون. حرّك الثلاث شرائط لحد ما اللون اللي تحت يبقى قريب منه، وبعدين دوس «سلّم».</p>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>هادي</span><small>٩٠ ثانية</small></button>
+        <button data-m="1" class="sel"><span>عادي</span><small>٦٠ ثانية</small></button>
+        <button data-m="2"><span>سريع</span><small>٤٠ ثانية</small></button>
+      </div>
+      <button class="play" id="play">العب</button>
+      <div class="best">أفضل نتيجة <b id="best">0</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div><div class="lbl">النقاط</div><div class="val" id="score">0</div></div>
+        <div style="text-align:left"><div class="lbl">الوقت</div><div class="val small" id="clock">60</div></div>
+      </div>
+
+      <div class="swwrap">
+        <div class="swrow"><div class="cap">الهدف</div><div class="sw target" id="swT"></div></div>
+        <div class="swrow"><div class="cap">بتاعك</div><div class="sw" id="swP"></div></div>
+      </div>
+
+      <div class="meter"><i id="meter"></i></div>
+      <div class="pct"><span>قربك من الهدف</span><b id="pct">0%</b></div>
+
+      <div class="sliders">
+        <div class="sl">
+          <div class="nm">أحمر</div>
+          <input type="range" id="sr" min="0" max="255" value="128" style="--tr:linear-gradient(90deg,#000,#f00)">
+          <div class="vv" id="vr">128</div>
+        </div>
+        <div class="sl">
+          <div class="nm">أخضر</div>
+          <input type="range" id="sg" min="0" max="255" value="128" style="--tr:linear-gradient(90deg,#000,#0f0)">
+          <div class="vv" id="vg">128</div>
+        </div>
+        <div class="sl">
+          <div class="nm">أزرق</div>
+          <input type="range" id="sb" min="0" max="255" value="128" style="--tr:linear-gradient(90deg,#000,#00f)">
+          <div class="vv" id="vb">128</div>
+        </div>
+      </div>
+
+      <div class="pct" style="justify-content:center;margin:0 0 8px">قرّب اللون على قد ما تقدر وبعدين سلّم</div>
+      <button class="send" id="send">سلّم اللون</button>
+    </section>
+  </main>
+</div>
+
+<div class="float" id="float"></div>
+
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k">خـلـص الـوقـت</div>
+    <h2 id="ovScore">0</h2>
+    <p id="ovBest">أفضل نتيجة: 0</p>
+    <button id="again">تاني</button>
+    <button id="tomenu">القائمة</button>
+  </div>
+</div>
+
+<script src="../shared/core.js?v=57"></script>
+<script>window.GC=window.GC||{beep:function(){},noise:function(){},ready:function(){},save:function(k,v){try{localStorage.setItem("gc:"+k,String(v))}catch(e){}},load:function(k,d){try{var v=localStorage.getItem("gc:"+k);return v==null?d:+v}catch(e){return d}}};</script>
+<script>
+(function(){
+  'use strict';
+  var MODES=[{name:'هادي',t:90},{name:'عادي',t:60},{name:'سريع',t:40}];
+  var modeIdx=1;
+
+  var $=function(id){return document.getElementById(id)};
+  var swT=$('swT'), swP=$('swP'), meterEl=$('meter'), floatEl=$('float'), overEl=$('over');
+  var scoreEl=$('score'), clockEl=$('clock'), modeLabel=$('modeLabel'), bestEl=$('best');
+
+  var target={r:0,g:0,b:0}, mine={r:128,g:128,b:128};
+  var score=0, timeLeft=60, running=false, raf=0, last=0, rounds=0, best=GC.load('colors.best',0);
+
+  function rgb(o){return 'rgb('+o.r+','+o.g+','+o.b+')'}
+  function clamp(v,a,b){return v<a?a:(v>b?b:v)}
+
+  function dist(a,b){
+    var dr=a.r-b.r, dg=a.g-b.g, db=a.b-b.b;
+    return Math.sqrt(dr*dr+dg*dg+db*db);
+  }
+  function accuracy(){ return clamp(1 - dist(target,mine)/185, 0, 1); }
+
+  function paint(){
+    swP.style.background=rgb(mine);
+    var acc=accuracy();
+    meterEl.style.width=Math.round(acc*100)+'%';
+    meterEl.style.background = acc>0.9?'#2E9E5B' : acc>0.72?'#7BAE3A' : acc>0.45?'#C9821E' : '#C4553F';
+    $('pct').textContent=Math.round(acc*100)+'%';
+    $('vr').textContent=mine.r; $('vg').textContent=mine.g; $('vb').textContent=mine.b;
+  }
+
+  function newTarget(){
+    var tries=0;
+    do{
+      target={
+        r:Math.round(Math.random()*15)*17,
+        g:Math.round(Math.random()*15)*17,
+        b:Math.round(Math.random()*15)*17
+      };
+      tries++;
+    }while(dist(target,mine)<110 && tries<40);
+    swT.style.background=rgb(target);
+  }
+
+  function resetMine(){
+    mine={r:128,g:128,b:128};
+    $('sr').value=128; $('sg').value=128; $('sb').value=128;
+    paint();
+  }
+
+  function submit(){
+    if(!running) return;
+    var acc=accuracy();
+    var pts=Math.round(acc*100);
+    if(acc<0.12) pts=0;
+    score+=pts; rounds++;
+    scoreEl.textContent=score;
+    floatEl.textContent = pts>0 ? '+'+pts : 'بعيد';
+    floatEl.style.color = pts>=85?'#2E9E5B' : pts>=55?'#C9821E' : '#C4553F';
+    floatEl.classList.remove('go');
+    void floatEl.offsetWidth;
+    floatEl.classList.add('go');
+    if(window.GC){
+      if(pts>=85) GC.beep({f:660,f2:990,dur:.16,type:'triangle',gain:.16});
+      else if(pts>=50) GC.beep({f:440,f2:520,dur:.12,type:'sine',gain:.14});
+      else GC.beep({f:200,f2:150,dur:.14,type:'sine',gain:.1});
+    }
+    resetMine();
+    newTarget();
+  }
+
+  function tick(ts){
+    if(!running) return;
+    if(!last) last=ts;
+    var dt=(ts-last)/1000; last=ts;
+    timeLeft-=dt;
+    if(timeLeft<=0){ timeLeft=0; clockEl.textContent='0'; endGame(); return; }
+    clockEl.textContent=Math.ceil(timeLeft);
+    raf=requestAnimationFrame(tick);
+  }
+
+  function start(){
+    score=0; rounds=0; timeLeft=MODES[modeIdx].t; last=0; running=true;
+    scoreEl.textContent='0'; clockEl.textContent=Math.ceil(timeLeft);
+    overEl.classList.add('hide');
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    resetMine(); newTarget();
+    cancelAnimationFrame(raf); raf=requestAnimationFrame(tick);
+  }
+
+  function endGame(){
+    running=false; cancelAnimationFrame(raf);
+    if(score>best){ best=score; GC.save('colors.best',best); }
+    $('ovScore').textContent=score;
+    $('ovBest').textContent='أفضل نتيجة: '+best+' — '+rounds+' محاولة';
+    overEl.classList.remove('hide');
+    if(window.GC) GC.beep({f:520,f2:260,dur:.3,type:'triangle',gain:.14});
+    showBest();
+  }
+
+  function showBest(){ bestEl.textContent=best; }
+
+  function setMode(i){
+    modeIdx=i;
+    var btns=$('modes').getElementsByTagName('button');
+    for(var k=0;k<btns.length;k++) btns[k].className = (+btns[k].getAttribute('data-m')===i)?'sel':'';
+    modeLabel.textContent=MODES[i].name;
+  }
+
+  ['sr','sg','sb'].forEach(function(id,idx){
+    $(id).addEventListener('input',function(){
+      mine[idx===0?'r':idx===1?'g':'b']=+this.value;
+      paint();
+    });
+  });
+
+  $('send').addEventListener('click',submit);
+  $('play').addEventListener('click',function(){ if(window.GC) GC.ready(); start(); });
+  $('again').addEventListener('click',start);
+  $('tomenu').addEventListener('click',function(){
+    overEl.classList.add('hide');
+    $('game').classList.remove('on'); $('menu').classList.add('on');
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) start();
+    if(window.GC) GC.beep({f:320,dur:.06,type:'square',gain:.1});
+  });
+  var btns=$('modes').getElementsByTagName('button');
+  for(var i=0;i<btns.length;i++){
+    btns[i].addEventListener('click',function(){ setMode(+this.getAttribute('data-m')); });
+  }
+
+  setMode(1); showBest(); paint();
+})();
+</script>
+<script data-build="57">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

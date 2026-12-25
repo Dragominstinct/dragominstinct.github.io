@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7FBF54">
+<title>عبور — مركز ألعاب حمو</title>
+<style>
+  :root{
+    --grass:#9FD46A; --grass2:#8CC457; --road:#3C4250; --road2:#343A46;
+    --ink:#1E2A1A; --cream:#FFF7E2; --amber:#F2A03D;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:linear-gradient(#8CC457,#7FBF54 60%,#6FAF46);
+    color:var(--ink);
+    font-family:'Noto Kufi Arabic','Segoe UI',Tahoma,sans-serif;
+    overflow:hidden;user-select:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+
+  #topbar{position:relative;flex:0 0 auto;height:58px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(#F2FBE6,#E4F5CF);border-bottom:2px solid rgba(30,42,26,.18)}
+  #barTitle{font-size:16px;font-weight:900;color:#25361F;letter-spacing:.04em}
+  #barSub{position:absolute;left:0;right:0;bottom:4px;text-align:center;font-size:10px;color:#5E7A50}
+  .iconBtn{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;display:grid;place-items:center;
+    background:#FFFDF5;border:2px solid rgba(30,42,26,.2);border-radius:12px;color:#25361F;
+    font-family:inherit;font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 rgba(30,42,26,.18)}
+  .iconBtn:active{transform:translateY(calc(-50% + 3px));box-shadow:none}
+  #btnBack{right:8px;left:auto;direction:ltr}
+  #btnRestart{left:8px;right:auto}
+
+  #stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 10px 10px}
+  .screen{display:none;flex:1;min-height:0;flex-direction:column}
+  .screen.on{display:flex}
+  #menu{align-items:center;justify-content:center;text-align:center}
+  .kicker{font-size:10px;letter-spacing:.5em;color:#3E5C33;margin-bottom:6px}
+  h1{font-size:44px;margin:0 0 8px;font-weight:900;color:#233019;letter-spacing:.02em;
+     text-shadow:0 3px 0 rgba(255,255,255,.5)}
+  .desc{font-size:13.5px;line-height:1.95;color:#3E5C33;margin:0 0 20px;max-width:312px}
+  .modes{display:flex;gap:9px;width:100%;max-width:320px;margin-bottom:16px}
+  .modes button{flex:1;min-height:56px;border-radius:14px;border:2px solid rgba(30,42,26,.22);
+    background:#FBFDF4;color:#3E5C33;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+    box-shadow:0 4px 0 rgba(30,42,26,.16)}
+  .modes button small{display:block;font-size:9.5px;font-weight:400;opacity:.7;margin-top:3px}
+  .modes button.sel{background:#F2A03D;border-color:#D9862A;color:#2B1A05}
+  .play{width:100%;max-width:320px;min-height:58px;border:2px solid #D9862A;border-radius:16px;
+    background:linear-gradient(#FFC46B,#F2A03D);color:#2B1A05;font-family:inherit;font-size:19px;font-weight:900;
+    letter-spacing:.3em;cursor:pointer;box-shadow:0 6px 0 #C2751F}
+  .play:active{transform:translateY(4px);box-shadow:0 2px 0 #C2751F}
+  .best{margin-top:14px;font-size:12px;color:#3E5C33}
+
+  #game{position:relative;gap:8px}
+  .hud{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#3E5C33;
+    background:rgba(255,255,255,.55);border-radius:12px;padding:6px 12px}
+  .hud b{display:block;font-size:19px;color:#1E2A1A;font-weight:900;font-family:'DejaVu Sans Mono',monospace}
+  #cv{flex:1;min-height:0;width:100%;display:block;border-radius:16px;touch-action:none;
+     box-shadow:inset 0 0 0 2px rgba(30,42,26,.18)}
+  .hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:12px;color:#FFF7E2;
+    text-shadow:0 2px 6px rgba(0,0,0,.4);pointer-events:none;transition:opacity .3s}
+  .hint.off{opacity:0}
+  .over{position:fixed;inset:0;background:rgba(24,34,20,.72);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:320px;background:#FBFDF4;border:2px solid rgba(30,42,26,.2);border-radius:22px;
+    padding:24px 20px;text-align:center;box-shadow:0 16px 40px rgba(20,30,16,.3)}
+  .card .k{font-size:10px;letter-spacing:.4em;color:#7F9B6C}
+  .card h2{margin:8px 0 6px;font-size:24px;font-weight:900;color:#1E2A1A}
+  .card p{margin:0 0 16px;font-size:13px;color:#3E5C33;line-height:1.9}
+  .card button{width:100%;min-height:52px;border:2px solid #D9862A;border-radius:14px;
+    background:linear-gradient(#FFC46B,#F2A03D);color:#2B1A05;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;margin-bottom:8px}
+  .card button.ghost{background:transparent;border-color:rgba(30,42,26,.22);color:#3E5C33}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button class="iconBtn" id="btnBack" aria-label="رجوع">›</button>
+    <div id="barTitle">عبور</div>
+    <div id="barSub">عادي · ٣٥ صف</div>
+    <button class="iconBtn" id="btnRestart" aria-label="إعادة">↻</button>
+  </header>
+
+  <main id="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">CROSSY</div>
+      <h1>عبور</h1>
+      <p class="desc">دوسة = نقلة لقدام. اسحب يمين أو شمال = نقلة على الجنب. عدّي الطريق من غير ما عربية تخبطك، ووصل لآخر الصفوف.</p>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>هادي</span><small>٢٥ صف</small></button>
+        <button data-m="1" class="sel"><span>عادي</span><small>٣٥ صف</small></button>
+        <button data-m="2"><span>سريع</span><small>٥٠ صف</small></button>
+      </div>
+      <button class="play" id="play">PLAY</button>
+      <div class="best">أبعد مسافة <b id="best">0</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div>الصف<b id="dist">0</b></div>
+        <div style="text-align:center">الهدف<b id="target">35</b></div>
+        <div style="text-align:left">أبعد<b id="best2">0</b></div>
+      </div>
+      <canvas id="cv"></canvas>
+      <div class="hint" id="hint">دوس = لقدام · اسحب = على الجنب</div>
+    </section>
+  </main>
+</div>
+
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k" id="ovK">النتيجة</div>
+    <h2 id="ovT">—</h2>
+    <p id="ovP">—</p>
+    <button id="again">العب تاني</button>
+    <button class="ghost" id="tomenu">القائمة</button>
+  </div>
+</div>
+
+<script src="../shared/core.js?v=57"></script>
+<script>
+(function(){
+  var MODES=[{name:'هادي',target:25,speed:0.8,density:0.42},{name:'عادي',target:35,speed:1.05,density:0.5},{name:'سريع',target:50,speed:1.35,density:0.58}];
+  var modeIdx=1, COLS=9;
+  var cv=document.getElementById('cv'), cx=cv.getContext('2d');
+  var W=360,H=460,dpr=1, cell=40;
+  var rows=[], player={row:0,col:4,fr:0,fc:4,t:1}, camRow=0, running=false, raf=null, last=0, dead=false, best=GC.load('crossy.best',0);
+  var CARCOL=['#FF8FA3','#7FD1F5','#FFD166','#B4A7F5','#8FE0B0'];
+  var $=function(id){return document.getElementById(id)};
+
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];}); }
+  function setMode(i){
+    modeIdx=i;
+    var bs=$('modes').children;
+    for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
+    $('barSub').textContent=MODES[i].name+' · '+ar(MODES[i].target)+' صف';
+    $('target').textContent=MODES[i].target;
+    $('best').textContent=best; $('best2').textContent=best;
+  }
+
+  function layout(){
+    var r=cv.getBoundingClientRect();
+    dpr=Math.min(2.5, window.devicePixelRatio||1);
+    W=Math.max(240,r.width); H=Math.max(280,r.height);
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    cell=W/COLS;
+  }
+
+  function makeRow(idx){
+    if(idx===0) return {type:'grass',cars:[]};
+    var prev=rows[idx-1], prev2=rows[idx-2];
+    var roadOK = !(prev && prev.type==='road' && prev2 && prev2.type==='road');
+    var isRoad = roadOK && Math.random() < (idx<3?0.35:MODES[modeIdx].density);
+    var row={type: isRoad?'road':'grass', cars:[]};
+    if(isRoad){
+      var n=1+Math.floor(Math.random()*3);
+      for(var i=0;i<n;i++){
+        var dir=Math.random()<0.5?1:-1;
+        row.cars.push({
+          x: Math.random()*(COLS+3),
+          sp: (0.55+Math.random()*0.85)*MODES[modeIdx].speed*(dir),
+          len: Math.random()<0.35?2:1,
+          col: CARCOL[Math.floor(Math.random()*CARCOL.length)]
+        });
+      }
+    }
+    return row;
+  }
+
+  function ensure(upto){
+    while(rows.length<=upto) rows.push(makeRow(rows.length));
+  }
+
+  function start(){
+    layout();
+    rows=[]; ensure(24);
+    player={row:0,col:4,fr:0,fc:4,t:1};
+    camRow=0; dead=false; running=true; last=0;
+    $('dist').textContent='0';
+    $('target').textContent=MODES[modeIdx].target;
+    $('hint').classList.remove('off');
+    $('over').classList.add('hide');
+    if(raf) cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(loop);
+  }
+
+  function screenY(row){
+    return H*0.70 - (row-camRow)*cell;
+  }
+
+  function drawRow(idx){
+    var row=rows[idx]; if(!row) return;
+    var y=screenY(idx);
+    if(y>H+cell||y<-cell*2) return;
+    if(row.type==='grass'){
+      cx.fillStyle= idx%2? '#9FD46A':'#8CC457';
+      cx.fillRect(0,y-cell,W,cell);
+      cx.fillStyle='rgba(255,255,255,.10)';
+      for(var i=0;i<3;i++) cx.fillRect((idx*37+i*97)%W, y-cell*0.75, 3, 4);
+    } else {
+      cx.fillStyle= idx%2? '#3C4250':'#343A46';
+      cx.fillRect(0,y-cell,W,cell);
+      cx.strokeStyle='rgba(255,255,255,.30)'; cx.lineWidth=2;
+      cx.setLineDash([12,14]);
+      cx.beginPath(); cx.moveTo(0,y-cell/2); cx.lineTo(W,y-cell/2); cx.stroke();
+      cx.setLineDash([]);
+      for(var c=0;c<row.cars.length;c++){
+        var car=row.cars[c];
+        var cx0=(car.x% (COLS+3))*cell - cell*1.5;
+        var w=car.len*cell*0.92, h=cell*0.62;
+        var cxp=cx0, cyp=y-cell*0.81;
+        cx.fillStyle='rgba(0,0,0,.18)';
+        cx.beginPath(); cx.roundRect? cx.roundRect(cxp+2,cyp+4,w,h,6):cx.rect(cxp+2,cyp+4,w,h); cx.fill();
+        cx.fillStyle=car.col;
+        cx.beginPath(); cx.roundRect? cx.roundRect(cxp,cyp,w,h,6):cx.rect(cxp,cyp,w,h); cx.fill();
+        cx.fillStyle='rgba(255,255,255,.55)';
+        cx.fillRect(cxp+w*0.18, cyp+h*0.18, w*0.28, h*0.3);
+        cx.fillRect(cxp+w*0.56, cyp+h*0.18, w*0.28, h*0.3);
+      }
+    }
+  }
+
+  function drawPlayer(){
+    var t=player.t;
+    var r0=player.fr+(player.row-player.fr)*t;
+    var c0=player.fc+(player.col-player.fc)*t;
+    var y=screenY(r0)-cell*0.5;
+    var x=c0*cell+cell/2;
+    var hop=Math.sin(t*Math.PI)*cell*0.22;
+    cx.save();
+    cx.fillStyle='rgba(0,0,0,.2)';
+    cx.beginPath(); cx.ellipse(x, y+cell*0.28, cell*0.28, cell*0.10, 0,0,7); cx.fill();
+    cx.translate(0,-hop);
+    // body
+    cx.fillStyle='#FFF3C4';
+    cx.beginPath(); cx.roundRect? cx.roundRect(x-cell*0.26,y-cell*0.20,cell*0.52,cell*0.44,7):cx.rect(x-cell*0.26,y-cell*0.20,cell*0.52,cell*0.44); cx.fill();
+    cx.strokeStyle='rgba(30,42,26,.35)'; cx.lineWidth=1.5; cx.stroke();
+    // head
+    cx.fillStyle='#FFE8A3';
+    cx.beginPath(); cx.arc(x, y-cell*0.26, cell*0.20, 0, 7); cx.fill(); cx.stroke();
+    // beak
+    cx.fillStyle='#F2A03D';
+    cx.beginPath(); cx.moveTo(x, y-cell*0.30); cx.lineTo(x-cell*0.16, y-cell*0.22); cx.lineTo(x, y-cell*0.16); cx.closePath(); cx.fill();
+    // eye
+    cx.fillStyle='#1E2A1A';
+    cx.beginPath(); cx.arc(x+cell*0.06, y-cell*0.30, 1.8, 0, 7); cx.fill();
+    cx.restore();
+  }
+
+  function loop(t){
+    if(!running) return;
+    var dt=Math.min(60, t-(last||t)); last=t;
+    // move cars
+    for(var i=0;i<rows.length;i++){
+      var row=rows[i];
+      if(row.type!=='road') continue;
+      for(var c=0;c<row.cars.length;c++){
+        row.cars[c].x += row.cars[c].sp*dt/1000;
+        if(row.cars[c].x > COLS+6) row.cars[c].x -= (COLS+6);
+        if(row.cars[c].x < -6) row.cars[c].x += (COLS+6);
+      }
+    }
+    // hop animation
+    if(player.t<1){
+      player.t=Math.min(1,player.t+dt/150);
+    }
+    // camera
+    var target=player.row;
+    camRow += (target-camRow)*Math.min(1,dt/120);
+    ensure(player.row+16);
+    // collision
+    if(!dead){
+      var pr=player.row, prow=rows[pr];
+      if(prow && prow.type==='road'){
+        var px=player.col*cell+cell/2;
+        for(var k=0;k<prow.cars.length;k++){
+          var car=prow.cars[k];
+          var cx0=(car.x%(COLS+3))*cell - cell*1.5;
+          var w=car.len*cell*0.92;
+          if(px > cx0-w*0.05 && px < cx0+w*1.05){ die(); break; }
+        }
+      }
+    }
+    // draw
+    cx.clearRect(0,0,W,H);
+    var topRow=Math.ceil(camRow + (H*0.70)/cell)+1;
+    var botRow=Math.floor(camRow - (H*0.30)/cell)-1;
+    for(var r=topRow;r>=Math.max(0,botRow);r--) drawRow(r);
+    drawPlayer();
+    raf=requestAnimationFrame(loop);
+  }
+
+  function die(){
+    if(dead) return;
+    dead=true; running=false;
+    if(raf) cancelAnimationFrame(raf);
+    GC.beep({f:240,f2:90,dur:0.4,type:'square',gain:0.16});
+    GC.noise({freq:400,dur:0.2,gain:0.1});
+    var dist=player.row;
+    if(dist>best){ best=dist; GC.save('crossy.best',best); }
+    $('best').textContent=best; $('best2').textContent=best;
+    $('ovK').textContent='خبطت';
+    $('ovT').textContent=dist+' صف';
+    $('ovP').textContent='أبعد مسافة '+best+'. جرّب تقف صف وتستنى العربية تعدّي.';
+    $('again').textContent='جرّب تاني';
+    $('over').classList.remove('hide');
+  }
+
+  function winGame(){
+    running=false;
+    if(raf) cancelAnimationFrame(raf);
+    var dist=player.row;
+    if(dist>best){ best=dist; GC.save('crossy.best',best); }
+    $('best').textContent=best; $('best2').textContent=best;
+    GC.beep({f:659,dur:0.1,type:'triangle',gain:0.16});
+    GC.beep({f:880,dur:0.1,type:'triangle',gain:0.16,at:0.09});
+    GC.beep({f:1174,dur:0.24,type:'triangle',gain:0.14,at:0.18});
+    $('ovK').textContent='عدّيت';
+    $('ovT').textContent='وصلت '+MODES[modeIdx].target+' صف';
+    $('ovP').textContent='أبعد مسافة '+best+'. جرّب الصعوبة اللي بعدها.';
+    $('again').textContent='العب تاني';
+    $('over').classList.remove('hide');
+  }
+
+  function hop(dr,dc){
+    if(!running||dead||player.t<1) return;
+    var nr=player.row+dr, nc=player.col+dc;
+    if(nc<0||nc>=COLS) return;
+    if(nr<0) return;
+    player.fr=player.row; player.fc=player.col;
+    player.row=nr; player.col=nc; player.t=0;
+    GC.beep({f:520+Math.random()*60,f2:680,dur:0.05,type:'square',gain:0.07});
+    $('dist').textContent=Math.max(0,nr);
+    $('hint').classList.add('off');
+    if(nr>=MODES[modeIdx].target) setTimeout(winGame,260);
+  }
+
+  var sx=0, sy=0, down=false;
+  cv.addEventListener('pointerdown',function(e){ down=true; sx=e.clientX; sy=e.clientY; });
+  cv.addEventListener('pointerup',function(e){
+    if(!down) return; down=false;
+    var dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.abs(dx)>26 && Math.abs(dx)>Math.abs(dy)){ hop(0, dx>0?-1:1); }
+    else hop(1,0);
+  });
+  cv.addEventListener('pointercancel',function(){ down=false; });
+
+  $('modes').addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    setMode(+b.getAttribute('data-m'));
+    GC.beep({f:700,dur:0.05,type:'square',gain:0.08});
+  });
+  $('play').addEventListener('click',function(){
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    GC.beep({f:520,f2:880,dur:0.14,type:'square',gain:0.12});
+    setTimeout(start,60);
+  });
+  $('again').addEventListener('click',function(){ start(); });
+  $('tomenu').addEventListener('click',function(){
+    running=false; if(raf) cancelAnimationFrame(raf);
+    $('over').classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on');
+  });
+  $('btnRestart').addEventListener('click',function(){
+    if($('game').classList.contains('on')) start();
+    GC.beep({f:300,dur:0.05,type:'square',gain:0.08});
+  });
+  $('btnBack').addEventListener('click',function(){ location.href='../index.html'; });
+  window.addEventListener('resize',function(){ if($('game').classList.contains('on')) layout(); });
+
+  setMode(1);
+})();
+</script>
+<script data-build="57">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

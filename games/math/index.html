@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0C1A12">
+<title>حساب</title>
+<style>
+  :root{
+    --bg:#0C1A12; --panel:#11251A; --grid:rgba(255,255,255,.045);
+    --chalk:#E8F5E9; --dim:#7C9C86; --lime:#B7F171; --amber:#F2C230; --red:#FF6B5B;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,
+      linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,
+      radial-gradient(90% 60% at 50% 0%,#153023 0%,#0C1A12 65%);
+    color:var(--chalk);
+    font-family:"DejaVu Sans Mono",ui-monospace,Menlo,Consolas,monospace;
+    overflow:hidden;user-select:none;
+  }
+  #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #1D3527}
+  .bar .ic{width:44px;height:44px;flex:0 0 auto;border-radius:10px;border:1px solid #26452F;background:#12251A;color:var(--lime);
+    display:flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;font-family:inherit;cursor:pointer}
+  .bar .ic:active{transform:translateY(1px)}
+  .bar .ttl{text-align:center;line-height:1.2;min-width:0}
+  .bar .ttl b{display:block;font-size:15px;color:#fff;letter-spacing:.04em}
+  .bar .ttl small{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px 14px}
+  .screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+
+  .kicker{font-size:10px;letter-spacing:.5em;color:var(--amber);margin-bottom:10px}
+  h1{font-size:42px;margin:0 0 10px;letter-spacing:.06em;color:#fff;text-shadow:0 0 18px rgba(183,241,113,.35)}
+  .sub{font-size:13px;line-height:1.95;color:var(--dim);text-align:center;margin:0 0 22px;max-width:320px;font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,sans-serif}
+  .modes{display:flex;gap:8px;width:100%;max-width:330px;margin-bottom:16px}
+  .modes button{flex:1;min-height:52px;padding:8px 4px;border-radius:10px;background:#12251A;border:1px solid #26452F;
+    color:var(--dim);font-family:inherit;font-size:13px;cursor:pointer}
+  .modes button small{display:block;font-size:10px;opacity:.7;margin-top:3px}
+  .modes button.sel{background:var(--lime);border-color:var(--lime);color:#0C1A12}
+  .play{width:100%;max-width:330px;min-height:60px;border-radius:10px;border:1px solid var(--lime);background:#0F2A1B;color:var(--lime);
+    font-family:inherit;font-size:20px;letter-spacing:0;cursor:pointer;box-shadow:0 0 24px rgba(183,241,113,.2)}
+  .play:active{transform:translateY(1px)}
+  .best{margin-top:16px;font-size:11px;color:var(--dim);letter-spacing:.1em}
+  .best b{color:var(--lime)}
+
+  /* ---------- game ---------- */
+  #game{justify-content:flex-start;padding-top:2px;height:100%}
+  .hud{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;width:100%;margin-bottom:8px}
+  .hud .lbl{font-size:10px;letter-spacing:0;color:var(--dim)}
+  .hud .val{font-size:26px;color:#fff;line-height:1.1}
+  .hud .val.small{font-size:16px;color:var(--amber)}
+  .lives{font-size:16px;letter-spacing:3px;color:var(--red)}
+  .lives i{font-style:normal;opacity:.22}
+  .lives i.on{opacity:1}
+
+  .tbar{width:100%;height:8px;border-radius:5px;background:#16301F;overflow:hidden;margin-bottom:16px}
+  .tbar i{display:block;height:100%;width:100%;background:var(--lime);transition:width .1s linear}
+
+  .eq{width:100%;text-align:center;font-size:48px;letter-spacing:.06em;color:#fff;margin:22px 0 6px;line-height:1.2;
+    text-shadow:0 0 22px rgba(183,241,113,.22);direction:ltr}
+  .eq .op{color:var(--amber);margin:0 6px}
+  .ansbox{width:100%;max-width:330px;height:74px;margin:10px auto 14px;border-radius:12px;border:1px solid #26452F;background:#0F2418;
+    display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--lime);direction:ltr;letter-spacing:.08em}
+  .ansbox.empty{color:#2C4635}
+
+  .pad{width:100%;max-width:330px;flex:1;margin:14px auto 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(56px,1fr);gap:8px;direction:ltr}
+  .pad button{min-height:56px;border-radius:12px;border:1px solid #26452F;background:#12251A;color:var(--chalk);
+    font-family:inherit;font-size:24px;cursor:pointer}
+  .pad button:active{background:#1B3A27}
+  .pad button.del{color:var(--amber);font-size:20px}
+  .pad button.ok{background:var(--lime);border-color:var(--lime);color:#0C1A12;font-size:22px}
+
+  .float{position:fixed;left:50%;top:21%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+    font-size:34px;font-weight:700;color:var(--lime);z-index:8}
+  .float.go{animation:fl .7s ease-out}
+  @keyframes fl{0%{opacity:0;transform:translate(-50%,-30%) scale(.9)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
+
+  .over{position:fixed;inset:0;background:rgba(4,10,7,.88);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:330px;background:#0F2418;border:1px solid #26452F;border-radius:16px;padding:26px 22px;text-align:center}
+  .card .k{font-size:11px;letter-spacing:0;color:var(--amber);margin-bottom:8px}
+  .card h2{font-size:40px;margin:0 0 6px;color:#fff}
+  .card p{font-size:12px;color:var(--dim);margin:0 0 18px;line-height:1.8;font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,sans-serif}
+  .card button{width:100%;min-height:52px;border-radius:10px;border:1px solid var(--lime);font-family:inherit;font-size:16px;cursor:pointer;margin-bottom:10px}
+  .card #again{background:var(--lime);color:#0C1A12}
+  .card #tomenu{background:transparent;color:var(--lime)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a class="ic" href="../../index.html" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="ttl"><b>حساب</b><small id="modeLabel">عادي</small></div>
+    <button class="ic" id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">رياضيات سريعة</div>
+      <h1>حساب</h1>
+      <p class="sub">عملية حسابية تظهر، اكتب الناتج على الكيبورد ودوس ✓ قبل ما الوقت يخلص. ٣ قلوب بس.</p>
+      <div class="modes" id="modes">
+        <button data-m="0"><span>سهل</span><small>+ و −</small></button>
+        <button data-m="1" class="sel"><span>عادي</span><small>+ − ×</small></button>
+        <button data-m="2"><span>صعب</span><small>+ − × ÷</small></button>
+      </div>
+      <button class="play" id="play">العب</button>
+      <div class="best">أفضل نتيجة <b id="best">0</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div><div class="lbl">النقاط</div><div class="val" id="score">0</div></div>
+        <div style="text-align:center"><div class="lbl">السلسلة</div><div class="val small" id="streak">x0</div></div>
+        <div style="text-align:left"><div class="lbl">القلوب</div><div class="lives" id="lives"><i class="on">♥</i><i class="on">♥</i><i class="on">♥</i></div></div>
+      </div>
+      <div class="tbar"><i id="tbar"></i></div>
+
+      <div class="eq" id="eq">—</div>
+      <div class="ansbox empty" id="ans">؟</div>
+
+      <div class="pad" id="pad">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+        <button class="del" data-k="del">⌫</button><button data-k="0">0</button><button class="ok" data-k="ok">✓</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="float" id="float"></div>
+
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k">خلصت القلوب</div>
+    <h2 id="ovScore">0</h2>
+    <p id="ovBest">أفضل نتيجة: 0</p>
+    <button id="again">تاني</button>
+    <button id="tomenu">القائمة</button>
+  </div>
+</div>
+
+<script src="../shared/core.js?v=57"></script>
+<script>window.GC=window.GC||{beep:function(){},noise:function(){},ready:function(){},save:function(k,v){try{localStorage.setItem("gc:"+k,String(v))}catch(e){}},load:function(k,d){try{var v=localStorage.getItem("gc:"+k);return v==null?d:+v}catch(e){return d}}};</script>
+<script>
+(function(){
+  'use strict';
+  var MODES=[
+    {name:'سهل',  time:6.0, minTime:3.0, lives:3},
+    {name:'عادي', time:5.0, minTime:2.6, lives:3},
+    {name:'صعب',  time:4.2, minTime:2.2, lives:3}
+  ];
+  var modeIdx=1;
+
+  var $=function(id){return document.getElementById(id)};
+  var eqEl=$('eq'), ansEl=$('ans'), tbar=$('tbar'), overEl=$('over'), floatEl=$('float');
+  var scoreEl=$('score'), streakEl=$('streak'), livesEl=$('lives'), modeLabel=$('modeLabel'), bestEl=$('best');
+
+  var score=0, streak=0, lives=3, answer='', correct=0, running=false;
+  var qTime=5, qLeft=5, raf=0, last=0;
+  var best=GC.load('math.best',0);
+
+  function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+
+  function makeQuestion(){
+    var m=modeIdx, a,b,op,res;
+    var ops = m===0 ? ['+','−'] : (m===1 ? ['+','−','×'] : ['+','−','×','÷']);
+    op = ops[Math.floor(Math.random()*ops.length)];
+    if(op==='+'){
+      var hi = m===0?20:(m===1?60:220);
+      a=rnd(2,hi); b=rnd(2,hi); res=a+b;
+    } else if(op==='−'){
+      var hi2 = m===0?20:(m===1?60:220);
+      a=rnd(3,hi2); b=rnd(1,a); res=a-b;
+    } else if(op==='×'){
+      a=rnd(2, m===1?9:12); b=rnd(2, m===1?9:12); res=a*b;
+    } else {
+      b=rnd(2,12); res=rnd(2,12); a=b*res;
+    }
+    return {a:a,b:b,op:op,res:res};
+  }
+
+  var q=null;
+
+  function nextQuestion(){
+    q=makeQuestion(); correct=q.res;
+    eqEl.innerHTML = '<span>'+q.a+'</span><span class="op">'+q.op+'</span><span>'+q.b+'</span><span class="op">=</span>';
+    answer=''; paintAns();
+    qTime = Math.max(MODES[modeIdx].minTime, MODES[modeIdx].time - streak*0.12);
+    qLeft = qTime; last=0;
+    tbar.style.width='100%';
+  }
+
+  function paintAns(){
+    if(answer===''){ ansEl.textContent='؟'; ansEl.classList.add('empty'); }
+    else { ansEl.textContent=answer; ansEl.classList.remove('empty'); }
+  }
+
+  function paintLives(){
+    var s='';
+    for(var i=0;i<MODES[modeIdx].lives;i++) s+='<i class="'+(i<lives?'on':'')+'">♥</i>';
+    livesEl.innerHTML=s;
+  }
+
+  function loop(ts){
+    if(!running) return;
+    if(!last) last=ts;
+    var dt=(ts-last)/1000; last=ts;
+    qLeft-=dt;
+    if(qLeft<=0){ qLeft=0; tbar.style.width='0%'; miss('الوقت خلص'); return; }
+    tbar.style.width=(qLeft/qTime*100)+'%';
+    tbar.style.background = qLeft/qTime>0.35 ? '#B7F171' : '#FF6B5B';
+    raf=requestAnimationFrame(loop);
+  }
+
+  function miss(txt){
+    lives--; streak=0;
+    streakEl.textContent='x0';
+    paintLives();
+    floatEl.textContent=txt;
+    floatEl.style.color='#FF6B5B';
+    floatEl.classList.remove('go'); void floatEl.offsetWidth; floatEl.classList.add('go');
+    if(window.GC) GC.beep({f:190,f2:120,dur:.18,type:'sawtooth',gain:.12});
+    if(lives<=0){ endGame(); return; }
+    nextQuestion();
+    cancelAnimationFrame(raf); last=0; raf=requestAnimationFrame(loop);
+  }
+
+  function submit(){
+    if(!running || answer==='') return;
+    if(+answer===correct){
+      streak++;
+      var pts=10+Math.min(20,(streak-1)*2);
+      score+=pts;
+      scoreEl.textContent=score;
+      streakEl.textContent='x'+streak;
+      floatEl.textContent='+'+pts;
+      floatEl.style.color='#B7F171';
+      floatEl.classList.remove('go'); void floatEl.offsetWidth; floatEl.classList.add('go');
+      if(window.GC) GC.beep({f:520+Math.min(360,streak*30),f2:780,dur:.1,type:'triangle',gain:.14});
+      nextQuestion();
+      cancelAnimationFrame(raf); last=0; raf=requestAnimationFrame(loop);
+    } else {
+      miss('غلط');
+    }
+  }
+
+  function key(k){
+    if(!running) return;
+    if(k==='del'){ answer=answer.slice(0,-1); paintAns(); return; }
+    if(k==='ok'){ submit(); return; }
+    if(answer.length>=4) return;
+    if(answer==='0') answer='';
+    answer+=k; paintAns();
+    if(window.GC) GC.beep({f:900,dur:.03,type:'square',gain:.05});
+  }
+
+  function start(){
+    score=0; streak=0; lives=MODES[modeIdx].lives; running=true;
+    scoreEl.textContent='0'; streakEl.textContent='x0'; paintLives();
+    overEl.classList.add('hide');
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    nextQuestion();
+    cancelAnimationFrame(raf); last=0; raf=requestAnimationFrame(loop);
+  }
+
+  function endGame(){
+    running=false; cancelAnimationFrame(raf);
+    if(score>best){ best=score; GC.save('math.best',best); }
+    $('ovScore').textContent=score;
+    $('ovBest').textContent='أفضل نتيجة: '+best;
+    overEl.classList.remove('hide');
+    if(window.GC) GC.beep({f:420,f2:180,dur:.32,type:'triangle',gain:.14});
+    bestEl.textContent=best;
+  }
+
+  function setMode(i){
+    modeIdx=i;
+    var btns=$('modes').getElementsByTagName('button');
+    for(var k=0;k<btns.length;k++) btns[k].className=(+btns[k].getAttribute('data-m')===i)?'sel':'';
+    modeLabel.textContent=MODES[i].name;
+    lives=MODES[i].lives;
+  }
+
+  var pad=$('pad').getElementsByTagName('button');
+  for(var i=0;i<pad.length;i++){
+    pad[i].addEventListener('click',function(){ key(this.getAttribute('data-k')); });
+  }
+  $('play').addEventListener('click',function(){ if(window.GC) GC.ready(); start(); });
+  $('again').addEventListener('click',start);
+  $('tomenu').addEventListener('click',function(){
+    overEl.classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on');
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) start();
+    if(window.GC) GC.beep({f:320,dur:.06,type:'square',gain:.1});
+  });
+  var btns=$('modes').getElementsByTagName('button');
+  for(var j=0;j<btns.length;j++){
+    btns[j].addEventListener('click',function(){ setMode(+this.getAttribute('data-m')); });
+  }
+
+  document.addEventListener('keydown',function(e){
+    if(!running) return;
+    if(e.key>='0'&&e.key<='9') key(e.key);
+    else if(e.key==='Backspace'){ e.preventDefault(); key('del'); }
+    else if(e.key==='Enter'){ key('ok'); }
+  });
+
+  setMode(1); bestEl.textContent=best; paintLives();
+})();
+</script>
+<script data-build="57">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>

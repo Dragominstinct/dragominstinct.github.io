@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#EFE3CC">
+<title>تانجرام</title>
+<style>
+  :root{
+    --kraft:#EFE3CC; --board:#E5D6B8; --ink:#3A2A1C; --dim:#8B7758;
+    --wood:#7A5230; --wood2:#9A6B41; --edge:#4A3220; --red:#A9502E; --ok:#4E7D46;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{background:var(--kraft);color:var(--ink);
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+    overflow:hidden;user-select:none}
+  #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:2px solid var(--edge)}
+  .bar .ic{width:44px;height:44px;flex:0 0 auto;border-radius:6px;border:1px solid var(--edge);background:#FBF3E3;color:var(--ink);
+    display:flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;font-family:inherit;cursor:pointer}
+  .bar .ic:active{transform:translateY(1px)}
+  .bar .ttl{text-align:center;line-height:1.2;min-width:0}
+  .bar .ttl b{display:block;font-size:16px;letter-spacing:.02em}
+  .bar .ttl small{display:block;font-size:11px;color:var(--dim);margin-top:3px}
+
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 12px 10px}
+  .screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center}
+  .screen.on{display:flex}
+
+  .kicker{font-size:10px;letter-spacing:.45em;color:var(--red);margin-bottom:10px}
+  h1{font-size:44px;margin:0 0 10px;letter-spacing:.02em}
+  .sub{font-size:13px;line-height:1.95;color:var(--dim);text-align:center;margin:0 0 20px;max-width:320px}
+  .modes{display:flex;gap:8px;width:100%;max-width:330px;margin-bottom:16px}
+  .modes button{flex:1;min-height:54px;padding:8px 4px;border-radius:6px;background:#FBF3E3;border:1px solid var(--edge);
+    color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}
+  .modes button small{display:block;font-size:10px;opacity:.65;margin-top:3px}
+  .modes button.sel{background:var(--wood);border-color:var(--edge);color:#FFF6E6}
+  .play{width:100%;max-width:330px;min-height:60px;border-radius:6px;border:2px solid var(--edge);background:var(--red);color:#FFF6E6;
+    font-family:inherit;font-size:21px;letter-spacing:0;cursor:pointer}
+  .play:active{transform:translateY(1px)}
+  .best{margin-top:16px;font-size:12px;color:var(--dim)}
+  .best b{color:var(--ink)}
+
+  /* ---------- game ---------- */
+  #game{justify-content:flex-start}
+  .hud{display:grid;grid-template-columns:1fr 1fr;align-items:start;width:100%;margin-bottom:6px}
+  .hud .lbl{font-size:10px;letter-spacing:0;color:var(--dim)}
+  .hud .val{font-size:21px;line-height:1.1;direction:ltr}
+  .hud .val.small{font-size:15px;color:var(--dim)}
+  canvas{display:block;width:100%;touch-action:none;border-radius:6px}
+  .tools{display:flex;gap:8px;width:100%;margin-top:8px}
+  .tools button{flex:1;min-height:54px;border-radius:6px;border:1px solid var(--edge);background:#FBF3E3;color:var(--ink);
+    font-family:inherit;font-size:15px;cursor:pointer}
+  .tools button:active{transform:translateY(1px)}
+  .tools #rot{background:var(--wood);color:#FFF6E6}
+  .hint{width:100%;text-align:center;font-size:12px;color:var(--dim);margin-top:6px;min-height:18px}
+
+  .over{position:fixed;inset:0;background:rgba(58,42,28,.72);display:flex;align-items:center;justify-content:center;padding:22px;z-index:9}
+  .over.hide{display:none}
+  .card{width:100%;max-width:330px;background:var(--kraft);border:2px solid var(--edge);border-radius:8px;padding:26px 22px;text-align:center}
+  .card .k{font-size:11px;letter-spacing:0;color:var(--red);margin-bottom:8px}
+  .card h2{font-size:38px;margin:0 0 6px;direction:ltr}
+  .card p{font-size:13px;color:var(--dim);margin:0 0 18px;line-height:1.8}
+  .card button{width:100%;min-height:52px;border-radius:6px;border:1px solid var(--edge);font-family:inherit;font-size:16px;cursor:pointer;margin-bottom:10px}
+  .card #again{background:var(--red);color:#FFF6E6;border-color:var(--red)}
+  .card #tomenu{background:transparent;color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="bar">
+    <a class="ic" href="../../index.html" aria-label="رجوع">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="ttl"><b>تانجرام</b><small id="modeLabel">سمكة</small></div>
+    <button class="ic" id="rst" aria-label="إعادة">↻</button>
+  </header>
+
+  <main class="stage">
+    <section class="screen on" id="menu">
+      <div class="kicker">سـبـع قـطـع</div>
+      <h1>تانجرام</h1>
+      <p class="sub">سبع قطع خشب لازم تركّب الشكل. اسحب القطعة من تحت لخطها المتقطع، ولفّها بزرار «لِف» لحد ما اتجاهها يظبط.</p>
+      <div class="modes" id="modes">
+        <button data-m="0" class="sel"><span>سمكة</span><small>سهل</small></button>
+        <button data-m="1"><span>بيت</span><small>عادي</small></button>
+        <button data-m="2"><span>صاروخ</span><small>صعب</small></button>
+      </div>
+      <button class="play" id="play">العب</button>
+      <div class="best">أسرع وقت <b id="best">—</b></div>
+    </section>
+
+    <section class="screen" id="game">
+      <div class="hud">
+        <div style="text-align:right"><div class="lbl">القطع</div><div class="val" id="placed">0 / 7</div></div>
+        <div style="text-align:left"><div class="lbl">الوقت</div><div class="val small" id="clock">0:00</div></div>
+      </div>
+      <canvas id="cv"></canvas>
+      <div class="tools">
+        <button id="rot">لِف</button>
+        <button id="reset">رجّع القطع</button>
+      </div>
+      <div class="hint" id="hint">اسحب القطعة من تحت</div>
+    </section>
+  </main>
+</div>
+
+<div class="over hide" id="over">
+  <div class="card">
+    <div class="k">خلصت الشكل</div>
+    <h2 id="ovScore">—</h2>
+    <p id="ovBest">—</p>
+    <button id="again">تاني</button>
+    <button id="tomenu">القائمة</button>
+  </div>
+</div>
+
+<script src="../shared/core.js?v=57"></script>
+<script>window.GC=window.GC||{beep:function(){},noise:function(){},ready:function(){},save:function(k,v){try{localStorage.setItem("gc:"+k,String(v))}catch(e){}},load:function(k,d){try{var v=localStorage.getItem("gc:"+k);return v==null?d:+v}catch(e){return d}}};</script>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var cv=$('cv'), ctx=cv.getContext('2d');
+  var overEl=$('over'), hintEl=$('hint'), clockEl=$('clock'), placedEl=$('placed');
+  var modeLabel=$('modeLabel'), bestEl=$('best');
+
+  var U=44;
+  var BOARD=370, TRAY=160;
+  var W=332, H=BOARD+TRAY;
+
+  /* ---------- pieces (centred on their centroid) ---------- */
+  function centroid(pts){
+    var a=0,cx=0,cy=0,n=pts.length;
+    for(var i=0;i<n;i++){
+      var p=pts[i], q=pts[(i+1)%n];
+      var f=p[0]*q[1]-q[0]*p[1];
+      a+=f; cx+=(p[0]+q[0])*f; cy+=(p[1]+q[1])*f;
+    }
+    a*=0.5;
+    return [cx/(6*a), cy/(6*a)];
+  }
+  function center(pts){
+    var c=centroid(pts);
+    return pts.map(function(p){ return [p[0]-c[0], p[1]-c[1]]; });
+  }
+  var R2=Math.SQRT2*U;
+  var SHAPES=[
+    center([[0,0],[2*U,0],[0,2*U]]),          /* 0 large */
+    center([[0,0],[2*U,0],[0,2*U]]),          /* 1 large */
+    center([[0,0],[R2,0],[0,R2]]),            /* 2 medium */
+    center([[0,0],[U,0],[0,U]]),              /* 3 small */
+    center([[0,0],[U,0],[0,U]]),              /* 4 small */
+    center([[0,0],[U,0],[U,U],[0,U]]),        /* 5 square */
+    center([[0,0],[U,0],[2*U,U],[U,U]])       /* 6 parallelogram */
+  ];
+  var TONE=['#7A5230','#6B4626','#8A5E38','#946A42','#5E3E22','#835733','#A0714A'];
+
+  var PUZZLES=[
+    { name:'سمكة', help:1, slots:[
+      {x:166.23,y:146.48,r:1},{x:166.23,y:187.74,r:5},{x:74.67,y:167.00,r:3},
+      {x:136.67,y:243.67,r:0},{x:180.67,y:258.33,r:6},{x:259.11,y:166.11,r:1},{x:210.00,y:127.00,r:0}
+    ]},
+    { name:'بيت', help:1, slots:[
+      {x:136.67,y:125.67,r:4},{x:195.33,y:125.67,r:6},{x:166.00,y:228.33,r:1},
+      {x:114.67,y:184.33,r:6},{x:173.33,y:169.67,r:2},{x:210.00,y:177.00,r:0},{x:144.00,y:177.00,r:0}
+    ]},
+    { name:'صاروخ', help:0, slots:[
+      {x:114.67,y:255.67,r:4},{x:217.33,y:255.67,r:6},{x:166.00,y:94.33,r:1},
+      {x:136.67,y:138.33,r:6},{x:195.33,y:123.67,r:2},{x:166.00,y:175.00,r:0},{x:166.00,y:131.00,r:0}
+    ]}
+  ];
+
+  var modeIdx=0, pieces=[], placedCount=0, running=false, startAt=0, elapsed=0, raf=0;
+  var sel=-1, drag=-1, dragPos={x:0,y:0};
+  var best=GC.load('tangram.best',0);
+  var TRAY_SCALE=0.6;
+
+  function fmt(s){ s=Math.max(0,Math.floor(s)); var m=Math.floor(s/60), x=s%60; return m+':'+(x<10?'0':'')+x; }
+
+  function traySlot(i){
+    var row = i<4?0:1;
+    var col = i<4?i:i-4;
+    var cols = i<4?4:3;
+    var cw = (W-8)/cols;
+    return {x:4+cw*(col+0.5), y:BOARD+44+row*72};
+  }
+
+  function initPieces(){
+    pieces=[]; sel=-1; drag=-1;
+    var slots=PUZZLES[modeIdx].slots;
+    for(var i=0;i<7;i++){
+      var t=traySlot(i);
+      var start=0, guard=0;
+      do { start=Math.floor(Math.random()*8); guard++; } while(start===slots[i].r && guard<40);
+      pieces.push({pts:SHAPES[i], x:t.x, y:t.y, r:start, placed:false, home:t, slot:slots[i], tone:TONE[i]});
+    }
+    placedCount=0;
+  }
+
+  function resize(){
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    W=cv.parentNode.clientWidth||332;
+    H=BOARD+TRAY;
+    cv.style.height=H+'px';
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+
+  function rotPt(p,steps){
+    var a=steps*Math.PI/4, c=Math.cos(a), s=Math.sin(a);
+    return [p[0]*c-p[1]*s, p[0]*s+p[1]*c];
+  }
+
+  function piecePath(pts,x,y,r,scale){
+    ctx.beginPath();
+    for(var i=0;i<pts.length;i++){
+      var q=rotPt([pts[i][0]*scale, pts[i][1]*scale], r);
+      if(i===0) ctx.moveTo(x+q[0], y+q[1]); else ctx.lineTo(x+q[0], y+q[1]);
+    }
+    ctx.closePath();
+  }
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    /* board */
+    ctx.fillStyle='#E5D6B8'; ctx.fillRect(0,0,W,BOARD);
+    ctx.strokeStyle='rgba(74,50,32,.35)'; ctx.lineWidth=2; ctx.strokeRect(1,1,W-2,BOARD-2);
+    /* tray */
+    ctx.fillStyle='#EADCC2'; ctx.fillRect(0,BOARD,W,TRAY);
+    ctx.strokeStyle='rgba(74,50,32,.35)'; ctx.beginPath(); ctx.moveTo(0,BOARD); ctx.lineTo(W,BOARD); ctx.stroke();
+
+    var slots=PUZZLES[modeIdx].slots, help=PUZZLES[modeIdx].help;
+    /* silhouette fill for hard mode */
+    if(!help){
+      ctx.fillStyle='rgba(122,82,48,.13)';
+      for(var s0=0;s0<slots.length;s0++){
+        piecePath(SHAPES[s0], slots[s0].x, slots[s0].y, slots[s0].r, 1);
+        ctx.fill();
+      }
+    } else {
+      for(var s1=0;s1<slots.length;s1++){
+        if(pieces[s1].placed) continue;
+        piecePath(SHAPES[s1], slots[s1].x, slots[s1].y, slots[s1].r, 1);
+        ctx.setLineDash([6,5]);
+        ctx.strokeStyle='rgba(122,82,48,.5)';
+        ctx.lineWidth=1.6; ctx.stroke();
+        ctx.fillStyle='rgba(122,82,48,.06)'; ctx.fill();
+        ctx.setLineDash([]);
+      }
+    }
+    /* tray cells */
+    for(var i=0;i<7;i++){
+      var t=traySlot(i);
+      ctx.strokeStyle= i===sel ? 'rgba(169,80,46,.55)' : 'rgba(74,50,32,.16)';
+      ctx.setLineDash([4,4]); ctx.lineWidth= i===sel?2:1;
+      ctx.strokeRect(t.x-40, t.y-32, 80, 64);
+      ctx.setLineDash([]);
+    }
+    /* pieces */
+    for(var p=0;p<pieces.length;p++){
+      var pc=pieces[p];
+      if(drag===p) continue;
+      if(pc.placed){
+        piecePath(pc.pts, pc.x, pc.y, pc.r, 1);
+        ctx.fillStyle=pc.tone; ctx.fill();
+        ctx.strokeStyle='#2E1D10'; ctx.lineWidth=1.8; ctx.stroke();
+        continue;
+      }
+      piecePath(pc.pts, pc.x, pc.y, pc.r, TRAY_SCALE);
+      ctx.fillStyle=pc.tone; ctx.fill();
+      ctx.strokeStyle='#3A2718'; ctx.lineWidth=1.6; ctx.stroke();
+    }
+    if(drag>=0){
+      var d=pieces[drag];
+      piecePath(d.pts, dragPos.x, dragPos.y, d.r, 1);
+      ctx.fillStyle=d.tone; ctx.fill();
+      ctx.strokeStyle='#3A2718'; ctx.lineWidth=2.2; ctx.stroke();
+    }
+  }
+
+  function loop(){
+    if(!running) return;
+    elapsed=(Date.now()-startAt)/1000;
+    clockEl.textContent=fmt(elapsed);
+    raf=requestAnimationFrame(loop);
+  }
+
+  function pos(e){
+    var r=cv.getBoundingClientRect();
+    return {x:(e.clientX-r.left)*(W/r.width), y:(e.clientY-r.top)*(H/r.height)};
+  }
+
+  function hitTest(p){
+    var bestI=-1, bestD=1e9;
+    for(var i=0;i<7;i++){
+      var pc=pieces[i];
+      if(pc.placed) continue;
+      var d=Math.hypot(p.x-pc.x, p.y-pc.y);
+      if(d<42 && d<bestD){ bestD=d; bestI=i; }
+    }
+    return bestI;
+  }
+
+  cv.addEventListener('pointerdown',function(e){
+    if(!running) return;
+    var p=pos(e), i=hitTest(p);
+    if(i<0) return;
+    sel=i; drag=i; dragPos=p;
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    draw(); e.preventDefault();
+  });
+
+  cv.addEventListener('pointermove',function(e){
+    if(drag<0) return;
+    dragPos=pos(e); draw(); e.preventDefault();
+  });
+
+  function drop(){
+    if(drag<0) return;
+    var i=drag, pc=pieces[i], sl=pc.slot;
+    drag=-1;
+    var near=Math.hypot(dragPos.x-sl.x, dragPos.y-sl.y)<46;
+    if(near && (((pc.r-sl.r)%8)+8)%8===0){
+      pc.x=sl.x; pc.y=sl.y; pc.r=sl.r; pc.placed=true;
+      placedCount++; placedEl.textContent=placedCount+' / 7';
+      hintEl.textContent='تمام';
+      sel=-1;
+      if(window.GC) GC.beep({f:620+placedCount*55,f2:900,dur:.12,type:'triangle',gain:.13});
+      if(placedCount===7){ win(); draw(); return; }
+    } else {
+      if(near) hintEl.textContent='اتجاهها مش مظبوط — لفّها بـ«لِف»';
+      else hintEl.textContent='قربها من مكانها';
+      var t=pc.home; pc.x=t.x; pc.y=t.y;
+      if(window.GC) GC.beep({f:210,dur:.06,type:'sine',gain:.08});
+    }
+    draw();
+  }
+
+  cv.addEventListener('pointerup',function(e){ drop(); e.preventDefault(); });
+  cv.addEventListener('pointercancel',function(e){ drop(); });
+
+  function win(){
+    running=false; cancelAnimationFrame(raf);
+    var t=Math.round(elapsed);
+    if(best===0 || t<best){ best=t; GC.save('tangram.best',best); }
+    $('ovScore').textContent=fmt(t);
+    $('ovBest').textContent='أسرع وقت: '+(best?fmt(best):'—');
+    overEl.classList.remove('hide');
+    if(window.GC) GC.beep({f:660,f2:1320,dur:.34,type:'triangle',gain:.16});
+    paintBest();
+  }
+
+  function paintBest(){ bestEl.textContent = best?fmt(best):'—'; }
+
+  function start(){
+    initPieces(); placedEl.textContent='0 / 7';
+    overEl.classList.add('hide');
+    $('menu').classList.remove('on'); $('game').classList.add('on');
+    resize(); draw();
+    running=true; startAt=Date.now(); elapsed=0; clockEl.textContent='0:00';
+    cancelAnimationFrame(raf); raf=requestAnimationFrame(loop);
+    hintEl.textContent = PUZZLES[modeIdx].help? 'اسحب القطعة من تحت' : 'الشكل من غير خطوط — ركّبها من دماغك';
+  }
+
+  function setMode(i){
+    modeIdx=i;
+    var btns=$('modes').getElementsByTagName('button');
+    for(var k=0;k<btns.length;k++) btns[k].className=(+btns[k].getAttribute('data-m')===i)?'sel':'';
+    modeLabel.textContent=PUZZLES[i].name;
+  }
+
+  function rotateSel(){
+    var i=sel;
+    if(i<0){
+      for(var k=0;k<7;k++) if(!pieces[k].placed){ i=k; break; }
+      sel=i;
+    }
+    if(i<0 || pieces[i].placed) return;
+    pieces[i].r=(pieces[i].r+1)%8;
+    if(window.GC) GC.beep({f:520,dur:.05,type:'square',gain:.08});
+    draw();
+  }
+
+  $('rot').addEventListener('click',function(){ if(running) rotateSel(); });
+  $('reset').addEventListener('click',function(){
+    if(!running) return;
+    for(var i=0;i<7;i++){
+      if(pieces[i].placed) continue;
+      var t=pieces[i].home; pieces[i].x=t.x; pieces[i].y=t.y;
+    }
+    draw();
+  });
+  $('play').addEventListener('click',function(){ if(window.GC) GC.ready(); start(); });
+  $('again').addEventListener('click',start);
+  $('tomenu').addEventListener('click',function(){
+    overEl.classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on');
+    running=false; cancelAnimationFrame(raf);
+  });
+  $('rst').addEventListener('click',function(){
+    if($('game').classList.contains('on')) start();
+    if(window.GC) GC.beep({f:320,dur:.06,type:'square',gain:.1});
+  });
+  var btns=$('modes').getElementsByTagName('button');
+  for(var j=0;j<btns.length;j++){
+    btns[j].addEventListener('click',function(){ setMode(+this.getAttribute('data-m')); });
+  }
+  window.addEventListener('resize',function(){ if(running){ resize(); draw(); } });
+
+  setMode(0); paintBest();
+})();
+</script>
+<script data-build="57">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</body>
+</html>
