@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d3b3e">
+<title>مسابقة — مركز ألعاب حمو</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:#0d3b3e;color:#eef7f6;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+header{display:flex;align-items:center;justify-content:space-between;direction:ltr;gap:8px;padding:calc(9px + env(safe-area-inset-top)) 12px 9px;background:#0a2e31;border-bottom:2px solid rgba(242,167,27,.45);flex:0 0 auto}
+header .ic{width:42px;height:42px;border-radius:50%;border:2px solid rgba(242,167,27,.55);background:rgba(242,167,27,.08);color:#f2a71b;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;cursor:pointer;padding:0}
+header .ic:active{background:rgba(242,167,27,.24)}
+header .mode{font-size:14px;color:#f2a71b;letter-spacing:2px;font-weight:bold}
+#stage{position:relative;flex:1 1 auto;min-height:0;background:radial-gradient(90% 55% at 50% -10%,rgba(242,167,27,.16),rgba(13,59,62,0) 70%),#0d3b3e}
+#quiz{position:absolute;inset:0;display:none;flex-direction:column;padding:14px 16px calc(16px + env(safe-area-inset-bottom))}
+#quiz.on{display:flex}
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.prog{font-size:13px;color:#8fb8b6;letter-spacing:1px}
+.scorebox{font-size:15px;font-weight:bold;color:#f2a71b}
+.ringwrap{position:relative;width:56px;height:56px;flex:0 0 auto}
+.ring{width:56px;height:56px;display:block}
+.ringnum{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:bold;color:#f2a71b}
+.ring circle{fill:none;stroke-width:6}
+.ring .bg{stroke:rgba(255,255,255,.12)}
+.ring .fg{stroke:#f2a71b;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.qcard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:20px;padding:18px;margin:auto 0}
+.cat{display:inline-block;font-size:11px;letter-spacing:2px;color:#0d3b3e;background:#f2a71b;padding:3px 10px;border-radius:999px;margin-bottom:12px;font-weight:bold}
+.qtext{font-size:20px;line-height:1.75;font-weight:bold;color:#fff}
+.opts{display:flex;flex-direction:column;gap:10px;padding-top:14px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:14px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#eef7f6;font-family:inherit;font-size:16px;font-weight:bold;cursor:pointer;transition:background .15s,transform .08s}
+.opt:active{transform:scale(.985)}
+.opt .lbl{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto}
+.opt.correct{background:#1f8a5b;border-color:#2fbd80}
+.opt.wrong{background:#a8322b;border-color:#d4503f}
+.opt.dim{opacity:.45}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center;background:radial-gradient(80% 60% at 50% 20%,#125055 0%,#0d3b3e 65%)}
+.screen.on{display:flex}
+h1{margin:0 0 8px;font-size:40px;letter-spacing:2px;color:#fff}
+h1 span{color:#f2a71b}
+.sub{margin:0 0 26px;font-size:14px;color:#a9cdcb;max-width:310px;line-height:1.9}
+.modes{display:flex;flex-direction:column;gap:10px;margin-bottom:26px;width:100%;max-width:300px}
+.chip{padding:13px 18px;border-radius:999px;border:1px solid rgba(242,167,27,.4);background:rgba(242,167,27,.06);color:#e6c98a;font-family:inherit;font-size:15px;font-weight:bold;cursor:pointer}
+.chip.on{background:#f2a71b;color:#0d3b3e;border-color:#f2a71b}
+.play{padding:16px 60px;border:none;border-radius:999px;background:#f2a71b;color:#0d3b3e;font-family:inherit;font-size:22px;font-weight:bold;letter-spacing:4px;box-shadow:0 6px 0 #b8790c;cursor:pointer}
+.play:active{transform:translateY(4px);box-shadow:0 2px 0 #b8790c}
+.best{margin-top:22px;font-size:13px;color:#8fb8b6}
+.endscore{font-size:64px;font-weight:bold;color:#f2a71b;line-height:1}
+.endlabel{font-size:15px;color:#a9cdcb;margin:8px 0 6px}
+.row{display:flex;gap:12px;margin-top:26px}
+.btn{padding:13px 26px;border-radius:999px;border:1px solid rgba(242,167,27,.5);background:transparent;color:#f2a71b;font-family:inherit;font-size:16px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.primary{background:#f2a71b;color:#0d3b3e;border-color:#f2a71b}
+</style>
+</head>
+<body>
+<header>
+  <a class="ic" href="../index.html" aria-label="رجوع">←</a>
+  <div class="mode" id="modeName">عادي</div>
+  <button class="ic" id="btnRestart" aria-label="إعادة">↻</button>
+</header>
+
+<div id="stage">
+  <div id="quiz">
+    <div class="qtop">
+      <div class="prog" id="prog">سؤال 1 من 10</div>
+      <div class="scorebox" id="scoreBox">✓ 0</div>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 56 56">
+          <circle class="bg" cx="28" cy="28" r="24"></circle>
+          <circle class="fg" id="ringFg" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="0"></circle>
+        </svg>
+        <div class="ringnum" id="ringNum">20</div>
+      </div>
+    </div>
+    <div class="qcard">
+      <div class="cat" id="cat">جغرافيا</div>
+      <div class="qtext" id="qtext">—</div>
+    </div>
+    <div class="opts" id="opts"></div>
+  </div>
+
+  <div class="screen on" id="scrStart">
+    <h1>مسا<span>بقة</span></h1>
+    <p class="sub">أسئلة معلومات عامة، أربع اختيارات ووقت محدود. كل إجابة صح نقطة.</p>
+    <div class="modes" id="modes">
+      <button class="chip" data-m="easy">عادي — 10 أسئلة و20 ثانية</button>
+      <button class="chip" data-m="normal">سريع — 10 أسئلة و10 ثواني</button>
+      <button class="chip" data-m="hard">ماراثون — 20 سؤال و15 ثانية</button>
+    </div>
+    <button class="play" id="btnPlay">PLAY</button>
+    <div class="best" id="bestLine">أفضل نتيجة: —</div>
+  </div>
+
+  <div class="screen" id="scrEnd">
+    <div class="endscore" id="endScore">0</div>
+    <div class="endlabel" id="endLabel">إجابة صح من 10</div>
+    <div class="best" id="endBest">أفضل نتيجة: —</div>
+    <div class="row">
+      <button class="btn primary" id="btnAgain">تاني</button>
+      <a class="btn" href="../index.html">رجوع</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var MODES={
+  easy:{label:'عادي',n:10,sec:20},
+  normal:{label:'سريع',n:10,sec:10},
+  hard:{label:'ماراثون',n:20,sec:15}
+};
+var mode='easy';
+var KEY='hub3.quiz.best';
+var bests={easy:0,normal:0,hard:0};
+try{var st=JSON.parse(localStorage.getItem(KEY)||'{}'); if(st&&typeof st==='object'){bests.easy=st.easy||0;bests.normal=st.normal||0;bests.hard=st.hard||0;}}catch(e){}
+
+var BANK=[
+ ['جغرافيا','عاصمة مصر هي؟',['القاهرة','الإسكندرية','أسوان','بورسعيد'],0],
+ ['جغرافيا','أطول نهر في أفريقيا؟',['النيل','الكونغو','النيجر','الزامبيزي'],0],
+ ['جغرافيا','أكبر محيط في العالم؟',['المحيط الهادي','المحيط الأطلسي','المحيط الهندي','المحيط المتجمد الشمالي'],0],
+ ['جغرافيا','أكبر صحراء حارة في العالم؟',['الصحراء الكبرى','الربع الخالي','صحراء جوبي','صحراء كالاهاري'],0],
+ ['جغرافيا','أصغر قارة في العالم من حيث المساحة؟',['أستراليا','أوروبا','أنتاركتيكا','أمريكا الجنوبية'],0],
+ ['جغرافيا','أكبر دولة عربية من حيث المساحة؟',['الجزائر','السعودية','السودان','ليبيا'],0],
+ ['جغرافيا','البحر الذي يفصل مصر عن السعودية؟',['البحر الأحمر','البحر المتوسط','بحر العرب','البحر الأسود'],0],
+ ['جغرافيا','أين يوجد الهرم الأكبر؟',['الجيزة','سقارة','الأقصر','أسوان'],0],
+ ['جغرافيا','عاصمة اليابان؟',['طوكيو','أوساكا','كيوتو','سيول'],0],
+ ['جغرافيا','عاصمة فرنسا؟',['باريس','ليون','مرسيليا','نيس'],0],
+ ['جغرافيا','عاصمة إسبانيا؟',['مدريد','برشلونة','إشبيلية','فالنسيا'],0],
+ ['جغرافيا','عاصمة إيطاليا؟',['روما','ميلانو','نابولي','تورينو'],0],
+ ['جغرافيا','عاصمة ألمانيا؟',['برلين','ميونخ','هامبورغ','فرانكفورت'],0],
+ ['جغرافيا','عاصمة تركيا؟',['أنقرة','إسطنبول','إزمير','بورصة'],0],
+ ['جغرافيا','عاصمة السعودية؟',['الرياض','جدة','مكة المكرمة','الدمام'],0],
+ ['جغرافيا','عاصمة المغرب؟',['الرباط','الدار البيضاء','مراكش','فاس'],0],
+ ['جغرافيا','عاصمة الأردن؟',['عمّان','إربد','الزرقاء','العقبة'],0],
+ ['جغرافيا','عاصمة لبنان؟',['بيروت','طرابلس','صيدا','زحلة'],0],
+ ['جغرافيا','عاصمة السودان؟',['الخرطوم','أم درمان','بورتسودان','كسلا'],0],
+ ['جغرافيا','عاصمة اليونان؟',['أثينا','سالونيك','باتراس','هيراكليون'],0],
+ ['جغرافيا','النهر الذي يمر ببغداد؟',['دجلة','الفرات','النيل','الأردن'],0],
+ ['جغرافيا','في أي قارة تقع مصر؟',['أفريقيا','آسيا','أوروبا','أستراليا'],0],
+ ['جغرافيا','الدولة التي عاصمتها طهران؟',['إيران','العراق','سوريا','أفغانستان'],0],
+ ['علوم','أكبر كوكب في المجموعة الشمسية؟',['المشتري','زحل','نبتون','الأرض'],0],
+ ['علوم','الكوكب المعروف بالكوكب الأحمر؟',['المريخ','الزهرة','عطارد','أورانوس'],0],
+ ['علوم','الكوكب الأقرب إلى الشمس؟',['عطارد','الزهرة','الأرض','المريخ'],0],
+ ['علوم','الكوكب المشهور بحلقاته الواضحة؟',['زحل','المشتري','أورانوس','نبتون'],0],
+ ['علوم','الغاز الذي تحتاجه النباتات في البناء الضوئي؟',['ثاني أكسيد الكربون','الأكسجين','النيتروجين','الهيدروجين'],0],
+ ['علوم','العنصر الكيميائي الذي رمزه O؟',['الأكسجين','الذهب','الحديد','الكربون'],0],
+ ['علوم','الجهاز الذي يضخ الدم في الجسم؟',['القلب','الرئة','الكبد','الكلية'],0],
+ ['علوم','عدد أسنان الإنسان البالغ؟',['32','28','30','36'],0],
+ ['علوم','أطول عظمة في جسم الإنسان؟',['عظمة الفخذ','عظمة الساق','عظمة العضد','عظمة الترقوة'],0],
+ ['علوم','عدد عظام جسم الإنسان البالغ تقريباً؟',['206','180','230','250'],0],
+ ['علوم','أكبر عضو في جسم الإنسان؟',['الجلد','الكبد','القلب','الرئة'],0],
+ ['علوم','وحدة قياس القوة؟',['نيوتن','جول','واط','أمبير'],0],
+ ['علوم','عدد ألوان قوس قزح؟',['7','5','6','8'],0],
+ ['علوم','عدد قلوب الأخطبوط؟',['3','1','2','4'],0],
+ ['علوم','الحشرة التي تنتج العسل؟',['النحل','الدبور','النمل','الفراشة'],0],
+ ['علوم','أكبر طائر في العالم؟',['النعامة','الصقر','البطريق','الوزة'],0],
+ ['علوم','أسرع حيوان بري؟',['الفهد','الأسد','الحصان','الغزال'],0],
+ ['علوم','الحيوان المعروف بسفينة الصحراء؟',['الجمل','الحصان','الفيل','الحمار الوحشي'],0],
+ ['علوم','كم ثانية في خمس دقائق؟',['300','500','150','600'],0],
+ ['رياضيات','عدد أضلاع المثلث؟',['3','4','5','6'],0],
+ ['رياضيات','الجذر التربيعي للعدد 81؟',['9','8','7','11'],0],
+ ['رياضيات','كم دقيقة في الساعة؟',['60','100','90','30'],0],
+ ['رياضيات','حاصل ضرب 7 × 8؟',['56','54','64','48'],0],
+ ['رياضيات','عدد أضلاع المربع؟',['4','3','5','6'],0],
+ ['رياضيات','كم يساوي نصف 60؟',['30','20','40','15'],0],
+ ['رياضيات','ما هو العدد الأولي؟',['7','9','15','21'],0],
+ ['رياضيات','كم يوماً في السنة الكبيسة؟',['366','365','364','367'],0],
+ ['رياضيات','كم يوماً في شهر فبراير في السنة العادية؟',['28','29','30','31'],0],
+ ['رياضة','عدد لاعبي فريق كرة القدم في الملعب؟',['11','10','12','9'],0],
+ ['رياضة','عدد لاعبي فريق كرة السلة في الملعب؟',['5','6','7','11'],0],
+ ['رياضة','كم عدد أشواط مباراة كرة القدم؟',['2','1','3','4'],0],
+ ['رياضة','كم عدد أشواط مباراة كرة السلة في الدوري الأمريكي؟',['4','2','3','5'],0],
+ ['لغة','عدد حروف اللغة العربية؟',['28','26','29','30'],0],
+ ['معلومات عامة','عدد أيام الأسبوع؟',['7','6','5','8'],0],
+ ['لغة','ما هو جمع كلمة "كتاب"؟',['كتب','كتابات','كتائب','كاتبون'],0],
+ ['لغة','الكلمة التي تعني عكس "كبير"؟',['صغير','طويل','واسع','ثقيل'],0],
+ ['لغة','اللغة الرسمية في البرازيل؟',['البرتغالية','الإسبانية','الإنجليزية','الفرنسية'],0],
+ ['لغة','عملة اليابان؟',['الين','اليوان','الوون','الروبية'],0],
+ ['معلومات عامة','عدد قارات العالم؟',['7','5','6','8'],0],
+ ['معلومات عامة','أول شهر في السنة الهجرية؟',['محرم','رمضان','شوال','ذو الحجة'],0],
+ ['معلومات عامة','عدد الأشهر الحرم؟',['4','3','5','2'],0],
+ ['معلومات عامة','عدد سور القرآن الكريم؟',['114','112','120','99'],0],
+ ['معلومات عامة','من اخترع المصباح الكهربائي؟',['توماس إديسون','إسحاق نيوتن','ألبرت أينشتاين','جراهام بيل'],0],
+ ['معلومات عامة','أعمق محيط في العالم؟',['المحيط الهادي','المحيط الأطلسي','المحيط الهندي','المحيط المتجمد الجنوبي'],0],
+ ['معلومات عامة','في أي مدينة يوجد برج إيفل؟',['باريس','لندن','روما','برلين'],0],
+ ['معلومات عامة','كم عدد أشهر السنة الميلادية؟',['12','10','11','13'],0],
+ ['معلومات عامة','أكبر قارة في العالم من حيث المساحة؟',['آسيا','أفريقيا','أمريكا الشمالية','أوروبا'],0]
+];
+
+var G=null, timerRaf=0;
+var RING_LEN=2*Math.PI*24;
+
+/* sound */
+var actx=null;
+function A(){
+  if(!actx){ try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){actx=null;} }
+  if(actx&&actx.state==='suspended'){ try{actx.resume();}catch(e){} }
+  return actx;
+}
+function tone(f,dur,type,vol,slide){
+  var c=A(); if(!c) return;
+  var o=c.createOscillator(), g=c.createGain();
+  o.type=type||'sine';
+  o.frequency.setValueAtTime(f,c.currentTime);
+  if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,slide),c.currentTime+dur);
+  g.gain.setValueAtTime(0.0001,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(vol||0.12,c.currentTime+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime+dur+0.03);
+}
+function sOk(){ tone(660,0.1,'sine',0.12); setTimeout(function(){tone(990,0.16,'sine',0.1);},90); }
+function sNo(){ tone(200,0.22,'sawtooth',0.1,120); }
+function sTick(){ tone(1100,0.03,'square',0.03); }
+function sEnd(){ tone(523,0.12,'sine',0.1); setTimeout(function(){tone(392,0.14,'sine',0.1);},120); setTimeout(function(){tone(330,0.3,'sine',0.09);},250); }
+
+function shuffle(a){
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+function setMode(m){
+  mode=m;
+  document.getElementById('modeName').textContent=MODES[m].label;
+  var chips=document.querySelectorAll('.chip');
+  for(var i=0;i<chips.length;i++) chips[i].classList.toggle('on',chips[i].getAttribute('data-m')===m);
+  document.getElementById('bestLine').textContent='أفضل نتيجة: '+(bests[m]?bests[m]+' صح':'—');
+}
+
+function start(){
+  var cfg=MODES[mode];
+  var pool=shuffle(BANK.slice()).slice(0,cfg.n);
+  G={qs:pool.map(function(q){
+      var opts=q[2].map(function(txt,i){return {txt:txt,ok:i===q[3]};});
+      return {cat:q[0],q:q[1],opts:shuffle(opts)};
+    }), idx:0, correct:0, sec:cfg.sec, left:cfg.sec, locked:false, over:false, tStart:0};
+  document.getElementById('quiz').classList.add('on');
+  document.getElementById('scrStart').classList.remove('on');
+  document.getElementById('scrEnd').classList.remove('on');
+  showQuestion();
+}
+
+function showQuestion(){
+  var q=G.qs[G.idx];
+  G.left=G.sec; G.locked=false;
+  document.getElementById('prog').textContent='سؤال '+(G.idx+1)+' من '+G.qs.length;
+  document.getElementById('scoreBox').textContent='✓ '+G.correct;
+  document.getElementById('cat').textContent=q.cat;
+  document.getElementById('qtext').textContent=q.q;
+  var box=document.getElementById('opts');
+  box.innerHTML='';
+  var letters=['أ','ب','ج','د'];
+  for(var i=0;i<q.opts.length;i++){
+    var b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML='<span class="lbl">'+letters[i]+'</span><span>'+q.opts[i].txt+'</span>';
+    b.dataset.i=i;
+    b.addEventListener('click',onPick);
+    box.appendChild(b);
+  }
+  document.getElementById('ringNum').textContent=String(G.sec);
+  G.tStart=performance.now();
+  cancelAnimationFrame(timerRaf);
+  tick();
+}
+
+function tick(){
+  if(!G||G.over||G.locked) return;
+  var el=(performance.now()-G.tStart)/1000;
+  var left=Math.max(0,G.sec-el);
+  G.left=left;
+  var fg=document.getElementById('ringFg');
+  var frac=left/G.sec;
+  fg.setAttribute('stroke-dashoffset', String(RING_LEN*(1-frac)));
+  fg.setAttribute('stroke', left<=3?'#ff6b57':'#f2a71b');
+  document.getElementById('ringNum').textContent=String(Math.ceil(left));
+  if(left<=0){ timeUp(); return; }
+  timerRaf=requestAnimationFrame(tick);
+}
+
+function timeUp(){
+  if(G.locked||G.over) return;
+  G.locked=true;
+  var q=G.qs[G.idx];
+  var btns=document.querySelectorAll('.opt');
+  for(var i=0;i<btns.length;i++){
+    btns[i].classList.add(q.opts[i].ok?'correct':'dim');
+  }
+  sNo();
+  setTimeout(next,1200);
+}
+
+function onPick(e){
+  if(!G||G.locked||G.over) return;
+  G.locked=true;
+  cancelAnimationFrame(timerRaf);
+  var pick=+this.dataset.i;
+  var q=G.qs[G.idx];
+  var btns=document.querySelectorAll('.opt');
+  for(var i=0;i<btns.length;i++){
+    if(q.opts[i].ok) btns[i].classList.add('correct');
+    else if(i===pick) btns[i].classList.add('wrong');
+    else btns[i].classList.add('dim');
+  }
+  if(q.opts[pick].ok){
+    G.correct++;
+    document.getElementById('scoreBox').textContent='✓ '+G.correct;
+    sOk();
+    if(navigator.vibrate) navigator.vibrate(15);
+  }else{
+    sNo();
+    if(navigator.vibrate) navigator.vibrate([20,40,20]);
+  }
+  setTimeout(next,1000);
+}
+
+function next(){
+  if(!G||G.over) return;
+  G.idx++;
+  if(G.idx>=G.qs.length){ finish(); return; }
+  showQuestion();
+}
+
+function finish(){
+  G.over=true;
+  var sc=G.correct, total=G.qs.length;
+  var isBest=sc>bests[mode];
+  if(isBest){ bests[mode]=sc; try{localStorage.setItem(KEY,JSON.stringify(bests));}catch(e){} }
+  sEnd();
+  if(navigator.vibrate) navigator.vibrate([20,40,20,40,80]);
+  document.getElementById('endScore').textContent=sc+' / '+total;
+  document.getElementById('endLabel').textContent=isBest?'أحسن نتيجة ليك لحد دلوقتي':'إجابة صح من '+total;
+  document.getElementById('endBest').textContent='أفضل نتيجة ('+MODES[mode].label+'): '+bests[mode]+' صح';
+  document.getElementById('quiz').classList.remove('on');
+  document.getElementById('scrEnd').classList.add('on');
+}
+
+/* ui */
+var chips=document.querySelectorAll('.chip');
+for(var i=0;i<chips.length;i++){ chips[i].addEventListener('click',function(){ setMode(this.getAttribute('data-m')); }); }
+document.getElementById('btnPlay').addEventListener('click',function(){ A(); start(); });
+document.getElementById('btnAgain').addEventListener('click',function(){ start(); });
+document.getElementById('btnRestart').addEventListener('click',function(){ start(); });
+
+setMode('easy');
+})();
+</script>
+<script data-build="52">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+
+</body>
+</html>
