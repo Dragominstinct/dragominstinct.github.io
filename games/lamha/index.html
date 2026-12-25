@@ -27,7 +27,7 @@
     text-transform:uppercase;font-variant:small-caps}
   #barSub{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;letter-spacing:.16em;opacity:.72;pointer-events:none}
   .round{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
-    width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
     font-family:inherit;font-size:17px;font-weight:700;color:#4a3b28;background:#fffaf0;
     border:2px solid #4a3b28;box-shadow:2px 2px 0 #4a3b28}
   #btnBack{left:10px}
@@ -134,7 +134,7 @@
         <button class="mode" data-mode="mid" aria-pressed="true">عادي</button>
         <button class="mode" data-mode="fast" aria-pressed="false">سريع</button>
       </div>
-      <button class="play" id="btnPlay">PLAY</button>
+      <button class="play" id="btnPlay">العب</button>
       <p class="bestLine" id="startBest"></p>
     </section>
 
@@ -161,7 +161,7 @@
   var scoreBox=document.getElementById('scoreBox'), barTitle=document.getElementById('barTitle');
   var btnBack=document.getElementById('btnBack'), btnRestart=document.getElementById('btnRestart');
   var BEST_KEY='lamha.best';
-  var MODES={slow:{name:'بطيء',ttl:1150,label:'بطيء'},mid:{name:'عادي',ttl:820,label:'عادي'},fast:{name:'سريع',ttl:560,label:'سريع'}};
+  var MODES={slow:{name:'بطيء',ttl:1300,label:'بطيء'},mid:{name:'عادي',ttl:1050,label:'عادي'},fast:{name:'سريع',ttl:950,label:'سريع'}};
   var mode='mid', st=null, raf=0, last=0;
   var HOLES=9, holes=[], holeEls=[];
 
@@ -243,8 +243,10 @@
     while(st.target && idx===st.target.hole && tries<8);
     var bombChance = st.hits>6 ? 0.26 : (st.hits>2 ? 0.15 : 0.06);
     var kind = Math.random()<bombChance ? 'bomb':'bug';
-    var mult = Math.max(0.55, 1 - st.hits*0.012);
-    var ttl = MODES[mode].ttl*mult*(0.88+Math.random()*0.24);
+    /* the target never gets faster than 82% of its base time: pressure comes from
+       more targets per minute, not from a shorter look */
+    var mult = Math.max(0.82, 1 - st.hits*0.008);
+    var ttl = MODES[mode].ttl*mult*(0.94+Math.random()*0.12);
     var el=holeEls[idx];
     el.innerHTML='<div class="'+(kind==='bomb'?'bomb':'critter')+'">'+(kind==='bug'?'<i></i>':'')+'</div>';
     st.target={hole:idx, kind:kind, left:ttl/1000, total:ttl/1000};
@@ -278,7 +280,7 @@
         var lv=livesEl.children; if(lv[st.lives]) lv[st.lives].classList.add('off');
       }
       clearTarget();
-      st.nextSpawn=0.22;
+      st.nextSpawn=Math.max(0.14, 0.34-st.hits*0.006);
       if(st.lives<=0){ endGame(); return; }
     } else {
       st.combo=0;
@@ -313,7 +315,7 @@
         } else {
           clearTarget();
         }
-        st.nextSpawn=0.28;
+        st.nextSpawn=Math.max(0.20, 0.42-st.hits*0.006);
       }
     } else {
       st.nextSpawn-=dt;
@@ -363,7 +365,7 @@
   window.__g2={start:newGame,state:function(){return st;},holes:holeEls};
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

@@ -73,7 +73,7 @@ h1{margin:0 0 6px;font-size:44px;letter-spacing:10px;color:#fff;text-shadow:0 0 
 'use strict';
 var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 var W=0,H=0,DPR=1;
-var MODES={easy:{label:'هادي',bpm:84,dens:0.55},normal:{label:'عادي',bpm:112,dens:0.78},hard:{label:'سريع',bpm:142,dens:1}};
+var MODES={easy:{label:'هادي',bpm:84,dens:0.55,minGap:0.35},normal:{label:'عادي',bpm:100,dens:0.72,minGap:0.30},hard:{label:'سريع',bpm:118,dens:0.92,minGap:0.25}};
 var mode='normal';
 var KEY='hub3.rhythm.best';
 var bests={easy:0,normal:0,hard:0};
@@ -160,7 +160,7 @@ var TRAVEL=1.85; /* seconds from top to hit line */
 function hitY(){ return H-118; }
 
 /* ---------- chart ---------- */
-function buildChart(bpm,dens){
+function buildChart(bpm,dens,minGap){
   var beat=60/bpm, notes=[];
   var seed=987654321;
   function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
@@ -181,7 +181,15 @@ function buildChart(bpm,dens){
     }
   }
   notes.sort(function(a,b2){ return a.t-b2.t; });
-  return {notes:notes,beat:beat,totalBeats:totalBeats,dur:totalBeats*beat};
+  if(minGap>0){
+    var kept=[];
+    for(var q=0;q<notes.length;q++){
+      if(!kept.length || notes[q].t-kept[kept.length-1].t >= minGap-0.0005) kept.push(notes[q]);
+    }
+    notes=kept;
+  }
+  var lastNote=notes.length?notes[notes.length-1].t:0;
+  return {notes:notes,beat:beat,totalBeats:totalBeats,dur:Math.max(totalBeats*beat,lastNote+2)};
 }
 
 /* ---------- game ---------- */
@@ -189,7 +197,7 @@ function start(){
   resize();
   A();
   var cfg=MODES[mode];
-  var chart=buildChart(cfg.bpm,cfg.dens);
+  var chart=buildChart(cfg.bpm,cfg.dens,cfg.minGap);
   G={
     chart:chart, notes:chart.notes, score:0, combo:0, maxCombo:0,
     perfect:0, good:0, miss:0, over:false,
@@ -235,12 +243,12 @@ function pressLane(lane){
     var d=Math.abs(n.t-t);
     if(d<bestD){ bestD=d; best=i; }
   }
-  if(best>=0&&bestD<=0.16){
+  if(best>=0&&bestD<=0.20){
     var n2=G.notes[best];
     n2.judged=true; n2.hit=true;
     G.combo++; if(G.combo>G.maxCombo) G.maxCombo=G.combo;
     var mult=1+Math.min(3,Math.floor(G.combo/10));
-    if(bestD<=0.06){
+    if(bestD<=0.09){
       G.perfect++; G.score+=100*mult;
       G.judge='مثالي'; G.judgeCol='#00f0ff';
     }else{
@@ -263,7 +271,7 @@ function judgeMisses(){
   for(var i=0;i<G.notes.length;i++){
     var n=G.notes[i];
     if(n.judged) continue;
-    if(t>n.t+0.17){
+    if(t>n.t+0.21){
       n.judged=true; n.missed=true;
       G.miss++; G.combo=0;
       G.judge='فاتت'; G.judgeCol='#ff5470'; G.judgeT=0.4;
@@ -502,7 +510,7 @@ resize();
 })();
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

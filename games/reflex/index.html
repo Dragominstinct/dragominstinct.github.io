@@ -17,7 +17,7 @@
   }
   #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:3px solid var(--paper)}
-  .bar a,.bar button{width:36px;height:36px;border:3px solid var(--paper);background:var(--ink);color:var(--paper);
+  .bar a,.bar button{width:44px;height:44px;border:3px solid var(--paper);background:var(--ink);color:var(--paper);
     display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:15px}
   .bar a:active,.bar button:active{background:var(--lime);color:var(--ink)}
   .bar .mode{font-size:11px;letter-spacing:.3em;font-weight:900}
@@ -67,13 +67,13 @@
 <div id="app">
   <header class="bar">
     <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square"/></svg></a>
-    <span class="mode" id="modeLabel">SPEED</span>
+    <span class="mode" id="modeLabel">سرعة</span>
     <button id="rst" aria-label="إعادة">↻</button>
   </header>
 
   <main class="stage">
     <section class="screen on" id="menu">
-      <div class="kicker">TAP FAST</div>
+      <div class="kicker">دوس بسرعة</div>
       <h1>سـ<em>رعة</em></h1>
       <p class="sub">مربع واحد بينوّر في كل مرة. دوس عليه بسرعة قبل الوقت ما يخلص. أي دوسة غلط بتخصم منك.</p>
       <div class="modes" id="modes">
@@ -81,7 +81,7 @@
         <button data-m="1" class="sel"><span>٣٠ ثانية</span><small>هدف ٢٠</small></button>
         <button data-m="2"><span>٤٥ ثانية</span><small>هدف ٣٢</small></button>
       </div>
-      <button class="play" id="play">PLAY</button>
+      <button class="play" id="play">العب</button>
       <div class="best">أعلى نتيجة <b id="best">0</b></div>
     </section>
 
@@ -107,7 +107,7 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=53"></script>
+<script src="../shared/core.js?v=54"></script>
 <script>
 (function(){
   var MODES=[{secs:20,target:12,name:'٢٠ ثانية'},{secs:30,target:20,name:'٣٠ ثانية'},{secs:45,target:32,name:'٤٥ ثانية'}];
@@ -121,7 +121,7 @@
     modeIdx=i;
     var bs=$('modes').children;
     for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
-    $('modeLabel').textContent='SPEED · '+MODES[i].name;
+    $('modeLabel').textContent='سرعة · '+MODES[i].name;
     $('target').textContent=MODES[i].target;
   }
 
@@ -150,7 +150,7 @@
     $('target').textContent=MODES[modeIdx].target;
     build();
     newTarget();
-    endAt=performance.now()+MODES[modeIdx].secs*1000;
+    endAt=0;   /* the clock starts on the first hit, so a beginner is not robbed while orienting */
     lastTick=MODES[modeIdx].secs;
     if(raf) cancelAnimationFrame(raf);
     loop();
@@ -158,6 +158,7 @@
 
   function loop(){
     if(!running) return;
+    if(!endAt){ $('tfill').style.transform='scaleX(1)'; raf=requestAnimationFrame(loop); return; }
     var left=Math.max(0,endAt-performance.now());
     var frac=left/(MODES[modeIdx].secs*1000);
     $('tfill').style.transform='scaleX('+frac+')';
@@ -173,6 +174,7 @@
     if(!c||!running) return;
     var i=+c.dataset.i;
     if(i===lit){
+      if(!endAt){ endAt=performance.now()+MODES[modeIdx].secs*1000; lastTick=MODES[modeIdx].secs; }
       hits++; score++;
       c.classList.remove('lit'); c.classList.add('hit');
       var f=520+Math.min(700,score*18);
@@ -241,7 +243,7 @@
   setMode(1); showBest(); build();
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

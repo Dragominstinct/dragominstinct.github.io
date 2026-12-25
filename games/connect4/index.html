@@ -24,7 +24,7 @@
   #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:var(--paper);border-bottom:3px solid var(--navy)}
   .bar a,.bar button{
-    width:38px;height:38px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy);
+    width:44px;height:44px;border-radius:12px;border:3px solid var(--navy);background:#fff;color:var(--navy);
     font-size:19px;font-weight:900;line-height:1;display:flex;align-items:center;justify-content:center;
     cursor:pointer;font-family:inherit;box-shadow:0 3px 0 var(--navy);
   }
@@ -99,7 +99,7 @@
 
   <main class="stage">
     <section class="screen on" id="menu">
-      <div class="kicker">FOUR IN A ROW</div>
+      <div class="kicker">وصّل أربعة</div>
       <h1>أربعة في صف</h1>
       <p class="sub">اضغط على عمود تنزل قرصك، ووصّل أربعة من لونك في صف واحد قبل الكمبيوتر.</p>
       <div class="modes" id="modes">
@@ -107,7 +107,7 @@
         <button data-m="1" class="sel"><span>عادي</span><small>بيفكر</small></button>
         <button data-m="2"><span>شرس</span><small>بيحسب</small></button>
       </div>
-      <button class="play" id="play">PLAY</button>
+      <button class="play" id="play">العب</button>
       <div class="best">أطول سلسلة فوز <b id="best">0</b></div>
     </section>
 
@@ -129,7 +129,7 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=53"></script>
+<script src="../shared/core.js?v=54"></script>
 <script>
 (function(){
   var COLS=7, ROWS=6;
@@ -161,7 +161,7 @@
   function reset(){
     board=[];
     for(var r=0;r<ROWS;r++){ var row=[]; for(var c=0;c<COLS;c++) row.push(0); board.push(row); }
-    busy=false; over=false;
+    busy=false; over=false; queued=-1;
     buildDom(); overEl.classList.add('hide');
     setTurn(1);
     $('streak').textContent=streak;
@@ -338,6 +338,7 @@
       if(aw){ finish(2,aw); return; }
       if(full(board)){ finish(0,null); return; }
       busy=false; setTurn(1);
+      if(queued>=0) setTimeout(tryTurn,0);
     },380);
   }
 
@@ -376,10 +377,21 @@
   }
 
   // ---------- wiring ----------
-  boardEl.addEventListener('pointerdown',function(e){
-    var cell=e.target.closest('.cell'); if(!cell) return;
-    playerTurn(+cell.dataset.c);
-  });
+  /* column from geometry (RTL aware) so the gaps between cells never eat a tap */
+  function colFromPoint(x){
+    var a=cellAt(0,0).getBoundingClientRect(), b=cellAt(0,1).getBoundingClientRect();
+    var pitch=Math.abs(b.left-a.left)||a.width;
+    var ltr=b.left>a.left, cx0=a.left+a.width/2;
+    var col=Math.round((ltr?(x-cx0):(cx0-x))/pitch);
+    if(col<0) col=0; if(col>COLS-1) col=COLS-1;
+    return col;
+  }
+  var queued=-1;
+  function tryTurn(){
+    if(queued<0||busy||over) return;
+    var c=queued; queued=-1; playerTurn(c);
+  }
+  boardEl.addEventListener('pointerdown',function(e){ queued=colFromPoint(e.clientX); tryTurn(); });
   $('modes').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     setMode(+b.getAttribute('data-m'));
@@ -402,7 +414,7 @@
   setMode(1); showBest(); buildDom(); setTurn(1);
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

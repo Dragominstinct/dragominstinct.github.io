@@ -23,7 +23,7 @@ header .mode{font-size:14px;color:#c9a24a;letter-spacing:3px}
 #frame.on{display:block}
 #frame::after{content:'';position:absolute;inset:4px;border:1px solid rgba(201,162,74,.3);pointer-events:none}
 #board{position:relative;width:100%;aspect-ratio:1/1;background:#080706;overflow:hidden}
-.tile{position:absolute;background-repeat:no-repeat;cursor:pointer;transition:left .16s ease,top .16s ease;box-shadow:inset 0 0 0 1px rgba(8,7,6,.55)}
+.tile{position:absolute;background-repeat:no-repeat;cursor:pointer;transition:left .09s ease,top .09s ease;box-shadow:inset 0 0 0 1px rgba(8,7,6,.55)}
 .tile .num{position:absolute;bottom:2px;right:4px;font-size:12px;color:#fff;background:rgba(0,0,0,.55);padding:0 4px;display:none}
 #board.nums .tile .num{display:block}
 #board.solved .tile{box-shadow:none}
@@ -349,7 +349,7 @@ document.getElementById('btnNums').addEventListener('click',function(){
 setMode('4');
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

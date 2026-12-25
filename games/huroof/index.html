@@ -23,7 +23,7 @@
   #barTitle{font-size:14px;font-weight:700;letter-spacing:.30em;color:#14342b}
   #barSub{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:9.5px;letter-spacing:.16em;opacity:.72;pointer-events:none}
   .gold{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
-    width:38px;height:36px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
+    width:44px;height:44px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
     font-size:16px;color:#7a5a26;background:linear-gradient(#fdf6e6,#eddfbe);
     border:1px solid #b08948;border-radius:6px;
     box-shadow:inset 0 0 0 2px #fdf6e6,0 2px 0 rgba(120,90,40,.35)}
@@ -62,6 +62,14 @@
   .chip i{font-style:normal;font-size:10px;color:#8a6a2e;margin-inline-start:5px}
   #curWord{flex:0 0 auto;text-align:center;height:26px;font-size:19px;font-weight:700;color:#14342b;letter-spacing:.12em}
   #curWord.err{color:#a4462f}
+  #hintRow{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0}
+  #wordCount{font-size:11.5px;font-weight:700;color:#8a6a2e}
+  #hintBtn{min-height:44px;min-width:104px;padding:0 14px;font-family:inherit;font-size:13px;font-weight:700;
+    color:#14342b;background:linear-gradient(#fdf6e6,#eddfbe);border:1px solid #b08948;border-radius:8px;
+    box-shadow:0 2px 0 rgba(120,90,40,.35);cursor:pointer}
+  #hintBtn:active{transform:translateY(2px);box-shadow:none}
+  #hintBtn.dim{opacity:.42}
+  .cell.hint{box-shadow:inset 0 0 0 3px #b08948;background:rgba(176,137,72,.30)}
   /* ---- screens ---- */
   .screen{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:14px;padding:24px;text-align:center;background:#f4e8cf}
@@ -104,6 +112,7 @@
     </div>
     <div id="gridWrap"><div id="grid"></div></div>
     <div id="curWord"></div>
+    <div id="hintRow"><span id="wordCount"></span><button id="hintBtn">تلميح · ٣</button></div>
     <div id="foundWrap"><span class="empty">الكلمات اللي هتلاقيها هتظهر هنا</span></div>
 
     <section class="screen" id="startScreen">
@@ -115,7 +124,7 @@
         <button class="mode" data-mode="mid" aria-pressed="true">٩٠ ثانية</button>
         <button class="mode" data-mode="short" aria-pressed="false">٦٠ ثانية</button>
       </div>
-      <button class="play" id="btnPlay">PLAY</button>
+      <button class="play" id="btnPlay">العب</button>
       <p class="bestLine" id="startBest"></p>
     </section>
 
@@ -166,6 +175,13 @@
     for(var i=0;i<ALPHA.length;i++){
       var ch=ALPHA[i], n=FREQ[ch]||1;
       for(var k=0;k<n;k++) WEIGHTED.push(ch);
+    }
+  })();
+  var PREFIX={};
+  (function(){
+    for(var i=0;i<WORDLIST.length;i++){
+      var w=WORDLIST[i];
+      for(var k=1;k<=w.length;k++) PREFIX[w.slice(0,k)]=1;
     }
   })();
 
@@ -239,7 +255,7 @@
     var used=new Array(SIZE*SIZE).fill(null);
     var pool=WORDLIST.filter(function(w){ return w.length===4||w.length===5; });
     var seeds=0, guard=0;
-    while(seeds<2 && guard<200){
+    while(seeds<3 && guard<260){
       guard++;
       var w=pool[Math.floor(Math.random()*pool.length)];
       if(placeWord(w.split(''), used)) seeds++;
@@ -262,8 +278,10 @@
   /* ---------- game state ---------- */
   function newGame(){
     st={ running:true, over:false, score:0, found:[], path:[], letters:buildGrid(),
-         time:MODES[mode].time, lastPick:-1 };
+         time:MODES[mode].time, lastPick:-1, hints:3, words:[] };
     renderGrid(st.letters);
+    st.words=gridWords();
+    updateWordCount(); updateHints();
     foundWrap.innerHTML='<span class="empty">الكلمات اللي هتلاقيها هتظهر هنا</span>';
     hudScore.textContent='٠'; hudCount.textContent='٠';
     timeBar.style.width='100%';
@@ -299,6 +317,61 @@
 
   function points(len){ return len===3?30:(len===4?60:(len===5?100:150)); }
 
+  /* every dictionary word that can be traced on this grid */
+  function gridWords(){
+    var out=[], seen={};
+    function dfs(cell,str,path){
+      if(str.length>=6) return;
+      var nb=neighbors(cell);
+      for(var i=0;i<nb.length;i++){
+        var n=nb[i];
+        if(path.indexOf(n)>=0) continue;
+        var s2=str+st.letters[n];
+        if(!PREFIX[s2]) continue;
+        if(DICT[s2]&&!seen[s2]){ seen[s2]=1; out.push(s2); }
+        path.push(n); dfs(n,s2,path); path.pop();
+      }
+    }
+    for(var i=0;i<st.letters.length;i++){
+      var s=st.letters[i];
+      if(DICT[s]&&!seen[s]){ seen[s]=1; out.push(s); }
+      dfs(i,s,[i]);
+    }
+    return out;
+  }
+  function findPath(word){
+    var res=null;
+    function dfs(cell,pos,path){
+      if(res) return;
+      if(pos===word.length){ res=path.slice(); return; }
+      var nb=neighbors(cell);
+      for(var i=0;i<nb.length;i++){
+        var n=nb[i];
+        if(path.indexOf(n)>=0) continue;
+        if(st.letters[n]!==word[pos]) continue;
+        path.push(n); dfs(n,pos+1,path); path.pop();
+        if(res) return;
+      }
+    }
+    for(var i=0;i<st.letters.length;i++){
+      if(st.letters[i]!==word[0]) continue;
+      dfs(i,1,[i]);
+      if(res) return res;
+    }
+    return res;
+  }
+  function updateWordCount(){
+    if(!st) return;
+    var n=st.words.filter(function(w){ return st.found.indexOf(w)<0; }).length;
+    document.getElementById('wordCount').textContent = n ? (n+' كلمة في الشبكة') : 'لقيت كل الكلمات';
+  }
+  function updateHints(){
+    if(!st) return;
+    var b=document.getElementById('hintBtn');
+    b.textContent = st.hints>0 ? ('تلميح · '+st.hints) : 'خلص التلميح';
+    b.classList.toggle('dim', st.hints<=0);
+  }
+
   function submit(){
     if(!st||!st.running) return;
     var w=st.path.map(function(i){ return st.letters[i]; }).join('');
@@ -309,6 +382,7 @@
       st.score+=p;
       hudScore.textContent=ar(st.score);
       hudCount.textContent=ar(st.found.length);
+      updateWordCount();
       if(foundWrap.querySelector('.empty')) foundWrap.innerHTML='';
       var chip=document.createElement('span');
       chip.className='chip';
@@ -344,12 +418,12 @@
     if(st.path.length===0){ st.path=[i]; refreshPath(); sPick(); return; }
     if(adjacent(st.path[st.path.length-1], i)){ st.path.push(i); refreshPath(); sPick(); }
   }
-  var dragging=false;
+  var dragging=false, lastPt=null;
   gridEl.addEventListener('pointerdown',function(e){
     if(!st||!st.running) return;
     var i=cellFromPoint(e.clientX,e.clientY);
     if(i<0) return;
-    dragging=true;
+    dragging=true; lastPt={x:e.clientX,y:e.clientY};
     if(st.path.length && i===st.path[st.path.length-1]){ submit(); dragging=false; return; }
     if(st.path.length && !adjacent(st.path[st.path.length-1], i)){ st.path=[]; }
     addCell(i);
@@ -357,13 +431,20 @@
   },{passive:false});
   gridEl.addEventListener('pointermove',function(e){
     if(!dragging||!st||!st.running) return;
-    var i=cellFromPoint(e.clientX,e.clientY);
-    if(i>=0) addCell(i);
+    /* walk the segment the finger actually covered, so a fast drag does not skip cells */
+    var x0=lastPt?lastPt.x:e.clientX, y0=lastPt?lastPt.y:e.clientY;
+    var dx=e.clientX-x0, dy=e.clientY-y0;
+    var steps=Math.max(1,Math.ceil(Math.sqrt(dx*dx+dy*dy)/16));
+    for(var s=1;s<=steps;s++){
+      var i=cellFromPoint(x0+dx*s/steps, y0+dy*s/steps);
+      if(i>=0) addCell(i);
+    }
+    lastPt={x:e.clientX,y:e.clientY};
     e.preventDefault();
   },{passive:false});
   window.addEventListener('pointerup',function(){
     if(!dragging) return;
-    dragging=false;
+    dragging=false; lastPt=null;
     if(st&&st.running&&st.path.length>=3) submit();
   });
 
@@ -380,6 +461,19 @@
   }
 
   /* ---------- buttons ---------- */
+  document.getElementById('hintBtn').addEventListener('click',function(){
+    if(!st||!st.running||st.hints<=0) return;
+    var left=st.words.filter(function(w){ return st.found.indexOf(w)<0; });
+    if(!left.length) return;
+    left.sort(function(a,b){ return a.length-b.length; });
+    var path=findPath(left[0]);
+    st.hints--; updateHints();
+    tone(520,760,0.08,'sine',0.05);
+    if(!path) return;
+    var el=cells[path[0]];
+    if(el){ el.classList.add('hint'); setTimeout(function(){ if(el) el.classList.remove('hint'); },1500); }
+  });
+
   var modeBtns=document.querySelectorAll('.mode');
   for(var i=0;i<modeBtns.length;i++){
     modeBtns[i].addEventListener('click',function(){
@@ -413,7 +507,7 @@
     words:function(){return WORDLIST.slice();},submit:submit,add:addCell};
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

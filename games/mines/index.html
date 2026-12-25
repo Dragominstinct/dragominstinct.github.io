@@ -13,17 +13,17 @@ header{display:flex;align-items:center;justify-content:space-between;direction:l
 header .ic{width:42px;height:42px;border:2px solid #3a2c1e;background:#f6efdd;color:#3a2c1e;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;text-decoration:none;font-family:inherit;cursor:pointer;padding:0}
 header .ic:active{background:#dcc9a3}
 header .mode{font-size:15px;font-weight:bold;color:#3a2c1e;letter-spacing:1px}
-#stage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 14px calc(14px + env(safe-area-inset-bottom));overflow:hidden}
-#hud{display:none;width:100%;max-width:460px;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:15px;font-weight:bold;letter-spacing:.5px}
+#stage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 calc(14px + env(safe-area-inset-bottom));overflow:hidden}
+#hud{display:none;width:calc(100% - 24px);max-width:460px;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;font-size:15px;font-weight:bold;letter-spacing:.5px}
 #hud.on{display:flex}
 #hint{display:none;max-width:460px;font-size:11.5px;line-height:1.8;color:#6b5942;margin-top:12px;text-align:center}
 #hint.on{display:block}
 .pill{border:2px solid #3a2c1e;background:#f6efdd;padding:6px 10px;min-width:74px;text-align:center}
 #btnFlag{border:2px solid #3a2c1e;background:#f6efdd;font-family:inherit;font-size:17px;padding:4px 12px;cursor:pointer;color:#3a2c1e}
 #btnFlag.on{background:#a33327;color:#f6efdd;border-color:#7d2419}
-#board{display:none;width:100%;max-width:460px;aspect-ratio:1/1;background:#cbb68f;border:3px solid #3a2c1e;padding:1px;gap:1px;direction:ltr}
+#board{display:none;width:100%;max-width:460px;aspect-ratio:1/1;background:#cbb68f;border:2px solid #3a2c1e;padding:0;gap:0;direction:ltr}
 #board.on{display:grid}
-.cell{background:#e7d8ba;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#3a2c1e;cursor:pointer;line-height:1;overflow:hidden;touch-action:none}
+.cell{background:#e7d8ba;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#3a2c1e;cursor:pointer;line-height:1;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 1px #cbb68f}
 .cell:active{background:#d6c29c}
 .cell.open{background:#f8f2e2;cursor:default}
 .cell.open:active{background:#f8f2e2}
@@ -67,7 +67,7 @@ h1{margin:0 0 4px;font-size:30px;letter-spacing:1px;color:#3a2c1e}
     <div class="pill" id="hudTime">0:00</div>
   </div>
   <div id="board"></div>
-  <div id="hint">دوسة طويلة على المربع (أو زرار حفر) بتحط علم ⚑ — أول دوسة في الحقل مضمونة إنها مش لغز.</div>
+  <div id="hint">دوسة طويلة نص ثانية على المربع (أو زرار حفر) بتحط علم ⚑ — أول دوسة في الحقل مضمونة إنها مش لغز.</div>
 
   <div class="screen on" id="scrStart">
     <div class="card">
@@ -75,9 +75,9 @@ h1{margin:0 0 4px;font-size:30px;letter-spacing:1px;color:#3a2c1e}
       <h1>حقل الألغام</h1>
       <p class="sub">افتح المربعات كلها من غير ما تدوس على لغز. الأرقام بتقولك كام لغز حوالين المربع.</p>
       <div class="modes" id="modes">
-        <button class="chip" data-m="easy"><span class="box"></span>صغير — 8×8 و10 ألغام</button>
-        <button class="chip on" data-m="normal"><span class="box">✕</span>متوسط — 10×10 و18 لغز</button>
-        <button class="chip" data-m="hard"><span class="box"></span>كبير — 12×12 و30 لغز</button>
+        <button class="chip" data-m="easy"><span class="box"></span>صغير — 6×6 و6 ألغام</button>
+        <button class="chip on" data-m="normal"><span class="box">✕</span>متوسط — 7×7 و10 ألغام</button>
+        <button class="chip" data-m="hard"><span class="box"></span>كبير — 8×8 و14 لغز</button>
       </div>
       <button class="play" id="btnPlay">PLAY</button>
       <div class="best" id="bestLine">أسرع وقت: —</div>
@@ -101,7 +101,7 @@ h1{margin:0 0 4px;font-size:30px;letter-spacing:1px;color:#3a2c1e}
 <script>
 (function(){
 'use strict';
-var MODES={easy:{label:'صغير',n:8,m:10},normal:{label:'متوسط',n:10,m:18},hard:{label:'كبير',n:12,m:30}};
+var MODES={easy:{label:'صغير',n:6,m:6},normal:{label:'متوسط',n:7,m:10},hard:{label:'كبير',n:8,m:14}};
 var mode='normal';
 var KEY='hub3.mines.best';
 var bests={easy:0,normal:0,hard:0};
@@ -183,7 +183,7 @@ function start(){
 function sizeFont(){
   if(!G) return;
   var w=board.clientWidth/G.n;
-  board.style.fontSize=Math.max(9,Math.round(w*0.52))+'px';
+  board.style.fontSize=Math.max(12,Math.round(w*0.52))+'px';
 }
 window.addEventListener('resize',sizeFont);
 
@@ -306,37 +306,46 @@ function win(){
 }
 
 /* input */
-var lpTimer=null, lpFired=false, lpIndex=-1;
-
+var lpTimer=null, lpFired=false, lpIndex=-1, lpX=0, lpY=0;
+function cellFromPoint(x,y){
+  var els=board.children, best=-1, bestD=1e9;
+  for(var i=0;i<els.length;i++){
+    var r=els[i].getBoundingClientRect();
+    var dx=Math.max(r.left-x,0,x-r.right), dy=Math.max(r.top-y,0,y-r.bottom);
+    var d=dx*dx+dy*dy;
+    if(d<bestD){ bestD=d; best=+els[i].dataset.i; }
+  }
+  return bestD<=144?best:-1;
+}
 board.addEventListener('contextmenu',function(e){ e.preventDefault(); });
-
 board.addEventListener('pointerdown',function(e){
   if(!G||G.over) return;
-  var el=e.target.closest('.cell'); if(!el) return;
-  var i=+el.dataset.i;
-  lpFired=false; lpIndex=i;
+  var i=cellFromPoint(e.clientX,e.clientY); if(i<0) return;
+  lpX=e.clientX; lpY=e.clientY; lpFired=false; lpIndex=i;
   if(G.flagMode){ e.preventDefault(); toggleFlag(i); lpFired=true; return; }
   if(e.pointerType==='mouse'&&e.button===2){ e.preventDefault(); toggleFlag(i); lpFired=true; return; }
-  lpTimer=setTimeout(function(){ lpFired=true; toggleFlag(i); },400);
+  lpTimer=setTimeout(function(){
+    lpTimer=null;
+    if(lpFired) return;
+    lpFired=true; toggleFlag(i);
+    if(navigator.vibrate) navigator.vibrate(18);
+  },550);
 });
-
 board.addEventListener('pointerup',function(e){
   if(!G||G.over) return;
-  var el=e.target.closest('.cell'); if(!el) return;
-  clearTimeout(lpTimer);
+  if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; }
   if(lpFired) return;
-  var i=+el.dataset.i;
+  var i=lpIndex>=0?lpIndex:cellFromPoint(e.clientX,e.clientY);
+  if(i<0) return;
   reveal(i);
 });
-
-board.addEventListener('pointercancel',function(){ clearTimeout(lpTimer); });
+board.addEventListener('pointercancel',function(){ if(lpTimer){ clearTimeout(lpTimer); lpTimer=null; } });
 board.addEventListener('pointermove',function(e){
   if(lpTimer&&!lpFired){
-    var el=e.target.closest('.cell');
-    if(!el||+el.dataset.i!==lpIndex){ clearTimeout(lpTimer); lpTimer=null; }
+    var dx=e.clientX-lpX, dy=e.clientY-lpY;
+    if(dx*dx+dy*dy>100){ clearTimeout(lpTimer); lpTimer=null; }
   }
 });
-
 document.getElementById('btnFlag').addEventListener('click',function(){
   if(!G) return;
   G.flagMode=!G.flagMode;
@@ -354,7 +363,7 @@ document.getElementById('btnRestart').addEventListener('click',function(){ start
 setMode('normal');
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

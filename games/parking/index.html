@@ -21,7 +21,7 @@
   }
   #app{height:100%;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
   .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(99,216,255,.18)}
-  .bar a,.bar button{width:34px;height:34px;border-radius:4px;border:1px solid rgba(99,216,255,.3);background:rgba(99,216,255,.05);
+  .bar a,.bar button{width:44px;height:44px;border-radius:4px;border:1px solid rgba(99,216,255,.3);background:rgba(99,216,255,.05);
     color:var(--cyan);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:15px}
   .bar .mode{font-size:11.5px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
   .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 16px 14px}
@@ -62,13 +62,13 @@
 <div id="app">
   <header class="bar">
     <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <span class="mode" id="modeLabel">PARKING</span>
+    <span class="mode" id="modeLabel">باركنج</span>
     <button id="rst" aria-label="إعادة">↻</button>
   </header>
 
   <main class="stage">
     <section class="screen on" id="menu">
-      <div class="kicker">PARKING JAM</div>
+      <div class="kicker">زحمة باركنج</div>
       <h1>باركنج <b>جام</b></h1>
       <p class="sub">عربية النجدة اللي لونها أصفر لازم تطلع من البوابة. حرّك العربيات باللمس أو السحب، واحدة واحدة، وطلّعها في عدد الحركات المسموح.</p>
       <div class="rule"></div>
@@ -77,7 +77,7 @@
         <button data-m="1" class="sel"><span>عادي</span><small>٣ مراحل</small></button>
         <button data-m="2"><span>زحمة</span><small>٣ مراحل</small></button>
       </div>
-      <button class="play" id="play">PLAY</button>
+      <button class="play" id="play">العب</button>
       <div class="best">أحسن سجل <b id="best">0</b> مستوى</div>
     </section>
 
@@ -102,7 +102,7 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=53"></script>
+<script src="../shared/core.js?v=54"></script>
 <script>
 var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,2,"h"],[1,3,2,"h"],[5,2,2,"h"],[0,3,2,"h"],[2,5,3,"v"],[4,0,2,"v"],[4,3,2,"h"],[5,4,2,"h"]]},{"min":4,"cars":[[2,0,2,"h"],[0,0,2,"h"],[4,2,2,"h"],[3,1,3,"h"],[1,3,3,"h"],[5,1,2,"h"],[0,2,2,"h"],[2,4,3,"v"],[3,0,2,"v"],[4,5,2,"v"],[5,3,2,"h"]]},{"min":5,"cars":[[2,0,2,"h"],[5,4,2,"h"],[2,4,2,"v"],[1,1,2,"h"],[5,2,2,"h"],[1,3,2,"v"],[0,1,2,"h"],[4,1,2,"h"],[1,4,2,"h"],[4,4,2,"h"]]}],"normal":[{"min":6,"cars":[[2,0,2,"h"],[2,2,3,"v"],[3,1,2,"v"],[1,5,2,"v"],[0,2,2,"v"],[2,4,2,"v"],[3,3,2,"v"],[5,4,2,"h"],[4,0,2,"v"],[0,3,2,"v"],[5,1,2,"h"]]},{"min":7,"cars":[[2,0,2,"h"],[1,3,2,"h"],[0,5,3,"v"],[4,4,2,"v"],[3,4,2,"h"],[1,2,2,"v"],[3,0,2,"v"],[3,3,3,"v"],[0,1,2,"h"]]},{"min":7,"cars":[[2,0,2,"h"],[0,3,2,"h"],[1,1,2,"h"],[2,5,2,"v"],[4,3,2,"v"],[3,0,2,"h"],[4,2,2,"v"],[1,3,2,"v"],[3,4,2,"v"],[1,4,2,"v"],[2,2,2,"v"]]}],"hard":[{"min":9,"cars":[[2,0,2,"h"],[1,2,3,"v"],[0,5,3,"v"],[1,0,2,"h"],[0,0,2,"h"],[5,1,2,"h"],[1,4,2,"v"],[1,3,2,"v"],[3,0,2,"v"],[3,3,3,"h"]]},{"min":9,"cars":[[2,0,2,"h"],[0,4,3,"v"],[0,5,3,"v"],[3,4,2,"h"],[1,3,2,"v"],[1,0,3,"h"],[5,2,2,"h"],[4,1,2,"h"],[3,0,2,"v"],[5,0,2,"h"],[3,3,2,"v"]]},{"min":9,"cars":[[2,0,2,"h"],[1,4,2,"v"],[4,5,2,"v"],[1,2,2,"v"],[3,0,2,"v"],[0,3,3,"v"],[3,3,2,"h"],[0,1,2,"h"],[4,1,3,"h"]]}]};
 (function(){
@@ -119,7 +119,7 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
     modeIdx=i;
     var bs=$('modes').children;
     for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
-    $('modeLabel').textContent='PARKING · '+MODES[i].name;
+    $('modeLabel').textContent='باركنج · '+MODES[i].name;
   }
 
   function cellSize(){ return (S-PAD*2-LANE)/N; }
@@ -203,10 +203,10 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
     cx.lineTo(PAD+N*cs+LANE-11, ey+cs/2-6);
     cx.lineTo(PAD+N*cs+LANE-11, ey+cs/2+6);
     cx.closePath(); cx.fill();
-    cx.font='9px "DejaVu Sans Mono",monospace';
+    cx.font='700 10px "Noto Kufi Arabic","Noto Sans Arabic",sans-serif';
     cx.fillStyle='rgba(255,197,61,.55)';
     cx.textAlign='center';
-    cx.save(); cx.translate(PAD+N*cs+LANE/2, PAD-2); cx.fillText('EXIT', 0, 0); cx.restore();
+    cx.save(); cx.translate(PAD+N*cs+LANE/2, PAD-2); cx.fillText('خروج', 0, 0); cx.restore();
 
     // cars
     for(var i=0;i<cars.length;i++){
@@ -217,8 +217,8 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
       if(car.target){ g.addColorStop(0,'#FFD873'); g.addColorStop(1,'#E9A21E'); }
       else { g.addColorStop(0,car.color); g.addColorStop(1,'#1d4f6e'); }
       cx.fillStyle=g; cx.fill();
-      cx.strokeStyle=car.target?'rgba(255,255,255,.85)':'rgba(160,220,255,.45)';
-      cx.lineWidth=car.target?1.6:1; cx.stroke();
+      cx.strokeStyle=car.target?'rgba(255,255,255,.85)':(car.grab?'rgba(255,255,255,.95)':'rgba(160,220,255,.45)');
+      cx.lineWidth=car.target?1.6:(car.grab?2.4:1); cx.stroke();
       // windshield / cabin
       cx.fillStyle='rgba(6,22,38,.55)';
       if(car.axis==='h'){
@@ -292,6 +292,7 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
     var car=carAt(p);
     if(!car){ return; }
     drag={car:car,x0:p.x,y0:p.y,r0:car.r,c0:car.c,dirty:false};
+    car.grab=true; draw();
     cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
   });
 
@@ -299,7 +300,9 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
     if(!drag||over) return;
     var p=localPt(e);
     var cs=cellSize(), car=drag.car;
-    var d = car.axis==='h' ? Math.round((p.x-drag.x0)/cs) : Math.round((p.y-drag.y0)/cs);
+    var raw = car.axis==='h' ? (p.x-drag.x0) : (p.y-drag.y0);
+    var d = Math.round(raw/cs);
+    if(d===0 && Math.abs(raw)>cs*0.30) d = raw>0?1:-1;
     // reset to origin then apply
     car.r=drag.r0; car.c=drag.c0;
     var moved=trySlide(car, d);
@@ -308,25 +311,25 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
   });
 
   cv.addEventListener('pointerup',function(e){
-    if(!drag||over){ drag=null; return; }
+    if(!drag||over){ if(drag&&drag.car) drag.car.grab=false; drag=null; draw(); return; }
     var car=drag.car;
+    car.grab=false;
     if(!drag.dirty){
-      // tap = nudge one cell toward tap
+      // tap = slide the car as far as it can go that way (same cost as a drag)
       var p=localPt(e);
-      var cs=cellSize();
       var R=carRect(car);
       var dir=0;
       if(car.axis==='h') dir = p.x < R.x+R.w/2 ? -1 : 1;
       else dir = p.y < R.y+R.h/2 ? -1 : 1;
       car.r=drag.r0; car.c=drag.c0;
-      if(trySlide(car,dir)) drag.dirty=true;
+      if(trySlide(car,dir*N)) drag.dirty=true;
     }
     commitMove(car, drag.r0, drag.c0);
     drag=null;
     draw();
   });
   cv.addEventListener('pointercancel',function(){
-    if(drag){ drag.car.r=drag.r0; drag.car.c=drag.c0; drag=null; draw(); }
+    if(drag){ drag.car.r=drag.r0; drag.car.c=drag.c0; drag.car.grab=false; drag=null; draw(); }
   });
 
   function win(){
@@ -399,7 +402,7 @@ var LEVELS = {"easy":[{"min":4,"cars":[[2,0,2,"h"],[3,3,2,"h"],[0,5,2,"v"],[3,0,
   setMode(1); $('best').textContent=best; resize();
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

@@ -310,11 +310,25 @@
   });
   btnRestart.addEventListener('click',function(){ if(st&&st.running){ ac(); newGame(); } });
 
+  /* tolerance: a tap between two pads goes to the nearest pad */
+  orb.addEventListener('pointerdown',function(ev){
+    if(!st||!st.running||st.phase!=='input') return;
+    if(ev.target&&ev.target.closest&&ev.target.closest('.pad')) return;
+    var best=-1,bestD=1e9,bestR=1;
+    for(var i=0;i<padEls.length;i++){
+      var r=padEls[i].getBoundingClientRect();
+      var cx=r.left+r.width/2, cy=r.top+r.height/2;
+      var dx=ev.clientX-cx, dy=ev.clientY-cy;
+      var d=Math.sqrt(dx*dx+dy*dy);
+      if(d<bestD){ bestD=d; best=i; bestR=r.width/2; }
+    }
+    if(best>=0 && bestD<=bestR*1.35){ ev.preventDefault(); tap(best); }
+  },{passive:false});
   buildPads(); showStartBest(); btnRestart.classList.add('dim');
   window.__g3={start:newGame,state:function(){return st;},pads:function(){return padEls;}};
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

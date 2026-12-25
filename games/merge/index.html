@@ -27,7 +27,7 @@
     background:linear-gradient(#0b1a15,#08130f);
   }
   .bar a,.bar button{
-    width:38px;height:38px;border-radius:50%;border:1px solid rgba(230,185,92,.35);
+    width:44px;height:44px;border-radius:50%;border:1px solid rgba(230,185,92,.35);
     background:transparent;color:var(--gold);font-size:19px;line-height:1;
     display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;
   }
@@ -83,7 +83,7 @@
 
   <main class="stage">
     <section class="screen on" id="menu">
-      <div class="kicker">MERGE</div>
+      <div class="kicker">ادمج الأرقام</div>
       <h1>الدَّمج</h1>
       <p class="sub">اسحب بصباعك في أي اتجاه، الحجرين المتشابهين يتحدوا ويبقوا حجر أكبر. وصّل للهدف.</p>
       <div class="modes" id="modes">
@@ -91,7 +91,7 @@
         <button data-m="1" class="sel"><span>كلاسيك</span><small>هدف ١٠٢٤</small></button>
         <button data-m="2"><span>وحشي</span><small>٥×٥ · ٢٠٤٨</small></button>
       </div>
-      <button class="play" id="play">PLAY</button>
+      <button class="play" id="play">العب</button>
       <div class="best">أفضل نتيجة <b id="best">0</b></div>
     </section>
 
@@ -116,7 +116,7 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=53"></script>
+<script src="../shared/core.js?v=54"></script>
 <script>
 (function(){
   var MODES=[{n:4,goal:256,name:'هادي'},{n:4,goal:1024,name:'كلاسيك'},{n:5,goal:2048,name:'وحشي'}];
@@ -350,7 +350,7 @@
   setMode(1); showBest(); resize();
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

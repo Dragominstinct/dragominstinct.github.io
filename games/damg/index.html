@@ -22,7 +22,7 @@
     box-shadow:0 3px 0 #6d4126,0 8px 18px -10px rgba(80,45,20,.8)}
   #barTitle{font-size:12px;font-weight:800;letter-spacing:.24em;color:#ffeed8;text-shadow:0 2px 0 rgba(90,50,25,.6)}
   .clay{position:absolute;top:calc(50% + env(safe-area-inset-top)/2);transform:translateY(-50%);
-    width:42px;height:34px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
+    width:44px;height:44px;display:grid;place-items:center;cursor:pointer;font-family:inherit;
     font-size:16px;font-weight:800;color:#5d3620;background:linear-gradient(#f7e6c8,#e6cca3);
     border:0;border-radius:9px;box-shadow:0 3px 0 #6d4126}
   #btnBack{left:10px} #btnRestart{right:10px}
@@ -92,7 +92,7 @@
         <button class="mode" data-mode="c5" aria-pressed="true">٥ أعمدة</button>
         <button class="mode" data-mode="c6" aria-pressed="false">٦ أعمدة</button>
       </div>
-      <button class="play" id="btnPlay">PLAY</button>
+      <button class="play" id="btnPlay">العب</button>
       <p class="bestLine" id="startBest"></p>
     </section>
 
@@ -179,7 +179,7 @@
   function newGame(){
     var m=MODES[mode];
     st={ running:true, over:false, cols:m.cols, rows:m.rows, board:[], score:0, maxTile:0,
-         next:randVal(), pending:null, born:[], floats:[], won:false };
+         next:randVal(), pending:null, queue:null, born:[], floats:[], won:false };
     for(var i=0;i<m.cols;i++) st.board.push([]);
     hudScore.textContent='٠'; hudMax.textContent='٠';
     nextTile.textContent=st.next;
@@ -203,10 +203,11 @@
   }
 
   function drop(col){
-    if(!st||!st.running||st.pending) return;
+    if(!st||!st.running) return;
     if(col<0||col>=st.cols) return;
     var stack=st.board[col];
     if(stack.length>=st.rows){ sFull(); return; }
+    if(st.pending){ st.queue=col; return; }   /* one buffered tap while a tile is falling */
     st.pending={ col:col, val:st.next, y:-(CELL+GAP), targetY:st.rows-stack.length-1, done:false };
     st.next=randVal(); nextTile.textContent=st.next;
     sDrop();
@@ -241,6 +242,10 @@
     hudMax.textContent=ar(st.maxTile);
     st.pending=null;
     if(st.maxTile>=256){ endGame(true); return; }
+    if(st.queue!=null){
+      var q=st.queue; st.queue=null;
+      if(st.running && st.board[q].length<st.rows) drop(q);
+    }
     var full=0;
     for(var i=0;i<st.cols;i++) if(st.board[i].length>=st.rows) full++;
     if(full===st.cols) endGame(false);
@@ -404,7 +409,7 @@
   window.__g5={start:newGame,state:function(){return st;},drop:drop};
 })();
 </script>
-<script data-build="53">
+<script data-build="54">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
