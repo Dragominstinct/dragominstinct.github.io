@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#8d5b3f">
-<title>دَمْج</title>
+<title>الأعمدة</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;overflow:hidden}
@@ -71,7 +71,7 @@
 <div id="app">
   <header id="topbar">
     <button class="clay" id="btnBack" aria-label="رجوع">←</button>
-    <div id="barTitle">دَمْج</div>
+    <div id="barTitle">الأعمدة</div>
     <button class="clay dim" id="btnRestart" aria-label="إعادة">↻</button>
   </header>
   <main id="stage">
@@ -85,7 +85,7 @@
 
     <section class="screen" id="startScreen">
       <div class="kicker">فـخّـار الأرقـام</div>
-      <h1>دَمْج</h1>
+      <h1>الأعمدة</h1>
       <p class="sub">نزّل الرقم في عمود. لو نزل فوق رقم زيّه، الاتنين يتدمجوا في رقم أكبر. الهدف ٢٥٦.</p>
       <div class="modes" id="modes">
         <button class="mode" data-mode="c4" aria-pressed="false">٤ أعمدة</button>
@@ -381,13 +381,13 @@
   document.getElementById('btnAgain').addEventListener('click',function(){ ac(); newGame(); });
   document.getElementById('btnHome').addEventListener('click',function(){
     endScreen.classList.add('hide'); startScreen.classList.remove('hide');
-    barTitle.textContent='دَمْج'; showStartBest(); btnRestart.classList.add('dim');
+    barTitle.textContent='الأعمدة'; showStartBest(); btnRestart.classList.add('dim');
   });
   btnBack.addEventListener('click',function(){
     if(st&&st.running){
       st.running=false; st=null; st=null;
       startScreen.classList.remove('hide'); endScreen.classList.add('hide');
-      barTitle.textContent='دَمْج'; showStartBest(); btnRestart.classList.add('dim');
+      barTitle.textContent='الأعمدة'; showStartBest(); btnRestart.classList.add('dim');
       ctx.clearRect(0,0,W,H);
       return;
     }
