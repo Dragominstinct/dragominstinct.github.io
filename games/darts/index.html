@@ -27,11 +27,20 @@
   .bar .mode{display:block;font-size:15px;font-weight:700;letter-spacing:.10em;color:var(--cream)}
   .bar .sub2{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--brass);margin-top:1px}
   .stage{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-  .hud{display:flex;justify-content:space-between;gap:8px;padding:8px 12px 2px}
-  .chip{flex:1;background:rgba(29,42,34,.85);border:1px solid rgba(201,162,39,.45);border-radius:5px;padding:5px 8px;text-align:center}
-  .chip .lbl{font-size:8.5px;letter-spacing:.22em;color:#9fb4a4}
-  .chip .val{font-size:17px;font-weight:700;color:var(--chalk)}
-  .chip.big .val{color:var(--brass);font-size:20px}
+  .hud{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:9px 12px 3px}
+  .chip{background:rgba(29,42,34,.85);border:1px solid rgba(201,162,39,.45);border-radius:7px;padding:9px 8px;text-align:center;
+    box-shadow:0 3px 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+  .chip .lbl{font-size:10px;letter-spacing:.16em;color:#9fb4a4;font-weight:700}
+  .chip .val{font-size:24px;font-weight:700;color:var(--chalk);line-height:1.2}
+  .chip.big .val{color:var(--brass);font-size:28px}
+  .panel{padding:6px 12px 10px;display:flex;flex-direction:column;gap:7px}
+  .pRow{display:flex;align-items:center;gap:9px;background:rgba(29,42,34,.72);border:1px solid rgba(201,162,39,.32);border-radius:7px;padding:8px 11px}
+  .pLbl{font-size:10.5px;letter-spacing:.12em;color:#9fb4a4;font-weight:700;white-space:nowrap}
+  .pChips{display:flex;gap:6px;flex:1;justify-content:flex-end}
+  .pChips i{font-style:normal;min-width:56px;text-align:center;padding:4px 7px;border-radius:5px;background:rgba(0,0,0,.28);
+    border:1px solid rgba(201,162,39,.28);color:var(--chalk);font-size:12.5px;font-weight:700}
+  .pChips i.hot{background:rgba(201,162,39,.22);color:var(--brass);border-color:rgba(201,162,39,.6)}
+  .pHint{font-size:10.5px;color:#a48f72;text-align:center;letter-spacing:.03em}
   #cv{position:relative;flex:1;min-height:0;width:100%;display:block}
   .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;
     background:rgba(42,28,20,.97)}
@@ -72,11 +81,15 @@
   </header>
   <main class="stage">
     <div class="hud">
-      <div class="chip big"><div class="lbl">النقاط</div><div class="val" id="hudScore">0</div></div>
-      <div class="chip"><div class="lbl">الجولة</div><div class="val" id="hudRound">1/5</div></div>
-      <div class="chip"><div class="lbl">سهام</div><div class="val" id="hudDarts">3</div></div>
+      <div class="chip big"><div class="lbl">النقاط</div><div class="val" id="hudScore">٠</div></div>
+      <div class="chip"><div class="lbl">الجولة</div><div class="val" id="hudRound">١/٥</div></div>
+      <div class="chip"><div class="lbl">سهام</div><div class="val" id="hudDarts">٣</div></div>
     </div>
     <canvas id="cv"></canvas>
+    <div class="panel">
+      <div class="pRow"><span class="pLbl">آخر الرميات</span><div class="pChips" id="lastChips"><i>—</i><i>—</i><i>—</i></div></div>
+      <div class="pHint">المؤشر بيلف حوالين اللوحة — دوس لما يكون على الهدف</div>
+    </div>
     <section class="screen on" id="menu">
       <div class="kicker">سهام</div>
       <h1>سهام</h1>
@@ -95,21 +108,22 @@
   <div class="card">
     <div class="k">خلصت السهام</div>
     <h2 id="ovh">0</h2>
-    <p id="ovp">أفضل نتيجة 0</p>
-    <button id="again">تاني</button>
+    <p id="ovp">أفضل نتيجة ٠</p>
+    <button id="again">العب تاني</button>
     <button class="ghost" id="tomenu">رجوع للقائمة</button>
   </div>
 </div>
-<script src="../shared/core.js?v=59"></script>
+<script src="../shared/core.js?v=60"></script>
 <script>
 (function(){
   "use strict";
   var $=function(id){return document.getElementById(id);};
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   var cv=$('cv'), ctx=cv.getContext('2d');
   var MODES=[{sp:0.55,label:'هادي'},{sp:0.85,label:'عادي'},{sp:1.25,label:'خبير'}];
   var mode=1, W=360, H=520, DPR=1, cx=180, cy=260, R=120;
   var running=false, ended=false, raf=0, last=0, t=0;
-  var score=0, round=1, darts=3, rounds=5, dartsThrown=[], freeze=0, lastHitTxt='', lastHitT=0;
+  var score=0, round=1, darts=3, rounds=5, dartsThrown=[], freeze=0, lastHitTxt='', lastHitT=0, flying=[];
 
   function resize(){
     var r=cv.getBoundingClientRect();
@@ -131,20 +145,26 @@
   function start(){
     $('menu').classList.remove('on');
     score=0; round=1; darts=3; dartsThrown=[]; ended=false; running=true; t=0; freeze=0; lastHitTxt='';
-    $('hudScore').textContent='0'; $('hudRound').textContent='1/'+rounds; $('hudDarts').textContent='3';
+    $('hudScore').textContent=ar(0); $('hudRound').textContent=ar(1)+'/'+ar(rounds); $('hudDarts').textContent=ar(3);
+    var cs=document.querySelectorAll('#lastChips i'); for(var ci=0;ci<cs.length;ci++){ cs[ci].textContent='—'; cs[ci].className=''; }
     last=performance.now();
     if(!raf) raf=requestAnimationFrame(loop);
     GC.beep({f:440,f2:660,dur:.12,type:'triangle',gain:.1});
   }
 
-  function scoreFor(f){
+  var NUMBERS=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+  function scoreFor(hx,hy){
+    var dx=hx-cx, dy=hy-cy, r=Math.sqrt(dx*dx+dy*dy), f=r/R;
+    if(f>1.0) return {v:0,txt:'بعيد'};
     if(f<=0.055) return {v:50,txt:'بول'};
     if(f<=0.14) return {v:25,txt:'بول خارجي'};
-    if(f>=0.55&&f<=0.62) return {v:20,txt:'تريبل'};
-    if(f>=0.86&&f<=0.94) return {v:15,txt:'دبل'};
-    if(f<0.86) return {v:10,txt:'داخلي'};
-    if(f<=1.0) return {v:5,txt:'خارجي'};
-    return {v:0,txt:'بعيد'};
+    var ang=Math.atan2(dy,dx);
+    var deg=(ang*180/Math.PI+90+360)%360;
+    var sec=Math.floor(deg/18)%20;
+    var base=NUMBERS[sec], mult=1, name='';
+    if(f>=0.55&&f<=0.62){ mult=3; name='تريبل '; }
+    else if(f>=0.86&&f<=0.94){ mult=2; name='دبل '; }
+    return {v:base*mult, txt:(mult>1? name+ar(base) : '')};
   }
 
   function throwDart(){
@@ -152,15 +172,20 @@
     var p=reticle();
     var wob=MODES[mode].sp*R*0.045;
     var hx=p.x+(Math.random()*2-1)*wob, hy=p.y+(Math.random()*2-1)*wob;
-    var dx=hx-cx, dy=hy-cy;
-    var f=Math.sqrt(dx*dx+dy*dy)/R;
-    var res=scoreFor(f);
+    var res=scoreFor(hx,hy);
     score+=res.v;
     darts--;
     dartsThrown.push({x:hx,y:hy,pts:res.v});
-    $('hudScore').textContent=score;
-    $('hudDarts').textContent=darts;
-    lastHitTxt=res.v?('+'+res.v+' '+res.txt):'بعيد';
+    $('hudScore').textContent=ar(score);
+    $('hudDarts').textContent=ar(darts);
+    lastHitTxt=res.v?('+'+ar(res.v)+(res.txt?(' '+res.txt):'')):'بعيد';
+    (function(){
+      var chips=document.querySelectorAll('#lastChips i');
+      var label = res.v? (res.txt? res.txt+' · '+ar(res.v) : ar(res.v)) : 'بعيد';
+      for(var ci=chips.length-1;ci>0;ci--){ chips[ci].textContent=chips[ci-1].textContent; chips[ci].className=chips[ci-1].className; }
+      chips[0].textContent=label; chips[0].className = res.v>=25? 'hot':'';
+    })();
+    flying.push({x0:cx+(hx-cx)*0.15, y0:cy+R*1.35, x1:hx, y1:hy, t:0});
     lastHitT=performance.now();
     GC.noise({dur:.07,freq:900,gain:.14,filter:'bandpass'});
     if(res.v>=25) GC.beep({f:880,f2:1320,dur:.16,type:'sine',gain:.10});
@@ -170,8 +195,8 @@
         if(ended) return;
         if(round>=rounds){ endGame(); return; }
         round++; darts=3; dartsThrown=[];
-        $('hudRound').textContent=round+'/'+rounds;
-        $('hudDarts').textContent='3';
+        $('hudRound').textContent=ar(round)+'/'+ar(rounds);
+        $('hudDarts').textContent=ar(3);
         GC.beep({f:520,f2:780,dur:.14,type:'triangle',gain:.09});
       },520);
     }
@@ -181,8 +206,8 @@
     ended=true; running=false;
     var b=GC.load('darts.best',0);
     if(score>b){ b=score; GC.save('darts.best',b); }
-    $('ovh').textContent=score;
-    $('ovp').textContent='أفضل نتيجة '+b;
+    $('ovh').textContent=ar(score);
+    $('ovp').textContent='أفضل نتيجة '+ar(b);
     $('over').classList.remove('hide');
     GC.beep({f:300,f2:820,dur:.5,type:'triangle',gain:.12});
   }
@@ -225,11 +250,11 @@
     }
     ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.strokeStyle='rgba(0,0,0,.55)'; ctx.lineWidth=3; ctx.stroke();
     /* numbers */
-    ctx.font='700 '+(R*0.13)+'px "Noto Naskh Arabic",serif';
+    ctx.font='700 '+(R*0.115)+'px "Noto Naskh Arabic",serif';
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#e8dcc0';
     for(var n=0;n<20;n++){
       var ang=(-90+n*18+9)*Math.PI/180;
-      ctx.fillText(String(n===0?20:n), cx+Math.cos(ang)*R*1.055, cy+Math.sin(ang)*R*1.055);
+      ctx.fillText(ar(NUMBERS[n]), cx+Math.cos(ang)*R*1.055, cy+Math.sin(ang)*R*1.055);
     }
   }
 
@@ -246,6 +271,14 @@
     ctx.clearRect(0,0,W,H);
     drawBoard();
     for(var i=0;i<dartsThrown.length;i++) drawDart(dartsThrown[i].x,dartsThrown[i].y);
+    for(var fl=0;fl<flying.length;fl++){
+      var fd=flying[fl], tt=Math.min(1,fd.t/0.18);
+      var fx=fd.x0+(fd.x1-fd.x0)*tt, fy=fd.y0+(fd.y1-fd.y0)*tt - Math.sin(tt*Math.PI)*R*0.18;
+      ctx.save(); ctx.globalAlpha=0.95;
+      ctx.strokeStyle='#d9c9a0'; ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+(fd.x1-fd.x0)*0.10, fy+(fd.y1-fd.y0)*0.10); ctx.stroke();
+      ctx.restore();
+    }
     if(running&&!ended){
       var p=reticle();
       ctx.save();
@@ -270,6 +303,7 @@
   function loop(now){
     var dt=Math.min(0.05,(now-last)/1000||0); last=now;
     if(freeze>0) freeze=Math.max(0,freeze-dt); else t+=dt;
+    for(var f2=flying.length-1;f2>=0;f2--){ flying[f2].t+=dt; if(flying[f2].t>0.2) flying.splice(f2,1); }
     draw();
     raf=requestAnimationFrame(loop);
   }
@@ -291,7 +325,7 @@
   $('tomenu').addEventListener('click',function(){
     $('over').classList.add('hide'); running=false; ended=false;
     $('menu').classList.add('on'); $('modeSub').textContent=MODES[mode].label;
-    $('best').textContent=GC.load('darts.best',0);
+    $('best').textContent=ar(GC.load('darts.best',0));
     dartsThrown=[]; draw();
   });
   $('rst').addEventListener('click',function(){
@@ -300,12 +334,12 @@
   });
 
   resize();
-  $('best').textContent=GC.load('darts.best',0);
+  $('best').textContent=ar(GC.load('darts.best',0));
   draw();
   raf=requestAnimationFrame(loop);
 })();
 </script>
-<script data-build="59">
+<script data-build="60">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

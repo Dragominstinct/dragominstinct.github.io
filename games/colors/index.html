@@ -95,6 +95,36 @@
   .card button{width:100%;min-height:52px;border-radius:16px;border:none;font-family:inherit;font-size:16px;cursor:pointer;margin-bottom:10px}
   .card #again{background:var(--ink);color:#FFF6E8}
   .card #tomenu{background:#fff;border:1px solid var(--line);color:var(--ink)}
+
+  /* ---- feel pass ---- */
+  @keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes fxShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-4px)}72%{transform:translateX(4px)}}
+  @keyframes fxRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}35%{box-shadow:0 0 0 7px rgba(198,78,42,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+  button{transition:transform .08s ease,background .12s ease,border-color .12s ease,box-shadow .18s ease}
+  button:active{transform:scale(.95)}
+  .fxPop{animation:fxPop .3s ease-out}
+  .fxShake{animation:fxShake .36s ease-out}
+  .fxRise{animation:fxRise .3s ease-out both}
+  .fxGlow{animation:fxGlow .55s ease-out}
+  .z{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:currentColor;vertical-align:middle;margin:0 .05em}
+  .over .card{animation:fxRise .3s ease-out both}
+
+  .sw{transition:background .14s linear,box-shadow .25s ease}
+  .send{box-shadow:0 12px 26px rgba(198,78,42,.3)}
+  .meter i{transition:width .3s cubic-bezier(.2,.8,.2,1),background .3s}
+  input[type=range]::-webkit-slider-thumb{box-shadow:0 3px 10px rgba(0,0,0,.35)}
+
+  /* ---- depth pass ---- */
+  .sw{border-radius:20px}
+  .sl input[type=range]{filter:drop-shadow(0 2px 6px rgba(90,60,30,.25))}
+  .sl .ar{width:16px;flex:0 0 auto;text-align:center;font-size:15px;font-weight:700;line-height:1;opacity:0;transition:opacity .15s}
+  .sl .ar.up{opacity:1;color:#C4553F}
+  .sl .ar.down{opacity:1;color:#2C6FB0}
+  .tryline{width:100%;text-align:center;font-size:11px;color:var(--soft);margin:-4px 0 8px;min-height:14px}
+  .send:active{box-shadow:0 4px 12px rgba(198,78,42,.35)}
+
+  html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -111,14 +141,14 @@
     <section class="screen on" id="menu">
       <div class="kicker">مـزج ألوان</div>
       <h1>درجات</h1>
-      <p class="sub">قدّامك لون. حرّك الثلاث شرائط لحد ما اللون اللي تحت يبقى قريب منه، وبعدين دوس «سلّم».</p>
+      <p class="sub">قدّامك لون. حرّك الثلاث شرائط لحد ما اللون اللي تحت يبقى قريب منه، وبعدين دوس «سلّم». لك ٣ محاولات في نفس اللون، وبعد كل محاولة الأسهم بتقولك الشرطة ناقصة (↑) ولا زيادة (↓).</p>
       <div class="modes" id="modes">
         <button data-m="0"><span>هادي</span><small>٩٠ ثانية</small></button>
         <button data-m="1" class="sel"><span>عادي</span><small>٦٠ ثانية</small></button>
         <button data-m="2"><span>سريع</span><small>٤٠ ثانية</small></button>
       </div>
       <button class="play" id="play">العب</button>
-      <div class="best">أفضل نتيجة <b id="best">0</b></div>
+      <div class="best">أفضل نتيجة <b id="best">٠</b></div>
     </section>
 
     <section class="screen" id="game">
@@ -134,22 +164,26 @@
 
       <div class="meter"><i id="meter"></i></div>
       <div class="pct"><span>قربك من الهدف</span><b id="pct">0%</b></div>
+      <div class="tryline" id="tryLine">المحاولة ١ من ٣</div>
 
       <div class="sliders">
         <div class="sl">
           <div class="nm">أحمر</div>
           <input type="range" id="sr" min="0" max="255" value="128" style="--tr:linear-gradient(90deg,#000,#f00)">
           <div class="vv" id="vr">128</div>
+          <div class="ar" id="hr"></div>
         </div>
         <div class="sl">
           <div class="nm">أخضر</div>
           <input type="range" id="sg" min="0" max="255" value="128" style="--tr:linear-gradient(90deg,#000,#0f0)">
           <div class="vv" id="vg">128</div>
+          <div class="ar" id="hg"></div>
         </div>
         <div class="sl">
           <div class="nm">أزرق</div>
           <input type="range" id="sb" min="0" max="255" value="128" style="--tr:linear-gradient(90deg,#000,#00f)">
           <div class="vv" id="vb">128</div>
+          <div class="ar" id="hb"></div>
         </div>
       </div>
 
@@ -166,16 +200,20 @@
     <div class="k">خـلـص الـوقـت</div>
     <h2 id="ovScore">0</h2>
     <p id="ovBest">أفضل نتيجة: 0</p>
-    <button id="again">تاني</button>
+    <button id="again">العب تاني</button>
     <button id="tomenu">القائمة</button>
   </div>
 </div>
 
-<script src="../shared/core.js?v=59"></script>
+<script src="../shared/core.js?v=60"></script>
 <script>window.GC=window.GC||{beep:function(){},noise:function(){},ready:function(){},save:function(k,v){try{localStorage.setItem("gc:"+k,String(v))}catch(e){}},load:function(k,d){try{var v=localStorage.getItem("gc:"+k);return v==null?d:+v}catch(e){return d}}};</script>
 <script>
 (function(){
   'use strict';
+  function fx(el,cls,ms){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._fxt); el._fxt=setTimeout(function(){ el.classList.remove(cls); }, ms||420); }
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function arH(n){ return ar(n).replace(/٠/g,'<span class="z"></span>'); }
+
   var MODES=[{name:'هادي',t:90},{name:'عادي',t:60},{name:'سريع',t:40}];
   var modeIdx=1;
 
@@ -185,6 +223,8 @@
 
   var target={r:0,g:0,b:0}, mine={r:128,g:128,b:128};
   var score=0, timeLeft=60, running=false, raf=0, last=0, rounds=0, best=GC.load('colors.best',0);
+  var tryCount=0, streak=0, busy=false;
+  var AR={r:['hr'],g:['hg'],b:['hb']};
 
   function rgb(o){return 'rgb('+o.r+','+o.g+','+o.b+')'}
   function clamp(v,a,b){return v<a?a:(v>b?b:v)}
@@ -200,8 +240,23 @@
     var acc=accuracy();
     meterEl.style.width=Math.round(acc*100)+'%';
     meterEl.style.background = acc>0.9?'#2E9E5B' : acc>0.72?'#7BAE3A' : acc>0.45?'#C9821E' : '#C4553F';
-    $('pct').textContent=Math.round(acc*100)+'%';
-    $('vr').textContent=mine.r; $('vg').textContent=mine.g; $('vb').textContent=mine.b;
+    $('pct').textContent=ar(Math.round(acc*100))+'%';
+    $('vr').textContent=ar(mine.r); $('vg').textContent=ar(mine.g); $('vb').textContent=ar(mine.b);
+  }
+
+  function paintTry(){ $('tryLine').textContent='المحاولة '+ar(tryCount+1)+' من ٣'; }
+
+  function clearArrows(){ ['hr','hg','hb'].forEach(function(id){ var e=$(id); e.className='ar'; e.textContent=''; }); }
+
+  function showArrows(){
+    var ch=[['r','hr'],['g','hg'],['b','hb']];
+    for(var i=0;i<ch.length;i++){
+      var k=ch[i][0], el=$(ch[i][1]);
+      var d=target[k]-mine[k];
+      if(Math.abs(d)<6){ el.className='ar'; el.textContent=''; continue; }
+      el.textContent = d>0 ? '↑' : '↓';
+      el.className = 'ar '+(d>0?'up':'down');
+    }
   }
 
   function newTarget(){
@@ -214,7 +269,7 @@
       };
       tries++;
     }while(dist(target,mine)<110 && tries<40);
-    swT.style.background=rgb(target);
+    swT.style.background=rgb(target); fx(swT,'fxRise',380);
   }
 
   function resetMine(){
@@ -224,24 +279,35 @@
   }
 
   function submit(){
-    if(!running) return;
-    var acc=accuracy();
-    var pts=Math.round(acc*100);
-    if(acc<0.12) pts=0;
-    score+=pts; rounds++;
-    scoreEl.textContent=score;
-    floatEl.textContent = pts>0 ? '+'+pts : 'بعيد';
-    floatEl.style.color = pts>=85?'#2E9E5B' : pts>=55?'#C9821E' : '#C4553F';
+    if(!running || busy) return;
+    var acc=accuracy(), pct=Math.round(acc*100);
+    var factor = tryCount===0 ? 1 : (tryCount===1 ? 0.6 : 0.35);
+    var mult = streak>=6?3:(streak>=3?2:1);
+    var pts = acc<0.12 ? 0 : Math.round(pct*factor*mult);
+    var solved = pct>=90;
+    if(solved) streak++; else streak=0;
+    score+=pts;
+    scoreEl.innerHTML=arH(score);
+    fx(scoreEl,'fxPop'); fx(swP,'fxPop'); fx($('meter'),'fxGlow',620);
+    floatEl.textContent = (pts>0?'+'+ar(pts):'بعيد')+(solved && tryCount===0 && mult>1?' ×'+ar(mult):'');
+    floatEl.style.color = pct>=85?'#2E9E5B' : pct>=55?'#C9821E' : '#C4553F';
     floatEl.classList.remove('go');
     void floatEl.offsetWidth;
     floatEl.classList.add('go');
     if(window.GC){
-      if(pts>=85) GC.beep({f:660,f2:990,dur:.16,type:'triangle',gain:.16});
-      else if(pts>=50) GC.beep({f:440,f2:520,dur:.12,type:'sine',gain:.14});
+      if(pct>=85) GC.beep({f:660,f2:990,dur:.16,type:'triangle',gain:.16});
+      else if(pct>=50) GC.beep({f:440,f2:520,dur:.12,type:'sine',gain:.14});
       else GC.beep({f:200,f2:150,dur:.14,type:'sine',gain:.1});
     }
-    resetMine();
-    newTarget();
+    if(solved || tryCount>=2){
+      rounds++;
+      busy=true;
+      setTimeout(function(){ busy=false; if(!running) return; tryCount=0; clearArrows(); paintTry(); resetMine(); newTarget(); }, 460);
+    } else {
+      tryCount++;
+      paintTry(); showArrows();
+      fx($('tryLine'),'fxPop',380);
+    }
   }
 
   function tick(ts){
@@ -249,14 +315,14 @@
     if(!last) last=ts;
     var dt=(ts-last)/1000; last=ts;
     timeLeft-=dt;
-    if(timeLeft<=0){ timeLeft=0; clockEl.textContent='0'; endGame(); return; }
-    clockEl.textContent=Math.ceil(timeLeft);
+    if(timeLeft<=0){ timeLeft=0; clockEl.textContent='٠'; endGame(); return; }
+    clockEl.textContent=ar(Math.ceil(timeLeft));
     raf=requestAnimationFrame(tick);
   }
 
   function start(){
-    score=0; rounds=0; timeLeft=MODES[modeIdx].t; last=0; running=true;
-    scoreEl.textContent='0'; clockEl.textContent=Math.ceil(timeLeft);
+    score=0; rounds=0; timeLeft=MODES[modeIdx].t; last=0; running=true; tryCount=0; streak=0; busy=false; clearArrows(); paintTry();
+    scoreEl.textContent='٠'; clockEl.textContent=ar(Math.ceil(timeLeft));
     overEl.classList.add('hide');
     $('menu').classList.remove('on'); $('game').classList.add('on');
     resetMine(); newTarget();
@@ -266,14 +332,14 @@
   function endGame(){
     running=false; cancelAnimationFrame(raf);
     if(score>best){ best=score; GC.save('colors.best',best); }
-    $('ovScore').textContent=score;
-    $('ovBest').textContent='أفضل نتيجة: '+best+' — '+rounds+' محاولة';
+    $('ovScore').innerHTML=arH(score);
+    $('ovBest').textContent='أفضل نتيجة: '+ar(best)+' — '+ar(rounds)+' محاولة';
     overEl.classList.remove('hide');
     if(window.GC) GC.beep({f:520,f2:260,dur:.3,type:'triangle',gain:.14});
     showBest();
   }
 
-  function showBest(){ bestEl.textContent=best; }
+  function showBest(){ bestEl.innerHTML=arH(best); }
 
   function setMode(i){
     modeIdx=i;
@@ -286,6 +352,7 @@
     $(id).addEventListener('input',function(){
       mine[idx===0?'r':idx===1?'g':'b']=+this.value;
       paint();
+      if(window.GC) GC.beep({f:1400,dur:.015,type:'sine',gain:.035});
     });
   });
 
@@ -308,7 +375,7 @@
   setMode(1); showBest(); paint();
 })();
 </script>
-<script data-build="59">
+<script data-build="60">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

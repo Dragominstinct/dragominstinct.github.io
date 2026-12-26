@@ -29,6 +29,8 @@
   .hud b{color:var(--ink);font-size:15px;letter-spacing:.04em;font-weight:500;display:block;margin-top:2px}
   .hud .r{text-align:right}
   #cv{position:relative;flex:1;min-height:0;width:100%;display:block}
+  #hudStreak{position:absolute;left:0;right:0;top:64px;text-align:center;font-size:11px;letter-spacing:.14em;
+    color:var(--accent);font-weight:500;pointer-events:none}
   .hint{text-align:center;font-size:10px;letter-spacing:.14em;color:var(--ink2);padding:2px 0 8px}
   .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;
     background:rgba(27,33,38,.97)}
@@ -66,20 +68,21 @@
   </header>
   <main class="stage">
     <div class="hud">
-      <div><span>النقاط</span><b id="hudScore">0</b></div>
-      <div style="text-align:center"><span>كرات</span><b id="hudBalls">0</b></div>
-      <div class="r"><span>ضربات</span><b id="hudShots">15</b></div>
+      <div><span>النقاط</span><b id="hudScore">٠</b></div>
+      <div style="text-align:center"><span>كرات</span><b id="hudBalls">٠</b></div>
+      <div class="r"><span>ضربات</span><b id="hudShots">١٥</b></div>
     </div>
     <canvas id="cv"></canvas>
+    <div id="hudStreak"></div>
     <div class="hint">اسحب من الكرة البيضا للخلف وارمي</div>
     <section class="screen on" id="menu">
       <div class="kicker">صالة بلياردو</div>
       <h1>بلياردو</h1>
-      <p class="sub">اسحب من الكرة البيضا في عكس الاتجاه اللي عايز تضرب فيه، وسيب عشان تضرب. كل كورة تدخل = 10 نقط. الكرة البيضا في الجيب تكلّفك ضربة.</p>
+      <p class="sub">اسحب من الكرة البيضا في عكس الاتجاه اللي عايز تضرب فيه، وسيب عشان تضرب. كل كورة تدخل = ١٠ نقط. الكرة البيضا في الجيب تكلّفك ضربة.</p>
       <div class="modes" id="modes">
-        <button data-m="0"><span>هادي</span><small>20 ضربة</small></button>
-        <button data-m="1" class="sel"><span>عادي</span><small>15 ضربة</small></button>
-        <button data-m="2"><span>خبير</span><small>10 ضربات</small></button>
+        <button data-m="0"><span>هادي</span><small>٢٠ ضربة</small></button>
+        <button data-m="1" class="sel"><span>عادي</span><small>١٥ ضربة</small></button>
+        <button data-m="2"><span>خبير</span><small>١٠ ضربات</small></button>
       </div>
       <button class="play" id="play">PLAY</button>
       <div class="best">أفضل نتيجة <b id="best">0</b></div>
@@ -90,23 +93,24 @@
   <div class="card">
     <div class="k" id="ovk">خلصت الضربات</div>
     <h2 id="ovh">0</h2>
-    <p id="ovp">أفضل نتيجة 0</p>
-    <button id="again">تاني</button>
+    <p id="ovp">أفضل نتيجة ٠</p>
+    <button id="again">العب تاني</button>
     <button class="ghost" id="tomenu">رجوع للقائمة</button>
   </div>
 </div>
-<script src="../shared/core.js?v=59"></script>
+<script src="../shared/core.js?v=60"></script>
 <script>
 (function(){
   "use strict";
   var $=function(id){return document.getElementById(id);};
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
   var cv=$('cv'), ctx=cv.getContext('2d');
   var MODES=[{shots:20,label:'هادي'},{shots:15,label:'عادي'},{shots:10,label:'خبير'}];
   var mode=1, W=360, H=520, DPR=1;
   var T={x0:0,y0:0,x1:0,y1:0,rail:10};
   var balls=[], cue=null, R=8, pockets=[];
   var running=false, ended=false, raf=0, last=0;
-  var score=0, shots=15, aiming=false, aimX=0, aimY=0, pottedThisShot=0, shotLive=false;
+  var score=0, shots=15, aiming=false, aimX=0, aimY=0, pottedThisShot=0, shotLive=false, streak=0, dying=[];
   var COLORS={1:'#f2c53d',2:'#3d7bd1',3:'#c9432f',4:'#7b4fa8',5:'#e07b2a',6:'#2f8f5b',7:'#8e3b3b',8:'#22262a',9:'#d8b74a'};
 
   function resize(){
@@ -132,7 +136,7 @@
 
   function reset(){
     balls=[]; score=0; shots=MODES[mode].shots; ended=false; pottedThisShot=0; shotLive=false; aiming=false;
-    $('hudScore').textContent='0'; $('hudShots').textContent=shots;
+    $('hudScore').textContent=ar(0); $('hudShots').textContent=ar(shots);
     var ix=T.x0+(T.x1-T.x0)*0.24, iy=(T.y0+T.y1)/2;
     cue={x:ix,y:iy,vx:0,vy:0,r:R,color:'#f6f4ec',num:0,cue:true,alive:true};
     balls.push(cue);
@@ -144,7 +148,7 @@
         n++;
       }
     }
-    $('hudBalls').textContent=countAlive();
+    $('hudBalls').textContent=ar(countAlive());
   }
   function countAlive(){ var c=0; for(var i=0;i<balls.length;i++) if(balls[i].alive&&!balls[i].cue) c++; return c; }
 
@@ -161,8 +165,8 @@
     var b=GC.load('pool.best',0);
     if(score>b){ b=score; GC.save('pool.best',b); }
     $('ovk').textContent = won?'نضّفت الطاولة':'خلصت الضربات';
-    $('ovh').textContent=score;
-    $('ovp').textContent='أفضل نتيجة '+b;
+    $('ovh').textContent=ar(score);
+    $('ovp').textContent='أفضل نتيجة '+ar(b);
     $('over').classList.remove('hide');
     GC.beep({f:won?560:260,f2:won?1120:110,dur:.45,type:'triangle',gain:.12});
   }
@@ -183,7 +187,7 @@
     var nx=dx/d, ny=dy/d;
     cue.vx=nx*speed; cue.vy=ny*speed;
     shots--; pottedThisShot=0; shotLive=true;
-    $('hudShots').textContent=shots;
+    $('hudShots').textContent=ar(shots);
     GC.noise({dur:.05,freq:1600,gain:.12,filter:'bandpass'});
   }
 
@@ -202,7 +206,10 @@
           if(ddx*ddx+ddy*ddy < (b.r*1.5)*(b.r*1.5)){
             b.alive=false; b.vx=0; b.vy=0;
             if(b.cue){ GC.beep({f:220,f2:90,dur:.3,type:'sawtooth',gain:.11}); }
-            else { score+=10; pottedThisShot++; $('hudScore').textContent=score; $('hudBalls').textContent=countAlive();
+            else { streak++; score+=10+(streak-1)*5; pottedThisShot++; shots=Math.min(25,shots+1); $('hudShots').textContent=ar(shots);
+              $('hudScore').textContent=ar(score); $('hudBalls').textContent=ar(countAlive());
+              dying.push({x:pk.x,y:pk.y,r:b.r,c:b.color,t:0});
+              $('hudStreak').textContent = streak>1 ? ('متتالية × '+ar(streak)) : '';
               GC.beep({f:660,f2:990,dur:.14,type:'sine',gain:.10}); }
             break;
           }
@@ -241,11 +248,12 @@
     if(!shotLive) return;
     if(moving()) return;
     shotLive=false;
+    if(pottedThisShot===0){ streak=0; $('hudStreak').textContent=''; }
     if(!cue.alive){
       cue.alive=true; cue.x=T.x0+(T.x1-T.x0)*0.24; cue.y=(T.y0+T.y1)/2; cue.vx=0; cue.vy=0;
-      shots--; $('hudShots').textContent=shots;
+      shots--; $('hudShots').textContent=ar(shots);
     }
-    if(countAlive()===0){ score+=50; $('hudScore').textContent=score; endGame(true); return; }
+    if(countAlive()===0){ score+=50; $('hudScore').textContent=ar(score); endGame(true); return; }
     if(shots<=0){ endGame(false); }
   }
 
@@ -314,6 +322,44 @@
       ctx.strokeStyle='rgba(207,216,220,.28)'; ctx.lineWidth=1.4; ctx.stroke();
     }
 
+    /* ghost-ball aim */
+    if(aiming&&!moving()&&cue.alive){
+      var adx=cue.x-aimX, ady=cue.y-aimY, ad=Math.sqrt(adx*adx+ady*ady)||1;
+      var ux=adx/ad, uy=ady/ad;
+      var bestT=Infinity, hitBall=null;
+      for(var bi=0;bi<balls.length;bi++){
+        var bb2=balls[bi];
+        if(!bb2.alive||bb2.cue) continue;
+        var ox=bb2.x-cue.x, oy=bb2.y-cue.y;
+        var proj=ox*ux+oy*uy;
+        if(proj<=0) continue;
+        var perp2=(ox*ox+oy*oy)-proj*proj;
+        var rr2=(2*R)*(2*R);
+        if(perp2>rr2) continue;
+        var tt2=proj-Math.sqrt(rr2-perp2);
+        if(tt2<bestT){ bestT=tt2; hitBall=bb2; }
+      }
+      /* cushion distance */
+      var tX = ux>0 ? (T.x1-R-cue.x)/ux : (ux<0 ? (T.x0+R-cue.x)/ux : Infinity);
+      var tY = uy>0 ? (T.y1-R-cue.y)/uy : (uy<0 ? (T.y0+R-cue.y)/uy : Infinity);
+      var tWall=Math.min(tX,tY);
+      var dist=Math.min(isFinite(bestT)?bestT:Infinity, isFinite(tWall)?tWall:Infinity);
+      if(!isFinite(dist)) dist=(T.x1-T.x0)*0.5;
+      var gx=cue.x+ux*dist, gy=cue.y+uy*dist;
+      ctx.save();
+      ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=1.4; ctx.setLineDash([7,7]);
+      ctx.beginPath(); ctx.moveTo(cue.x,cue.y); ctx.lineTo(gx,gy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle='rgba(255,255,255,.75)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.arc(gx,gy,R,0,7); ctx.stroke();
+      if(hitBall){
+        var hx=hitBall.x-gx, hy=hitBall.y-gy, hl=Math.sqrt(hx*hx+hy*hy)||1;
+        ctx.strokeStyle='rgba(224,180,74,.85)'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(hitBall.x,hitBall.y); ctx.lineTo(hitBall.x+hx/hl*R*3.2, hitBall.y+hy/hl*R*3.2); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     /* aim */
     if(aiming&&!moving()&&cue.alive){
       var dx=cue.x-aimX, dy=cue.y-aimY, d=Math.sqrt(dx*dx+dy*dy)||1;
@@ -323,16 +369,39 @@
       ctx.setLineDash([6,6]); ctx.lineWidth=1.6;
       ctx.beginPath(); ctx.moveTo(cue.x,cue.y); ctx.lineTo(cue.x+dx/d*(T.x1-T.x0)*0.35, cue.y+dy/d*(T.x1-T.x0)*0.35); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(cue.x,cue.y,R+6+power*10,-Math.PI/2,-Math.PI/2+Math.PI*2*power);
-      ctx.strokeStyle='rgba(224,180,74,.9)'; ctx.lineWidth=3; ctx.stroke();
+      /* cue stick: pulls back as power grows */
+      var bx2=-dx/d, by2=-dy/d;
+      var pull=R*0.9+power*R*3.6;
+      var tipX=cue.x+bx2*(R+pull), tipY=cue.y+by2*(R+pull);
+      var stLen=(T.x1-T.x0)*0.46;
+      var buttX=tipX+bx2*stLen, buttY=tipY+by2*stLen;
+      ctx.lineCap='round';
+      ctx.strokeStyle='rgba(0,0,0,.40)'; ctx.lineWidth=7;
+      ctx.beginPath(); ctx.moveTo(tipX+3,tipY+4); ctx.lineTo(buttX+3,buttY+4); ctx.stroke();
+      var cg=ctx.createLinearGradient(tipX,tipY,buttX,buttY);
+      cg.addColorStop(0,'#f0e2c0'); cg.addColorStop(.30,'#dcc091'); cg.addColorStop(.72,'#b18651'); cg.addColorStop(1,'#6b4626');
+      ctx.strokeStyle=cg; ctx.lineWidth=5.5;
+      ctx.beginPath(); ctx.moveTo(tipX,tipY); ctx.lineTo(buttX,buttY); ctx.stroke();
+      /* chalked tip */
+      ctx.fillStyle='#5b90ad';
+      ctx.beginPath(); ctx.arc(tipX,tipY,2.6,0,7); ctx.fill();
       ctx.restore();
     }
 
     for(var b=0;b<balls.length;b++) if(balls[b].alive) drawBall(balls[b]);
+    for(var d3=dying.length-1;d3>=0;d3--){
+      var dd=dying[d3];
+      ctx.save(); ctx.globalAlpha=Math.max(0,1-dd.t/0.4);
+      ctx.beginPath(); ctx.arc(dd.x,dd.y,dd.r*(1-dd.t*1.8),0,7);
+      ctx.fillStyle=dd.c||'#fff'; ctx.fill();
+      ctx.restore();
+      if(dd.t>0.4) dying.splice(d3,1);
+    }
   }
 
   function loop(now){
     var dt=Math.min(0.033,(now-last)/1000||0); last=now;
+    for(var dz=0;dz<dying.length;dz++) dying[dz].t+=dt;
     if(running&&!ended){ physics(dt); afterShot(); }
     draw();
     raf=requestAnimationFrame(loop);
@@ -372,7 +441,7 @@
   $('tomenu').addEventListener('click',function(){
     $('over').classList.add('hide'); running=false; ended=false;
     $('menu').classList.add('on'); $('modeSub').textContent=MODES[mode].label;
-    $('best').textContent=GC.load('pool.best',0);
+    $('best').textContent=ar(GC.load('pool.best',0));
     reset(); draw();
   });
   $('rst').addEventListener('click',function(){
@@ -381,12 +450,12 @@
   });
 
   resize();
-  $('best').textContent=GC.load('pool.best',0);
+  $('best').textContent=ar(GC.load('pool.best',0));
   reset(); draw();
   raf=requestAnimationFrame(loop);
 })();
 </script>
-<script data-build="59">
+<script data-build="60">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

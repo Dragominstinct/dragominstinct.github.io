@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-build="59">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-build="60">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -20,26 +20,31 @@ header{flex:none;height:48px;background:#0c1725;border-bottom:1px solid var(--li
 .brand{font-weight:900;letter-spacing:1.2px;color:var(--gold);font-size:13px;line-height:1.15}.brand small{display:block;font-size:8px;color:var(--muted);letter-spacing:.5px;font-weight:400}
 #clock{font-size:12px;color:var(--cyan);text-align:center;min-width:92px;line-height:1.3}#clock small{display:block;color:var(--muted);font-size:10px}
 .hbtns{display:flex;gap:5px}.hbtns button{min-width:38px;padding:6px 8px;font-size:14px}
-#resbar{flex:none;display:flex;gap:5px;overflow-x:auto;padding:5px 8px;background:#0a1624;border-bottom:1px solid #1d2f42;scrollbar-width:none}#resbar::-webkit-scrollbar{display:none}
-.chip{flex:none;background:#13263a;border:1px solid #263c52;border-radius:9px;padding:3px 8px;font-size:12px;white-space:nowrap;cursor:pointer;line-height:1.25}.chip b{font-size:13px}.chip small{display:block;font-size:9px}
+#resbar{flex:none;display:flex;flex-wrap:wrap;gap:3px;padding:4px 5px;background:#0a1624;border-bottom:1px solid #1d2f42;scrollbar-width:none}#resbar::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-width:0;text-align:center;background:#13263a;border:1px solid #263c52;border-radius:9px;padding:2px 4px;font-size:10.5px;white-space:nowrap;cursor:pointer;line-height:1.25}.chip b{font-size:11.5px;white-space:nowrap;unicode-bidi:isolate;direction:ltr;display:inline-block}.chip small{font-size:9px;white-space:nowrap;unicode-bidi:isolate}.chip .ic{width:11px;height:11px;vertical-align:-1.5px}.chip small{display:block;font-size:9px}
 .pos{color:var(--green)}.neg{color:var(--red)}
 #mapwrap{position:relative;flex:1;min-height:0}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:20;background:#2a2417ee;border:1px solid #927847;color:#f1d79d;border-radius:10px;padding:8px 12px;font-size:12px;display:none;align-items:center;gap:10px;max-width:92%}
 #zoom{position:absolute;left:8px;top:8px;z-index:15;display:flex;flex-direction:column;gap:5px}#zoom button{width:38px;height:38px;font-size:18px;padding:0;background:#0d1b2bd9}
-#goal{position:absolute;right:8px;top:8px;z-index:15;background:#0d1b2bd9;border:1px solid #31485f;border-radius:9px;padding:5px 9px;font-size:11px;line-height:1.5;text-align:center}#goal b{color:var(--gold)}
-#toast{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:90;background:#14263af0;border:1px solid #3b536c;border-radius:9px;padding:8px 12px;font-size:12px;display:none;max-width:92%;text-align:center;pointer-events:none}
-#sheet{flex:none;background:var(--panel);border-top:1px solid #3a526b;display:flex;flex-direction:column;height:44%;max-height:60%;transition:height .18s;z-index:40}
+#goal{position:absolute;right:8px;top:8px;z-index:15;background:#0d1b2bd9;border:1px solid #31485f;border-radius:9px;padding:5px 9px;font-size:11px;line-height:1.5;text-align:center}#goal b{color:var(--gold);unicode-bidi:isolate}
+#toast{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94%;pointer-events:none}
+.tmsg{background:#14263af2;border:1px solid #3b536c;border-radius:10px;padding:7px 12px;font-size:12px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:toastIn .18s ease both}
+.tmsg.out{opacity:0;transform:translateY(-8px);transition:opacity .22s,transform .22s}
+#hint{position:absolute;left:8px;right:8px;bottom:10px;z-index:16;display:none;align-items:center;gap:8px;background:#0d1b2bf7;border:1px solid #45637f;border-radius:11px;padding:7px 10px;font-size:11.5px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+#hint.on{display:flex}#hint b{color:var(--gold)}#hint button{flex:none;min-height:30px;padding:5px 10px;font-size:11px;border-color:#927847;color:#f1d79d;background:#2a2417}
+#hint .hi{flex:1;min-width:0}
+#sheet{flex:none;background:var(--panel);border-top:1px solid #3a526b;display:flex;flex-direction:column;height:47%;max-height:64%;transition:height .18s;z-index:40}
 #sheet.min{height:44px}
 #tabs{flex:none;display:flex;align-items:stretch;background:#0a1624;border-bottom:1px solid #1d2f42}
 #tabs button{flex:1;border:0;border-radius:0;background:transparent;font-size:12px;padding:8px 4px;border-bottom:2px solid transparent;min-height:42px}
 #tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
 #tabs #fold{flex:none;width:44px;font-size:15px}
-#body{flex:1;overflow-y:auto;padding:10px;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
+#body{flex:1;overflow-y:auto;padding:10px 10px 16px;scroll-padding-top:12px;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
 h2,h3,p{margin:0}h2{font-size:16px;color:var(--gold)}h3{font-size:12px;color:var(--cyan);margin:12px 0 6px}
 .muted{color:var(--muted);font-size:11px;line-height:1.6}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card{background:#102033;border:1px solid #243a50;border-radius:10px;padding:8px 10px;margin:6px 0}.card strong{color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.stat{background:#13263a;border:1px solid #263c52;border-radius:8px;padding:5px;text-align:center;font-size:11px}.stat b{display:block;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.stat{background:#13263a;border:1px solid #263c52;border-radius:8px;padding:5px;text-align:center;font-size:11px}.stat b{display:block;font-size:14px;unicode-bidi:isolate}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:10px;margin-inline-start:6px;border:1px solid}
 .b-war{color:#f0a8a2;border-color:#8a4a45}.b-ally{color:#9cc8f5;border-color:#3d6a9c}.b-me{color:#a9e0c6;border-color:#3f7f66}.b-neu{color:#9fb0c2;border-color:#43566b}
@@ -61,13 +66,61 @@ h2,h3,p{margin:0}h2{font-size:16px;color:var(--gold)}h3{font-size:12px;color:var
 .sub{display:flex;gap:4px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}.sub::-webkit-scrollbar{display:none}.sub button{flex:none;font-size:11px;padding:5px 9px;min-height:30px}.sub button.on{border-color:var(--gold);color:var(--gold);background:#2a2417}
 .nb{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#c44848;color:#fff;font-size:10px;margin-inline-start:4px;line-height:16px}
 @media(min-width:760px){#sheet{height:38%}}
+.ic{width:14px;height:14px;display:inline-block;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.big .ic{width:20px;height:20px;stroke-width:1.6;vertical-align:-4px}
+.chip .ic{width:13px;height:13px;vertical-align:-2px;opacity:.9}
+.slot .ic{width:22px;height:22px;vertical-align:middle}
+h2 .ic,h3 .ic{width:15px;height:15px;vertical-align:-2px;margin-inline-end:3px}
+.lg .ic{width:12px;height:12px;vertical-align:-1px}
+
+/* ==== لمسة نور: حركة ونعومة ==== */
+button{transition:transform .12s ease, background .16s ease, border-color .16s ease, box-shadow .16s ease, color .16s ease}
+button:active{transform:scale(.955)}
+.hbtns button{display:grid;place-items:center}
+#bSnd svg{display:block}
+#bSnd.off{color:#5d7386;border-color:#2a3d52;background:#0b1827}
+#bSnd.off .snd-wave{display:none}
+#bSnd .snd-x{display:none}
+#bSnd.off .snd-x{display:block;stroke:#e17b72}
+.chip{transition:transform .12s ease, border-color .25s ease, box-shadow .25s ease}
+.chip.pop-up{border-color:#76c7a0;box-shadow:0 0 0 2px rgba(118,199,160,.26);animation:chipPulse .5s ease}
+.chip.pop-dn{border-color:#e17b72;box-shadow:0 0 0 2px rgba(225,123,114,.24);animation:chipPulse .5s ease}
+@keyframes chipPulse{0%{transform:scale(1)}35%{transform:scale(1.055)}100%{transform:scale(1)}}
+#toast{animation:toastIn .2s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-9px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+#sheet{position:relative;border-radius:16px 16px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.42)}
+#sheet::before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:3px;background:#2f4761;opacity:.75;pointer-events:none}
+#sheet.min::before{display:none}
+#tabs button{transition:color .16s, border-color .16s, background .16s}
+#tabs button.on{background:linear-gradient(180deg,rgba(217,182,107,.10),transparent)}
+.card{transition:border-color .18s, background .18s}
+.big{background:linear-gradient(180deg,#1b3a55,#12283d);transition:transform .12s, border-color .16s, box-shadow .16s}
+button.primary{background:linear-gradient(180deg,#3b3118,#241f10);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+button.good{background:linear-gradient(180deg,#173528,#0f2419)}
+button.danger{background:linear-gradient(180deg,#331d1c,#241413)}
+#goal{min-width:108px}
+#goal .gbar{height:4px;border-radius:3px;background:#1c2f43;overflow:hidden;margin:4px 0 3px}
+#goal .gbar i{display:block;height:100%;background:linear-gradient(90deg,#76c7a0,#d9b66b);transition:width .4s ease}
+.ov{background:rgba(4,12,22,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.ov.on{animation:ovIn .2s ease both}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.box{animation:boxIn .24s cubic-bezier(.2,.9,.3,1.15) both;box-shadow:0 26px 64px rgba(0,0,0,.62)}
+@keyframes boxIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+.nb{animation:nbPulse 2.4s ease-in-out infinite}
+@keyframes nbPulse{0%,100%{box-shadow:0 0 0 0 rgba(196,72,72,.5)}50%{box-shadow:0 0 0 4px rgba(196,72,72,0)}}
+.bar i{transition:width .4s ease}
+#banner{animation:toastIn .2s ease both}
+.lg{transition:background .2s}
+.lg:hover{background:rgba(101,201,213,.05)}
+
 </style>
+<svg id="icsprite" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><symbol id="ic-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v9.2M9.6 10h3.1a2 2 0 0 1 0 4H9.6"/></symbol><symbol id="ic-energy" viewBox="0 0 24 24"><path d="M13 2.6 5.6 13.4H11l-1 8 8-10.9h-5.4z"/></symbol><symbol id="ic-metal" viewBox="0 0 24 24"><path d="M12 3 4.6 7.5v9L12 21l7.4-4.5v-9z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="ic-food" viewBox="0 0 24 24"><path d="M12 21V9.5"/><path d="M12 12.5c-3 0-5-1.6-5-4.2 3 0 5 1.6 5 4.2zM12 9.4c3 0 5-1.6 5-4.2-3 0-5 1.6-5 4.2z"/></symbol><symbol id="ic-fuel" viewBox="0 0 24 24"><path d="M12 3.4s5.8 6.2 5.8 9.8a5.8 5.8 0 0 1-11.6 0C6.2 9.6 12 3.4 12 3.4z"/></symbol><symbol id="ic-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.6 20c0-3.4 2.4-6 5.4-6s5.4 2.6 5.4 6"/><circle cx="17" cy="9.2" r="2.3"/><path d="M15.2 14.3c2.7-.2 5.2 2 5.2 5.1"/></symbol><symbol id="ic-factory" viewBox="0 0 24 24"><path d="M3 20V10.2l5 3v-3l5 3V7l5 3v10z"/><path d="M3 20h18"/></symbol><symbol id="ic-power" viewBox="0 0 24 24"><path d="M6 20 12 4l6 16"/><path d="M8.6 14h6.8"/></symbol><symbol id="ic-farm" viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M12 19.5v-6.2"/><path d="M12 13.3c-3 0-4.6-1.5-4.6-3.8 2.9 0 4.6 1.3 4.6 3.8zM12 13.3c3 0 4.6-1.5 4.6-3.8-2.9 0-4.6 1.3-4.6 3.8z"/></symbol><symbol id="ic-refinery" viewBox="0 0 24 24"><path d="M5 20V9h8v11"/><path d="M13 13h6v7"/><path d="M3 20h18"/><path d="M9 9V5.5h2"/></symbol><symbol id="ic-lab" viewBox="0 0 24 24"><path d="M9 3.2h6"/><path d="M10 3.2v5.9l-4.6 9a2 2 0 0 0 1.8 2.9h9.6a2 2 0 0 0 1.8-2.9L14 9.1V3.2"/></symbol><symbol id="ic-barracks" viewBox="0 0 24 24"><path d="M12 3.2 4.6 6.1v6c0 4.4 3.2 7.5 7.4 8.8 4.2-1.3 7.4-4.4 7.4-8.8v-6z"/></symbol><symbol id="ic-airfield" viewBox="0 0 24 24"><path d="M12 3.4 13.4 9 21 12v2.1l-7.6-1.3-.4 5 2.3 1.7V21L12 20l-3.3 1v-1.5l2.3-1.7-.4-5L3 14.1V12l7.6-3z"/></symbol><symbol id="ic-port" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v12"/><path d="M6.4 11h11.2"/><path d="M4 13.6c0 4 3.6 6.6 8 6.6s8-2.6 8-6.6"/></symbol><symbol id="ic-airdef" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M12 20V9.4"/><path d="M6 9.6a8.4 8.4 0 0 1 12 0"/><path d="M8.6 12.8a4.8 4.8 0 0 1 6.8 0"/></symbol><symbol id="ic-helmet" viewBox="0 0 24 24"><path d="M4 16.4a8 8 0 0 1 16 0"/><path d="M3 16.4h18"/><path d="M12 8.4v8"/></symbol><symbol id="ic-mech" viewBox="0 0 24 24"><path d="M3 16V9h11l3 4h4v3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="ic-tank" viewBox="0 0 24 24"><rect x="4" y="13" width="14" height="4.6" rx="1.6"/><path d="M9 13v-3h5"/><path d="M14 10h6"/><circle cx="8" cy="19.4" r="1.6"/><circle cx="15" cy="19.4" r="1.6"/></symbol><symbol id="ic-arty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v3.4M12 17.4v3.4M3.2 12h3.4M17.4 12h3.4M6.4 6.4l2.4 2.4M17.6 6.4l-2.4 2.4M6.4 17.6l2.4-2.4M17.6 17.6l-2.4-2.4"/></symbol><symbol id="ic-heli" viewBox="0 0 24 24"><path d="M3.5 5.6h17"/><path d="M12 5.6v4"/><path d="M7 14.4a5 5 0 0 1 10 0v2H7z"/><path d="M10 19h4"/></symbol><symbol id="ic-jet" viewBox="0 0 24 24"><path d="M12 3.4 13.6 9l7.4 2.9v2l-7.4-1.2-.4 4.8 2.2 1.7v1.4L12 20l-3.4 1v-1.4l2.2-1.7-.4-4.8L3 14v-2L10.4 9z"/></symbol><symbol id="ic-bomber" viewBox="0 0 24 24"><path d="M12 4 13.4 9.6 21 12v1.9l-7.6-.9-.5 4.6 2.6 1.9v1.3L12 20.2l-3.5.6v-1.3l2.6-1.9-.5-4.6L3 13.9V12l7.6-2.4z"/></symbol><symbol id="ic-destroyer" viewBox="0 0 24 24"><path d="M3 15.4h18l-3 4H6z"/><path d="M12 15.4V6.2"/><path d="M8.2 9.2h7.6"/></symbol><symbol id="ic-sub" viewBox="0 0 24 24"><ellipse cx="12" cy="14.4" rx="8" ry="4"/><path d="M12 10.4V6.2h3"/></symbol><symbol id="ic-crane" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M8 20.5V6h9"/><path d="M8 6 4.4 9.2"/><path d="M17 6v5"/><rect x="15.4" y="11" width="3.2" height="3.2"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21M5.7 5.7l2.3 2.3M16 16l2.3 2.3M18.3 5.7 16 8M8 16l-2.3 2.3"/></symbol><symbol id="ic-rocket" viewBox="0 0 24 24"><path d="M13.6 3.4c3.2 1 6 3.8 7 7l-7.8 7.8-5-5z"/><circle cx="15.4" cy="8.6" r="1.6"/><path d="M7.8 13.2 3.4 14.4l2.4-4.4"/></symbol><symbol id="ic-swords" viewBox="0 0 24 24"><path d="M4.4 19.6 19.6 4.4M14 4.4h5.6V10"/><path d="M4.4 4.4 19.6 19.6M4.4 10V4.4H10"/></symbol><symbol id="ic-dove" viewBox="0 0 24 24"><path d="M20.4 5c0 7.8-5.8 11.8-11.8 11.8H4.2c1.9-1 3-2.9 3-4.9 2.9 0 4.9-1.9 5.9-3.9 1.9 1 3.9 0 7.3-3z"/></symbol><symbol id="ic-ally" viewBox="0 0 24 24"><path d="M8.6 12.4 12 9l3.4 3.4-3.4 3.4z"/><path d="M3.2 10.6 8.6 5.2M20.8 10.6 15.4 5.2"/><path d="M3.2 15.4 8.6 20.8M20.8 15.4 15.4 20.8"/></symbol><symbol id="ic-spy" viewBox="0 0 24 24"><path d="M2.4 12S6 6.2 12 6.2 21.6 12 21.6 12 18 17.8 12 17.8 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="ic-gift" viewBox="0 0 24 24"><rect x="4" y="9.2" width="16" height="11" rx="2"/><path d="M4 13.4h16M12 9.2v11"/><path d="M8.6 9.2a2.4 2.4 0 1 1 3.4-2.2 2.4 2.4 0 1 1 3.4 2.2"/></symbol><symbol id="ic-market" viewBox="0 0 24 24"><path d="M12 4v16M6 20.4h12"/><path d="M5 8.4h14"/><path d="M5 8.4 2.4 14.2h5.2zM19 8.4l-2.6 5.8h5.2z"/></symbol><symbol id="ic-news" viewBox="0 0 24 24"><rect x="4" y="4.4" width="16" height="15.2" rx="2"/><path d="M7.4 9h9.2M7.4 13h9.2M7.4 16.6h5.6"/></symbol><symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="m12 3.4 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.8l6.1-.8z"/></symbol><symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 19.4V5.2M6 11.2 12 5.2l6 6"/></symbol><symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20.8 20.8"/></symbol><symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4.4h11l3.2 3.2v12H5z"/><path d="M8.4 4.4v5h7v-5"/><rect x="8" y="13" width="8" height="6.2"/></symbol><symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3.2 7h6l2 2h9.6v10.6H3.2z"/></symbol><symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20.4 4.4v4.2h-4.2"/></symbol><symbol id="ic-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 10.2h.01M15.4 10.2h.01"/><path d="M8.2 14.4c1.1 1.3 2.4 1.9 3.8 1.9s2.7-.6 3.8-1.9"/></symbol><symbol id="ic-fog" viewBox="0 0 24 24"><path d="M4 9h9.6M6.4 13h12M4 17h9.6"/></symbol><symbol id="ic-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.1 1-1.1 1.8v.4"/><path d="M12 17.2h.01"/></symbol><symbol id="ic-hourglass" viewBox="0 0 24 24"><path d="M7 3.4h10M7 20.6h10"/><path d="M8 3.4c0 4 4 5.2 4 8.6s-4 4.6-4 8.6"/><path d="M16 3.4c0 4-4 5.2-4 8.6s4 4.6 4 8.6"/></symbol><symbol id="ic-city" viewBox="0 0 24 24"><path d="M4 20.4V9l4 3 4-6 4 6 4-3v11.4z"/><path d="M4 20.4h16"/></symbol><symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M8 4.2h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.4H5v2a3 3 0 0 0 3 3M16 5.4h3v2a3 3 0 0 1-3 3"/><path d="M12 13.2v3.6M9.2 20.4h5.6"/></symbol><symbol id="ic-skull" viewBox="0 0 24 24"><path d="M12 3.4a7 7 0 0 0-7 7v3l2 2v3h10v-3l2-2v-3a7 7 0 0 0-7-7z"/><circle cx="9.6" cy="11" r="1.2"/><circle cx="14.4" cy="11" r="1.2"/></symbol><symbol id="ic-map" viewBox="0 0 24 24"><path d="M9 4.4 3.4 6.6v13L9 17.4l6 2.2 5.6-2.2v-13L15 6.6z"/><path d="M9 4.4v13M15 6.6v13"/></symbol><symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3.2 4.6 6.1v6c0 4.4 3.2 7.5 7.4 8.8 4.2-1.3 7.4-4.4 7.4-8.8v-6z"/></symbol><symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 21c3.4 0 6-2.4 6-5.6 0-4.4-6-12-6-12s-6 7.6-6 12C6 18.6 8.6 21 12 21z"/></symbol></svg>
 <div id="root" dir="rtl" style="height:100%">
 <div id="app">
  <header>
   <div class="brand">GLOBAL COMMAND<small>الجنرال · الحرب العالمية</small></div>
   <div id="clock">--<small>--</small></div>
-  <div class="hbtns"><button id="bPlay" class="primary" title="تشغيل/إيقاف">▶</button><button id="bSpeed" title="السرعة">×1</button><button id="bMenu" title="القائمة">☰</button></div>
+  <div class="hbtns"><button id="bPlay" class="primary" title="تشغيل/إيقاف">▶</button><button id="bSpeed" title="السرعة">×1</button><button id="bMenu" title="القائمة">☰</button><button id="bSnd" title="الصوت"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.3L12 5.5v13L7.3 14.6H4z"/><path class="snd-wave" d="M15.4 8.5a4.7 4.7 0 0 1 0 7M18 6.1a8.2 8.2 0 0 1 0 11.8"/><path class="snd-x" d="M16.2 9.6l5 5m0-5l-5 5"/></svg></button></div>
  </header>
  <div id="resbar"></div>
  <div id="mapwrap">
@@ -76,6 +129,7 @@ h2,h3,p{margin:0}h2{font-size:16px;color:var(--gold)}h3{font-size:12px;color:var
   <div id="zoom"><button id="zIn">+</button><button id="zOut">−</button><button id="zHome" title="دولتي">⌖</button></div>
   <div id="goal"></div>
   <div id="toast"></div>
+  <div id="hint"><span class="hi" id="hintText"></span><button id="hintGo">روح</button></div>
  </div>
  <section id="sheet">
   <div id="tabs">
@@ -320,28 +374,28 @@ const Engine = (function () {
   const MP_START = 1500;
 
   const BUILD = {
-    factory:  { cat: 'eco', name: 'مصنع',          icon: '🏭', desc: 'دخل مالي ومعادن',          cost: { money: 400, metal: 80, energy: 30 },  time: 6, prod: { money: 22, metal: 4 }, upkeep: 2.5 },
-    power:    { cat: 'eco', name: 'محطة طاقة',     icon: '⚡', desc: 'إنتاج الطاقة',              cost: { money: 280, metal: 50 },              time: 5, prod: { energy: 10 },          upkeep: 1.5 },
-    farm:     { cat: 'eco', name: 'مزرعة',         icon: '🌾', desc: 'إنتاج الغذاء',              cost: { money: 200, metal: 25, energy: 15 }, time: 4, prod: { food: 14 },            upkeep: 1 },
-    refinery: { cat: 'eco', name: 'مصفاة وقود',    icon: '⛽', desc: 'إنتاج الوقود',              cost: { money: 480, metal: 100, energy: 55 }, time: 8, prod: { fuel: 9 },             upkeep: 2.5 },
-    lab:      { cat: 'eco', name: 'مختبر أبحاث',   icon: '🔬', desc: 'يقلّل وقت البحث 10% (حتى 3 مختبرات)', cost: { money: 600, metal: 120, energy: 80 }, time: 9, prod: {}, upkeep: 3 },
-    barracks: { cat: 'mil', name: 'قاعدة برية',    icon: '🏰', desc: 'تفتح المشاة الآلية والدبابات والمدفعية وتقوّي الدفاع 12%', cost: { money: 400, metal: 100, energy: 25 }, time: 6, prod: {}, upkeep: 3 },
-    airfield: { cat: 'mil', name: 'قاعدة جوية',    icon: '🛫', desc: 'تفتح الهليكوبتر والمقاتلات والقاذفات (والطيران ينطلق منها فقط)', cost: { money: 550, metal: 140, energy: 40 }, time: 8, prod: {}, upkeep: 4 },
-    port:     { cat: 'mil', name: 'قاعدة بحرية',   icon: '⚓', coastal: true, desc: 'تفتح المدمرات والغواصات (مدن ساحلية فقط)', cost: { money: 500, metal: 120, energy: 30 }, time: 8, prod: {}, upkeep: 3.5 },
-    airdef:   { cat: 'mil', name: 'دفاع جوي',      icon: '🛰️', desc: '+10% دفاع (حتى 2) و+20% ضد الطيران', cost: { money: 380, metal: 90, energy: 50 }, time: 6, prod: {}, upkeep: 2.5 }
+    factory:  { cat: 'eco', name: 'مصنع',          icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-factory"/></svg>', desc: 'دخل مالي ومعادن',          cost: { money: 400, metal: 80, energy: 30 },  time: 6, prod: { money: 22, metal: 4 }, upkeep: 2.5 },
+    power:    { cat: 'eco', name: 'محطة طاقة',     icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-energy"/></svg>', desc: 'إنتاج الطاقة',              cost: { money: 280, metal: 50 },              time: 5, prod: { energy: 10 },          upkeep: 1.5 },
+    farm:     { cat: 'eco', name: 'مزرعة',         icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-food"/></svg>', desc: 'إنتاج الغذاء',              cost: { money: 200, metal: 25, energy: 15 }, time: 4, prod: { food: 14 },            upkeep: 1 },
+    refinery: { cat: 'eco', name: 'مصفاة وقود',    icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fuel"/></svg>', desc: 'إنتاج الوقود',              cost: { money: 480, metal: 100, energy: 55 }, time: 8, prod: { fuel: 9 },             upkeep: 2.5 },
+    lab:      { cat: 'eco', name: 'مختبر أبحاث',   icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lab"/></svg>', desc: 'يقلّل وقت البحث 10% (حتى 3 مختبرات)', cost: { money: 600, metal: 120, energy: 80 }, time: 9, prod: {}, upkeep: 3 },
+    barracks: { cat: 'mil', name: 'قاعدة برية',    icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-barracks"/></svg>', desc: 'تفتح المشاة الآلية والدبابات والمدفعية وتقوّي الدفاع 12%', cost: { money: 400, metal: 100, energy: 25 }, time: 6, prod: {}, upkeep: 3 },
+    airfield: { cat: 'mil', name: 'قاعدة جوية',    icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-airfield"/></svg>', desc: 'تفتح الهليكوبتر والمقاتلات والقاذفات (والطيران ينطلق منها فقط)', cost: { money: 550, metal: 140, energy: 40 }, time: 8, prod: {}, upkeep: 4 },
+    port:     { cat: 'mil', name: 'قاعدة بحرية',   icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-port"/></svg>', coastal: true, desc: 'تفتح المدمرات والغواصات (مدن ساحلية فقط)', cost: { money: 500, metal: 120, energy: 30 }, time: 8, prod: {}, upkeep: 3.5 },
+    airdef:   { cat: 'mil', name: 'دفاع جوي',      icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-airdef"/></svg>', desc: '+10% دفاع (حتى 2) و+20% ضد الطيران', cost: { money: 380, metal: 90, energy: 50 }, time: 6, prod: {}, upkeep: 2.5 }
   };
   const BT = Object.keys(BUILD);
   const BCATS = { eco: 'اقتصادية', mil: 'عسكرية' };
   const UNITS = {
-    inf:    { cat: 'ground', name: 'مشاة',         icon: '🪖', atk: 3,  def: 5, speed: 50,  cost: { money: 60,  food: 15 },                time: 2, upkeep: 0.1, req: null,       val: 90 },
-    mech:   { cat: 'ground', name: 'مشاة آلية',    icon: '🚙', atk: 5,  def: 6, speed: 70,  cost: { money: 110, metal: 30, fuel: 8 },      time: 3, upkeep: 0.2, req: 'barracks', val: 170, fuel: 4 },
-    tank:   { cat: 'ground', name: 'دبابة',        icon: '🛡️', atk: 9,  def: 6, speed: 80,  cost: { money: 160, metal: 70, fuel: 20 },     time: 4, upkeep: 0.3, req: 'barracks', val: 300, fuel: 8 },
-    arty:   { cat: 'ground', name: 'مدفعية',       icon: '💥', atk: 11, def: 3, speed: 45,  cost: { money: 200, metal: 80, fuel: 12 },     time: 4, upkeep: 0.35, req: 'barracks', val: 330, fuel: 6 },
-    heli:   { cat: 'air',    name: 'هليكوبتر',     icon: '🚁', atk: 10, def: 5, speed: 250, cost: { money: 260, metal: 80, fuel: 30 },     time: 5, upkeep: 0.5, req: 'airfield', val: 480, fuel: 12 },
-    jet:    { cat: 'air',    name: 'مقاتلة',       icon: '✈️', atk: 12, def: 4, speed: 500, cost: { money: 300, metal: 90, fuel: 40 },     time: 5, upkeep: 0.6, req: 'airfield', val: 600, fuel: 20 },
-    bomber: { cat: 'air',    name: 'قاذفة',        icon: '🛩️', atk: 16, def: 2, speed: 600, cost: { money: 420, metal: 130, fuel: 60 },    time: 7, upkeep: 0.8, req: 'airfield', val: 780, fuel: 30 },
-    destroyer: { cat: 'naval', name: 'مدمرة',      icon: '🚢', atk: 9,  def: 9, speed: 200, cost: { money: 300, metal: 140, fuel: 35 },    time: 7, upkeep: 0.55, req: 'port',    val: 560, fuel: 12 },
-    sub:    { cat: 'naval',  name: 'غواصة',        icon: '🌊', atk: 8,  def: 7, speed: 250, cost: { money: 260, metal: 120, fuel: 30 },    time: 6, upkeep: 0.5, req: 'port',     val: 520, fuel: 10 }
+    inf:    { cat: 'ground', name: 'مشاة',         icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-helmet"/></svg>', atk: 3,  def: 5, speed: 50,  cost: { money: 60,  food: 15 },                time: 2, upkeep: 0.1, req: null,       val: 90 },
+    mech:   { cat: 'ground', name: 'مشاة آلية',    icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-mech"/></svg>', atk: 5,  def: 6, speed: 70,  cost: { money: 110, metal: 30, fuel: 8 },      time: 3, upkeep: 0.2, req: 'barracks', val: 170, fuel: 4 },
+    tank:   { cat: 'ground', name: 'دبابة',        icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"/></svg>', atk: 9,  def: 6, speed: 80,  cost: { money: 160, metal: 70, fuel: 20 },     time: 4, upkeep: 0.3, req: 'barracks', val: 300, fuel: 8 },
+    arty:   { cat: 'ground', name: 'مدفعية',       icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-arty"/></svg>', atk: 11, def: 3, speed: 45,  cost: { money: 200, metal: 80, fuel: 12 },     time: 4, upkeep: 0.35, req: 'barracks', val: 330, fuel: 6 },
+    heli:   { cat: 'air',    name: 'هليكوبتر',     icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-heli"/></svg>', atk: 10, def: 5, speed: 250, cost: { money: 260, metal: 80, fuel: 30 },     time: 5, upkeep: 0.5, req: 'airfield', val: 480, fuel: 12 },
+    jet:    { cat: 'air',    name: 'مقاتلة',       icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-jet"/></svg>', atk: 12, def: 4, speed: 500, cost: { money: 300, metal: 90, fuel: 40 },     time: 5, upkeep: 0.6, req: 'airfield', val: 600, fuel: 20 },
+    bomber: { cat: 'air',    name: 'قاذفة',        icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-bomber"/></svg>', atk: 16, def: 2, speed: 600, cost: { money: 420, metal: 130, fuel: 60 },    time: 7, upkeep: 0.8, req: 'airfield', val: 780, fuel: 30 },
+    destroyer: { cat: 'naval', name: 'مدمرة',      icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-destroyer"/></svg>', atk: 9,  def: 9, speed: 200, cost: { money: 300, metal: 140, fuel: 35 },    time: 7, upkeep: 0.55, req: 'port',    val: 560, fuel: 12 },
+    sub:    { cat: 'naval',  name: 'غواصة',        icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sub"/></svg>', atk: 8,  def: 7, speed: 250, cost: { money: 260, metal: 120, fuel: 30 },    time: 6, upkeep: 0.5, req: 'port',     val: 520, fuel: 10 }
   };
   // فئة الدرع + القوى العاملة + مدى الرؤية (كم)
   const XU = {
@@ -366,10 +420,10 @@ const Engine = (function () {
   };
   const DIFF = { easy: { name: 'سهل', ai: 0.7, bt: 2000 }, normal: { name: 'عادي', ai: 1.0, bt: 1200 }, hard: { name: 'صعب', ai: 1.4, bt: 800 } };
   const TECH = {
-    eco: { name: 'الاقتصاد',        icon: '📈', desc: '+10% دخل لكل مستوى' },
-    atk: { name: 'التسليح الهجومي', icon: '🗡️', desc: '+10% قوة هجوم لكل مستوى' },
-    def: { name: 'التحصينات',       icon: '🧱', desc: '+10% قوة دفاع لكل مستوى' },
-    spd: { name: 'اللوجستيات',      icon: '🚚', desc: '+15% سرعة الجيوش لكل مستوى' }
+    eco: { name: 'الاقتصاد',        icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-market"/></svg>', desc: '+10% دخل لكل مستوى' },
+    atk: { name: 'التسليح الهجومي', icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg>', desc: '+10% قوة هجوم لكل مستوى' },
+    def: { name: 'التحصينات',       icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-barracks"/></svg>', desc: '+10% قوة دفاع لكل مستوى' },
+    spd: { name: 'اللوجستيات',      icon: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-mech"/></svg>', desc: '+15% سرعة الجيوش لكل مستوى' }
   };
   const TECH_MAX = 3;
   const techCost = L => ({ money: 700 * L, metal: 120 * L, energy: 60 * L });
@@ -559,7 +613,7 @@ const Engine = (function () {
       m.p += n;
       if (m.p >= MTYPES[t].need) {
         m.done = true; G.emp[e].res.money += MTYPES[t].money; G.emp[e].mp += MTYPES[t].mp;
-        log(G, 'أنجزت مهمة «' + MTYPES[t].ar + '»: +' + MTYPES[t].money + ' 💰 و+' + MTYPES[t].mp + ' قوى عاملة.', 'good');
+        log(G, 'أنجزت مهمة «' + MTYPES[t].ar + '»: +' + MTYPES[t].money + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg> و+' + MTYPES[t].mp + ' قوى عاملة.', 'good');
       }
     }
   }
@@ -1355,7 +1409,7 @@ const Engine = (function () {
     set(k, v) { try { localStorage.setItem(k, v); return true; } catch (_) { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (_) { /* لا شيء */ } }
   };
-  const ICON = { money: '💰', energy: '⚡', metal: '🔩', food: '🌾', fuel: '⛽' };
+  const ICON = { money: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>', energy: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-energy"/></svg>', metal: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-metal"/></svg>', food: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-food"/></svg>', fuel: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fuel"/></svg>' };
 
   /* ---------- هندسة الخريطة ---------- */
   const geo = {};
@@ -1413,10 +1467,10 @@ const Engine = (function () {
       for (const city of CITIES) {
         const cs = G.c[city.id]; if (!cs) continue;
         const mine = cs.owner === G.me;
-        if (!(K >= 15 || (K >= 10 && cs.lvl >= 4) || (K >= 6.5 && (cs.lvl >= 5 || mine || city.capital)))) continue;
+        if (!(K >= 15 || (K >= 11 && cs.lvl >= 4) || (K >= 8.5 && (cs.lvl >= 5 || mine || city.capital)))) continue;
         const x = px(city.lon), y = py(city.lat);
         if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
-        const txt = city.ar + ' (' + cs.lvl + ')' + (city.capital ? ' · العاصمة' : '');
+        const txt = city.ar + ' (' + AD(cs.lvl) + ')' + (city.capital ? ' · العاصمة' : '');
         if (place(txt, x, y + 14, 'bold 11px system-ui,Tahoma,sans-serif', mine ? '#f6e3b0' : '#e8eff6', 1, true))
           cityBoxes.push(city.ar);
       }
@@ -1586,12 +1640,86 @@ const Engine = (function () {
   const pbar = p => '<div class="pbar"><i style="width:' + Math.round(Math.max(0, Math.min(1, p)) * 100) + '%"></i></div>';
   const hourStamp = h => 'ي' + (Math.floor(h / 24) + 1) + ' ' + String(h % 24).padStart(2, '0') + ':00';
 
-  const toast = (m, ms) => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { t.style.display = 'none'; }, ms || 2600); };
+
+  const AR_D = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
+  const AD = v => String(v).replace(/[0-9]/g, d => AR_D[+d]);
+  function adText(root) {
+    if (!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const list = []; let n;
+    while ((n = w.nextNode())) if (/[0-9]/.test(n.nodeValue)) list.push(n);
+    for (const t of list) t.nodeValue = AD(t.nodeValue);
+  }
+  const toast = (m, ms) => {
+    const wrap = $('toast'); if (!wrap) return;
+    const d = document.createElement('div');
+    d.className = 'tmsg'; d.textContent = AD(m);
+    wrap.appendChild(d);
+    while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+    setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 240); }, ms || 2600);
+  };
   const tryDo = fn => { try { fn(); return true; } catch (e) { if (e instanceof E.GameError) { toast(e.message, 3400); return false; } throw e; } };
   function setHTML(el, html) {
     if (el._h === html) return;
     el._h = html; const st = el.scrollTop; el.innerHTML = html; el.scrollTop = st;
   }
+
+  /* ---------- الصوت واللمس ---------- */
+  const SND = (function () {
+    let ac = null, on = true;
+    try { const p = JSON.parse(store.get(PREF_KEY) || '{}'); if (p.snd === false) on = false; } catch (e) { }
+    function ctx() {
+      if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+      if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { } }
+      return ac;
+    }
+    function tone(f, t0, dur, type, vol, to) {
+      const a = ctx(); if (!a || !on) return;
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(f, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+    }
+    function noise(t0, dur, vol, hz) {
+      const a = ctx(); if (!a || !on) return;
+      const n = Math.max(1, Math.floor(a.sampleRate * dur)), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      const s = a.createBufferSource(); s.buffer = buf;
+      const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz || 1200;
+      const g = a.createGain(); g.gain.value = vol;
+      s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0);
+    }
+    function seq(list, gap, type, vol) { list.forEach((f, i) => tone(f, i * gap, gap * 1.7, type, vol)); }
+    return {
+      get on() { return on; },
+      toggle() {
+        on = !on;
+        try { const p = JSON.parse(store.get(PREF_KEY) || '{}'); p.snd = on; store.set(PREF_KEY, JSON.stringify(p)); } catch (e) { }
+        if (on) { tone(523, 0, 0.07, 'triangle', 0.05); tone(784, 0.06, 0.09, 'triangle', 0.035); }
+        return on;
+      },
+      unlock() { ctx(); },
+      tap() { tone(760, 0, 0.05, 'triangle', 0.032, 560); },
+      sel() { tone(523, 0, 0.07, 'triangle', 0.048); tone(784, 0.055, 0.09, 'triangle', 0.034); },
+      build() { tone(392, 0, 0.09, 'triangle', 0.048, 442); tone(523, 0.07, 0.1, 'triangle', 0.034); },
+      done() { seq([523, 659, 784], 0.07, 'triangle', 0.038); },
+      train() { tone(330, 0, 0.07, 'square', 0.024, 392); },
+      coin() { tone(1046, 0, 0.05, 'triangle', 0.032); tone(1568, 0.045, 0.07, 'triangle', 0.024); },
+      bad() { tone(180, 0, 0.16, 'sawtooth', 0.038, 118); },
+      war() { tone(110, 0, 0.32, 'sawtooth', 0.045, 82); noise(0, 0.25, 0.028, 700); },
+      battleWin() { seq([392, 494, 587], 0.075, 'triangle', 0.038); },
+      battleLose() { seq([349, 262, 196], 0.12, 'sine', 0.042); },
+      win() { seq([587, 622, 740, 784, 880, 1046], 0.11, 'triangle', 0.048); },
+      lose() { seq([330, 294, 247, 196], 0.17, 'sine', 0.048); },
+      ping() { tone(1318, 0, 0.08, 'sine', 0.028); }
+    };
+  })();
+  const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
+  document.addEventListener('pointerdown', () => SND.unlock(), { once: true });
 
   /* ---------- الرسم ---------- */
   function resize() {
@@ -1638,6 +1766,7 @@ const Engine = (function () {
     ctx.closePath();
   }
   function tag(txt, x, y, fill) {
+    txt = AD(txt);
     ctx.font = 'bold 10px system-ui'; const w = ctx.measureText(txt).width + 9;
     ctx.fillStyle = fill; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1;
     ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, 14, 4); else ctx.rect(x, y, w, 14); ctx.fill(); ctx.stroke();
@@ -1645,6 +1774,22 @@ const Engine = (function () {
   }
   const kmPx = km => km / 111 * view.k;
 
+  function drawWorldPreview() {
+    const t = performance.now() / 1000;
+    for (const id of drawOrder) {
+      const c = E.meta[id];
+      countryPath(c);
+      const hh = 198 + (hash(id) % 12);
+      ctx.fillStyle = 'hsl(' + hh + ',20%,' + (15 + (hash(id) % 5)) + '%)';
+      ctx.fill();
+      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(120,170,210,.20)'; ctx.stroke();
+      const x = px(c.cap[0]), y = py(c.cap[1]);
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+      const pl = 0.5 + 0.5 * Math.sin(t * 1.5 + (hash(id) % 7));
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7);
+      ctx.fillStyle = 'rgba(217,182,107,' + (0.30 + 0.45 * pl).toFixed(3) + ')'; ctx.fill();
+    }
+  }
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2036'); g.addColorStop(1, '#081827');
@@ -1653,7 +1798,7 @@ const Engine = (function () {
     for (let lo = -180; lo <= 180; lo += 30) { ctx.moveTo(px(lo), 0); ctx.lineTo(px(lo), H); }
     for (let la = -60; la <= 80; la += 20) { ctx.moveTo(0, py(la)); ctx.lineTo(W, py(la)); }
     ctx.stroke();
-    if (!G) return;
+    if (!G) { drawWorldPreview(); return; }
     const lo0 = lonAt(0), lo1 = lonAt(W), la1 = latAt(0), la0 = latAt(H), K = view.k;
     for (const id of drawOrder) {
       const gg = geo[id].all; if (gg[2] < lo0 || gg[0] > lo1 || gg[3] < la0 || gg[1] > la1) continue;
@@ -1691,16 +1836,36 @@ const Engine = (function () {
         if (sel === city.id || incoming.has(city.id)) { ctx.beginPath(); ctx.arc(x, y, Math.max(8, kmPx(40 + 10 * cs.lvl)), 0, 7); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); }
         ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = mine ? '#f0d18c' : 'rgba(255,255,255,.9)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#0a1520'; ctx.stroke();
         if (city.capital) { ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = '#f0d18c'; ctx.stroke(); }
-        if (sel === city.id) { ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+        if (sel === city.id) {
+          ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
+          if (running && !paused) {
+            const pu = (performance.now() % 1500) / 1500;
+            ctx.beginPath(); ctx.arc(x, y, r + 7 + pu * 16, 0, 7);
+            ctx.lineWidth = 2; ctx.globalAlpha = 0.5 * (1 - pu); ctx.strokeStyle = '#f0d18c'; ctx.stroke(); ctx.globalAlpha = 1;
+          }
+        }
         if (K >= 15 || (K >= 10 && cs.lvl >= 4) || (K >= 6.5 && (cs.lvl >= 5 || mine || city.capital))) {
           /* التسمية تُرسم في محرّك التسميات الموحّد */
         }
         const n = E.totalUnits(cs.units);
-        if (K >= 6.5 || mine || (K >= 5 && cs.lvl >= 5)) { if (!vis) tag('؟', x + r + 1, y - r - 15, BADGE[rk]); else if (n > 0) tag(fmt(n), x + r + 1, y - r - 15, BADGE[rk]); }
+        if (K >= 8.5 || sel === city.id) {
+          if (!vis) { if (K >= 11) tag('؟', x + r + 1, y - r - 15, BADGE[rk]); }
+          else if (n > 0) tag(fmt(n), x + r + 1, y - r - 15, BADGE[rk]);
+        }
         if (vis && K >= 8) {
           const bl = E.BT.map(t => [t, cs.b[t]]).filter(p => p[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
           const pend = mine ? cs.q.filter(q => q.k === 'b').length : 0;
-          if (bl.length || pend) { ctx.font = '12px system-ui'; ctx.fillStyle = '#fff'; ctx.fillText(bl.map(p => E.BUILD[p[0]].icon + supOf(p[1])).join('') + (pend ? '⏳' : ''), x, y - r - 12); }
+          if (bl.length || pend) {
+            ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+            let bx = x - 6 * bl.length - (pend ? 8 : 0);
+            for (const p of bl) {
+              ctx.beginPath(); ctx.arc(bx + 3, y - r - 14, 2.6, 0, 7);
+              ctx.fillStyle = E.BUILD[p[0]].cat === 'mil' ? '#e17b72' : '#65c9d5'; ctx.fill();
+              ctx.fillStyle = '#dfe9f2'; ctx.fillText(AD(p[1]), bx + 7, y - r - 13); bx += 12;
+            }
+            if (pend) { ctx.beginPath(); ctx.arc(bx + 3, y - r - 14, 2.6, 0, 7); ctx.fillStyle = '#d9b66b'; ctx.fill(); }
+            ctx.textAlign = 'center';
+          }
         }
       }
     }
@@ -1716,12 +1881,12 @@ const Engine = (function () {
       const [A, B] = E.armyEnds(a), p = E.armyLL(G, a, acc);
       const mine = a.owner === G.me, hostile = !mine && G.c[a.to].owner === G.me;
       const col = mine ? '#f0d18c' : hostile ? '#ff6b61' : E.atWar(G, G.me, a.owner) ? '#d98a82' : '#9fb0c2';
-      ctx.setLineDash([5, 5]); ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.lineWidth = mine || hostile ? 1.8 : 1;
+      ctx.setLineDash([5, 5]); ctx.lineDashOffset = running && !paused ? -((performance.now() / 45) % 10) : 0; ctx.strokeStyle = col; ctx.globalAlpha = 0.7; ctx.lineWidth = mine || hostile ? 1.8 : 1;
       ctx.beginPath(); ctx.moveTo(px(A.lon), py(A.lat)); ctx.lineTo(px(B.lon), py(B.lat)); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       const x = px(p[0]), y = py(p[1]);
       ctx.beginPath(); ctx.arc(x, y, mine || hostile ? 8 : 6, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#08121c'; ctx.stroke();
-      ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(E.totalUnits(a.units), x, y + 0.5);
+      ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(AD(E.totalUnits(a.units)), x, y + 0.5);
     }
     if (targetMode) { ctx.fillStyle = 'rgba(217,182,107,.06)'; ctx.fillRect(0, 0, W, H); }
     if (!REALS.disabled) drawLabels(K);   // التسميات آخر شيء: فوق كل الرموز والجيوش
@@ -1776,7 +1941,8 @@ const Engine = (function () {
     const id = hit(x, y);
     if (targetMode) { if (id) completeTarget(id); return; }
     if (!id) { sel = null; renderAll(); return; }
-    sel = id; tab = 'country'; if (id !== lastSel) csub = 'build'; lastSel = id; if (sheetMin) setMin(false); renderAll(); dirty = true;
+    sel = id; tab = 'country'; if (id !== lastSel) { csub = 'build'; SND.sel(); buzz(7); } else SND.tap();
+    lastSel = id; if (sheetMin) setMin(false); renderAll(); dirty = true;
   }
 
   /* ---------- الهدف على الخريطة ---------- */
@@ -1815,6 +1981,7 @@ const Engine = (function () {
   /* ---------- النوافذ ---------- */
   let modalHold = false;
   function openModal(html, mount) {
+    setTimeout(() => { adText($('modalBox')); adText($('modal')); }, 0);
     if (running && !modalHold) { paused++; modalHold = true; }
     $('modalBox').onclick = null; $('modalBox').innerHTML = html; $('modal').classList.add('on'); if (mount) mount($('modalBox'));
   }
@@ -1840,7 +2007,7 @@ const Engine = (function () {
       E.UT.map(t => '<div class="stepper"><label>' + E.UNITS[t].icon + ' ' + E.UNITS[t].name + ' <span class="muted" id="sdMax_' + t + '"></span></label><input type="number" min="0" inputmode="numeric" data-u="' + t + '" value="0"></div>').join('') +
       '<div class="btns"><button class="small" id="sdAll">الكل</button><button class="small" id="sdHalf">النصف</button><button class="small" id="sdNone">صفر</button></div>' +
       '<div class="tip" id="sdInfo"></div>' +
-      '<div class="btns"><button class="primary" id="sdGo">' + (target ? 'هجوم ⚔' : 'اختيار الهدف ▸') + '</button><button id="sdRecon" class="small">📡 استطلاع</button><button id="sdCancel">إلغاء</button></div>';
+      '<div class="btns"><button class="primary" id="sdGo">' + (target ? 'هجوم <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg>' : 'اختيار الهدف ▸') + '</button><button id="sdRecon" class="small">📡 استطلاع</button><button id="sdCancel">إلغاء</button></div>';
     openModal(html, box => {
       const sf = box.querySelector('#sdFrom'); sf.value = from;
       const inputs = [...box.querySelectorAll('input[data-u]')];
@@ -1909,10 +2076,10 @@ const Engine = (function () {
         const m = G.mkt[r], base = E.MARKET[r], p = base * m.pi, tr = m.pi - m.h[0];
         return '<div class="card"><div class="row"><strong>' + ICON[r] + ' ' + E.RN[r] + '</strong><span class="muted">عندك ' + fmt(R[r]) + '</span></div>' +
           '<div class="muted">السعر: <b>' + p.toFixed(3) + '</b> · المؤشر ' + m.pi.toFixed(2) + ' · اتجاه 24س <span class="' + (tr >= 0 ? 'pos' : 'neg') + '">' + (tr >= 0 ? '▲' : '▼') + ' ' + Math.abs(tr * 100).toFixed(1) + '%</span></div>' +
-          '<div class="muted">بيع 100 = ' + Math.floor(100 * p) + ' 💰 · شراء 100 = ' + Math.ceil(100 * p * 1.35) + ' 💰</div>' +
+          '<div class="muted">بيع 100 = ' + Math.floor(100 * p) + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg> · شراء 100 = ' + Math.ceil(100 * p * 1.35) + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg></div>' +
           '<div class="btns"><button class="small good" data-m="sell" data-r="' + r + '" data-n="100">بيع 100</button><button class="small good" data-m="sell" data-r="' + r + '" data-n="1000">بيع 1000</button><button class="small good" data-m="sell" data-r="' + r + '" data-n="5000">بيع 5000</button><button class="small primary" data-m="buy" data-r="' + r + '" data-n="100">شراء 100</button></div></div>';
       }).join('');
-      box.innerHTML = '<div class="row"><h2>السوق 💱</h2><button class="small" id="mkClose">إغلاق</button></div><p class="muted">كل بيع بينزّل السعر وكل شراء بيرفعه (±0.02% لكل وحدة)، والسعر بيرجع تدريجيًا لطبيعته 2% كل ساعة.</p><div class="muted">الخزانة: ' + fmt(R.money) + ' 💰</div>' + rows;
+      box.innerHTML = '<div class="row"><h2>السوق <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-market"/></svg></h2><button class="small" id="mkClose">إغلاق</button></div><p class="muted">كل بيع بينزّل السعر وكل شراء بيرفعه (±0.02% لكل وحدة)، والسعر بيرجع تدريجيًا لطبيعته 2% كل ساعة.</p><div class="muted">الخزانة: ' + fmt(R.money) + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg></div>' + rows;
       box.querySelector('#mkClose').onclick = closeModal;
     };
     openModal('', box => {
@@ -1930,10 +2097,10 @@ const Engine = (function () {
       for (const id of E.owned(G, me())) units += E.totalUnits(G.c[id].units);
       for (const a of G.armies) if (a.owner === me()) units += E.totalUnits(a.units);
       const prod = E.mpRegen(G, me()), cap = E.mpCap(G, me());
-      box.innerHTML = '<div class="row"><h2>القوى العاملة 👥</h2><button class="small" id="mpClose">إغلاق</button></div>' +
+      box.innerHTML = '<div class="row"><h2>القوى العاملة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg></h2><button class="small" id="mpClose">إغلاق</button></div>' +
         '<div class="grid"><div class="stat"><b>' + fmt(E0.mp) + '</b>المخزون</div><div class="stat"><b class="pos">+' + fmt(prod) + '</b>إنتاج/س</div><div class="stat"><b class="neg">−' + fmt(units) + '</b>استهلاك/س (عرض)</div><div class="stat"><b class="' + (prod - units >= 0 ? 'pos' : 'neg') + '">' + sgn(prod - units) + '</b>الصافي</div></div>' +
         '<div class="muted">السقف ' + fmt(cap) + ' (الإنتاج يقف عند السقف). التدريب بيخصم القوى العاملة وقت الطلب: مشاة 100 · مشاة آلية 150 · دبابة 250 · مدفعية 200 · هليكوبتر 200 · مقاتلة 250 · قاذفة 350 · مدمرة 500 · غواصة 400.</div>' +
-        '<div class="btns"><button class="primary" id="mpBuy" ' + (G.emp[me()].res.money < 2500 ? 'disabled' : '') + '>شراء 4,000 قوى عاملة بـ 2,500 💰</button></div>';
+        '<div class="btns"><button class="primary" id="mpBuy" ' + (G.emp[me()].res.money < 2500 ? 'disabled' : '') + '>شراء 4,000 قوى عاملة بـ 2,500 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg></button></div>';
       box.querySelector('#mpClose').onclick = closeModal;
       box.querySelector('#mpBuy').onclick = () => { if (tryDo(() => E.buyManpower(G, me()))) { toast('تم شراء 4,000 قوى عاملة.'); draw(box); renderAll(); } };
     };
@@ -1945,7 +2112,7 @@ const Engine = (function () {
     const avg = mine.length ? mine.reduce((s, id) => s + E.moraleOf(G.c[id]), 0) / mine.length : 0;
     const vp = E.vpOf(G, me());
     const al = G.allies.filter(k => k.split('|').includes(me())).length, wr = G.wars.filter(k => k.split('|').includes(me())).length;
-    openModal('<div class="row"><h2>👤 ' + esc(E.meta[me()].ar) + '</h2><button class="small" id="pfClose">إغلاق</button></div>' +
+    openModal('<div class="row"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg> ' + esc(E.meta[me()].ar) + '</h2><button class="small" id="pfClose">إغلاق</button></div>' +
       '<div class="grid"><div class="stat"><b>' + mine.length + '</b>مدن</div><div class="stat"><b>' + vp + '/' + G.target + '</b>VP</div><div class="stat"><b>' + Math.round(avg) + '%</b>متوسط المعنويات</div><div class="stat"><b>' + fmt(E0.mp) + '</b>قوى عاملة</div>' +
       '<div class="stat"><b>' + fmt(E0.cas) + '</b>خسائر</div><div class="stat"><b>' + al + '</b>تحالفات</div><div class="stat"><b>' + wr + '</b>حروب</div><div class="stat"><b>' + G.hour + '</b>ساعة لعب</div></div>' +
       '<div class="muted">التقدم نحو النصر</div>' + pbar(vp / G.target) + '<div class="muted">عالمي: ' + E.worldVP(G) + ' VP · نسبتك ' + Math.round(vp / E.worldVP(G) * 100) + '%</div>' +
@@ -1954,20 +2121,20 @@ const Engine = (function () {
 
   function openMissions() {
     const ms = G.missions.list;
-    openModal('<div class="row"><h2>🎯 المهمات</h2><button class="small" id="msClose">إغلاق</button></div><p class="muted">3 مهمات كل يوم لعب. تتجدد مع بداية اليوم التالي.</p>' +
-      ms.map(m => { const d = E.MTYPES[m.t]; return '<div class="card"><div class="row"><strong>' + (m.done ? '✅ ' : '🎯 ') + d.ar + '</strong><span class="muted">' + Math.min(m.p, d.need) + '/' + d.need + '</span></div>' + pbar(m.p / d.need) + '<div class="muted">المكافأة: ' + d.money + ' 💰 + ' + d.mp + ' قوى عاملة</div></div>'; }).join('') +
+    openModal('<div class="row"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg> المهمات</h2><button class="small" id="msClose">إغلاق</button></div><p class="muted">3 مهمات كل يوم لعب. تتجدد مع بداية اليوم التالي.</p>' +
+      ms.map(m => { const d = E.MTYPES[m.t]; return '<div class="card"><div class="row"><strong>' + (m.done ? '✅ ' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg> ') + d.ar + '</strong><span class="muted">' + Math.min(m.p, d.need) + '/' + d.need + '</span></div>' + pbar(m.p / d.need) + '<div class="muted">المكافأة: ' + d.money + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg> + ' + d.mp + ' قوى عاملة</div></div>'; }).join('') +
       '<div class="muted">اليوم القادم بعد ' + (24 - G.hour % 24) + ' ساعة.</div>', box => { box.querySelector('#msClose').onclick = closeModal; });
   }
 
   function openIntel(tabI) {
     tabI = tabI || 'ops';
     const draw = box => {
-      let h = '<div class="row"><h2>🕵 الاستخبارات</h2><button class="small" id="inClose">إغلاق</button></div><div class="seg"><button data-t="ops" class="' + (tabI === 'ops' ? 'on' : '') + '">المهمات</button><button data-t="rep" class="' + (tabI === 'rep' ? 'on' : '') + '">التقارير</button></div>';
+      let h = '<div class="row"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-spy"/></svg> الاستخبارات</h2><button class="small" id="inClose">إغلاق</button></div><div class="seg"><button data-t="ops" class="' + (tabI === 'ops' ? 'on' : '') + '">المهمات</button><button data-t="rep" class="' + (tabI === 'rep' ? 'on' : '') + '">التقارير</button></div>';
       if (tabI === 'ops') {
         h += '<p class="muted">كل مهمة لها كلفة ومدة وانتظار 12 ساعة. اضغط تنفيذ ثم اختار مدينة العدو على الخريطة.</p>';
         for (const m of Object.keys(E.INTEL)) {
           const d = E.INTEL[m], cd = Math.max(0, (G.cool[m] || 0) - G.hour), run = G.imq.find(q => q.m === m);
-          h += '<div class="card"><div class="row"><strong>' + d.ar + '</strong><span class="muted">' + (d.cost ? d.cost + ' 💰' : 'مجاني') + ' · ' + d.dur + ' س</span></div><div class="muted">' + d.desc + (run ? ' · <b>جارية: باقي ' + run.left + ' س</b>' : cd ? ' · انتظار ' + cd + ' س' : '') + '</div><div class="btns"><button class="small primary" data-im="' + m + '" ' + (cd || G.emp[me()].res.money < d.cost ? 'disabled' : '') + '>تنفيذ</button></div></div>';
+          h += '<div class="card"><div class="row"><strong>' + d.ar + '</strong><span class="muted">' + (d.cost ? d.cost + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>' : 'مجاني') + ' · ' + d.dur + ' س</span></div><div class="muted">' + d.desc + (run ? ' · <b>جارية: باقي ' + run.left + ' س</b>' : cd ? ' · انتظار ' + cd + ' س' : '') + '</div><div class="btns"><button class="small primary" data-im="' + m + '" ' + (cd || G.emp[me()].res.money < d.cost ? 'disabled' : '') + '>تنفيذ</button></div></div>';
         }
       } else h += G.reports.length ? G.reports.map(r => '<div class="card"><div class="row"><strong>' + esc(r.m) + '</strong><span class="muted">' + hourStamp(r.h) + '</span></div><div class="muted">' + esc(r.text) + '</div></div>').join('') : '<div class="muted">لا توجد تقارير بعد.</div>';
       box.innerHTML = h;
@@ -1985,7 +2152,7 @@ const Engine = (function () {
 
   function openNews() {
     const draw = box => {
-      let h = '<div class="row"><h2>📰 الجريدة</h2><button class="small" id="npClose">إغلاق</button></div><div class="seg"><button data-t="over" class="' + (npTab === 'over' ? 'on' : '') + '">نظرة عامة</button><button data-t="art" class="' + (npTab === 'art' ? 'on' : '') + '">مقالات</button><button data-t="pub" class="' + (npTab === 'pub' ? 'on' : '') + '">نشر</button></div>';
+      let h = '<div class="row"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-news"/></svg> الجريدة</h2><button class="small" id="npClose">إغلاق</button></div><div class="seg"><button data-t="over" class="' + (npTab === 'over' ? 'on' : '') + '">نظرة عامة</button><button data-t="art" class="' + (npTab === 'art' ? 'on' : '') + '">مقالات</button><button data-t="pub" class="' + (npTab === 'pub' ? 'on' : '') + '">نشر</button></div>';
       if (npTab === 'over') {
         const rows = E.IDS.filter(e => E.empireAlive(G, e)).map(e => ({ e, eco: E.incomeOf(G, e).money, cit: E.owned(G, e).length, vp: E.vpOf(G, e), cas: G.emp[e].cas }));
         const cats = { eco: ['أقوى اقتصاد (دخل/س)', 'eco'], cit: ['أكثر المدن', 'cit'], vp: ['أكثر VP', 'vp'], cas: ['أكثر الخسائر', 'cas'] };
@@ -2000,7 +2167,7 @@ const Engine = (function () {
         for (const n of G.news) if (!/^(.+) (احتلت|صدّت)/.test(n.m) || n.k === 'pub') items.push({ h: n.h, t: 'n', n });
         items.sort((a, b) => b.h - a.h);
         h += items.slice(0, 40).map(it => {
-          if (it.t === 'b') { const b = it.b; return '<div class="card"><strong>' + (b.win ? '⚔ سقوط ' : '🛡 صمود ') + esc(CITY[b.cid].ar) + '</strong><div class="muted">' + esc(E.meta[b.A].ar) + ' ← ' + esc(E.meta[b.O].ar) + ' · ' + hourStamp(b.h) + '</div><div class="muted">المهاجم دفع ' + b.aN + ' وحدة وخسر ' + b.aLoss + '، والمدافع (' + b.dN + ') خسر ' + b.dLoss + '. ' + (b.win ? 'المدينة احتُلت.' : 'الهجوم فشل.') + '</div></div>'; }
+          if (it.t === 'b') { const b = it.b; return '<div class="card"><strong>' + (b.win ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg> سقوط ' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-shield"/></svg> صمود ') + esc(CITY[b.cid].ar) + '</strong><div class="muted">' + esc(E.meta[b.A].ar) + ' ← ' + esc(E.meta[b.O].ar) + ' · ' + hourStamp(b.h) + '</div><div class="muted">المهاجم دفع ' + b.aN + ' وحدة وخسر ' + b.aLoss + '، والمدافع (' + b.dN + ') خسر ' + b.dLoss + '. ' + (b.win ? 'المدينة احتُلت.' : 'الهجوم فشل.') + '</div></div>'; }
           return '<div class="card"><div class="muted">' + hourStamp(it.n.h) + '</div>' + esc(it.n.m) + '</div>';
         }).join('') || '<div class="muted">لا مقالات بعد.</div>';
       } else {
@@ -2013,7 +2180,7 @@ const Engine = (function () {
       const post = box.querySelector('#npPost');
       if (post) post.onclick = () => {
         const t = box.querySelector('#npText').value.trim(); if (!t) return;
-        G.news.unshift({ h: G.hour, m: '📰 ' + E.meta[me()].ar + ': ' + t, k: 'pub' }); if (G.news.length > 80) G.news.length = 80;
+        G.news.unshift({ h: G.hour, m: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-news"/></svg> ' + E.meta[me()].ar + ': ' + t, k: 'pub' }); if (G.news.length > 80) G.news.length = 80;
         npTab = 'art'; draw(box); renderAll();
       };
     };
@@ -2022,12 +2189,12 @@ const Engine = (function () {
 
   function openMenu() {
     const sv = !!store.get(SAVE_KEY);
-    openModal('<h2>القائمة</h2><div class="btns"><button id="mSave" class="good">💾 حفظ الآن</button><button id="mLoad" ' + (sv ? '' : 'disabled') + '>📂 تحميل الحفظ</button><button id="mNew" class="danger">🔄 حملة جديدة</button></div>' +
-      '<h3>الشاشات</h3><div class="btns"><button id="mProf">👤 البروفايل</button><button id="mNews">📰 الجريدة</button><button id="mIntel">🕵 الاستخبارات</button><button id="mMiss">🎯 المهمات</button><button id="mMp">👥 القوى العاملة</button><button id="mMkt">💱 السوق</button></div>' +
-      '<h3>الخريطة</h3><div class="seg" id="mOpt"><button data-o="fog" class="' + (G.opt.fog ? 'on' : '') + '">🌫 ضباب الحرب</button><button data-o="lanes" class="' + (G.opt.lanes ? 'on' : '') + '">🌊 الممرات البحرية</button></div>' +
+    openModal('<h2>القائمة</h2><div class="btns"><button id="mSave" class="good"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-save"/></svg> حفظ الآن</button><button id="mLoad" ' + (sv ? '' : 'disabled') + '><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-folder"/></svg> تحميل الحفظ</button><button id="mNew" class="danger"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-refresh"/></svg> حملة جديدة</button></div>' +
+      '<h3>الشاشات</h3><div class="btns"><button id="mProf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg> البروفايل</button><button id="mNews"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-news"/></svg> الجريدة</button><button id="mIntel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-spy"/></svg> الاستخبارات</button><button id="mMiss"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg> المهمات</button><button id="mMp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg> القوى العاملة</button><button id="mMkt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-market"/></svg> السوق</button></div>' +
+      '<h3>الخريطة</h3><div class="seg" id="mOpt"><button data-o="fog" class="' + (G.opt.fog ? 'on' : '') + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fog"/></svg> ضباب الحرب</button><button data-o="lanes" class="' + (G.opt.lanes ? 'on' : '') + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sub"/></svg> الممرات البحرية</button></div>' +
       '<h3>الصعوبة (قوة اقتصاد الذكاء الاصطناعي)</h3><div class="seg" id="mDiff">' + Object.entries(E.DIFF).map(([k, d]) => '<button data-d="' + k + '" class="' + (G.diff === k ? 'on' : '') + '">' + d.name + '</button>').join('') + '</div>' +
       (noStore ? '<div class="tip"><b>تنبيه:</b> المتصفح مش بيسمح بالحفظ (وضع خاص؟). التقدم هيضيع لو قفلت الصفحة.</div>' : '') +
-      '<div class="btns"><button id="mHow">❓ كيف تلعب</button><button id="mClose" class="primary">رجوع</button></div>', box => {
+      '<div class="btns"><button id="mHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-question"/></svg> كيف تلعب</button><button id="mClose" class="primary">رجوع</button></div>', box => {
       box.querySelector('#mClose').onclick = closeModal;
       box.querySelector('#mSave').onclick = () => { save(true); closeModal(); };
       box.querySelector('#mLoad').onclick = () => ask('تحميل آخر حفظ؟ التقدم الحالي هيتبدّل.', () => loadSaved());
@@ -2067,7 +2234,7 @@ const Engine = (function () {
       const rem = Math.max(0, x.left - (counting ? acc : 0)), tot = x.tot || x.left;
       const rt = Math.round(rem / (HPS * speed));
       const price = E.rushCost(x);
-      return '<div class="card"><div class="row"><strong>' + (x.k === 'b' ? '🏗 ' + E.BUILD[x.t].name : x.k === 'up' ? '⬆ ترقية المدينة' : '🪖 ' + x.n + ' ' + E.UNITS[x.t].name) + '</strong><button class="small primary" data-act="rush" data-i="' + i + '" ' + (G.emp[me()].res.money < price ? 'disabled' : '') + '>تسريع ' + fmt(price) + ' 💰</button></div>' +
+      return '<div class="card"><div class="row"><strong>' + (x.k === 'b' ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-crane"/></svg> ' + E.BUILD[x.t].name : x.k === 'up' ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-up"/></svg> ترقية المدينة' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-helmet"/></svg> ' + x.n + ' ' + E.UNITS[x.t].name) + '</strong><button class="small primary" data-act="rush" data-i="' + i + '" ' + (G.emp[me()].res.money < price ? 'disabled' : '') + '>تسريع ' + fmt(price) + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg></button></div>' +
         pbar((tot - rem) / tot) + '<div class="muted">باقي ' + hm(rem) + ' <small>(≈ ' + rt + ' ثانية عند ×' + speed + ')</small> · ' + Math.round((tot - rem) / tot * 100) + '%' + (counting ? '' : ' · في الانتظار') + '</div></div>';
     }).join('');
   }
@@ -2078,7 +2245,7 @@ const Engine = (function () {
     if (q) mine = mine.filter(id => nm(id).includes(q) || cn(id).includes(q));
     return mine.slice(0, 80).map(id => {
       const c = G.c[id];
-      return '<div class="card" data-act="sel" data-id="' + id + '" style="cursor:pointer"><div class="row"><strong>' + esc(nm(id)) + ' (' + c.lvl + ')' + (CITY[id].capital ? ' ★' : '') + '</strong><span class="muted">' + esc(cn(id)) + ' · ⚔ ' + E.totalUnits(c.units) + ' · خانات ' + E.usedSlots(c) + '/' + E.slotsOf(G, id) + '</span></div><div class="muted">😊 ' + Math.round(E.moraleOf(c)) + '% · 💰+' + cityIncome(id).toFixed(1) + '/س · ' + (bIcons(c, 4) || 'لا منشآت') + (c.q.length ? ' · ⏳' + c.q.length : '') + '</div></div>';
+      return '<div class="card" data-act="sel" data-id="' + id + '" style="cursor:pointer"><div class="row"><strong>' + esc(nm(id)) + ' (' + c.lvl + ')' + (CITY[id].capital ? ' ★' : '') + '</strong><span class="muted">' + esc(cn(id)) + ' · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg> ' + E.totalUnits(c.units) + ' · خانات ' + E.usedSlots(c) + '/' + E.slotsOf(G, id) + '</span></div><div class="muted"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-smile"/></svg> ' + Math.round(E.moraleOf(c)) + '% · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>+' + cityIncome(id).toFixed(1) + '/س · ' + (bIcons(c, 4) || 'لا منشآت') + (c.q.length ? ' · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-hourglass"/></svg>' + c.q.length : '') + '</div></div>';
     }).join('') || '<div class="muted">لا نتائج.</div>';
   }
 
@@ -2086,38 +2253,42 @@ const Engine = (function () {
     if (!sel) {
       const mine = E.owned(G, me());
       return '<h2>مدنك</h2><div class="muted">' + mine.length + ' مدينة · ' + E.vpOf(G, me()) + ' VP من ' + G.target + '. اضغط على أي مدينة في الخريطة لعرضها.</div>' +
-        '<input type="text" id="csrch" placeholder="🔍 البحث عن مدينة أو دولة" value="' + esc(csearch) + '" style="width:100%;margin:6px 0"><div id="clist">' + cityListHTML() + '</div>';
+        '<input type="text" id="csrch" placeholder="<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-search"/></svg> البحث عن مدينة أو دولة" value="' + esc(csearch) + '" style="width:100%;margin:6px 0"><div id="clist">' + cityListHTML() + '</div>';
     }
     const c = G.c[sel], cm = CITY[sel], owner = c.owner, kind = relKind(owner), bk = badgeKind(kind), vis = E.isVisible(G, sel);
-    let h = '<div class="row"><div><h2>' + esc(cm.ar) + ' (' + c.lvl + ')<span class="badge ' + bk[0] + '">' + bk[1] + '</span></h2><div class="muted">' + esc(cn(sel)) + (cm.capital ? ' · عاصمة' : ' · مقاطعة') + (cm.coast ? ' · ساحلية' : '') + (owner !== cm.cid ? ' · محتلة من ' + esc(E.meta[owner].ar) : '') + '</div></div><button class="small" data-act="focus" data-id="' + sel + '">🔍</button></div>';
+    let h = '<div class="row"><div><h2>' + esc(cm.ar) + ' (' + c.lvl + ')<span class="badge ' + bk[0] + '">' + bk[1] + '</span></h2><div class="muted">' + esc(cn(sel)) + (cm.capital ? ' · عاصمة' : ' · مقاطعة') + (cm.coast ? ' · ساحلية' : '') + (owner !== cm.cid ? ' · محتلة من ' + esc(E.meta[owner].ar) : '') + '</div></div><button class="small" data-act="focus" data-id="' + sel + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-search"/></svg></button></div>';
     if (owner === me()) {
       const q = c.q, slots = E.slotsOf(G, sel), E0 = G.emp[me()];
       h += '<div class="grid"><div class="stat"><b>' + c.lvl + '</b>VP</div><div class="stat"><b>' + E.totalUnits(c.units) + '</b>حامية</div><div class="stat"><b>' + fmt(E0.mp) + '</b>قوى عاملة</div><div class="stat"><b>' + Math.round(E.moraleOf(c)) + '%</b>معنويات</div></div>';
       h += unitGrid(c.units);
-      h += '<div class="muted">الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> · الهجوم ≈ ' + fmt(E.attackOf(G, me(), c.units)) + ' · دخل المدينة 💰' + cityIncome(sel).toFixed(1) + '/س</div>';
-      h += '<div class="bigbtns"><button class="big ' + (csub === 'build' ? 'on' : '') + '" data-act="sub" data-s="build"><b>🏗</b>بناء</button><button class="big ' + (csub === 'units' ? 'on' : '') + '" data-act="sub" data-s="units"><b>⚙️</b>تجهيز الوحدات</button></div>';
+      h += '<div class="muted">الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> · الهجوم ≈ ' + fmt(E.attackOf(G, me(), c.units)) + ' · دخل المدينة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>' + cityIncome(sel).toFixed(1) + '/س</div>';
+      h += '<div class="bigbtns"><button class="big ' + (csub === 'build' ? 'on' : '') + '" data-act="sub" data-s="build"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-crane"/></svg></b>بناء</button><button class="big ' + (csub === 'units' ? 'on' : '') + '" data-act="sub" data-s="units"><b><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gear"/></svg></b>تجهيز الوحدات</button></div>';
       const icons = []; E.BT.forEach(t => { for (let i = 0; i < c.b[t]; i++) icons.push('<div class="slot full" title="' + E.BUILD[t].name + '">' + E.BUILD[t].icon + '</div>'); });
       q.forEach(x => { if (x.k === 'b') icons.push('<div class="slot wait" title="' + E.BUILD[x.t].name + '">' + E.BUILD[x.t].icon + '<i>' + x.left + 'س</i></div>'); });
       while (icons.length < slots) icons.push('<div class="slot">＋</div>');
       h += '<div class="slots">' + icons.join('') + '</div><div class="muted">الخانات ' + E.usedSlots(c) + '/' + slots + '</div>';
-      h += '<div class="btns"><button class="primary" data-act="send" data-id="' + sel + '">🚀 إرسال جيش</button></div>';
+      h += '<div class="btns"><button class="primary" data-act="send" data-id="' + sel + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-rocket"/></svg> إرسال جيش</button></div>';
       if (csub === 'build') {
         const full = E.usedSlots(c) >= slots;
         const up = E.upgradeCost(G, sel), upq = q.some(x => x.k === 'up');
-        h += '<div class="card"><div class="row"><strong>⬆ ترقية المدينة (' + c.lvl + '→' + Math.min(E.MAX_LVL, c.lvl + 1) + ')</strong><button class="small primary" data-act="upgrade" ' + (c.lvl >= E.MAX_LVL || upq || !E.canPay(G, me(), up) ? 'disabled' : '') + '>' + (upq ? 'جارية' : 'ترقية') + '</button></div><div class="muted">دخل أكبر + خانة إضافية + دفاع أقوى + نقطة VP · ' + costText(up) + ' · ' + E.upgradeTime(G, sel) + ' س</div></div>';
+        h += '<div class="card"><div class="row"><strong><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-up"/></svg> ترقية المدينة (' + c.lvl + '→' + Math.min(E.MAX_LVL, c.lvl + 1) + ')</strong><button class="small primary" data-act="upgrade" ' + (c.lvl >= E.MAX_LVL || upq || !E.canPay(G, me(), up) ? 'disabled' : '') + '>' + (upq ? 'جارية' : 'ترقية') + '</button></div><div class="muted">دخل أكبر + خانة إضافية + دفاع أقوى + نقطة VP · ' + costText(up) + ' · ' + E.upgradeTime(G, sel) + ' س</div></div>';
         h += '<div class="seg">' + Object.entries(E.BCATS).map(([k, n]) => '<button data-act="bcat" data-c="' + k + '" class="' + (bcat === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+        h += '<div id="bsec">';
         for (const t of E.BT.filter(x => E.BUILD[x].cat === bcat)) {
           const d = E.BUILD[t], cost = E.costFor(G, me(), t), cnt = c.b[t] || 0, qn = q.filter(x => x.k === 'b' && x.t === t).length, noCoast = d.coastal && !cm.coast;
           const prod = Object.entries(d.prod).map(([r, v]) => ICON[r] + '+' + v).join(' ');
-          h += '<div class="card"><div class="row"><strong>' + d.icon + ' ' + d.name + ' (' + cnt + (qn ? ' +' + qn + ' قيد البناء' : '') + ')</strong><button class="small" data-act="build" data-t="' + t + '" ' + (full || noCoast || !E.canPay(G, me(), cost) ? 'disabled' : '') + '>بناء</button></div><div class="muted">' + d.desc + ' ' + prod + ' · صيانة 💰−' + d.upkeep + '</div><div class="muted">' + costText(cost) + ' · ' + hm(d.time) + (noCoast ? ' · <span class="neg">مش ساحلية</span>' : '') + '</div></div>';
+          h += '<div class="card"><div class="row"><strong>' + d.icon + ' ' + d.name + ' (' + cnt + (qn ? ' +' + qn + ' قيد البناء' : '') + ')</strong><button class="small" data-act="build" data-t="' + t + '" ' + (full || noCoast || !E.canPay(G, me(), cost) ? 'disabled' : '') + '>بناء</button></div><div class="muted">' + d.desc + ' ' + prod + ' · صيانة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>−' + d.upkeep + '</div><div class="muted">' + costText(cost) + ' · ' + hm(d.time) + (noCoast ? ' · <span class="neg">مش ساحلية</span>' : '') + '</div></div>';
         }
+        h += '</div>';
       } else {
         h += '<div class="seg">' + Object.entries(E.UCATS).map(([k, n]) => '<button data-act="ucat" data-c="' + k + '" class="' + (ucat === k ? 'on' : '') + '">' + n + '</button>').join('') + '</div>';
+        h += '<div id="usec">';
         for (const t of E.UT.filter(x => E.UNITS[x].cat === ucat)) {
           const u = E.UNITS[t], need = u.req && !(c.b[u.req] > 0), ln = E0.ut[t] || 0;
-          h += '<div class="card"><div class="row"><strong>' + u.icon + ' ' + u.name + (ln ? ' <span class="badge b-me">مسار ' + ln + '</span>' : '') + '</strong><span class="muted">هجوم ' + u.atk + ' · دفاع ' + u.def + ' · سرعة ' + u.speed + ' · ' + E.CLS[u.cls] + '</span></div><div class="muted">' + costText(u.cost) + ' · 👥' + u.mp + ' · ' + hm(u.time) + ' · صيانة 💰' + u.upkeep + (need ? ' · <span class="neg">يحتاج ' + E.BUILD[u.req].name + '</span>' : '') + '</div><div class="btns">' +
+          h += '<div class="card"><div class="row"><strong>' + u.icon + ' ' + u.name + (ln ? ' <span class="badge b-me">مسار ' + ln + '</span>' : '') + '</strong><span class="muted">هجوم ' + u.atk + ' · دفاع ' + u.def + ' · سرعة ' + u.speed + ' · ' + E.CLS[u.cls] + '</span></div><div class="muted">' + costText(u.cost) + ' · <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg>' + u.mp + ' · ' + hm(u.time) + ' · صيانة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>' + u.upkeep + (need ? ' · <span class="neg">يحتاج ' + E.BUILD[u.req].name + '</span>' : '') + '</div><div class="btns">' +
             [1, 5, 10, 25].map(n => { const cost = {}; for (const r in u.cost) cost[r] = u.cost[r] * n; return '<button class="small" data-act="train" data-u="' + t + '" data-n="' + n + '" ' + (need || !E.canPay(G, me(), cost) || E0.mp < u.mp * n ? 'disabled' : '') + '>+' + n + '</button>'; }).join('') + '</div></div>';
         }
+        h += '</div>';
       }
       if (q.length) h += queueHTML(c);
     } else {
@@ -2127,18 +2298,18 @@ const Engine = (function () {
         h += '<div class="muted">قوة الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> (ضد البري؛ الجوي ≈ ' + fmt(E.defenseOf(G, sel, null, 'air')) + ') · معنويات ' + Math.round(E.moraleOf(c)) + '%</div>';
         const bl = bIcons(c, 6); if (bl) h += '<div class="muted">المنشآت: ' + bl + '</div>';
         if ((G.reveal[sel] || 0) > G.hour) h += '<div class="muted">كشف استخباراتي ساري ' + (G.reveal[sel] - G.hour) + ' س</div>';
-      } else h += '<div class="chips"><span class="uc">🪖 <b>؟</b> حامية</span></div><div class="tip">🌫 خارج مجال رؤيتك: الحامية والدفاع والمنشآت <b>«؟»</b>. قرّب مقاتلة (240 كم) أو نفّذ «كشف القوات المحلية» أو استطلاع جوي.</div>';
+      } else h += '<div class="chips"><span class="uc"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-helmet"/></svg> <b>؟</b> حامية</span></div><div class="tip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fog"/></svg> خارج مجال رؤيتك: الحامية والدفاع والمنشآت <b>«؟»</b>. قرّب مقاتلة (240 كم) أو نفّذ «كشف القوات المحلية» أو استطلاع جوي.</div>';
       h += relBar(owner);
       const near = E.owned(G, me()).map(id => E.dist(id, sel)).sort((a, b) => a - b)[0];
       if (near != null) h += '<div class="muted">أقرب مدينة ليك: ' + fmt(near) + ' كم</div>';
       const war = E.atWar(G, me(), owner), al = E.allied(G, me(), owner);
       h += '<div class="btns">';
-      if (!al) h += '<button class="danger" data-act="attack">⚔ هجوم</button>';
+      if (!al) h += '<button class="danger" data-act="attack"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg> هجوم</button>';
       if (!al && !war) h += '<button class="small danger" data-act="war">إعلان حرب</button>';
-      if (war) h += '<button class="small good" data-act="peace">🕊 طلب هدنة</button>';
-      if (!war && !al) h += '<button class="small good" data-act="ally">🤝 اقتراح تحالف</button>';
+      if (war) h += '<button class="small good" data-act="peace"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-dove"/></svg> طلب هدنة</button>';
+      if (!war && !al) h += '<button class="small good" data-act="ally"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-ally"/></svg> اقتراح تحالف</button>';
       if (al) h += '<button class="small danger" data-act="unally">إنهاء التحالف</button>';
-      h += '<button class="small" data-act="gift">💰 هدية 250</button><button class="small" data-act="spy">🕵 استخبارات</button></div>';
+      h += '<button class="small" data-act="gift"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg> هدية 250</button><button class="small" data-act="spy"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-spy"/></svg> استخبارات</button></div>';
     }
     return h;
   }
@@ -2161,14 +2332,14 @@ const Engine = (function () {
     h += mineArmies.length ? mineArmies.map(armyCard).join('') : '<div class="muted">مفيش جيوش في الطريق.</div>';
     h += '<h3>فرق مدنك</h3>' + E.owned(G, me()).filter(id => E.totalUnits(G.c[id].units) > 0).sort((a, b) => E.totalUnits(G.c[b].units) - E.totalUnits(G.c[a].units)).slice(0, 40).map(id => {
       const u = G.c[id].units, n = E.totalUnits(u), air = E.UT.some(t => u[t] > 0 && E.UNITS[t].cat === 'air'), vis = Math.max(60 + 10 * G.c[id].lvl, E.armyVis({ units: u }));
-      return '<div class="card"><div class="row"><strong data-act="sel" data-id="' + id + '" style="cursor:pointer">' + esc(nm(id)) + '</strong><span class="muted">' + n + '/200</span></div><div class="muted">' + E.UT.filter(t => u[t]).map(t => E.UNITS[t].icon + u[t]).join(' ') + '</div><div class="muted">الحالة 100% · الرؤية ' + vis + ' كم</div><div class="btns"><button class="small danger" data-act="send" data-id="' + id + '">⚔ هجوم</button><button class="small good" data-act="send" data-id="' + id + '">➜ تحريك</button>' + (air && G.c[id].b.airfield > 0 ? '<button class="small" data-act="send" data-id="' + id + '">📡 استطلاع</button>' : '') + '</div></div>';
+      return '<div class="card"><div class="row"><strong data-act="sel" data-id="' + id + '" style="cursor:pointer">' + esc(nm(id)) + '</strong><span class="muted">' + n + '/200</span></div><div class="muted">' + E.UT.filter(t => u[t]).map(t => E.UNITS[t].icon + u[t]).join(' ') + '</div><div class="muted">الحالة 100% · الرؤية ' + vis + ' كم</div><div class="btns"><button class="small danger" data-act="send" data-id="' + id + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg> هجوم</button><button class="small good" data-act="send" data-id="' + id + '">➜ تحريك</button>' + (air && G.c[id].b.airfield > 0 ? '<button class="small" data-act="send" data-id="' + id + '">📡 استطلاع</button>' : '') + '</div></div>';
     }).join('');
     return h;
   }
 
   function panelTech() {
     const E0 = G.emp[me()], tech = E.techOf(G, me());
-    let h = '<h2>البحث 🔬</h2><div class="muted">خانتان بحث تعملان معًا. كل مستوى بيدّيك ميزة دايمة.</div><div class="grid" style="grid-template-columns:1fr 1fr">';
+    let h = '<h2>البحث <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-lab"/></svg></h2><div class="muted">خانتان بحث تعملان معًا. كل مستوى بيدّيك ميزة دايمة.</div><div class="grid" style="grid-template-columns:1fr 1fr">';
     for (let i = 0; i < 2; i++) {
       const r = E0.rq[i];
       h += '<div class="stat" style="text-align:right"><div class="muted">خانة رقم ' + (i + 1) + '</div>' + (r ? '<b>' + (r.t.startsWith('ut:') ? E.UNITS[r.t.slice(3)].icon + ' ' + E.UNITS[r.t.slice(3)].name : E.TECH[r.t].icon + ' ' + E.TECH[r.t].name) + '</b>' + pbar((r.tot - r.left) / r.tot) + '<div class="muted">باقي ' + r.left + ' س</div>' : '<b class="muted">فارغة</b>') + '</div>';
@@ -2201,7 +2372,7 @@ const Engine = (function () {
       h += '<div class="muted">حلفاؤك: ' + (al.length ? al.map(x => esc(E.meta[x].ar)).join('، ') : 'لا أحد') + '</div><div class="muted">أعداؤك: ' + (wr.length ? wr.map(x => esc(E.meta[x].ar)).join('، ') : 'لا أحد') + '</div><h3>ترتيب القوى</h3>';
       h += list.slice(0, 25).map((r, i) => {
         const k = relKind(r.e), bk = badgeKind(k), known = E.knownEmp(G, r.e), rv = (G.revealEmp[r.e] || 0) > G.hour;
-        let extra = ''; if (rv) { let n = 0; for (const id of E.owned(G, r.e)) n += E.totalUnits(G.c[id].units); const t = E.techOf(G, r.e); extra = '<div class="muted">🕵 وحدات ' + n + ' · قوى عاملة ' + Math.floor(G.emp[r.e].mp) + ' · بحوث ' + (t.eco + t.atk + t.def + t.spd) + '</div>'; }
+        let extra = ''; if (rv) { let n = 0; for (const id of E.owned(G, r.e)) n += E.totalUnits(G.c[id].units); const t = E.techOf(G, r.e); extra = '<div class="muted"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-spy"/></svg> وحدات ' + n + ' · قوى عاملة ' + Math.floor(G.emp[r.e].mp) + ' · بحوث ' + (t.eco + t.atk + t.def + t.spd) + '</div>'; }
         return '<div class="card" data-act="sel" data-id="' + CITIES_BY[r.e][0] + '" style="cursor:pointer"><div class="row"><span><span class="dot" style="background:' + dotCol(k) + '"></span>' + (i + 1) + '. <strong>' + esc(E.meta[r.e].ar) + '</strong><span class="badge ' + bk[0] + '">' + (r.e === me() ? 'أنت' : bk[1]) + '</span></span><span class="muted">' + (known ? r.n + ' مدينة · ' + r.v + ' VP' : 'مجهول') + '</span></div>' + extra + '</div>';
       }).join('');
       const mi = list.findIndex(r => r.e === me()); if (mi >= 25) h += '<div class="card"><div class="row"><span>' + (mi + 1) + '. <strong>' + esc(E.meta[me()].ar) + '</strong><span class="badge b-me">أنت</span></span><span class="muted">' + list[mi].n + ' مدينة</span></div></div>';
@@ -2209,15 +2380,15 @@ const Engine = (function () {
       h += '<div class="muted">كل الدول الحية بترتيب القوة. العلاقة المعروضة واحدة للاتجاهين حاليًا لكنها معنونة منفصلة. 👑 يفتح إجراءات الدبلوماسية.</div>';
       h += list.map((r, i) => {
         const k = relKind(r.e), known = E.knownEmp(G, r.e), v = r.e === me() ? null : Math.round(E.relOf(G, me(), r.e));
-        return '<div class="card"><div class="row"><span><span class="dot" style="background:' + dotCol(k) + '"></span>' + (i + 1) + '. <strong>' + esc(E.meta[r.e].ar) + '</strong>' + (r.e === me() ? '<span class="badge b-me">أنت</span>' : k === 'ally' ? '<span class="badge b-ally">حليف</span>' : k === 'war' ? '<span class="badge b-war">حرب</span>' : '') + '</span>' + (r.e === me() ? '' : '<button class="small" data-act="dipl" data-id="' + r.e + '">👑</button>') + '</div><div class="muted">' + (known ? r.n + ' مدينة · ' + r.v + ' VP' : 'مجهول') + (v == null ? '' : ' · أنت→هم ' + v + ' · هم→أنت ' + v) + '</div></div>';
+        return '<div class="card"><div class="row"><span><span class="dot" style="background:' + dotCol(k) + '"></span>' + (i + 1) + '. <strong>' + esc(E.meta[r.e].ar) + '</strong>' + (r.e === me() ? '<span class="badge b-me">أنت</span>' : k === 'ally' ? '<span class="badge b-ally">حليف</span>' : k === 'war' ? '<span class="badge b-war">حرب</span>' : '') + '</span>' + (r.e === me() ? '' : '<button class="small" data-act="dipl" data-id="' + r.e + '">علاقات</button>') + '</div><div class="muted">' + (known ? r.n + ' مدينة · ' + r.v + ' VP' : 'مجهول') + (v == null ? '' : ' · أنت→هم ' + v + ' · هم→أنت ' + v) + '</div></div>';
       }).join('');
     } else if (wsub === 'agr') {
-      h += '<h3 style="margin-top:0">التحالفات</h3>' + (al.length ? al.map(x => '<div class="card"><div class="row"><strong>🤝 ' + esc(E.meta[x].ar) + '</strong><span class="muted">منذ ' + hourStamp(G.allyH[E.pairKey(me(), x)] || 0) + '</span></div></div>').join('') : '<div class="muted">لا تحالفات.</div>');
-      h += '<h3>الحروب</h3>' + (wr.length ? wr.map(x => '<div class="card"><div class="row"><strong>⚔ ' + esc(E.meta[x].ar) + '</strong><span class="muted">منذ ' + hourStamp(G.warH[E.pairKey(me(), x)] || 0) + '</span></div></div>').join('') : '<div class="muted">لا حروب.</div>');
+      h += '<h3 style="margin-top:0">التحالفات</h3>' + (al.length ? al.map(x => '<div class="card"><div class="row"><strong><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-ally"/></svg> ' + esc(E.meta[x].ar) + '</strong><span class="muted">منذ ' + hourStamp(G.allyH[E.pairKey(me(), x)] || 0) + '</span></div></div>').join('') : '<div class="muted">لا تحالفات.</div>');
+      h += '<h3>الحروب</h3>' + (wr.length ? wr.map(x => '<div class="card"><div class="row"><strong><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg> ' + esc(E.meta[x].ar) + '</strong><span class="muted">منذ ' + hourStamp(G.warH[E.pairKey(me(), x)] || 0) + '</span></div></div>').join('') : '<div class="muted">لا حروب.</div>');
       const tr = G.treaties.filter(t => t.a === me() || t.b === me());
-      h += '<h3>معاهدات السلام</h3>' + (tr.length ? tr.map(t => '<div class="card"><div class="row"><strong>🕊 ' + esc(E.meta[t.a === me() ? t.b : t.a].ar) + '</strong><span class="muted">' + hourStamp(t.h) + '</span></div></div>').join('') : '<div class="muted">لا معاهدات بعد.</div>');
+      h += '<h3>معاهدات السلام</h3>' + (tr.length ? tr.map(t => '<div class="card"><div class="row"><strong><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-dove"/></svg> ' + esc(E.meta[t.a === me() ? t.b : t.a].ar) + '</strong><span class="muted">' + hourStamp(t.h) + '</span></div></div>').join('') : '<div class="muted">لا معاهدات بعد.</div>');
     } else if (wsub === 'inbox') {
-      const T = { peace: 'يعرض عليك هدنة 🕊', alliance: 'يعرض عليك تحالفًا 🤝', gift: 'يطلب منك هدية 250 💰' };
+      const T = { peace: 'يعرض عليك هدنة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-dove"/></svg>', alliance: 'يعرض عليك تحالفًا <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-ally"/></svg>', gift: 'يطلب منك هدية 250 <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>' };
       h += G.inbox.length ? G.inbox.map(m => '<div class="card"><div class="row"><strong>' + esc(E.meta[m.from].ar) + '</strong><span class="muted">ينتهي بعد ' + Math.max(0, m.exp - G.hour) + ' س</span></div><div class="muted">' + T[m.type] + '</div><div class="btns"><button class="small good" data-act="acc" data-id="' + m.id + '">قبول</button><button class="small danger" data-act="rej" data-id="' + m.id + '">رفض</button></div></div>').join('') : '<div class="muted">لا رسائل. عروض الذكاء الاصطناعي بتوصل هنا وتنتهي بعد 48 ساعة.</div>';
     } else {
       h += '<div class="muted">التحالفات ' + al.length + '/4</div>' + (al.length ? al.map(x => '<div class="card"><div class="row"><strong>' + esc(E.meta[x].ar) + '</strong><button class="small danger" data-act="leave" data-id="' + x + '">مغادرة</button></div><div class="muted">' + E.owned(G, x).length + ' مدينة · ' + E.vpOf(G, x) + ' VP</div></div>').join('') : '<div class="muted">لا أعضاء.</div>');
@@ -2235,14 +2406,68 @@ const Engine = (function () {
     return h;
   }
 
+  function nextHint() {
+    if (!G || G.over) return null;
+    const my = E.owned(G, me()); if (!my.length) return null;
+    const R = G.emp[me()].res, mp = G.emp[me()].mp;
+    const goCity = (id, sub, cat) => () => { sel = id; tab = 'country'; csub = sub || 'build'; if (cat) bcat = cat; focusCity(id, 8); if (sheetMin) setMin(false); renderAll(); };
+    const goAttack = id => () => { sel = id; tab = 'country'; focusCity(id, 8); if (sheetMin) setMin(false); renderAll(); openSend(null, id); };
+    for (const id of my) {
+      const c = G.c[id], free = E.slotsOf(G, id) - E.usedSlots(c);
+      if (free <= 0 || c.q.length) continue;
+      const list = Object.keys(E.BUILD).filter(k => !E.BUILD[k].coastal || CITY[id].coast).sort((a, b) => (E.BUILD[a].cost.money || 0) - (E.BUILD[b].cost.money || 0));
+      for (const k of list) {
+        const need = E.costFor(G, me(), k);
+        if (E.canPay(G, me(), need)) return { t: 'خانة فاضية في <b>' + esc(nm(id)) + '</b> — ابنِ ' + E.BUILD[k].name + ' بـ' + fmt(need.money || 0), go: goCity(id, 'build', E.BUILD[k].cat) };
+      }
+    }
+    const garrison = my.reduce((s2, id) => s2 + E.totalUnits(G.c[id].units), 0);
+    let weak = null, wd = 1e9;
+    for (const c2 of CITIES) {
+      const o = G.c[c2.id].owner; if (o === me() || E.allied(G, me(), o)) continue;
+      const near = my.some(id => E.dist(id, c2.id) <= E.RANGE.ground);
+      if (!near) continue;
+      const d = E.totalUnits(G.c[c2.id].units) + E.defMult(G, c2.id) * 20;
+      if (d < wd) { wd = d; weak = c2.id; }
+    }
+    if (weak && garrison >= Math.max(6, wd * 0.9)) return { t: 'جيشك (' + garrison + ' وحدة) أقوى من <b>' + esc(nm(weak)) + '</b> — اهجم واحتل', go: goAttack(weak) };
+    if (garrison < 14 && R.money > 220) return { t: 'جيشك ' + garrison + ' وحدة بس — درّب مشاة في <b>' + esc(nm(my[0])) + '</b>', go: goCity(my[0], 'units') };
+    if (weak) return { t: 'قوّي جيشك قبل مهاجمة <b>' + esc(nm(weak)) + '</b> — درّب أو ارفع مستوى مدينة', go: goCity(my[0], 'units') };
+    return { t: 'وسّع إمبراطوريتك: اضغط على أي مدينة على الخريطة', go: function () { } };
+  }
+  let hintKey = '';
+  function renderHint() {
+    const h = nextHint(), box = $('hint');
+    if (!h) { box.classList.remove('on'); hintKey = ''; return; }
+    const key = h.t + '|' + G.hour;
+    if (key !== hintKey) { hintKey = key; $('hintText').innerHTML = h.t; adText($('hintText')); }
+    box.classList.add('on');
+    $('hintGo').onclick = () => { SND.tap(); h.go(); };
+  }
   function renderRes() {
     if (!G) return;
     const R = G.emp[me()].res, inc = E.incomeOf(G, me());
-    setHTML($('resbar'), E.RES.map(r => '<div class="chip" data-act="market"><b>' + ICON[r] + ' ' + fmt(R[r]) + '</b><small class="' + (inc[r] >= 0 ? 'pos' : 'neg') + '">' + sgn(inc[r]) + '/س</small></div>').join('') + '<div class="chip" data-act="mp"><b>👥 ' + fmt(G.emp[me()].mp) + '</b><small class="pos">+' + fmt(E.mpRegen(G, me())) + '/س</small></div>');
+    setHTML($('resbar'), E.RES.map(r => '<div class="chip" data-act="market"><b>' + ICON[r] + ' ' + fmt(R[r]) + '</b><small class="' + (inc[r] >= 0 ? 'pos' : 'neg') + '">' + sgn(inc[r]) + '/س</small></div>').join('') + '<div class="chip" data-act="mp"><b>عاملة ' + fmt(G.emp[me()].mp) + '</b><small class="pos">+' + fmt(E.mpRegen(G, me())) + '/س</small></div>');
     const day = Math.floor(G.hour / 24) + 1, hh = String(G.hour % 24).padStart(2, '0'), mm = String(Math.floor(acc * 60)).padStart(2, '0');
     $('clock').innerHTML = 'اليوم ' + day + '<small>' + hh + ':' + mm + '</small>';
-    $('goal').innerHTML = 'VP <b>' + E.vpOf(G, me()) + '</b>/' + G.target + '<br><span class="muted">عالمي ' + E.worldVP(G) + ' · ' + E.owned(G, me()).length + ' مدينة · حلفاء ' + G.allies.filter(k => k.split('|').includes(me())).length + ' · حروب ' + G.wars.filter(k => k.split('|').includes(me())).length + '</span>';
+    const vp = E.vpOf(G, me()), gpct = Math.min(100, Math.round(vp / Math.max(1, G.target) * 100));
+    $('goal').innerHTML = 'نصر <b>' + vp + '</b> / ' + G.target + '<div class="gbar"><i style="width:' + gpct + '%"></i></div><span class="muted">مهام ' + (G.missions ? G.missions.list.filter(m => m.done).length + '/' + G.missions.list.length : '—') + ' · عالمي ' + E.worldVP(G) + ' · ' + E.owned(G, me()).length + ' مدينة · حلفاء ' + G.allies.filter(k => k.split('|').includes(me())).length + ' · حروب ' + G.wars.filter(k => k.split('|').includes(me())).length + '</span>';
+    flashChips(R);
+    adText($('resbar')); adText($('goal')); adText($('clock'));
   }
+  function flashChips(R) {
+    const prev = renderRes.prev || {}, chips = $('resbar').children;
+    E.RES.forEach((r, i) => {
+      const v = R[r], p = prev[r], el = chips[i];
+      if (el && p !== undefined && v !== p) {
+        el.classList.remove('pop-up', 'pop-dn'); void el.offsetWidth; el.classList.add(v > p ? 'pop-up' : 'pop-dn');
+        clearTimeout(el._ft); el._ft = setTimeout(() => el.classList.remove('pop-up', 'pop-dn'), 620);
+      }
+      prev[r] = v;
+    });
+    renderRes.prev = prev;
+  }
+  let wantScroll = null;
   function renderSheet() {
     if (!G) return;
     document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -2251,12 +2476,19 @@ const Engine = (function () {
     if (sheetMin) return;
     if (tab === 'world' && wsub === 'inbox') G.inbox.forEach(m => { m.read = true; });
     setHTML($('body'), tab === 'country' ? panelCity() : tab === 'armies' ? panelArmies() : tab === 'tech' ? panelTech() : tab === 'world' ? panelWorld() : panelLog());
+    if (wantScroll) {
+      const tgt = $(wantScroll);
+      if (tgt) { const bb = $('body').getBoundingClientRect(), tb = tgt.getBoundingClientRect(); $('body').scrollTop = $('body').scrollTop + (tb.top - bb.top) - 46; }
+      wantScroll = null;
+    }
+    adText($('body')); adText($('tabs'));
   }
-  function renderAll() { renderRes(); renderSheet(); dirty = true; }
+  function renderAll() { renderRes(); renderSheet(); renderHint(); dirty = true; }
 
   function setMin(v) { sheetMin = v; $('sheet').classList.toggle('min', v); $('fold').textContent = v ? '▴' : '▾'; setTimeout(resize, 220); renderSheet(); }
   $('fold').onclick = () => setMin(!sheetMin);
   $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; if (sheetMin) setMin(false); renderSheet(); });
+  $('goal').addEventListener('click', () => { if (G) { SND.tap(); openMissions(); } });
   $('resbar').addEventListener('click', e => { if (!G) return; if (e.target.closest('[data-act="mp"]')) openManpower(); else if (e.target.closest('[data-act="market"]')) openMarket(); });
   $('body').addEventListener('input', e => {
     if (e.target.id === 'csrch') { csearch = e.target.value; const l = $('clist'); if (l) { l.innerHTML = cityListHTML(); } $('body')._h = null; }
@@ -2267,33 +2499,33 @@ const Engine = (function () {
     const a = b.dataset.act;
     if (a === 'sel') { sel = b.dataset.id; tab = 'country'; focusCity(sel, 8); renderAll(); return; }
     if (a === 'focus') { focusCity(b.dataset.id, 10); return; }
-    if (a === 'sub') { csub = b.dataset.s; renderSheet(); return; }
+    if (a === 'sub') { csub = b.dataset.s; wantScroll = csub === 'units' ? 'usec' : 'bsec'; renderSheet(); return; }
     if (a === 'bcat') { bcat = b.dataset.c; renderSheet(); return; }
     if (a === 'ucat') { ucat = b.dataset.c; renderSheet(); return; }
     if (a === 'wsub') { wsub = b.dataset.s; renderSheet(); return; }
     if (a === 'lf') { lfilter = b.dataset.f; renderSheet(); return; }
     if (a === 'send') { openSend(b.dataset.id, null); return; }
     if (a === 'attack') { openSend(null, sel); return; }
-    if (a === 'build') { if (tryDo(() => E.build(G, me(), sel, b.dataset.t))) { toast('بدأ البناء.'); renderAll(); } return; }
-    if (a === 'upgrade') { if (tryDo(() => E.upgrade(G, me(), sel))) { toast('بدأت الترقية.'); renderAll(); } return; }
-    if (a === 'train') { if (tryDo(() => E.train(G, me(), sel, b.dataset.u, +b.dataset.n))) { toast('بدأ التجهيز.'); renderAll(); } return; }
-    if (a === 'rush') { if (tryDo(() => E.rush(G, me(), sel, +b.dataset.i))) { toast('تم التسريع.'); renderAll(); } return; }
-    if (a === 'research') { if (tryDo(() => E.research(G, me(), b.dataset.t))) { toast('بدأ البحث.'); renderAll(); } return; }
+    if (a === 'build') { if (tryDo(() => E.build(G, me(), sel, b.dataset.t))) { toast('بدأ البناء.'); SND.build(); buzz(10); renderAll(); } return; }
+    if (a === 'upgrade') { if (tryDo(() => E.upgrade(G, me(), sel))) { toast('بدأت الترقية.'); SND.build(); buzz(10); renderAll(); } return; }
+    if (a === 'train') { if (tryDo(() => E.train(G, me(), sel, b.dataset.u, +b.dataset.n))) { toast('بدأ التجهيز.'); SND.train(); buzz(8); renderAll(); } return; }
+    if (a === 'rush') { if (tryDo(() => E.rush(G, me(), sel, +b.dataset.i))) { toast('تم التسريع.'); SND.coin(); renderAll(); } return; }
+    if (a === 'research') { if (tryDo(() => E.research(G, me(), b.dataset.t))) { toast('بدأ البحث.'); SND.build(); renderAll(); } return; }
     if (a === 'spy') { openIntel(); return; }
-    if (a === 'war') { const o = G.c[sel].owner; ask('إعلان الحرب على ' + E.meta[o].ar + '؟', () => { E.declareWar(G, me(), o); renderAll(); }); return; }
-    if (a === 'peace') { tryDo(() => { const ok = E.proposePeace(G, me(), G.c[sel].owner); toast(ok ? 'تمت الهدنة.' : 'رفضوا الهدنة.'); }); renderAll(); return; }
-    if (a === 'ally') { tryDo(() => { const ok = E.proposeAlliance(G, me(), G.c[sel].owner); toast(ok ? 'تم التحالف!' : 'رفضوا التحالف. حسّن العلاقة بهدايا.', 3400); }); renderAll(); return; }
+    if (a === 'war') { const o = G.c[sel].owner; ask('إعلان الحرب على ' + E.meta[o].ar + '؟', () => { E.declareWar(G, me(), o); SND.war(); buzz([14, 40, 14]); renderAll(); }); return; }
+    if (a === 'peace') { tryDo(() => { const ok = E.proposePeace(G, me(), G.c[sel].owner); toast(ok ? 'تمت الهدنة.' : 'رفضوا الهدنة.'); if (ok) SND.done(); else SND.bad(); }); renderAll(); return; }
+    if (a === 'ally') { tryDo(() => { const ok = E.proposeAlliance(G, me(), G.c[sel].owner); toast(ok ? 'تم التحالف!' : 'رفضوا التحالف. حسّن العلاقة بهدايا.', 3400); if (ok) SND.done(); else SND.bad(); }); renderAll(); return; }
     if (a === 'unally') { const o = G.c[sel].owner; ask('إنهاء التحالف مع ' + E.meta[o].ar + '؟ (−15 علاقة)', () => { tryDo(() => E.leaveAlliance(G, me(), o)); renderAll(); }); return; }
     if (a === 'leave') { const o = b.dataset.id; ask('مغادرة التحالف مع ' + E.meta[o].ar + '؟ (−15 علاقة)', () => { tryDo(() => E.leaveAlliance(G, me(), o)); renderAll(); }); return; }
-    if (a === 'gift') { if (tryDo(() => E.gift(G, me(), G.c[sel].owner, 250))) { toast('تم إرسال الهدية. العلاقة +12'); renderAll(); } return; }
+    if (a === 'gift') { if (tryDo(() => E.gift(G, me(), G.c[sel].owner, 250))) { toast('تم إرسال الهدية. العلاقة +12'); SND.coin(); renderAll(); } return; }
     if (a === 'dipl') { sel = CITIES_BY[b.dataset.id][0]; tab = 'country'; focusCity(sel, 6); renderAll(); return; }
-    if (a === 'acc') { if (tryDo(() => E.answerOffer(G, +b.dataset.id, true))) { toast('تم القبول.'); renderAll(); } return; }
+    if (a === 'acc') { if (tryDo(() => E.answerOffer(G, +b.dataset.id, true))) { toast('تم القبول.'); SND.coin(); renderAll(); } return; }
     if (a === 'rej') { tryDo(() => E.answerOffer(G, +b.dataset.id, false)); renderAll(); return; }
     if (a === 'split') { openSplit(+b.dataset.id); return; }
-    if (a === 'recall') { if (tryDo(() => E.recall(G, me(), +b.dataset.id))) { toast('الجيش راجع.'); renderAll(); dirty = true; } return; }
+    if (a === 'recall') { if (tryDo(() => E.recall(G, me(), +b.dataset.id))) { toast('الجيش راجع.'); SND.tap(); renderAll(); dirty = true; } return; }
     if (a === 'msmode') { msel = !msel; mset.clear(); renderSheet(); return; }
     if (a === 'msel') { const id = +b.dataset.id; if (mset.has(id)) mset.delete(id); else mset.add(id); renderSheet(); return; }
-    if (a === 'merge') { if (tryDo(() => E.mergeArmies(G, me(), [...mset]))) { toast('تم دمج الجيوش.'); mset.clear(); msel = false; renderAll(); dirty = true; } return; }
+    if (a === 'merge') { if (tryDo(() => E.mergeArmies(G, me(), [...mset]))) { toast('تم دمج الجيوش.'); SND.done(); mset.clear(); msel = false; renderAll(); dirty = true; } return; }
   });
 
   /* ---------- الوقت ---------- */
@@ -2312,16 +2544,31 @@ const Engine = (function () {
       else if (Math.floor(acc * 60) !== frame.m) { frame.m = Math.floor(acc * 60); renderRes(); }
       dirty = true;
     }
+    if (!G && now - (frame.pv || 0) > 120) { frame.pv = now; dirty = true; }
     if (dirty) { dirty = false; draw(); }
     requestAnimationFrame(frame);
   }
-  let seenLog = 0;
+  let seenLog = 0, seenBattle = null;
+  function battleFlash() {
+    const b = G.battles && G.battles[0];
+    if (!b || b === seenBattle || b.h !== G.hour) { if (b) seenBattle = b; return; }
+    seenBattle = b;
+    const won = b.win;
+    toast((won ? 'انتصار في ' : 'خسارة في ') + nm(b.cid) + ' — خسرنا ' + (b.aLoss || 0) + ' وأعداؤنا ' + (b.dLoss || 0) + ' وحدة.', 4200);
+    if (won) { SND.battleWin(); buzz([12, 40, 12]); } else { SND.battleLose(); buzz(30); }
+  }
   function onHours() {
     renderRes(); renderSheet();
     const fresh = G.log.filter(x => x.h > seenLog && (x.k === 'bad' || x.k === 'good'));
-    if (fresh.length) { const x = fresh[0]; toast(x.m, 3200); }
+    if (fresh.length) {
+      const x = fresh[0]; toast(x.m, 3200);
+      if (x.k === 'bad') { SND.bad(); buzz(16); } else { SND.done(); buzz(9); }
+    }
+    if (G.hour % 24 === 0 && onHours.lastDay !== G.hour) { onHours.lastDay = G.hour; SND.coin(); }
     const unread = G.inbox.filter(m => !m.read).length; if (unread > seenInbox) toast('وصلك عرض جديد في «العالم ← الرسائل».', 3200); seenInbox = unread;
     seenLog = G.hour;
+    battleFlash();
+    renderHint();
     if (G.hour % 30 === 0) autosave();
     if (G.over) showEnd();
   }
@@ -2364,10 +2611,10 @@ const Engine = (function () {
       (sv ? '<div class="btns"><button class="good" id="stCont" style="flex:1">▶ متابعة الحملة (' + esc(E.meta[sv.me] ? E.meta[sv.me].ar : '') + ' · يوم ' + (Math.floor(sv.hour / 24) + 1) + ')</button></div>' : '') +
       '<h3>دولتك</h3><select id="stCountry" style="width:100%">' + opts + '</select><div class="tip" id="stInfo"></div>' +
       '<h3>الصعوبة</h3><div class="seg" id="stDiff">' + Object.entries(E.DIFF).map(([k, d]) => '<button data-d="' + k + '" class="' + (startDiff === k ? 'on' : '') + '">' + d.name + '</button>').join('') + '</div>' +
-      '<div class="btns"><button class="primary" id="stGo" style="flex:1;min-height:44px;font-size:14px">ابدأ حملة جديدة ⚔</button></div>' +
-      '<div class="btns"><button class="small" id="stHow">❓ كيف تلعب</button></div><div class="muted" style="text-align:center;margin-top:6px">الحدود مبسطة وتقريبية</div>';
+      '<div class="btns"><button class="primary" id="stGo" style="flex:1;min-height:44px;font-size:14px">ابدأ حملة جديدة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg></button></div>' +
+      '<div class="btns"><button class="small" id="stHow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-question"/></svg> كيف تلعب</button></div><div class="muted" style="text-align:center;margin-top:6px">الحدود مبسطة وتقريبية</div>';
     const selEl = box.querySelector('#stCountry'); selEl.value = startPick;
-    const info = () => { const c = E.meta[selEl.value]; startPick = c.id; box.querySelector('#stInfo').innerHTML = '<b>' + esc(c.ar) + '</b> (' + esc(c.en) + ')<br>القوة: ' + '★'.repeat(Math.ceil(c.str / 2)) + ' (' + c.str + '/10) · ' + CITIES_BY[c.id].length + ' مدن · ' + CITIES_BY[c.id].reduce((x, y) => x + CITY[y].lvl, 0) + ' VP<br>' + (c.str >= 7 ? 'دولة عظمى: اقتصاد قوي وأعداء كتير.' : c.str >= 4 ? 'دولة متوسطة: بداية متوازنة.' : 'دولة صغيرة: تحدّي أصعب، لازم تتحالف وتبني بسرعة.'); };
+    const info = () => { const c = E.meta[selEl.value]; startPick = c.id; box.querySelector('#stInfo').innerHTML = '<b>' + esc(c.ar) + '</b> (' + esc(c.en) + ')<br>القوة: ' + '★'.repeat(Math.ceil(c.str / 2)) + ' (' + c.str + '/10) · ' + CITIES_BY[c.id].length + ' مدن · ' + CITIES_BY[c.id].reduce((x, y) => x + CITY[y].lvl, 0) + ' نقطة نصر<br>' + (c.str >= 7 ? 'دولة عظمى: اقتصاد قوي وأعداء كتير.' : c.str >= 4 ? 'دولة متوسطة: بداية متوازنة.' : 'دولة صغيرة: تحدّي أصعب، لازم تتحالف وتبني بسرعة.'); };
     selEl.onchange = info; info();
     box.querySelector('#stDiff').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; startDiff = b.dataset.d; box.querySelectorAll('#stDiff button').forEach(x => x.classList.toggle('on', x === b)); };
     box.querySelector('#stHow').onclick = () => { openHowStart(); };
@@ -2379,6 +2626,7 @@ const Engine = (function () {
     };
     box.querySelector('#stGo').onclick = () => { if (sv) ask('في حملة محفوظة. بدء حملة جديدة هيمسحها. متأكد؟', startNew); else startNew(); };
     $('start').classList.add('on');
+    adText($('startBox'));
   }
   function openHowStart() {
     const t = Math.ceil(CITIES.reduce((a, c) => a + c.lvl, 0) * 0.25);
@@ -2387,19 +2635,36 @@ const Engine = (function () {
   function afterStart(loaded) {
     resize(); fitWorld(); focus(me(), 6);
     updatePlayBtn(); renderAll();
-    toast(loaded ? 'تم تحميل الحملة. اضغط ▶ للمتابعة.' : 'اضغط ▶ لتشغيل الوقت. ابدأ بالبناء والتدريب!', 3600);
+    if (!loaded) {
+      const cap = E.owned(G, me()).find(id => CITY[id].capital) || E.owned(G, me())[0];
+      if (cap) { sel = cap; tab = 'country'; csub = 'build'; wantScroll = 'bsec'; focusCity(cap, 7); renderAll(); }
+      running = true; updatePlayBtn();
+      toast('الحملة بدأت والوقت شغال. ابنِ أول منشأة في ' + (cap ? nm(cap) : 'مدينتك') + '.', 4200);
+    } else {
+      toast('تم تحميل الحملة. اضغط ▶ للمتابعة.', 3600);
+    }
     if (G.over) showEnd();
   }
   function showEnd() {
     running = false; updatePlayBtn(); save(false);
     const win = G.over === 'win';
-    $('endBox').innerHTML = '<h1>' + (win ? '🏆 انتصار!' : '💀 هزيمة') + '</h1><p style="text-align:center;margin:8px 0">' + (win ? 'وصلت ' + E.vpOf(G, me()) + ' نقطة نصر في ' + (Math.floor(G.hour / 24) + 1) + ' يوم. أنت الجنرال الأعظم!' : 'سقطت إمبراطوريتك بعد ' + (Math.floor(G.hour / 24) + 1) + ' يوم.') + '</p><div class="btns"><button class="primary" id="enNew" style="flex:1">حملة جديدة</button></div>';
-    $('end').classList.add('on'); $('enNew').onclick = () => { store.del(SAVE_KEY); showStart(); };
+    const days = Math.floor(G.hour / 24) + 1, vpEnd = E.vpOf(G, me());
+    $('endBox').innerHTML = '<div class="endEmblem ' + (win ? 'win' : 'lose') + '">' + (win ? '★' : '✕') + '</div>' +
+      '<h1>' + (win ? 'انتصار' : 'هزيمة') + '</h1><p style="text-align:center;margin:6px 0 10px">' + (win ? 'وصلت ' + vpEnd + ' نقطة نصر في ' + days + ' يوم. أنت الجنرال الأعظم!' : 'سقطت إمبراطوريتك بعد ' + days + ' يوم.') + '</p>' +
+      '<div class="grid"><div class="stat"><b>' + vpEnd + '</b>نصر</div><div class="stat"><b>' + days + '</b>يوم</div><div class="stat"><b>' + E.owned(G, me()).length + '</b>مدينة</div><div class="stat"><b>' + Math.round(E.empireStrength(G, me()) / 10) + '</b>قوة</div></div>' +
+      '<div class="btns"><button class="primary" id="enNew" style="flex:1;min-height:46px">حملة جديدة</button></div>';
+    $('end').classList.add('on'); adText($('endBox')); $('enNew').onclick = () => { SND.tap(); store.del(SAVE_KEY); showStart(); };
+    if (win) SND.win(); else SND.lose();
+    buzz(win ? [16, 50, 16] : 40);
   }
 
   window.addEventListener('resize', resize);
   new ResizeObserver(resize).observe($('mapwrap'));
   resize(); fitWorld(); requestAnimationFrame(frame); showStart();
+  function paintSnd() { $('bSnd').classList.toggle('off', !SND.on); }
+  $('bSnd').onclick = () => { SND.toggle(); paintSnd(); };
+  paintSnd();
+
   window.__GC = { get G() { return G; }, Engine: E, view, hit, select(id) { sel = id; tab = 'country'; renderAll(); }, openSend, openMarket, openMenu, tickHours(n) { for (let i = 0; i < n; i++) E.hourTick(G); onHours(); }, loadSaved, render: renderAll, get sel() { return sel; }, setRunning(v) { running = v; updatePlayBtn(); } };
 })();
 

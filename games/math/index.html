@@ -59,26 +59,31 @@
   .lives{font-size:16px;letter-spacing:3px;color:var(--red)}
   .lives i{font-style:normal;opacity:.22}
   .lives i.on{opacity:1}
+  .lives i{display:inline-block;vertical-align:-.14em}
+  .lives i svg{width:1em;height:1em;display:block;fill:currentColor}
 
   .tbar{width:100%;height:8px;border-radius:5px;background:#16301F;overflow:hidden;margin-bottom:16px}
   .tbar i{display:block;height:100%;width:100%;background:var(--lime);transition:width .1s linear}
 
-  .eq{width:100%;text-align:center;font-size:48px;letter-spacing:.06em;color:#fff;margin:22px 0 6px;line-height:1.2;
+  .eq{width:100%;text-align:center;font-size:60px;letter-spacing:.06em;color:#fff;margin:8px 0 4px;line-height:1.2;direction:ltr;
     text-shadow:0 0 22px rgba(183,241,113,.22);direction:ltr}
+  .eq>span{direction:ltr;unicode-bidi:isolate}
   .eq .op{color:var(--amber);margin:0 6px}
   .ansbox{width:100%;max-width:330px;height:74px;margin:10px auto 14px;border-radius:12px;border:1px solid #26452F;background:#0F2418;
-    display:flex;align-items:center;justify-content:center;font-size:40px;color:var(--lime);direction:ltr;letter-spacing:.08em}
+    display:flex;align-items:center;justify-content:center;font-size:54px;color:var(--lime);direction:ltr;unicode-bidi:isolate;letter-spacing:.06em}
   .ansbox.empty{color:#2C4635}
 
-  .pad{width:100%;max-width:330px;flex:1;margin:14px auto 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(56px,1fr);gap:8px;direction:ltr}
+  .pad{width:100%;max-width:330px;flex:1;margin:10px auto 0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(56px,1fr);gap:8px;direction:ltr}
   .pad button{min-height:56px;border-radius:12px;border:1px solid #26452F;background:#12251A;color:var(--chalk);
     font-family:inherit;font-size:24px;cursor:pointer}
   .pad button:active{background:#1B3A27}
   .pad button.del{color:var(--amber);font-size:20px}
   .pad button.ok{background:var(--lime);border-color:var(--lime);color:#0C1A12;font-size:22px}
 
-  .float{position:fixed;left:50%;top:21%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+  .float{position:fixed;left:50%;top:31%;transform:translate(-50%,-50%);opacity:0;pointer-events:none;
+    display:flex;flex-wrap:nowrap;white-space:nowrap;width:max-content;align-items:center;justify-content:center;gap:.24em;direction:rtl;
     font-size:34px;font-weight:700;color:var(--lime);z-index:8}
+  .float .fnum{direction:ltr;unicode-bidi:isolate;font-family:"Segoe UI",Tahoma,sans-serif}
   .float.go{animation:fl .7s ease-out}
   @keyframes fl{0%{opacity:0;transform:translate(-50%,-30%) scale(.9)}25%{opacity:1}100%{opacity:0;transform:translate(-50%,-75%) scale(1)}}
 
@@ -91,6 +96,41 @@
   .card button{width:100%;min-height:52px;border-radius:10px;border:1px solid var(--lime);font-family:inherit;font-size:16px;cursor:pointer;margin-bottom:10px}
   .card #again{background:var(--lime);color:#0C1A12}
   .card #tomenu{background:transparent;color:var(--lime)}
+
+  /* ---- feel pass ---- */
+  @keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes fxShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-4px)}72%{transform:translateX(4px)}}
+  @keyframes fxRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}35%{box-shadow:0 0 0 7px rgba(183,241,113,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+  button{transition:transform .08s ease,background .12s ease,border-color .12s ease,box-shadow .18s ease}
+  button:active{transform:scale(.95)}
+  .fxPop{animation:fxPop .3s ease-out}
+  .fxShake{animation:fxShake .36s ease-out}
+  .fxRise{animation:fxRise .3s ease-out both}
+  .fxGlow{animation:fxGlow .55s ease-out}
+  .card button,.card p,.card .k,.row button,.modes button,#hint,.hint,.bar .ttl b,.hud .lbl{font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif}
+  .last{display:flex;gap:8px;justify-content:center;margin:8px 0 0;min-height:26px}
+  .last i{width:26px;height:26px;border-radius:50%;border:1px solid #2A4A33;display:flex;align-items:center;justify-content:center;
+    font-size:13px;font-style:normal;color:var(--dim)}
+  .last i.ok{background:rgba(183,241,113,.18);color:var(--lime);border-color:rgba(183,241,113,.6)}
+  .last i.bad{background:rgba(255,107,91,.16);color:#FF6B5B;border-color:rgba(255,107,91,.6)}
+  .eq .box{display:inline-block;width:.92em;height:.92em;vertical-align:-.06em;
+    border:2px dashed var(--lime);border-radius:5px;animation:boxPulse 1.4s ease-in-out infinite}
+  @keyframes boxPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .z{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:currentColor;vertical-align:middle;margin:0 .05em}
+  .over .card{animation:fxRise .3s ease-out both}
+
+  .ansbox.ok{border-color:#B7F171;box-shadow:0 0 28px rgba(183,241,113,.35)}
+  .ansbox.bad{border-color:#FF6B5B;color:#FF6B5B;box-shadow:0 0 22px rgba(255,107,91,.28)}
+
+  /* ---- depth pass ---- */
+  .pad button{background:linear-gradient(180deg,#17311F 0%,#0E2017 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 12px rgba(0,0,0,.35)}
+  .pad button.ok{background:linear-gradient(180deg,#C7F58A,#9CE05E);box-shadow:0 6px 16px rgba(156,224,94,.35)}
+  .eq span{text-shadow:0 0 24px rgba(255,255,255,.18)}
+  .ansbox{box-shadow:inset 0 2px 10px rgba(0,0,0,.45)}
+
+  html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -114,19 +154,20 @@
         <button data-m="2"><span>صعب</span><small>+ − × ÷</small></button>
       </div>
       <button class="play" id="play">العب</button>
-      <div class="best">أفضل نتيجة <b id="best">0</b></div>
+      <div class="best">أفضل نتيجة <b id="best">٠</b></div>
     </section>
 
     <section class="screen" id="game">
       <div class="hud">
         <div><div class="lbl">النقاط</div><div class="val" id="score">0</div></div>
         <div style="text-align:center"><div class="lbl">السلسلة</div><div class="val small" id="streak">x0</div></div>
-        <div style="text-align:left"><div class="lbl">القلوب</div><div class="lives" id="lives"><i class="on">♥</i><i class="on">♥</i><i class="on">♥</i></div></div>
+        <div style="text-align:left"><div class="lbl">القلوب</div><div class="lives" id="lives"><i class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg></i><i class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg></i><i class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg></i></div></div>
       </div>
       <div class="tbar"><i id="tbar"></i></div>
 
       <div class="eq" id="eq">—</div>
       <div class="ansbox empty" id="ans">؟</div>
+      <div class="last" id="last"></div>
 
       <div class="pad" id="pad">
         <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
@@ -145,16 +186,20 @@
     <div class="k">خلصت القلوب</div>
     <h2 id="ovScore">0</h2>
     <p id="ovBest">أفضل نتيجة: 0</p>
-    <button id="again">تاني</button>
+    <button id="again">العب تاني</button>
     <button id="tomenu">القائمة</button>
   </div>
 </div>
 
-<script src="../shared/core.js?v=59"></script>
+<script src="../shared/core.js?v=60"></script>
 <script>window.GC=window.GC||{beep:function(){},noise:function(){},ready:function(){},save:function(k,v){try{localStorage.setItem("gc:"+k,String(v))}catch(e){}},load:function(k,d){try{var v=localStorage.getItem("gc:"+k);return v==null?d:+v}catch(e){return d}}};</script>
 <script>
 (function(){
   'use strict';
+  function fx(el,cls,ms){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._fxt); el._fxt=setTimeout(function(){ el.classList.remove(cls); }, ms||420); }
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function arH(n){ return ar(n).replace(/٠/g,'<span class="z"></span>'); }
+
   var MODES=[
     {name:'سهل',  time:6.0, minTime:3.0, lives:3},
     {name:'عادي', time:5.0, minTime:2.6, lives:3},
@@ -162,12 +207,22 @@
   ];
   var modeIdx=1;
 
+  var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg>';
   var $=function(id){return document.getElementById(id)};
   var eqEl=$('eq'), ansEl=$('ans'), tbar=$('tbar'), overEl=$('over'), floatEl=$('float');
   var scoreEl=$('score'), streakEl=$('streak'), livesEl=$('lives'), modeLabel=$('modeLabel'), bestEl=$('best');
 
   var score=0, streak=0, lives=3, answer='', correct=0, running=false;
-  var qTime=5, qLeft=5, raf=0, last=0;
+  var recent=[];
+  function paintRecent(){
+    var el=$('last'), h='';
+    for(var i=0;i<5;i++){
+      var r=recent[i];
+      h+='<i class="'+(r===1?'ok':r===0?'bad':'')+'">'+(r===1?'✓':r===0?'✗':'')+'</i>';
+    }
+    el.innerHTML=h;
+  }
+  var qTime=5, qLeft=5, raf=0, last=0, qStart=0;
   var best=GC.load('math.best',0);
 
   function rnd(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
@@ -187,14 +242,24 @@
     } else {
       b=rnd(2,12); res=rnd(2,12); a=b*res;
     }
-    return {a:a,b:b,op:op,res:res};
+    var hidden=null;
+    /* بعد أول ٤ إجابات صح: نوع سؤال جديد — العدد الناقص */
+    if(correct>=4 && Math.random()<0.34 && op!=='÷'){
+      hidden = Math.random()<0.5 ? 'a' : 'b';
+    }
+    return {a:a,b:b,op:op,res:res,hidden:hidden};
   }
 
   var q=null;
 
   function nextQuestion(){
-    q=makeQuestion(); correct=q.res;
-    eqEl.innerHTML = '<span>'+q.a+'</span><span class="op">'+q.op+'</span><span>'+q.b+'</span><span class="op">=</span>';
+    q=makeQuestion();
+    correct = q.hidden==='a' ? q.a : (q.hidden==='b' ? q.b : q.res);
+    var A = q.hidden==='a' ? '<span class="box"></span>' : '<span>'+ar(q.a)+'</span>';
+    var B = q.hidden==='b' ? '<span class="box"></span>' : '<span>'+ar(q.b)+'</span>';
+    eqEl.innerHTML = A+'<span class="op">'+q.op+'</span>'+B+'<span class="op">=</span>'+(q.hidden?'<span class="op">'+ar(q.res)+'</span>':'');
+    qStart=Date.now();
+    fx(eqEl,'fxRise',320);
     answer=''; paintAns();
     qTime = Math.max(MODES[modeIdx].minTime, MODES[modeIdx].time - streak*0.12);
     qLeft = qTime; last=0;
@@ -203,12 +268,12 @@
 
   function paintAns(){
     if(answer===''){ ansEl.textContent='؟'; ansEl.classList.add('empty'); }
-    else { ansEl.textContent=answer; ansEl.classList.remove('empty'); }
+    else { ansEl.textContent=ar(answer); ansEl.classList.remove('empty'); }
   }
 
   function paintLives(){
     var s='';
-    for(var i=0;i<MODES[modeIdx].lives;i++) s+='<i class="'+(i<lives?'on':'')+'">♥</i>';
+    for(var i=0;i<MODES[modeIdx].lives;i++) s+='<i class="'+(i<lives?'on':'')+'">'+HEART+'</i>';
     livesEl.innerHTML=s;
   }
 
@@ -224,8 +289,9 @@
   }
 
   function miss(txt){
-    lives--; streak=0;
-    streakEl.textContent='x0';
+    lives--; streak=0; recent.unshift(0); if(recent.length>5) recent.pop(); paintRecent();
+    fx(ansEl,'fxShake',430); ansEl.classList.add('bad'); setTimeout(function(){ansEl.classList.remove('bad')},430); fx(livesEl,'fxPop');
+    streakEl.textContent='×'+ar(0);
     paintLives();
     floatEl.textContent=txt;
     floatEl.style.color='#FF6B5B';
@@ -240,12 +306,17 @@
     if(!running || answer==='') return;
     if(+answer===correct){
       streak++;
-      var pts=10+Math.min(20,(streak-1)*2);
+      var fast = (Date.now()-qStart) < qTime*450;   /* أقل من ٤٥٪ من وقت السؤال */
+      var mult = streak>=10?3:(streak>=5?2:1);
+      var pts=Math.round((10+Math.min(20,(streak-1)*2))*mult*(fast?1.5:1));
       score+=pts;
-      scoreEl.textContent=score;
-      streakEl.textContent='x'+streak;
-      floatEl.textContent='+'+pts;
-      floatEl.style.color='#B7F171';
+      scoreEl.innerHTML=arH(score);
+      fx(scoreEl,'fxPop'); fx(ansEl,'fxPop');
+      ansEl.classList.add('ok'); setTimeout(function(){ansEl.classList.remove('ok')},320);
+      streakEl.innerHTML='×'+arH(streak);
+      recent.unshift(1); if(recent.length>5) recent.pop(); paintRecent();
+      floatEl.innerHTML=(fast?'<span>سريع</span>':'')+'<span class="fnum">+'+ar(pts)+(mult>1?' ×'+ar(mult):'')+'</span>';
+      floatEl.style.color= fast ? '#F2C230' : '#B7F171';
       floatEl.classList.remove('go'); void floatEl.offsetWidth; floatEl.classList.add('go');
       if(window.GC) GC.beep({f:520+Math.min(360,streak*30),f2:780,dur:.1,type:'triangle',gain:.14});
       nextQuestion();
@@ -267,7 +338,7 @@
 
   function start(){
     score=0; streak=0; lives=MODES[modeIdx].lives; running=true;
-    scoreEl.textContent='0'; streakEl.textContent='x0'; paintLives();
+    scoreEl.innerHTML=arH(0); streakEl.innerHTML='×'+arH(0); paintLives(); recent=[]; paintRecent();
     overEl.classList.add('hide');
     $('menu').classList.remove('on'); $('game').classList.add('on');
     nextQuestion();
@@ -277,11 +348,11 @@
   function endGame(){
     running=false; cancelAnimationFrame(raf);
     if(score>best){ best=score; GC.save('math.best',best); }
-    $('ovScore').textContent=score;
-    $('ovBest').textContent='أفضل نتيجة: '+best;
+    $('ovScore').innerHTML=arH(score);
+    $('ovBest').textContent='أفضل نتيجة: '+ar(best);
     overEl.classList.remove('hide');
     if(window.GC) GC.beep({f:420,f2:180,dur:.32,type:'triangle',gain:.14});
-    bestEl.textContent=best;
+    bestEl.innerHTML=arH(best);
   }
 
   function setMode(i){
@@ -294,6 +365,8 @@
 
   var pad=$('pad').getElementsByTagName('button');
   for(var i=0;i<pad.length;i++){
+    var kk=pad[i].getAttribute('data-k');
+    if(/^[0-9]$/.test(kk)) pad[i].textContent=ar(kk);
     pad[i].addEventListener('click',function(){ key(this.getAttribute('data-k')); });
   }
   $('play').addEventListener('click',function(){ if(window.GC) GC.ready(); start(); });
@@ -317,10 +390,10 @@
     else if(e.key==='Enter'){ key('ok'); }
   });
 
-  setMode(1); bestEl.textContent=best; paintLives();
+  setMode(1); bestEl.textContent=ar(best); paintLives();
 })();
 </script>
-<script data-build="59">
+<script data-build="60">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

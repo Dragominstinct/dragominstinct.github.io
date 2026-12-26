@@ -52,8 +52,10 @@
   .lives{font-size:16px;letter-spacing:3px;color:var(--bad)}
   .lives i{font-style:normal;opacity:.22}
   .lives i.on{opacity:1}
+  .lives i{display:inline-block;vertical-align:-.14em}
+  .lives i svg{width:1em;height:1em;display:block;fill:currentColor}
 
-  .beltwrap{position:relative;width:100%;flex:2;min-height:176px;border-radius:10px;border:1px solid var(--line);
+  .beltwrap{position:relative;width:100%;flex:1.35;min-height:176px;border-radius:10px;border:1px solid var(--line);
     background:linear-gradient(180deg,#242A31,#1D2228);overflow:hidden;margin-bottom:6px}
   .beltwrap:before{content:"";position:absolute;left:0;right:0;top:0;height:8px;
     background:repeating-linear-gradient(45deg,var(--haz) 0 10px,#1B1F24 10px 20px);opacity:.85}
@@ -67,10 +69,13 @@
     display:flex;align-items:center;justify-content:center}
   .item svg{display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
   .item.pop{animation:pop .3s ease-out forwards}
+  .item.gold svg{filter:drop-shadow(0 0 14px rgba(242,194,48,.85)) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+  .item.bomb svg{filter:drop-shadow(0 0 12px rgba(255,90,60,.55)) drop-shadow(0 6px 10px rgba(0,0,0,.45));animation:bombWob .7s ease-in-out infinite}
+  @keyframes bombWob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
   @keyframes pop{to{transform:scale(1.6);opacity:0}}
 
-  .bins{display:flex;gap:10px;width:100%;flex:1;min-height:136px;margin-top:14px;margin-bottom:0}
-  .bin{flex:1;min-height:136px;border-radius:12px;border:1px solid var(--line);background:var(--steel);
+  .bins{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;width:100%;flex:1.55;min-height:186px;margin-top:12px;margin-bottom:0}
+  .bin{min-height:88px;border-radius:12px;border:1px solid var(--line);background:var(--steel);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:8px 4px;
     transition:transform .08s,background .1s}
   .bin:active{transform:translateY(2px);background:var(--steel2)}
@@ -92,6 +97,34 @@
   .card button{width:100%;min-height:52px;border-radius:8px;border:none;font-family:inherit;font-size:16px;cursor:pointer;margin-bottom:10px}
   .card #again{background:var(--haz);color:#1B1F24;font-weight:700}
   .card #tomenu{background:var(--steel);color:var(--ink);border:1px solid var(--line)}
+
+  /* ---- feel pass ---- */
+  @keyframes fxPop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes fxShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(7px)}54%{transform:translateX(-4px)}72%{transform:translateX(4px)}}
+  @keyframes fxRise{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes fxGlow{0%{box-shadow:0 0 0 0 rgba(255,255,255,0)}35%{box-shadow:0 0 0 7px rgba(242,194,48,.45)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+  button{transition:transform .08s ease,background .12s ease,border-color .12s ease,box-shadow .18s ease}
+  button:active{transform:scale(.95)}
+  .fxPop{animation:fxPop .3s ease-out}
+  .fxShake{animation:fxShake .36s ease-out}
+  .fxRise{animation:fxRise .3s ease-out both}
+  .fxGlow{animation:fxGlow .55s ease-out}
+  .z{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:currentColor;vertical-align:middle;margin:0 .05em}
+  .over .card{animation:fxRise .3s ease-out both}
+
+  @keyframes rollBg{from{background-position:0 0}to{background-position:40px 0}}
+  .rollers{animation:rollBg .85s linear infinite}
+  .beltwrap{background:linear-gradient(180deg,#2A3138,#1B2026)}
+
+  /* ---- depth pass ---- */
+  .bin{background:linear-gradient(180deg,#2B323A 0%,#1E242A 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 18px rgba(0,0,0,.35)}
+  .bin.hit{background:linear-gradient(180deg,#2B5A41,#1E4030);box-shadow:inset 0 0 22px rgba(95,208,138,.35),0 8px 18px rgba(0,0,0,.35)}
+  .bin.miss{background:linear-gradient(180deg,#5A2B26,#3D1D1A);box-shadow:inset 0 0 22px rgba(255,107,91,.3),0 8px 18px rgba(0,0,0,.35)}
+  .bin svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.45))}
+  .hud .val{text-shadow:0 0 18px rgba(242,194,48,.25)}
+
+  html,body{overflow-x:hidden}
 </style>
 </head>
 <body>
@@ -108,21 +141,21 @@
     <section class="screen on" id="menu">
       <div class="kicker">فرز على السير</div>
       <h1>السير</h1>
-      <p class="sub">القطعة بتمشي على السير. دوس على الصندوق اللي شكله زيها قبل ما تقع من الآخر. ٣ قلوب بس.</p>
+      <p class="sub">القطعة بتمشي على السير. دوس على الصندوق اللي شكله زيها قبل ما تقع من الآخر. ٦ صناديق، ٣ قلوب. القطعة الدهبية +٢٥، والقنبلة سيبها تعدّي — لو دوست عليها بتخسر قلب.</p>
       <div class="modes" id="modes">
         <button data-m="0"><span>هادي</span><small>بطيء</small></button>
         <button data-m="1" class="sel"><span>عادي</span><small>متوسط</small></button>
         <button data-m="2"><span>سريع</span><small>للمحترفين</small></button>
       </div>
       <button class="play" id="play">العب</button>
-      <div class="best">أفضل نتيجة <b id="best">0</b></div>
+      <div class="best">أفضل نتيجة <b id="best">٠</b></div>
     </section>
 
     <section class="screen" id="game">
       <div class="hud">
         <div><div class="lbl">النقاط</div><div class="val" id="score">0</div></div>
         <div style="text-align:center"><div class="lbl">المستوى</div><div class="val small" id="level">1</div></div>
-        <div style="text-align:left"><div class="lbl">القلوب</div><div class="lives" id="lives"><i class="on">♥</i><i class="on">♥</i><i class="on">♥</i></div></div>
+        <div style="text-align:left"><div class="lbl">القلوب</div><div class="lives" id="lives"><i class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg></i><i class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg></i><i class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg></i></div></div>
       </div>
 
       <div class="beltwrap">
@@ -143,36 +176,48 @@
     <div class="k">خلصت القلوب</div>
     <h2 id="ovScore">0</h2>
     <p id="ovBest">أفضل نتيجة: 0</p>
-    <button id="again">تاني</button>
+    <button id="again">العب تاني</button>
     <button id="tomenu">القائمة</button>
   </div>
 </div>
 
-<script src="../shared/core.js?v=59"></script>
+<script src="../shared/core.js?v=60"></script>
 <script>window.GC=window.GC||{beep:function(){},noise:function(){},ready:function(){},save:function(k,v){try{localStorage.setItem("gc:"+k,String(v))}catch(e){}},load:function(k,d){try{var v=localStorage.getItem("gc:"+k);return v==null?d:+v}catch(e){return d}}};</script>
 <script>
 (function(){
   'use strict';
+  function fx(el,cls,ms){ if(!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el._fxt); el._fxt=setTimeout(function(){ el.classList.remove(cls); }, ms||420); }
+  function ar(n){ return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}); }
+  function arH(n){ return ar(n).replace(/٠/g,'<span class="z"></span>'); }
+
   var MODES=[{name:'هادي',base:3.4},{name:'عادي',base:2.6},{name:'سريع',base:2.0}];
   var SHAPES=[
     {id:'circle',  label:'دايرة'},
     {id:'square',  label:'مربع'},
-    {id:'triangle',label:'مثلث'}
+    {id:'triangle',label:'مثلث'},
+    {id:'star',    label:'نجمة'},
+    {id:'pentagon',label:'خماسي'},
+    {id:'diamond', label:'معين'}
   ];
   var COLORS=['#4FC3F7','#FF8A5B','#9CCC65','#BA8CFF','#F2C230','#4DD0C1'];
 
+  var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4S3.7 15 2.4 10.4C1.4 6.9 3.7 4.2 6.9 4.2c2 0 3.5 1.1 5.1 3.1 1.6-2 3.1-3.1 5.1-3.1 3.2 0 5.5 2.7 4.5 6.2C20.3 15 12 20.4 12 20.4z"/></svg>';
   var $=function(id){return document.getElementById(id)};
   var itemEl=$('item'), binsEl=$('bins'), hintEl=$('hint'), overEl=$('over');
   var scoreEl=$('score'), levelEl=$('level'), livesEl=$('lives'), modeLabel=$('modeLabel'), bestEl=$('best');
 
   var modeIdx=1, score=0, level=1, lives=3, running=false, raf=0, last=0;
-  var item=null, travel=2.6, elapsed=0, correctCount=0;
+  var item=null, travel=2.6, elapsed=0, correctCount=0, streak=0;
   var best=GC.load('sorting.best',0);
 
   function svg(shape,color,size){
     var s=size||52;
     if(shape==='circle') return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="'+color+'"/><circle cx="26" cy="26" r="22" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/></svg>';
     if(shape==='square') return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><rect x="5" y="5" width="42" height="42" rx="5" fill="'+color+'"/><rect x="5" y="5" width="42" height="42" rx="5" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/></svg>';
+    if(shape==='star') return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><path d="M26 4 l6.6 14.4 15.7 1.8 -11.7 10.6 3.3 15.5 -13.9-7.9 -13.9 7.9 3.3-15.5 -11.7-10.6 15.7-1.8 Z" fill="'+color+'" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round"/></svg>';
+    if(shape==='pentagon') return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><path d="M26 4 L48 20 L39.6 46 L12.4 46 L4 20 Z" fill="'+color+'" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round"/></svg>';
+    if(shape==='diamond') return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><path d="M26 4 L48 26 L26 48 L4 26 Z" fill="'+color+'" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round"/></svg>';
+    if(shape==='bomb') return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><path d="M33 14 q7-7 11-1" fill="none" stroke="#F2C230" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="11" r="4" fill="#FF8A5B"/><circle cx="24" cy="31" r="17" fill="#333B44" stroke="#11161B" stroke-width="2"/><circle cx="18" cy="25" r="4.5" fill="rgba(255,255,255,.22)"/></svg>';
     return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 52 52"><path d="M26 6 L48 45 L4 45 Z" fill="'+color+'"/><path d="M26 6 L48 45 L4 45 Z" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2" stroke-linejoin="round"/></svg>';
   }
 
@@ -196,16 +241,31 @@
 
   function paintLives(){
     var s='';
-    for(var i=0;i<3;i++) s+='<i class="'+(i<lives?'on':'')+'">♥</i>';
+    for(var i=0;i<3;i++) s+='<i class="'+(i<lives?'on':'')+'">'+HEART+'</i>';
     livesEl.innerHTML=s;
   }
+
+  function combo(){ return Math.min(3, 1+Math.floor(streak/5)); }
 
   function spawn(){
     var sh=SHAPES[Math.floor(Math.random()*SHAPES.length)];
     var col=COLORS[Math.floor(Math.random()*COLORS.length)];
-    item={shape:sh.id,color:col};
-    itemEl.innerHTML=svg(sh.id,col,64);
-    itemEl.className='item';
+    var r=Math.random();
+    var bombP=Math.min(.22, .09+(level-1)*.02);
+    var kind = r<bombP ? 'bomb' : (r<bombP+.11 ? 'gold' : 'normal');
+    if(kind==='bomb'){
+      item={kind:'bomb',shape:'bomb',color:''};
+      itemEl.innerHTML=svg('bomb','',64);
+      itemEl.className='item bomb';
+    } else if(kind==='gold'){
+      item={kind:'gold',shape:sh.id,color:'#F2C230'};
+      itemEl.innerHTML=svg(sh.id,'#F2C230',64);
+      itemEl.className='item gold';
+    } else {
+      item={kind:'normal',shape:sh.id,color:col};
+      itemEl.innerHTML=svg(sh.id,col,64);
+      itemEl.className='item';
+    }
     elapsed=0;
     travel=Math.max(1.15, MODES[modeIdx].base - (level-1)*0.09);
     itemEl.style.transform='translateX(' + (beltW()) + 'px)';
@@ -225,7 +285,10 @@
     var p=Math.min(1, elapsed/travel);
     var x=(w-64)*(1-p);
     itemEl.style.transform='translateX('+x+'px)';
-    if(p>=1){ miss('فاتت القطعة'); return; }
+    if(p>=1){
+      if(item && item.kind==='bomb'){ item=null; hintEl.textContent='عدّت القنبلة — صح كده'; if(window.GC) GC.beep({f:420,dur:.07,type:'sine',gain:.07}); reset('bomb'); return; }
+      miss('فاتت القطعة'); return;
+    }
     raf=requestAnimationFrame(loop);
   }
 
@@ -239,23 +302,38 @@
   function pick(shapeId,el){
     if(!running || !item) return;
     cancelAnimationFrame(raf);
+    if(item.kind==='bomb'){
+      el.classList.add('miss');
+      setTimeout(function(){ el.classList.remove('miss'); },240);
+      streak=0; lives--; paintLives(); fx(livesEl,'fxPop'); fx(hintEl,'fxShake',430);
+      hintEl.textContent='قنبلة! كان لازم تسيبها تعدّي';
+      if(window.GC) GC.beep({f:140,f2:80,dur:.24,type:'sawtooth',gain:.14});
+      itemEl.classList.add('pop'); item=null;
+      if(lives<=0){ endGame(); return; }
+      setTimeout(function(){ reset('bomb'); },200);
+      return;
+    }
     var good = shapeId===item.shape;
     var binEl=el;
     binEl.classList.add(good?'hit':'miss');
     setTimeout(function(){ binEl.classList.remove('hit'); binEl.classList.remove('miss'); },220);
     if(good){
       correctCount++;
-      var pts=10+Math.min(20,(level-1)*2);
-      score+=pts; scoreEl.textContent=score;
-      hintEl.innerHTML='تمام <span dir="ltr">+'+pts+'</span>';
-      if(window.GC) GC.beep({f:620,f2:880,dur:.1,type:'triangle',gain:.13});
+      streak++;
+      var c=combo();
+      var pts=item.kind==='gold' ? 25*c : (10+Math.min(20,(level-1)*2))*c;
+      score+=pts; scoreEl.innerHTML=arH(score);
+      fx(scoreEl,'fxPop'); fx(hintEl,'fxPop');
+      hintEl.innerHTML=(item.kind==='gold'?'دهبية <span dir="ltr">+'+ar(pts)+'</span>':'تمام <span dir="ltr">+'+ar(pts)+'</span>')+(c>1?' <span dir="ltr">×'+ar(c)+'</span>':'');
+      if(window.GC){ if(item.kind==='gold'){ GC.beep({f:880,f2:1320,dur:.1,type:'triangle',gain:.15}); GC.beep({f:1320,f2:1760,dur:.12,type:'triangle',gain:.11,at:.09}); } else GC.beep({f:620,f2:880,dur:.1,type:'triangle',gain:.13}); }
       itemEl.classList.add('pop');
       paintProg();
-      if(correctCount%6===0){ level++; levelEl.textContent=level; }
+      if(correctCount%6===0){ level++; levelEl.innerHTML=arH(level); }
       var it=item; item=null;
       setTimeout(function(){ reset('ok'); },170);
     } else {
-      lives--; paintLives();
+      streak=0;
+      lives--; paintLives(); fx(livesEl,'fxPop'); fx(hintEl,'fxShake',430);
       hintEl.textContent='غلط — ده '+labelOf(item.shape);
       if(window.GC) GC.beep({f:200,f2:120,dur:.18,type:'sawtooth',gain:.12});
       itemEl.classList.add('pop');
@@ -272,7 +350,7 @@
 
   function miss(txt){
     cancelAnimationFrame(raf);
-    lives--; paintLives();
+    streak=0; lives--; paintLives(); fx(livesEl,'fxPop'); fx(hintEl,'fxShake',430);
     hintEl.textContent=txt;
     if(window.GC) GC.beep({f:180,f2:110,dur:.2,type:'sawtooth',gain:.12});
     item=null;
@@ -281,8 +359,8 @@
   }
 
   function start(){
-    score=0; level=1; lives=3; correctCount=0; running=true;
-    scoreEl.textContent='0'; levelEl.textContent='1'; paintLives(); paintProg();
+    score=0; level=1; lives=3; correctCount=0; streak=0; running=true;
+    scoreEl.innerHTML=arH(0); levelEl.innerHTML=arH(1); paintLives(); paintProg();
     hintEl.textContent='دوس على الصندوق الصح';
     overEl.classList.add('hide');
     $('menu').classList.remove('on'); $('game').classList.add('on');
@@ -294,11 +372,11 @@
   function endGame(){
     running=false; cancelAnimationFrame(raf);
     if(score>best){ best=score; GC.save('sorting.best',best); }
-    $('ovScore').textContent=score;
-    $('ovBest').textContent='أفضل نتيجة: '+best;
+    $('ovScore').innerHTML=arH(score);
+    $('ovBest').textContent='أفضل نتيجة: '+ar(best);
     overEl.classList.remove('hide');
     if(window.GC) GC.beep({f:420,f2:180,dur:.32,type:'triangle',gain:.14});
-    bestEl.textContent=best;
+    bestEl.innerHTML=arH(best);
   }
 
   function setMode(i){
@@ -323,10 +401,10 @@
   }
   window.addEventListener('resize',function(){ if(item && running){ /* keep position proportional */ } });
 
-  setMode(1); bestEl.textContent=best; paintLives();
+  setMode(1); bestEl.textContent=ar(best); paintLives();
 })();
 </script>
-<script data-build="59">
+<script data-build="60">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
