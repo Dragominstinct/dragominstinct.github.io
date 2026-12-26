@@ -23,7 +23,7 @@
         '.egw-svg .egw-plabel{display:none}.egw-svg[data-z=deep] .egw-plabel{display:block}.egw-svg .egw-plabel[data-hide="1"]{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
-    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gLand = null, defsEl = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
+    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gLand = null, gBord = null, defsEl = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
     var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, green = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
@@ -185,6 +185,17 @@
             style: 'mix-blend-mode:multiply', 'class': 'egw-relief-top',
         }, gInner);
         setTimeout(function () { if (reliefTop && reliefTop.setAttribute) reliefTop.setAttribute('href', './maps/world-relief.webp'); }, 350);
+        // خط الحدود فوق صور التضاريس: بيقفل الخط الفاتح اللي بيسيب فراغ بكسل بين صورتين متجاورتين
+        gBord = el('g', { 'class': 'egw-bord' }, gInner);
+        idx.countries.forEach(function (c) {
+            if (!c.outline || c.id === 'ATA') return;
+            el('path', {
+                d: c.outline, fill: 'none', stroke: '#22201a',
+                'stroke-opacity': 0.45, 'stroke-width': 2.0,
+                'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round',
+                'class': 'egw-bordline',
+            }, gBord);
+        });
         setTimeout(function () { ensureSea(); }, 250);
         setInterval(function () {
             try { if (document.body.classList.contains('egw-open')) sweepMenus(); } catch (e8) {}
