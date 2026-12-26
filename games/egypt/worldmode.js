@@ -6,7 +6,7 @@
 (function () {
     var KEY = 'unite-egypt.world.save.v1';
     var st = document.createElement('style');
-    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-map{background:transparent!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:flex!important;background:linear-gradient(180deg,rgba(7,18,29,.94) 0%,rgba(7,18,29,.82) 72%,rgba(7,18,29,0) 100%)!important}body.egw-open .egw-hud{flex-wrap:nowrap!important;gap:8px!important}body.egw-open .egw-hud .eg-resbar{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important}body.egw-open .egw-hud .egw-daypill{flex:0 0 auto!important;padding:3px 8px!important;font-size:10px!important}body.egw-open .egw-hud .egw-daypill .eg-daybar{display:none!important}body.egw-open .egw-hud .eg-resbar{gap:6px!important}body.egw-open .egw-hud .eg-resbar b,body.egw-open .egw-hud .eg-money b{font-size:11.5px!important}body.egw-open .egw-hud .egw-lbl{font-size:9px!important}body.egw-open .egw-hud{padding:calc(4px + env(safe-area-inset-top, 0px)) 6px 0!important;height:auto!important;min-height:44px!important}body.egw-open .egw-hud .egw-daypill{padding:2px 6px!important}body.egw-open .eg-root .eg-top-left{display:none!important}body.egw-open .eg-root svg text{display:none!important}body.egw-open .eg-labels,body.egw-open .eg-labellayer,body.egw-open .eg-citylabels{display:none!important}body.egw-open .eg-root>.eg-top{display:block!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
+    st.textContent = 'body.egw-open .eg-svg{opacity:0!important;pointer-events:none!important}body.egw-open .eg-root{z-index:2147480000!important;pointer-events:none!important}body.egw-open .eg-map{background:transparent!important}body.egw-open .eg-sheet{pointer-events:auto!important}body.egw-open .egw-top{display:none!important}body.egw-open .egw-hud{display:flex!important;background:linear-gradient(180deg,rgba(7,18,29,.94) 0%,rgba(7,18,29,.82) 72%,rgba(7,18,29,0) 100%)!important}body.egw-open .egw-hud{flex-wrap:nowrap!important;gap:8px!important}body.egw-open .egw-hud .eg-resbar{display:flex!important;align-items:center!important;gap:9px!important;min-width:0!important}body.egw-open .egw-hud .egw-daypill{flex:0 0 auto!important;padding:3px 8px!important;font-size:10px!important}body.egw-open .egw-hud .egw-daypill .eg-daybar{display:none!important}body.egw-open .egw-hud .eg-resbar{gap:6px!important}body.egw-open .egw-hud .eg-resbar b,body.egw-open .egw-hud .eg-money b{font-size:11.5px!important}body.egw-open .egw-hud .egw-lbl{font-size:9px!important}body.egw-open .egw-hud{padding:calc(4px + env(safe-area-inset-top, 0px)) 6px 0!important;height:auto!important;min-height:44px!important}body.egw-open .egw-hud .egw-daypill{padding:2px 6px!important}body.egw-open .eg-root .eg-top-left{display:none!important}body.egw-open .eg-root svg text{display:none!important}body.egw-open .eg-labels,body.egw-open .eg-labellayer,body.egw-open .eg-citylabels{display:none!important}body.egw-open .eg-root>.eg-top{display:none!important;z-index:2147481000!important;pointer-events:auto!important;position:fixed!important;top:0!important;left:0!important;right:0!important;margin:0!important}body.egw-open .eg-sheet{position:fixed!important;z-index:2147482000!important;width:100%!important;max-width:100vw!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;height:50%!important;max-height:50vh!important;border-radius:18px 18px 0 0!important;overflow-y:auto!important;box-shadow:0 -10px 30px rgba(0,0,0,.55)!important}.egw-root{background:#0a1a24}' +
         'body.egw-open .eg-root>.eg-dock,body.egw-open .eg-root>.eg-speed,body.egw-open .eg-zoom,body.egw-open .eg-pickzoom,body.egw-open .ec-btn-army,body.egw-open .ec-dock{display:none!important}' +
         '.egw-daypill{display:flex;align-items:center;gap:7px;font-size:11px;color:#f3ead4;background:#081420b8;border:1px solid rgba(226,196,128,.22);border-radius:8px;padding:4px 9px;direction:rtl}' +
         '.egw-daypill .eg-daybar{width:54px;height:4px;display:block;margin:0}' +
@@ -61,23 +61,36 @@
         fetch('./world/stats.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
             .then(function (j) { stats = j || {}; fillHud(); }).catch(function () {});
     }
+    var AR_D = '٠١٢٣٤٥٦٧٨٩';
+    function arNum(x) {
+        return String(x).replace(/[0-9]/g, function (d) { return AR_D[+d]; }).replace(/\./g, '٫');
+    }
     function fmt(n) {
         n = Math.round(n || 0);
-        if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
-        if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
-        return String(n);
+        if (n >= 1e6) return arNum((n / 1e6).toFixed(1)) + ' مليون';
+        if (n >= 1e3) return arNum((n / 1e3).toFixed(1)) + ' ألف';
+        return arNum(n);
     }
     function fillHud() {
         var t = document.getElementById('egw-treas');
         if (!t) return;
-        var c = state && state.country ? (stats || {})[state.country] : null;
+        var G = window.__egState || null;
+        var iso0 = (G && G.country) || (state && state.country) || null;
+        var c = iso0 ? (stats || {})[String(iso0).toUpperCase()] : null;
         var inc = c ? c.income : 0, pop = c ? c.pop : 0, army = c ? c.army : 0;
-        if (state && c && (state.treasury == null || state.treasury === 0)) { state.treasury = Math.round(inc * 10); save(); }
-        t.textContent = '$' + fmt(state && state.treasury ? state.treasury : 0);
-        var i1 = document.getElementById('egw-inc'); if (i1) i1.textContent = '+' + fmt(inc);
+        var gold = G && G.gold != null ? G.gold : (state && state.treasury ? state.treasury : 0);
+        var day = (G && G.day) || (state && state.day) || 1;
+        if (G && G.owner && G.player != null) {
+            var own = 0, arm = 0;
+            for (var pid in G.owner) if (G.owner[pid] === G.player) { own++; arm += (G.garrison[pid] || 0); }
+            if (arm) army = arm;
+
+        }
+        t.textContent = fmt(gold);
+        var i1 = document.getElementById('egw-inc'); if (i1) i1.textContent = fmt(inc);
         var i2 = document.getElementById('egw-pop'); if (i2) i2.textContent = fmt(pop);
         var i3 = document.getElementById('egw-army'); if (i3) i3.textContent = fmt(army);
-        var d = document.getElementById('egw-day'); if (d) d.textContent = 'يوم ' + ((state && state.day) || 1);
+        var d = document.getElementById('egw-day'); if (d) d.textContent = 'يوم ' + arNum(day);
     }
     function diffName(id) {
         return id === 'pro' ? 'محترف' : id === 'bot' ? 'بوت' : 'هاوي';
@@ -335,9 +348,14 @@
             vis[nd.id] = nd.kind === 'district' ? 1 : 2;
         });
         var seaOn = view.k >= 4.2;
+        var myIso = (state && state.country) || (window.__egState && window.__egState.country) || null;
+        // شبكة الطرق: بتاعت بلد اللاعب بس، أو خطوط المقاطعة المختارة (مش overlay للعالم كله)
+        var selId = sel || null;
         net.edges.forEach(function (e) {
             var A = byId[e.a], B = byId[e.b];
             if (!A || !B || !vis[A.id] || !vis[B.id]) return;
+            var onSel = !!selId && (A.id === selId || B.id === selId);
+            if (!onSel && myIso && A.id.slice(0, 3) !== myIso && B.id.slice(0, 3) !== myIso) return;
             if (e.kind === 'coast') {
                 if (!seaOn) return;
                 el('path', {
@@ -366,8 +384,8 @@
             }
             el('path', {
                 d: 'M' + A.x.toFixed(1) + ' ' + A.y.toFixed(1) + ' L' + B.x.toFixed(1) + ' ' + B.y.toFixed(1),
-                fill: 'none', stroke: '#2b3742', 'stroke-width': 1.15,
-                'stroke-opacity': op, 'stroke-linecap': 'round',
+                fill: 'none', stroke: onSel ? '#f0d68a' : '#2b3742', 'stroke-width': onSel ? 1.9 : 1.15,
+                'stroke-opacity': onSel ? 0.95 : op, 'stroke-linecap': 'round',
                 'vector-effect': 'non-scaling-stroke',
                 'class': 'egw-netline egw-net-land',
             }, gRoute);
@@ -983,12 +1001,12 @@
             '<g id="egw-world"></g></svg>' +
             '<div class="eg-top egw-hud" style="top:0;height:44px;align-items:center;justify-content:space-between;direction:rtl;padding:4px 10px 0">' +
             '<div class="eg-resbar" id="egw-res">' +
-            '<div class="eg-money" title="خزينة الدولة"><b id="egw-treas">$0</b></div>' +
+            '<div class="eg-money" title="خزينة الدولة"><b id="egw-treas">٠</b></div>' +
             '<div class="eg-rescell ec-cell" title="الدخل اليومي"><i class="egw-lbl">دخل</i><b id="egw-inc">0</b></div>' +
             '<div class="eg-rescell ec-cell" title="السكان"><i class="egw-lbl">سكان</i><b id="egw-pop">0</b></div>' +
             '<div class="eg-rescell ec-cell" title="الجيش"><i class="egw-lbl">جيش</i><b id="egw-army">0</b></div>' +
             '</div>' +
-            '<div class="egw-daypill"><i class="eg-daybar" id="egw-daybar"><b style="height:100%"></b></i><span id="egw-day">اليوم 1</span></div>' +
+            '<div class="egw-daypill"><i class="eg-daybar" id="egw-daybar"><b style="height:100%"></b></i><span id="egw-day">يوم ١</span></div>' +
             '</div>' +
             '<div class="egw-zoom">' +
             '<button type="button" data-z="in" aria-label="تكبير">+</button>' +
@@ -997,6 +1015,29 @@
             '</div>';
         document.body.appendChild(root);
         document.body.classList.add('egw-open');
+        // كل رقم في شاشة الخريطة عربي-هندي، ما عدا الساعات (00:00) والعدادات
+        if (!window.__egwAr) {
+            window.__egwAr = 1;
+            var conv = function () {
+                if (!document.body.classList.contains('egw-open')) return;
+                var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, list = [];
+                while ((n = w.nextNode())) list.push(n);
+                for (var i = 0; i < list.length; i++) {
+                    var t = list[i], v = t.nodeValue;
+                    if (!v || !/[0-9]/.test(v)) continue;
+                    var skip = 0, el2 = t.parentElement;
+                    for (var k = 0; k < 4 && el2; k++) {
+                        var cl = String(el2.className || '') + ' ' + (el2.id || '');
+                        if (/clock|time|timer/i.test(cl)) { skip = 1; break; }
+                        el2 = el2.parentElement;
+                    }
+                    if (skip) continue;
+                    var nv = v.replace(/[0-9]/g, function (d) { return AR_D[+d]; });
+                    if (nv !== v) t.nodeValue = nv;
+                }
+            };
+            setInterval(conv, 900);
+        }
         sweepMenus();
         svg = root.querySelector('.egw-svg');
         gWorld = root.querySelector('#egw-world');
@@ -1512,12 +1553,30 @@
             var walk = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), n;
             while ((n = walk.nextNode())) {
                 if (/قريبًا|قريبا/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/قريبًا|قريبا/g, '٢٤٣ دولة');
+                if (/[0-9]/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/[0-9]/g, function (d) { return AR_D[+d]; });
             }
             r.style.opacity = '1';
             r.style.cursor = 'pointer';
             r.addEventListener('pointerdown', fromRow, true);
             r.addEventListener('touchstart', fromRow, true);
             r.addEventListener('click', fromRow, true);
+        }
+        // كل الأرقام في القوائم عربي-هندي (نفس الدالة)، ما عدا أي ساعة أو عدّاد
+        var mroots = document.querySelectorAll('.eg-intro, .eg-menu, .eg-menu-list');
+        for (var mi = 0; mi < mroots.length; mi++) {
+            var w2 = document.createTreeWalker(mroots[mi], NodeFilter.SHOW_TEXT), t2, arr = [];
+            while ((t2 = w2.nextNode())) arr.push(t2);
+            for (var ai = 0; ai < arr.length; ai++) {
+                var tx = arr[ai], val = tx.nodeValue;
+                if (!val || !/[0-9]/.test(val)) continue;
+                var e3 = tx.parentElement, bad = 0;
+                for (var kk = 0; kk < 4 && e3; kk++) {
+                    if (/clock|time|timer/i.test(String(e3.className || '') + ' ' + (e3.id || ''))) { bad = 1; break; }
+                    e3 = e3.parentElement;
+                }
+                if (bad) continue;
+                tx.nodeValue = val.replace(/[0-9]/g, function (d) { return AR_D[+d]; });
+            }
         }
     }
     try {
