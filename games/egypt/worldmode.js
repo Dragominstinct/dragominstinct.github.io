@@ -23,7 +23,7 @@
         '.egw-svg .egw-plabel{display:none}.egw-svg[data-z=deep] .egw-plabel{display:block}.egw-svg .egw-plabel[data-hide="1"]{display:none}';
     (document.head || document.documentElement).appendChild(st);
     var W = 18189.47, H = 9114.89;
-    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gLand = null, gBord = null, defsEl = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
+    var root = null, svg = null, gWorld = null, gInner = null, gGreen = null, gLand = null, gLandSoft = null, gBord = null, defsEl = null, gUseL = null, gUseR = null, gDist = null, gRoute = null, gPath = null, gMark = null, lastK = 0, labT;
     var idx = null, net = null, terr = null, sea = null, ports = null, rivers = null, green = null, gTerr = null, gSea = null, gPort = null, gSeaRoute = null, gRiver = null, blurEl = null, netT, loaded = {};
     var view = { k: 1, x: W / 2, y: H / 2 };
     var state = null;
@@ -61,6 +61,9 @@
         fetch('./world/stats.json', { cache: 'force-cache' }).then(function (r) { return r.json(); })
             .then(function (j) { stats = j || {}; fillHud(); }).catch(function () {});
     }
+    // الدول اللي عندها ملف تضاريس فعلًا في maps/ — الباقي بيترسم بالـrelief الأساسي
+    var TERR = { ARE:1,DJI:1,EGY:1,ERI:1,ETH:1,IRN:1,IRQ:1,ISR:1,JOR:1,KWT:1,LBN:1,LBY:1,OMN:1,PSE:1,QAT:1,SAU:1,SDN:1,SOM:1,SYR:1,TUR:1,YEM:1 };
+    var TERR_FADE = 18;   // وحدات عالم: عرض ذوبان التضاريس على الحدود اللي جارها من غير تضاريس
     var AR_D = '٠١٢٣٤٥٦٧٨٩';
     function arNum(x) {
         return String(x).replace(/[0-9]/g, function (d) { return AR_D[+d]; }).replace(/\./g, '٫');
@@ -164,19 +167,41 @@
         });
         // تضاريس حقيقية لكل دولة من maps/<ISO>.webp (بيانات غطاء أرضي) مقصوصة على حدود الدولة
         if (!defsEl) { defsEl = svg.querySelector('defs'); if (!defsEl) defsEl = el('defs', {}, svg); }
+        // ذوبان التضاريس: نسخة مموّهة تحت الصورة الحادة، بتمتد ~TERR_FADE برّه حدود الدولة.
+        // بتشتغل تلقائيًا بس على الحدود اللي جارها من غير تضاريس، لأن أي جار عنده تضاريس
+        // صورته الحادة بترسم فوقها.
+        var soft = el('filter', { id: 'egw-soft', x: '-20%', y: '-20%', width: '140%', height: '140%' }, defsEl);
+        el('feGaussianBlur', { stdDeviation: (TERR_FADE / 2.6).toFixed(1) }, soft);
+        gLandSoft = el('g', { 'class': 'egw-soft' }, gInner);
         gLand = el('g', { 'class': 'egw-land' }, gInner);
         idx.countries.forEach(function (c) {
             if (!c.bbox || !c.wbbox || !c.canvas) return;
+            if (!TERR[c.id]) return;                    // مفيش ملف تضاريس → مفيش صورة ولا 404
             var cp = 'egc-' + c.id;
             var cpe = el('clipPath', { id: cp }, defsEl);
             el('path', { d: c.outline }, cpe);
             var bb = c.bbox, wb = c.wbbox, cv = c.canvas;
             var sx = (wb[2] - wb[0]) / (bb[2] - bb[0]), sy = (wb[3] - wb[1]) / (bb[3] - bb[1]);
+            var f = TERR_FADE;
+            // قناع مموّه على شكل الدولة: بيخلّي النسخة المموّهة تذوب للبرّه تدريجيًا
+            // من حدود الدولة لحد ~TERR_FADE، من غير أي حرف حاد (الحرف الحاد هو الخط الفاتح).
+            var mk = 'egm-' + c.id;
+            var m = el('mask', { id: mk, maskUnits: 'userSpaceOnUse',
+                x: (wb[0] - f).toFixed(1), y: (wb[1] - f).toFixed(1),
+                width: (wb[2] - wb[0] + 2 * f).toFixed(1), height: (wb[3] - wb[1] + 2 * f).toFixed(1) }, defsEl);
+            el('path', { d: c.outline, fill: '#fff', filter: 'url(#egw-soft)' }, m);
+            el('image', {
+                x: (wb[0] - f).toFixed(1), y: (wb[1] - f).toFixed(1),
+                width: (wb[2] - wb[0] + 2 * f).toFixed(1), height: (wb[3] - wb[1] + 2 * f).toFixed(1),
+                preserveAspectRatio: 'none', mask: 'url(#' + mk + ')',
+                opacity: 1, href: './maps/' + c.id + '.webp', 'class': 'egw-softimg',
+            }, gLandSoft);
             el('image', {
                 x: (wb[0] - bb[0] * sx).toFixed(1), y: (wb[1] - bb[1] * sy).toFixed(1),
                 width: (cv.w * sx).toFixed(1), height: (cv.h * sy).toFixed(1),
                 preserveAspectRatio: 'none', 'clip-path': 'url(#' + cp + ')',
-                opacity: 0.92, 'class': 'egw-landimg', 'data-src': './maps/' + c.id + '.webp',
+                opacity: 1, href: './maps/' + c.id + '.webp',
+                'class': 'egw-landimg', 'data-src': './maps/' + c.id + '.webp',
             }, gLand);
         });
         var reliefTop = el('image', {
