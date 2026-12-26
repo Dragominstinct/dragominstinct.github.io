@@ -35,6 +35,15 @@ const css=`
 .ec-head h3{margin:0;font-size:14px;color:#f2cc6b}
 .ec-head button{background:#ffffff14;border:0;border-radius:8px;width:26px;height:26px;color:#eef5fb;font:16px system-ui;cursor:pointer}
 .ec-panel h4{margin:10px 0 6px;font-size:12px;color:#9fb6c9}
+.ec-tax{display:flex;flex-direction:column;gap:3px;border:1px solid rgba(226,196,128,.22);border-radius:10px;padding:8px;margin-bottom:8px}
+.ec-taxrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;line-height:1.5}
+.ec-taxrow b{font-weight:600}
+.ec-delta{color:#f2cc6b}
+#ec-tax{width:100%;accent-color:#f2cc6b;margin:2px 0 4px}
+#ec-tax-ok{margin-top:4px;background:#f2cc6b;color:#12283b;border:0;border-radius:8px;padding:7px 10px;font:600 13px "Segoe UI",system-ui,Tahoma,sans-serif;cursor:pointer}
+.ec-ledger{margin-bottom:8px}
+.ec-ledger summary{cursor:pointer;font-size:12px;color:#9fb6c9;padding:4px 0}
+.ec-ledger[open] summary{color:#f2cc6b}
 .ec-panel .row{display:flex;justify-content:space-between;align-items:center;gap:8px;
   border:1px solid rgba(226,196,128,.18);border-radius:10px;padding:8px;margin-bottom:6px}
 .ec-panel .row small{display:block;color:#9fb6c9;font-size:11px}
@@ -99,6 +108,32 @@ function armyButton(){
   p2.onclick=()=>{ sfx('open'); openPanel() };
   document.body.appendChild(p2);
 }
+
+function arNum(n){var v=Number(n||0);try{var t=v.toLocaleString('ar-EG');t=t.replace(/[\u061C\u200E\u200F]/g,'');if(v<0)t=t.replace(/^-/,'\u2212');return t}catch(e){return String(v)}}
+function econOf(st){try{return window.__egEcon?window.__egEcon(st):null}catch(e){return null}}
+function taxBlock(){
+  const G=state(); if(!G)return '';
+  if(!window.__egEcon)return '';
+  const cur=Number(G.tax||0), sel=(window.__econ&&window.__econ.taxSel!=null)?window.__econ.taxSel:cur;
+  const now=econOf(G)||{}, nxt=econOf(Object.assign({},G,{tax:sel}))||{};
+  const tgt=Math.round(72-(sel-10)*2.6), tgtNow=Math.round(72-(cur-10)*2.6);
+  const d=(nxt.net||0)-(now.net||0), sgn=v=>(v>=0?'+':'')+arNum(v);
+  const red=t=>'<span style="color:#ff8a8a">'+t+'</span>';
+  const rows=[['ضرائب',nxt.taxes],['تجارة',nxt.trade],['سياحة',nxt.tourism],['صناعة',nxt.industry],
+    ['وزارات',-(nxt.ministries||0)],['صيانة',-(nxt.upkeep||0)]]
+    .map(r=>'<div class="ec-taxrow"><span>'+r[0]+'</span><b>'+arNum(r[1])+'</b></div>').join('');
+  return '<h4>الضرائب</h4>'+
+    '<div class="ec-tax">'+
+      '<div class="ec-taxrow"><b>نسبة الضريبة</b><b>'+arNum(sel)+'٪</b></div>'+
+      '<input id="ec-tax" type="range" min="0" max="40" step="5" value="'+sel+'">'+
+      '<div class="ec-taxrow"><span>صافي الخزينة في اليوم</span><b>'+sgn(nxt.net)+'</b></div>'+
+      '<div class="ec-taxrow"><span>الرضا هيستقر عند</span><b>'+(tgt<30?red(arNum(tgt)):arNum(tgt))+'</b></div>'+
+      (sel!==cur?'<div class="ec-taxrow ec-delta"><span>التغيير</span><b>'+sgn(d)+' في اليوم · رضا '+sgn(tgt-tgtNow)+'</b></div>'+
+        '<button id="ec-tax-ok">طبّق ضريبة '+arNum(sel)+'٪</button>':'')+
+    '</div>'+
+    '<details class="ec-ledger"><summary>كشف الحساب اليومي</summary>'+rows+
+      '<div class="ec-taxrow" style="border-top:1px solid rgba(226,196,128,.35);margin-top:4px;padding-top:4px"><b>الصافي</b><b>'+sgn(nxt.net)+'</b></div></details>';
+}
 let selTarget=null; let send={};
 function panelHTML(){
   const G=state(); if(!G)return '';
@@ -142,12 +177,23 @@ function panelHTML(){
   }
   return '<div class="ec-head"><h3>المصرف</h3><button id="ec-close" aria-label="إغلاق">×</button></div>'+
     '<div class="row"><div>المحافظة<small>'+pname(prov)+'</small></div><div>خزينة '+fmt(G.gold)+' · حديد '+fmt((G.res||{}).iron)+' · خشب '+fmt((G.res||{}).wood)+'</div></div>'+
-    '<h4>الوحدات</h4>'+units+'<h4>المباني</h4>'+blds+'<h4>الهجوم</h4>'+targets+attack;
+    taxBlock()+'<h4>الوحدات</h4>'+units+'<h4>المباني</h4>'+blds+'<h4>الهجوم</h4>'+targets+attack;
 }
 function paint(p){
   p.innerHTML=panelHTML();
   const close=document.getElementById('ec-close'); if(close)close.onclick=()=>{p.classList.remove('on');selTarget=null;sfx('close')};
   const G=state()||{}; const prov=G.capital;
+  const tr=p.querySelector('#ec-tax');
+  if(tr){ tr.oninput=()=>{ window.__econ.taxSel=Number(tr.value); paint(p) };
+          tr.onchange=()=>{ window.__econ.taxSel=Number(tr.value); paint(p) }; }
+  const tok=p.querySelector('#ec-tax-ok');
+  if(tok)tok.onclick=()=>{
+    const v=window.__econ.taxSel; const set=window.__egSet;
+    if(!set){toast('مفيش لعبة شغالة');return}
+    set(prev=>prev&&Object.assign({},prev,{tax:v}));
+    window.__econ.taxSel=null; sfx('build'); toast('الضريبة بقت '+arNum(v)+'٪');
+    setTimeout(()=>paint(p),150);
+  };
   p.querySelectorAll('button[data-u]').forEach(b=>b.onclick=()=>{
     const r=window.__egRecruit?window.__egRecruit(prov,b.dataset.u):{ok:false,why:'المصرف مش متاح'};
     if(!r.ok){sfx('error');toast(r.why||'مش متاح');return}
@@ -192,5 +238,5 @@ function boot(){
   },600);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot); else boot();
-window.__econ={state:()=>state(),open:openPanel};
+window.__econ={state:()=>state(),open:openPanel,taxSel:null};
 })();
