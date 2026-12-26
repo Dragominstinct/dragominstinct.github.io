@@ -15,6 +15,17 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="./icons/favicon-16.png" />
     <title>صعود الإمبراطوريات</title>
+    <style>
+      html,body{margin:0;background:#0b1220;color:#f2cc6b}
+      #root{min-height:100vh;display:flex;align-items:center;justify-content:center}
+      .eg-boot{display:flex;flex-direction:column;align-items:center;gap:14px;direction:rtl;
+        font:600 20px "Segoe UI",system-ui,"Noto Kufi Arabic",Tahoma,sans-serif;color:#f2cc6b}
+      .eg-boot-bar{width:132px;height:3px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+      .eg-boot-bar i{display:block;width:38%;height:100%;border-radius:3px;background:#f2cc6b;
+        animation:egb 1.1s ease-in-out infinite}
+      @keyframes egb{0%{transform:translateX(160%)}100%{transform:translateX(-160%)}}
+    </style>
+
     <script>window.__egv="139";try{localStorage.setItem("eg-ver-cache-v1","139")}catch(e){}</script>
     <script src="./pickzoom.js" defer></script>
     <script src="./mapfit.js" defer></script>
@@ -22,14 +33,14 @@
     <script src="./worldflow.js" defer></script>
     <script type="module" crossorigin src="./assets/index-8237291a.js"></script>
     <link rel="stylesheet" crossorigin href="./assets/index-CzxU59_N.css">
-  <script data-build="72">
+  <script data-build="73">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
 </script>
 </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="eg-boot"><div>صعود الإمبراطوريات</div><div class="eg-boot-bar"><i></i></div></div></div>
 <script src="./sfx.js" defer></script>
     <script src="./economy.js" defer></script>
   </body>
