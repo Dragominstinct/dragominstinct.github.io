@@ -1017,7 +1017,6 @@
             '<div class="eg-rescell ec-cell" title="السكان"><i class="egw-lbl">سكان</i><b id="egw-pop">0</b></div>' +
             '<div class="eg-rescell ec-cell" title="الجيش"><i class="egw-lbl">جيش</i><b id="egw-army">0</b></div>' +
             '</div>' +
-            '<div class="egw-daypill"><i class="eg-daybar" id="egw-daybar"><b style="height:100%"></b></i><span id="egw-day">يوم ١</span></div>' +
             '</div>' +
             '<div class="egw-zoom">' +
             '<button type="button" data-z="in" aria-label="تكبير">+</button>' +
