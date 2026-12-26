@@ -6,7 +6,7 @@
 <meta name="screen-orientation" content="landscape">
 <title>Metro BuildIt — خريطة METROPOLIS</title>
 <link rel="stylesheet" href="./style.css">
-<script data-build="62">
+<script data-build="63">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -121,8 +121,13 @@
     border-radius:10px;padding:3px 6px;text-align:center;min-width:46px;
   }
   .storage-item .s-ic{font-size:15px;display:block;line-height:1.1}
-  .storage-item .s-val{font-size:10px;font-weight:800;color:#e3f2fd;display:block}
-  .storage-item .s-cap{font-size:9px;color:#90caf9;display:block}
+  .storage-item .s-nums{
+    display:flex;align-items:baseline;justify-content:center;gap:2px;
+    direction:ltr;unicode-bidi:isolate;white-space:nowrap;
+  }
+  .storage-item .s-val{font-size:11px;font-weight:800;color:#e3f2fd;line-height:1.15}
+  .storage-item .s-sep{font-size:9px;color:#5f9fd0;line-height:1.15}
+  .storage-item .s-cap{font-size:9.5px;font-weight:700;color:#90caf9;line-height:1.15}
 
   /* ===== فوق يمين ===== */
   .hud-tr{position:absolute;top:8px;right:10px;z-index:10;display:flex;align-items:center;gap:6px}
@@ -380,18 +385,15 @@
       <div class="storage-row">
         <div class="storage-item">
           <span class="s-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-energy"/></svg></span>
-          <span class="s-val" id="powerVal">0</span>
-          <span class="s-cap">/15</span>
+          <span class="s-nums"><span class="s-val" id="powerVal">٠</span><span class="s-sep">/</span><span class="s-cap" id="powerCap">٠</span></span>
         </div>
         <div class="storage-item">
           <span class="s-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-box"/></svg></span>
-          <span class="s-val" id="storeVal">0</span>
-          <span class="s-cap">/90</span>
+          <span class="s-nums"><span class="s-val" id="storeVal">٠</span><span class="s-sep">/</span><span class="s-cap" id="storeCap">٠</span></span>
         </div>
         <div class="storage-item">
           <span class="s-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fuel"/></svg></span>
-          <span class="s-val" id="waterVal">0</span>
-          <span class="s-cap">/59</span>
+          <span class="s-nums"><span class="s-val" id="waterVal">٠</span><span class="s-sep">/</span><span class="s-cap" id="waterCap">٠</span></span>
         </div>
       </div>
     </div>
@@ -417,9 +419,9 @@
     <!-- جانب يمين -->
     <div class="side-right">
       <button class="shop-bag" id="btnShop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-bag"/></svg><span class="red-dot"></span></button>
-      <div class="event-bubble" id="ev1"><span class="ev-ic pink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg></span><span>3ي</span></div>
-      <div class="event-bubble" id="ev2"><span class="ev-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-snow"/></svg></span><span>16س</span></div>
-      <div class="event-bubble" id="ev3"><span class="ev-ic gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gift"/></svg></span><span>9س</span></div>
+      <div class="event-bubble" id="ev1"><span class="ev-ic pink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg></span><span>٣ي</span></div>
+      <div class="event-bubble" id="ev2"><span class="ev-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-snow"/></svg></span><span>١٦س</span></div>
+      <div class="event-bubble" id="ev3"><span class="ev-ic gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gift"/></svg></span><span>٩س</span></div>
     </div>
 
     <!-- تحت شمال -->

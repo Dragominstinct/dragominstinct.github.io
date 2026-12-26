@@ -639,6 +639,10 @@ function addXP(amount){
 function formatNum(n){ return AD(Math.floor(n).toLocaleString('en-US').replace(/,/g, ' ')); }
 
 /* ---------- HUD ---------- */
+function setCap(id, v){
+  const e = document.getElementById(id);
+  if (e) e.textContent = AD(v);
+}
 function updateHUD(){
   document.getElementById('lvlBadge').textContent = AD(state.level);
   document.getElementById('popNum').textContent = formatNum(state.pop);
@@ -648,6 +652,9 @@ function updateHUD(){
   document.getElementById('powerVal').textContent = AD(Math.floor(state.power));
   document.getElementById('storeVal').textContent = AD(Math.floor(state.store));
   document.getElementById('waterVal').textContent = AD(Math.floor(state.water));
+  setCap('powerCap', state.powerCap);
+  setCap('storeCap', state.storeCap);
+  setCap('waterCap', state.waterCap);
   const dc = document.getElementById('dateChip');
   if (dc) dc.innerHTML = `${MONTHS[state.date.m]} <b>${AD(state.date.y)}</b>`;
 }
