@@ -320,87 +320,61 @@
         lastNetKey = netKey;
         gRoute.innerHTML = '';
         var b = visibleBoard();
-        var pad = 300, n = 0, wet = 0;
+        var pad = 400, n = 0, nsea = 0;
         if (view.k < 3.2) { window.__egwNetDrawn = 0; window.__egwNetWet = 0; return; }
-        Object.keys(loaded).forEach(function (iso) {
-            var d = loaded[iso];
-            if (!d || !d.districts) return;
-            var nodes = [];
-            d.districts.forEach(function (x) {
-                if (x.wx == null || x.wy == null) return;
-                if (x.wx < b.x0 - pad || x.wx > b.x1 + pad || x.wy < b.y0 - pad || x.wy > b.y1 + pad) return;
-                nodes.push({ x: x.wx, y: x.wy });
-            });
-            if (nodes.length < 2 || nodes.length > 400) return;
-            var scN = svgScale() || 0.036, rN = 3.2 / (view.k * scN);
-            nodes.forEach(function (nd) {
-                el('circle', {
-                    cx: nd.x.toFixed(1), cy: nd.y.toFixed(1), r: rN.toFixed(2),
-                    fill: '#3d4a55', 'fill-opacity': Math.min(0.5, netOp() * 1.6).toFixed(2),
-                    'class': 'egw-netnode',
+        if (!net._by) {
+            var m = {};
+            net.nodes.forEach(function (x) { m[x.id] = x; });
+            net._by = m;
+        }
+        var byId = net._by;
+        var op = netOp();
+        var vis = {};
+        net.nodes.forEach(function (nd) {
+            if (nd.x < b.x0 - pad || nd.x > b.x1 + pad || nd.y < b.y0 - pad || nd.y > b.y1 + pad) return;
+            vis[nd.id] = nd.kind === 'district' ? 1 : 2;
+        });
+        var seaOn = view.k >= 4.2;
+        net.edges.forEach(function (e) {
+            var A = byId[e.a], B = byId[e.b];
+            if (!A || !B || !vis[A.id] || !vis[B.id]) return;
+            if (e.kind === 'coast') {
+                if (!seaOn) return;
+                el('path', {
+                    d: 'M' + A.x.toFixed(1) + ' ' + A.y.toFixed(1) + ' L' + B.x.toFixed(1) + ' ' + B.y.toFixed(1),
+                    fill: 'none', stroke: '#7fd4ef', 'stroke-width': 0.9,
+                    'stroke-opacity': Math.min(0.5, op * 0.8).toFixed(2),
+                    'stroke-dasharray': '3 4', 'vector-effect': 'non-scaling-stroke',
+                    'class': 'egw-netline egw-net-coast',
                 }, gRoute);
-            });
-            if (d.districts[0] && d.districts[0].neighbors) {
-                var byId = {}, seenE = {}, allE = [];
-                d.districts.forEach(function (x) { byId[x.id] = x; });
-                d.districts.forEach(function (x) {
-                    if (x.wx == null || !x.neighbors) return;
-                    x.neighbors.forEach(function (nid) {
-                        var ek = x.id < nid ? x.id + '|' + nid : nid + '|' + x.id;
-                        if (seenE[ek]) return;
-                        seenE[ek] = 1;
-                        var y = byId[nid];
-                        if (!y || y.wx == null || y.wy == null) return;
-                        var ddx2 = x.wx - y.wx, ddy2 = x.wy - y.wy;
-                        allE.push({ a: x, b: y, len: Math.sqrt(ddx2 * ddx2 + ddy2 * ddy2) });
-                    });
-                });
-                var lens = allE.map(function (e) { return e.len; }).sort(function (p, q) { return p - q; });
-                var med = lens.length ? lens[Math.floor(lens.length / 2)] : 0;
-                var cap = med * 2.4;
-                var par = {};
-                d.districts.forEach(function (x) { par[x.id] = x.id; });
-                function findR(a) { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }
-                var keep = {};
-                allE.slice().sort(function (p, q) { return p.len - q.len; }).forEach(function (e) {
-                    var ka = e.a.id + '|' + e.b.id;
-                    var ra = findR(e.a.id), rb = findR(e.b.id);
-                    if (ra !== rb) { par[ra] = rb; keep[ka] = 1; }
-                    else if (e.len <= cap) keep[ka] = 1;
-                });
-                allE.forEach(function (e) {
-                    if (!keep[e.a.id + '|' + e.b.id]) return;
-                    var x = e.a, y = e.b;
-                    if (x.wx < b.x0 - pad || x.wx > b.x1 + pad || x.wy < b.y0 - pad || x.wy > b.y1 + pad) return;
-                    if (y.wx < b.x0 - pad || y.wx > b.x1 + pad || y.wy < b.y0 - pad || y.wy > b.y1 + pad) return;
-                    if (!dryLine({ x: x.wx, y: x.wy }, { x: y.wx, y: y.wy })) { wet++; return; }
-                    el('path', {
-                        d: 'M' + x.wx.toFixed(1) + ' ' + x.wy.toFixed(1) + ' L' + y.wx.toFixed(1) + ' ' + y.wy.toFixed(1),
-                        fill: 'none', stroke: '#2b3742', 'stroke-width': 1.15,
-                        'stroke-opacity': netOp(), 'stroke-linecap': 'round',
-                        'vector-effect': 'non-scaling-stroke',
-                        'class': 'egw-netline egw-net-land',
-                    }, gRoute);
-                    n++;
-                });
+                nsea++;
                 return;
             }
-            mst(nodes).forEach(function (pair) {
-                var ddx = pair[0].x - pair[1].x, ddy = pair[0].y - pair[1].y;
-                if (ddx * ddx + ddy * ddy > 48000) return;
-                if (!dryLine(pair[0], pair[1])) { wet++; return; }
+            if (e.kind === 'sea') {
+                if (!seaOn) return;
+                var d = '';
+                var pth = e.path && e.path.length ? e.path : [[A.x, A.y], [B.x, B.y]];
+                for (var i = 0; i < pth.length; i++) d += (i ? ' L' : 'M') + pth[i][0].toFixed(1) + ' ' + pth[i][1].toFixed(1);
                 el('path', {
-                    d: 'M' + pair[0].x.toFixed(1) + ' ' + pair[0].y.toFixed(1) + ' L' + pair[1].x.toFixed(1) + ' ' + pair[1].y.toFixed(1),
-                    fill: 'none', stroke: '#2b3742', 'stroke-width': 1.15,
-                    'stroke-opacity': netOp(), 'stroke-linecap': 'round',
-                    'vector-effect': 'non-scaling-stroke',
-                    'class': 'egw-netline egw-net-land',
+                    d: d, fill: 'none', stroke: '#7fd4ef', 'stroke-width': 1.1,
+                    'stroke-opacity': Math.min(0.75, op * 1.15).toFixed(2), 'stroke-linecap': 'round',
+                    'stroke-dasharray': '7 6', 'vector-effect': 'non-scaling-stroke',
+                    'class': 'egw-netline egw-net-sea',
                 }, gRoute);
-                n++;
-            });
+                nsea++;
+                return;
+            }
+            el('path', {
+                d: 'M' + A.x.toFixed(1) + ' ' + A.y.toFixed(1) + ' L' + B.x.toFixed(1) + ' ' + B.y.toFixed(1),
+                fill: 'none', stroke: '#2b3742', 'stroke-width': 1.15,
+                'stroke-opacity': op, 'stroke-linecap': 'round',
+                'vector-effect': 'non-scaling-stroke',
+                'class': 'egw-netline egw-net-land',
+            }, gRoute);
+            n++;
         });
         window.__egwNetDrawn = n;
-        window.__egwNetWet = wet;
+        window.__egwNetWet = nsea;
         drawSeaRoutes();
         clearTimeout(labT);
         labT = setTimeout(function () { if (typeof syncZoomLayers === 'function') syncZoomLayers(true); }, 200);
