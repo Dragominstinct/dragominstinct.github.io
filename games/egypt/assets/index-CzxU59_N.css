@@ -20,3 +20,8 @@
 .eg-menu-panel .eg-menu-btn svg{width:18px;height:18px}
 .eg-menu-panel .eg-panel-line{display:none}
 }
+@media (max-height:480px){
+.eg-top{height:70px;padding:3px 8px}
+.eg-top .eg-money{padding:1px 8px;gap:0}
+.eg-top .eg-money b{font-size:11px;line-height:1.05}
+}
