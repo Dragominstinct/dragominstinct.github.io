@@ -35,3 +35,6 @@
 /* the dimmed terrain copy that used to fill the side bands reads as a second map: use a plain dark plate */
 .eg-map{background:#0a141d}
 .eg-svg g > image[opacity="0.22"]{display:none}
+.eg-giftpanel{padding:16px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:150px}
+.eg-giftpanel-ready{font-weight:800;color:#6a4a12;margin:0;font-size:15px}
+.eg-giftpanel .eg-btn{min-width:180px}
