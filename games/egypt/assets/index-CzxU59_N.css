@@ -25,3 +25,6 @@
 .eg-top .eg-money{padding:1px 8px;gap:0}
 .eg-top .eg-money b{font-size:11px;line-height:1.05}
 }
+
+.eg-panel-head{padding-top:6px}
+.eg-panel-head h3{line-height:1.7;padding-top:2px}
