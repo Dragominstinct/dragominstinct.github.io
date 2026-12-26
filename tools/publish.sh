@@ -33,6 +33,6 @@ for f in sorted(glob.glob('games/*/index.html')):
         open(f, 'w', encoding='utf-8').write(s4)
 print('build', n)
 PY
-git add -A build.json index.html games icons
+git add -A build.json index.html games icons sw.js tools/publish.sh
 git -c user.name="Instinct Agent" -c user.email="agent@instinct.com" commit -q -m "build stamp: hub links carry ?v= and every game page reloads itself when the published build is newer"
 echo "publish.sh: committed build $(python3 -c "import json;print(json.load(open('build.json'))['build'])")"
