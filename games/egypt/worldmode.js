@@ -196,10 +196,15 @@
                 preserveAspectRatio: 'none', mask: 'url(#' + mk + ')',
                 opacity: 1, href: './maps/' + c.id + '.webp', 'class': 'egw-softimg',
             }, gLandSoft);
+            // القناع = شكل الدولة + خط أبيض بعرض ٦ (٣ وحدات برّه الحدود): الصورة بتتراكب
+            // على جيرانها ٣ وحدات فبتقفل أي فراغ بكسل عند الزوايا (ركن مصر/ليبيا/السودان)
+            var bm = 'egb-' + c.id;
+            var mb = el('mask', { id: bm }, defsEl);
+            el('path', { d: c.outline, fill: '#fff', stroke: '#fff', 'stroke-width': 6, 'stroke-linejoin': 'round' }, mb);
             el('image', {
                 x: (wb[0] - bb[0] * sx).toFixed(1), y: (wb[1] - bb[1] * sy).toFixed(1),
                 width: (cv.w * sx).toFixed(1), height: (cv.h * sy).toFixed(1),
-                preserveAspectRatio: 'none', 'clip-path': 'url(#' + cp + ')',
+                preserveAspectRatio: 'none', mask: 'url(#' + bm + ')',
                 opacity: 1, href: './maps/' + c.id + '.webp',
                 'class': 'egw-landimg', 'data-src': './maps/' + c.id + '.webp',
             }, gLand);

@@ -31,3 +31,7 @@
 .eg-top .eg-money{flex:0 0 auto;align-self:center;min-height:0}
 .eg-top .eg-money b{white-space:nowrap}
 @media (max-height:480px){.eg-top .eg-money{padding:1px 6px}.eg-top .eg-money b{font-size:10px}}
+
+/* the dimmed terrain copy that used to fill the side bands reads as a second map: use a plain dark plate */
+.eg-map{background:#0a141d}
+.eg-svg g > image[opacity="0.22"]{display:none}
