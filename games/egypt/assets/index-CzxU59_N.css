@@ -28,3 +28,6 @@
 
 .eg-panel-head{padding-top:6px}
 .eg-panel-head h3{line-height:1.7;padding-top:2px}
+.eg-top .eg-money{flex:0 0 auto;align-self:center;min-height:0}
+.eg-top .eg-money b{white-space:nowrap}
+@media (max-height:480px){.eg-top .eg-money{padding:1px 6px}.eg-top .eg-money b{font-size:10px}}

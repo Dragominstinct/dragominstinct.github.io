@@ -54,7 +54,10 @@ const css=`
   padding:8px 12px;border-radius:9px;font:12px system-ui;display:none;direction:rtl}
 `;
 function el(t,c){const e=document.createElement(t); if(c)e.className=c; return e}
-function fmt(v){v=Math.round(v||0);return v>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+'k':String(v)}
+function fmt(v){v=Math.round(v||0);var ar=true;try{ar=(localStorage.getItem('unite-egypt.lang')||'ar')!=='en'}catch(e){}
+  var s=v>=1000?(v/1000).toFixed(1).replace(/\.0$/,'')+(ar?' ألف':'k'):String(v);
+  if(ar)s=s.replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]}).replace(/\./g,'٫');
+  return s}
 function toast(m){let t=document.querySelector('.ec-toast'); if(!t){t=el('div','ec-toast');document.body.appendChild(t)}
   t.textContent=m; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none',2200);}
 const sfx=n=>{try{window.__sfx&&window.__sfx.play(n)}catch(e){}};
