@@ -44,21 +44,31 @@ for f in sorted(_glob.glob('games/*/sw.js')):
         open(f, 'w', encoding='utf-8').write(t2)
 
 # ---- ٢) رقم الإصدار ظاهر جوه كل صفحة (الهَب وكل لعبة) ----
-BADGE = ('<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;'
-         'transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;'
-         'color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;'
-         'pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة __N__</div>')
-for f in ['index.html'] + sorted(_glob.glob('games/*/index.html')):
+# الهَب: سطر عادي تحت كل حاجة (مش فوق المحتوى).
+HUB_BADGE = ('<div class="build-tag" id="buildTag" style="text-align:center;'
+             'font:600 10px/1.8 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;'
+             'color:#8b97a8;padding:20px 0 10px;letter-spacing:.02em">النسخة __N__</div>')
+# الألعاب: شريحة صغيرة تحت في النص، مش بتعطّل أي لمس.
+GAME_BADGE = ('<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;'
+              'transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;'
+              'color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;'
+              'pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة __N__</div>')
+
+def _put(f, tpl):
     t = open(f, encoding='utf-8').read()
-    badge = BADGE.replace('__N__', str(n))
+    badge = tpl.replace('__N__', str(n))
     if 'id="buildTag"' in t:
         t2 = re.sub(r'<div class="build-tag" id="buildTag"[^>]*>[^<]*</div>', badge, t, count=1)
     elif '</body>' in t:
         t2 = t.replace('</body>', badge + '</body>', 1)
     else:
-        continue
+        return
     if t2 != t:
         open(f, 'w', encoding='utf-8').write(t2)
+
+_put('index.html', HUB_BADGE)
+for f in sorted(_glob.glob('games/*/index.html')):
+    _put(f, GAME_BADGE)
 print('build', n)
 PY
 git add -A build.json index.html games icons sw.js tools/publish.sh
