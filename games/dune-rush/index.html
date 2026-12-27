@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>سباق الكثبان — Dune Rush</title>
+<meta name="theme-color" content="#1a1207">
+<meta name="description" content="سباق عربيات فخم وسط الكثبان — Dune Rush">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="سباق الكثبان">
+<style>
+  :root{
+    --gold:#e6b95c;
+    --gold-2:#f6d998;
+    --sand:#f2e2c4;
+    --ink:#150f08;
+    --panel:rgba(18,12,6,.72);
+    --line:rgba(230,185,92,.34);
+    --ok:#5fd18b;
+    --bad:#ff6b5e;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0d0906;
+    font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
+    color:#f6efe2;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
+  #app{position:fixed;inset:0;overflow:hidden;background:#0d0906}
+  /* لاندسكيب إجباري: الصفحة بتتدوّر لوحدها في الوضع الرأسي، من غير أي رسالة «لف الموبايل» */
+  html.rotated #app{position:absolute;width:100vh;height:100vw;left:100vw;top:0;
+    transform:rotate(90deg);transform-origin:0 0}
+  canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hidden{display:none !important}
+
+  /* ---------------- HUD ---------------- */
+  #hud{position:absolute;inset:0;pointer-events:none;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:5px 10px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.2}
+  .chip b{font-weight:700;color:var(--gold-2);font-variant-numeric:tabular-nums;letter-spacing:.4px}
+  .chip .k{color:#c9b899;font-size:11px}
+  #topRight{position:absolute;top:8px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:64%}
+  #topLeft{position:absolute;top:8px;left:10px;display:flex;gap:6px;align-items:center;pointer-events:auto;flex-wrap:wrap;max-width:46%}
+  #topLeft .chip{font-size:12px;padding:4px 8px}
+  .iconbtn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
+    color:var(--gold-2);display:grid;place-items:center;font-size:15px;pointer-events:auto}
+  .iconbtn:active{transform:scale(.94)}
+  #speedo{position:absolute;left:12px;bottom:12px;text-align:left;pointer-events:none}
+  #speedVal{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:.95;
+    color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+  #speedVal small{font-size:13px;font-weight:600;color:var(--gold-2);margin-inline-start:4px;letter-spacing:0}
+  #nitroWrap{margin-top:6px;width:118px;height:7px;border-radius:6px;background:rgba(0,0,0,.45);
+    border:1px solid var(--line);overflow:hidden}
+  #nitroBar{height:100%;width:100%;background:linear-gradient(90deg,#37b6ff,#8ce9ff);transition:width .12s linear}
+  #nitroWrap.low #nitroBar{background:linear-gradient(90deg,#ff7a3d,#ffd166)}
+
+  #controls{position:absolute;right:10px;bottom:10px;display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+  .tbtn{border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;
+    display:grid;place-items:center;font-weight:700;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:center;line-height:1.05}
+  .tbtn:active,.tbtn.on{transform:scale(.96);border-color:var(--gold);background:rgba(230,185,92,.24)}
+  #btnBrake{width:76px;height:76px;font-size:13px}
+  #btnNitro{width:88px;height:88px;font-size:13px;border-color:rgba(55,182,255,.5);color:#bfeaff}
+  #btnNitro.on{border-color:#37b6ff;background:rgba(55,182,255,.26)}
+  .tbtn span.en{display:block;font-size:9px;opacity:.72;letter-spacing:.6px;font-weight:600}
+
+  #steerHint{position:absolute;left:0;bottom:0;width:56%;height:100%;pointer-events:auto}
+  #arrowBox{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
+  #arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+    display:grid;place-items:center;font-size:17px;color:var(--gold-2);transition:transform .08s linear}
+  #distChip{font-size:11px;padding:3px 9px;gap:5px}
+
+  #countdown{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+    font-size:19vh;font-weight:900;color:#fff;text-shadow:0 0 40px rgba(230,185,92,.85),0 6px 30px rgba(0,0,0,.6)}
+  #countdown .go{color:var(--gold-2)}
+
+  /* ---------------- Overlays ---------------- */
+  .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:12px;padding:18px;background:radial-gradient(120% 100% at 50% 0%,rgba(28,18,8,.86),rgba(8,6,4,.95));
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);text-align:center;pointer-events:auto}
+  .title{font-size:clamp(24px,7vw,42px);font-weight:900;letter-spacing:-.5px;
+    background:linear-gradient(180deg,#fff8e8,#e6b95c 70%,#a8762a);-webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 34px rgba(230,185,92,.28);margin:0}
+  .sub{margin:0;color:#cbb894;font-size:clamp(11px,2.7vw,14px);max-width:520px;line-height:1.6}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btn{pointer-events:auto;border:1px solid var(--line);border-radius:14px;padding:11px 22px;min-width:132px;
+    background:linear-gradient(180deg,rgba(230,185,92,.24),rgba(230,185,92,.08));color:#fff5df;
+    font-size:15px;font-weight:800;letter-spacing:.2px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(180deg,#f6d998,#d9a441);color:#241703;border-color:#f6d998}
+  .btn.ghost{background:rgba(255,255,255,.05);font-weight:700;min-width:auto;padding:9px 16px;font-size:13px}
+  .btn .en{display:block;font-size:10px;font-weight:600;opacity:.7;letter-spacing:1px}
+  .best{font-size:12.5px;color:#cbb894}
+  .best b{color:var(--gold-2);font-variant-numeric:tabular-nums}
+
+  .panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,4,3,.72);
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:auto;padding:14px}
+  .card{width:min(560px,94%);max-height:92%;overflow:auto;background:rgba(20,14,8,.96);border:1px solid var(--line);
+    border-radius:18px;padding:14px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .card h2{margin:0 0 4px;font-size:17px;color:#fff6e6}
+  .card h2 .en{font-size:11px;color:#a9906a;font-weight:600;letter-spacing:1px}
+  .sect{margin-top:12px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+  .sect:first-of-type{border-top:0;padding-top:2px}
+  .sect h3{margin:0 0 7px;font-size:12.5px;color:var(--gold-2);font-weight:700;letter-spacing:.2px}
+  .opts{display:flex;gap:7px;flex-wrap:wrap}
+  .opt{flex:1 1 auto;min-width:70px;text-align:center;padding:8px 10px;border-radius:11px;
+    border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);font-size:12.5px;font-weight:700;color:#e9dcc4}
+  .opt.sel{border-color:var(--gold);background:rgba(230,185,92,.2);color:#fff8e8}
+  .opt .en{display:block;font-size:9px;opacity:.62;letter-spacing:.7px;margin-top:1px;font-weight:600}
+  .toggleRow{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:13px}
+  .switch{width:48px;height:27px;border-radius:20px;background:rgba(255,255,255,.14);position:relative;transition:background .16s}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;
+    background:#fff;transition:transform .16s}
+  .switch.on{background:rgba(95,209,139,.65)}
+  .switch.on::after{transform:translateX(21px)}
+  .note{font-size:11px;color:#a9906a;line-height:1.55;margin-top:6px}
+  #fpsChip{font-variant-numeric:tabular-nums}
+  #loading{position:absolute;inset:0;display:grid;place-items:center;background:#0d0906;z-index:50;color:var(--gold-2);font-size:13px}
+  #loading .bar{width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
+  #loading .bar i{display:block;height:100%;width:30%;background:var(--gold);transition:width .3s}
+</style>
+<script data-build="99">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+</head>
+<body>
+<div id="app">
+  <canvas id="c"></canvas>
+
+  <div id="hud" class="hidden">
+    <div id="topRight">
+      <div class="chip"><span class="k">لفة</span><b id="lapVal">1/3</b></div>
+      <div class="chip"><span class="k">وقت</span><b id="timeVal">00:00.00</b></div>
+      <div class="chip"><span class="k">أفضل</span><b id="bestVal">—</b></div>
+    </div>
+    <div id="topLeft">
+      <div class="iconbtn" id="btnSettings">⚙</div>
+      <div class="iconbtn" id="btnSound">🔊</div>
+      <div class="chip" id="qChip"><span class="k">جودة</span><b id="qVal">عالي</b></div>
+      <div class="chip" id="fpsChip" style="display:none"><span class="k">fps</span><b id="fpsVal">0</b></div>
+    </div>
+    <div id="arrowBox"><div id="arrow">▲</div><div class="chip" id="distChip"><span class="k">البوابة</span><b id="distVal">0</b><span class="k">م</span></div></div>
+    <div id="speedo">
+      <div id="speedVal">0<small>كم/س</small></div>
+      <div id="nitroWrap"><div id="nitroBar"></div></div>
+    </div>
+    <div id="controls">
+      <div class="tbtn" id="btnBrake">فرامل<span class="en">BRAKE</span></div>
+      <div class="tbtn" id="btnNitro">نيترو<span class="en">NITRO</span></div>
+    </div>
+    <div id="steerHint"></div>
+  </div>
+
+  <div id="countdown" class="hidden"></div>
+
+  <div id="startScreen" class="overlay">
+    <h1 class="title">سباق الكثبان</h1>
+    <p class="sub">عربية فخمة، كثبان مفتوحة، وعاصفة رملية بتقرب. عدّي البوابات، خلّص ٣ لفّات، وسجّل أسرع وقت.</p>
+    <div class="row">
+      <button class="btn primary" id="btnStart">ابدأ السباق<span class="en">START RACE</span></button>
+      <button class="btn ghost" id="btnHowTo">إزاي تلعب</button>
+    </div>
+    <div class="best">أفضل لفة: <b id="bestStart">—</b></div>
+    <div class="note" id="autoNote">بيانات الجهاز: بيتم قياس الأداء أول ١٠ ثواني واختيار الجودة تلقائيًا.</div>
+  </div>
+
+  <div id="howTo" class="panel hidden">
+    <div class="card">
+      <h2>إزاي تلعب <span class="en">HOW TO PLAY</span></h2>
+      <div class="sect">
+        <h3>التحكم</h3>
+        <div class="note" style="margin-top:0">
+          • <b>سواقة:</b> حرّك صباعك يمين/شمال في النص الشمال من الشاشة — العربية بتلف مع حركة إيدك.<br>
+          • <b>البنزين:</b> أوتوماتيك. <b>فرامل</b> تحت على اليمين لو عايز تهدّي أو تاخد غرزة.<br>
+          • <b>نيترو:</b> الزرار الأزرق. بيتملى لوحده مع الوقت.<br>
+          • <b>ميل الموبايل:</b> تقدر تشغّله من الإعدادات بدل اللمس.
+        </div>
+      </div>
+      <div class="sect">
+        <h3>السباق</h3>
+        <div class="note" style="margin-top:0">
+          عدّي الـ ٨ بوابات بالترتيب (السهم فوق بيشاور على اللي بعده)، وخلّص ٣ لفّات. الرمل خارج المسار بيبطّأك.
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="btnHowToClose">تمام</button></div>
+    </div>
+  </div>
+
+  <div id="settings" class="panel hidden">
+    <div class="card">
+      <h2>الإعدادات <span class="en">SETTINGS</span></h2>
+      <div class="sect">
+        <h3>الجودة</h3>
+        <div class="opts" id="qualityOpts">
+          <div class="opt" data-q="low">منخفض<span class="en">LOW</span></div>
+          <div class="opt" data-q="medium">متوسط<span class="en">MED</span></div>
+          <div class="opt" data-q="high">عالي<span class="en">HIGH</span></div>
+          <div class="opt" data-q="ultra">أقصى<span class="en">ULTRA</span></div>
+        </div>
+        <div class="note" id="qualityNote">الجودة بتتغيّر في النص من غير ما السباق يقف.</div>
+      </div>
+      <div class="sect">
+        <h3>التحكم</h3>
+        <div class="toggleRow"><span>سواقة بميل الموبايل</span><div class="switch" id="swTilt"></div></div>
+        <div class="toggleRow"><span>اهتزاز الشاشة</span><div class="switch on" id="swShake"></div></div>
+      </div>
+      <div class="sect">
+        <h3>الصوت</h3>
+        <div class="toggleRow"><span>الصوت</span><div class="switch on" id="swSound"></div></div>
+      </div>
+      <div class="sect">
+        <h3>بيانات</h3>
+        <div class="toggleRow"><span>عرض عدّاد الإطارات (fps)</span><div class="switch" id="swFps"></div></div>
+        <div class="note" id="perfNote">—</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost" id="btnResetBest">مسح أفضل وقت</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="btnSettingsClose">قفل</button></div>
+    </div>
+  </div>
+
+  <div id="finishScreen" class="panel hidden">
+    <div class="card" style="text-align:center">
+      <h2 style="font-size:20px">خلصت السباق <span class="en">FINISH</span></h2>
+      <div id="finishBody" class="note" style="font-size:14px;margin:10px 0 4px">—</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn primary" id="btnAgain">تاني<span class="en">RACE AGAIN</span></button>
+        <button class="btn ghost" id="btnHome">الرئيسية</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="loading"><div style="text-align:center">بيتجهّز…<div class="bar"><i id="loadBar"></i></div></div></div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
