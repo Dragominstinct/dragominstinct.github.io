@@ -367,7 +367,7 @@ function setMode(m){
   document.getElementById('modeName').textContent=MODES[m].label;
   var chips=document.querySelectorAll('.chip');
   for(var i=0;i<chips.length;i++){ chips[i].classList.toggle('on',chips[i].getAttribute('data-m')===m); }
-  document.getElementById('bestLine').textContent='أفضل نتيجة: '+bests[m]+' نقطة';
+  document.getElementById('bestLine').textContent='أفضل نتيجة: '+ar(Number(bests[m])||0)+' نقطة';
 }
 var chips=document.querySelectorAll('.chip');
 for(var i=0;i<chips.length;i++){
@@ -397,7 +397,7 @@ draw();
 })();
 })();
 </script>
-<script data-build="81">
+<script data-build="82">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
