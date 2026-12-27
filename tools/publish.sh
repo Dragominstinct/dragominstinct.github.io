@@ -31,6 +31,34 @@ for f in sorted(glob.glob('games/*/index.html')):
     s4 = re.sub(r'src="(\.\./shared/core\.js)(\?v=\d+)?"', 'src="\\1?v=%d"' % n, s3)
     if s4 != s3:
         open(f, 'w', encoding='utf-8').write(s4)
+
+# ---- ١) كل service worker: كاش جديد كل نشر (prefix-vN) ----
+import glob as _glob
+for f in sorted(_glob.glob('games/*/sw.js')):
+    t = open(f, encoding='utf-8').read()
+    m = re.search(r"const CACHE = '([a-z0-9\-]+?)-v\d+';", t)
+    if not m:
+        continue
+    t2 = re.sub(r"const CACHE = '[a-z0-9\-]+?-v\d+';", "const CACHE = '%s-v%d';" % (m.group(1), n), t, count=1)
+    if t2 != t:
+        open(f, 'w', encoding='utf-8').write(t2)
+
+# ---- ٢) رقم الإصدار ظاهر جوه كل صفحة (الهَب وكل لعبة) ----
+BADGE = ('<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;'
+         'transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;'
+         'color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;'
+         'pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة __N__</div>')
+for f in ['index.html'] + sorted(_glob.glob('games/*/index.html')):
+    t = open(f, encoding='utf-8').read()
+    badge = BADGE.replace('__N__', str(n))
+    if 'id="buildTag"' in t:
+        t2 = re.sub(r'<div class="build-tag" id="buildTag"[^>]*>[^<]*</div>', badge, t, count=1)
+    elif '</body>' in t:
+        t2 = t.replace('</body>', badge + '</body>', 1)
+    else:
+        continue
+    if t2 != t:
+        open(f, 'w', encoding='utf-8').write(t2)
 print('build', n)
 PY
 git add -A build.json index.html games icons sw.js tools/publish.sh
