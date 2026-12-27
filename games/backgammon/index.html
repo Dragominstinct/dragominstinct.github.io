@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <link rel="icon" href="../../icon-192.png">
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1b16">
@@ -99,11 +100,6 @@ body{
   box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:13px}
 #cube.show{display:flex}
 #cube button{min-height:36px;padding:0 10px;font-size:12px}
-/* rotate hint for portrait on small screens */
-#rotate{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(4,9,8,.9);text-align:center;padding:24px}
-#rotate.show{display:grid}
-#rotate .ph{font-size:44px;margin-bottom:8px;animation:tilt 1.6s infinite}
-@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
 @media (orientation:portrait){ #dice{display:none} #status{text-align:right} }
 @media (max-width:560px){ #pipBadge{display:none} #matchTo{display:none} #hdr{gap:4px} }
 @media (max-height:430px){
@@ -118,6 +114,14 @@ body{
   .big{min-height:40px;font-size:14px;margin-top:4px}
 }
 @media (max-width:400px){ .card h1{font-size:22px} }
+@media (min-width:900px){
+  :root{--tap:48px}
+  .badge{font-size:14px} .badge b{font-size:16px} #scoreBadge b{font-size:19px}
+  #status{font-size:14px} .btn{font-size:15px;padding:0 16px}
+  .die{width:38px;height:38px} .die span b{width:6px;height:6px}
+  #hdr{min-height:44px} #ftr{padding:6px 12px 8px}
+  .card{max-width:520px} .card p{font-size:14px} .kv{font-size:14px}
+}
 </style>
 </head>
 <body>
@@ -141,7 +145,6 @@ body{
 </div>
 <div id="toast"></div>
 <div id="cube"><span id="cubeTxt"></span><button class="btn" id="cubeTake">اقبل</button><button class="btn ghost" id="cubePass">ارفض</button></div>
-<div id="rotate"><div><div class="ph"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#e8c26a" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5.5h3"/></svg></div><div style="font-size:15px;color:#f3e6c8">لف الموبايل بالعرض<br><span style="font-size:12px;color:#9fb3a8">اللعبة مصممة بالعرض — تقدر تكمل بالطول بس التجربة أحلى بالعرض</span></div><button class="btn" id="rotateOk" style="margin-top:12px;min-height:44px">كمّل بالطول</button></div></div>
 <!-- ===== start screen ===== -->
 <div class="ov show" id="ovStart">
   <div class="card">
@@ -202,6 +205,7 @@ body{
     <p><b style="color:var(--gold)">لازم تلعب الاتنين:</b> لو تقدر تلعب النردتين لازم تلعبهم. لو واحدة بس ينفع، لازم تلعب الأكبر.</p>
     <p><b style="color:var(--gold)">الطلوع:</b> لما كل أحجارك تبقى في بيتك تبدأ تطلّعها. النرد لازم يطابق الخانة، ولو مفيش حجر بالرقم ده ينفع تطلّع من أعلى خانة موجودة.</p>
     <p><b style="color:var(--gold)">الحساب:</b> اللعبة = 1 نقطة، لو خصمك مطلّعش ولا حجر = 2 (جومون)، ولو كان لسه في بيتك أو على البار = 3 (باكجومون). النرد المضاعف بيضاعف كل ده.</p>
+    <p style="color:var(--gold)"><b>على الكمبيوتر:</b> الأسهم تحرّك المؤشر · Enter تختار وتلعب · مسافة ترمي النرد · Esc ترجع · H أقترح نقلة · D مضاعفة.</p>
     <button class="btn big" id="btnCloseRules">فهمت</button>
   </div>
 </div>
@@ -723,33 +727,58 @@ function drawTableInfo(g){
     g.restore(); return;
   }
   var H1 = top;                       // available height above the board
-  // turn
+  var W = L.w;
+  var k = Math.max(1, Math.min(1.65, H1 / 430));     // يكبر مع المساحة المتاحة
+  var dsz = Math.min(W * 0.13 * k, 128);
+  var hasDice = G.dice && G.dice.length;
+  var cardW = Math.min(W * 0.88, 560 * k);
+  var cardH = (34 + 40 + (hasDice ? dsz + 26 : 40) + 30 + 26 + 22) * (k > 1.15 ? k : 1);
+  var cardX = (W - cardW) / 2, cardY = Math.max(8, (H1 - cardH) / 2);
+  roundRect(g, cardX, cardY, cardW, cardH, 18 * Math.min(k, 1.4));
+  g.fillStyle = 'rgba(10,26,21,.72)'; g.fill();
+  g.strokeStyle = 'rgba(232,194,106,.28)'; g.lineWidth = 1.5; g.stroke();
+  var cy = cardY + 34 * k;
+  g.textAlign = 'center';
   g.fillStyle = 'rgba(232,194,106,.62)';
-  g.font = 'bold 24px "Segoe UI",Tahoma,sans-serif';
-  g.fillText('الطاولة', cx, H1*0.22);
-  var who = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت 🏆' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
+  g.font = 'bold ' + Math.round(19 * k) + 'px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('الطاولة', cx, cy);
+  cy += 40 * k;
+  var who = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
   g.fillStyle = G.turn === 'w' ? '#e8c26a' : '#9fb3a8';
-  g.font = 'bold 26px "Segoe UI",Tahoma,sans-serif';
-  g.fillText(who, cx, H1*0.40);
-  // dice
-  if (G.dice && G.dice.length){
-    var size = Math.min(62, L.w * 0.16), gap = size * 0.28;
-    var total = G.dice.length * size + (G.dice.length - 1) * gap;
+  g.font = 'bold ' + Math.round(30 * k) + 'px "Segoe UI",Tahoma,sans-serif';
+  g.fillText(who, cx, cy);
+  cy += 26 * k;
+  if (hasDice){
+    var gap = dsz * 0.26;
+    var total = G.dice.length * dsz + (G.dice.length - 1) * gap;
     for (var i = 0; i < G.dice.length; i++){
-      var dx = cx - total/2 + size/2 + i * (size + gap);
-      drawDie(g, dx, H1*0.58, size, G.dice[i], G.used[i]);
+      var dx = cx - total/2 + dsz/2 + i * (dsz + gap);
+      drawDie(g, dx, cy + dsz/2, dsz, G.dice[i], G.used[i]);
     }
+    cy += dsz + 26 * k;
   } else {
-    g.fillStyle = 'rgba(159,179,168,.6)'; g.font = '15px "Segoe UI",Tahoma,sans-serif';
-    g.fillText('ارمِ النرد عشان تبدأ دورك', cx, H1*0.58 + 6);
+    g.fillStyle = 'rgba(159,179,168,.65)'; g.font = Math.round(15*k) + 'px "Segoe UI",Tahoma,sans-serif';
+    g.fillText('ارمِ النرد عشان تبدأ دورك', cx, cy + 12 * k);
+    cy += 40 * k;
   }
-  // score + pips
-  g.fillStyle = 'rgba(243,230,200,.85)'; g.font = 'bold 16px "Segoe UI",Tahoma,sans-serif';
-  g.fillText('أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b) + '   (ماتش لـ' + toAr(G.matchTo) + ')', cx, H1*0.76);
-  g.fillStyle = 'rgba(159,179,168,.9)'; g.font = '14px "Segoe UI",Tahoma,sans-serif';
-  g.fillText('نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v), cx, H1*0.76 + 24);
-  g.fillStyle = 'rgba(232,194,106,.55)'; g.font = '12px "Segoe UI",Tahoma,sans-serif';
-  g.fillText('لف الموبايل بالعرض — اللوح هيبقى أكبر وأوضح', cx, H1*0.76 + 46);
+  g.fillStyle = 'rgba(243,230,200,.92)'; g.font = 'bold ' + Math.round(18 * k) + 'px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b), cx, cy);
+  cy += 26 * k;
+  var fit = function(txt, base, maxW){
+    var f = Math.round(base);
+    g.font = f + 'px "Segoe UI",Tahoma,sans-serif';
+    while (f > 9 && g.measureText(txt).width > maxW){ f--; g.font = f + 'px "Segoe UI",Tahoma,sans-serif'; }
+    return f;
+  };
+  var line1 = 'ماتش لـ' + toAr(G.matchTo) + '  ·  نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v);
+  g.fillStyle = 'rgba(159,179,168,.92)';
+  fit(line1, 14 * k, cardW - 26);
+  g.fillText(line1, cx, cy);
+  cy += 22 * k;
+  var line2 = 'لف الموبايل بالعرض — اللوح هيبقى أكبر وأوضح';
+  g.fillStyle = 'rgba(232,194,106,.5)';
+  fit(line2, 12 * k, cardW - 26);
+  g.fillText(line2, cx, cy);
   g.restore();
 }
 function drawPoints(g){
@@ -765,8 +794,8 @@ function drawPoints(g){
     g.fillStyle = grd; g.fill();
     g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.stroke();
     if (i === 0 || i === 5 || i === 6 || i === 11 || i === 12 || i === 17 || i === 18 || i === 23){
-      g.save(); g.fillStyle = 'rgba(232,194,106,.5)'; g.font = '9px system-ui'; g.textAlign = 'center';
-      g.fillText(toAr(i + 1), cx, top ? L.felt.y + L.ph + 11 : L.felt.y + L.felt.h - L.ph - 5);
+      g.save(); g.fillStyle = 'rgba(232,194,106,.5)'; g.font = Math.max(9, Math.round(L.pw*0.24)) + 'px system-ui'; g.textAlign = 'center';
+      g.fillText(toAr(i + 1), cx, top ? L.felt.y + L.ph + Math.max(11, L.pw*0.3) : L.felt.y + L.felt.h - L.ph - Math.max(5, L.pw*0.16));
       g.restore();
     }
   }
@@ -794,13 +823,13 @@ function drawTray(g){
     var n = G.s.off[p];
     for (var k = 0; k < Math.min(n, 15); k++){
       var pos = offPos(p, k);
-      var r = Math.min(L.tray.w * 0.34, 7);
+      var r = Math.min(L.tray.w * 0.30, L.r * 0.5, 18);
       g.beginPath(); g.arc(pos.x, pos.y, r, 0, 6.3);
       g.fillStyle = p === 'w' ? '#e8d6ac' : '#a8302a'; g.fill();
       g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke();
     }
     g.save();
-    g.fillStyle = 'rgba(243,230,200,.75)'; g.font = 'bold 10px system-ui'; g.textAlign = 'center';
+    g.fillStyle = 'rgba(243,230,200,.75)'; g.font = 'bold ' + Math.max(10, Math.round(L.tray.w*0.42)) + 'px system-ui'; g.textAlign = 'center';
     g.fillText(toAr(n), t.x + t.w/2, p === 'w' ? t.y + t.h - 2 : t.y + t.h/2 - 4);
     g.restore();
   });
@@ -834,6 +863,14 @@ function drawCheckers(g){
   });
 }
 function drawSelection(g){
+  if (G.kb && G.kb.i !== null){
+    var ki = G.kb.i, kp;
+    if (ki === 'bar') kp = { x: L.bar.x + L.bar.w/2, y: L.felt.y + L.felt.h/2 };
+    else { var nk = Math.abs(G.s.pts[ki]) || 1; kp = checkerPos(ki, Math.max(0, nk-1), nk); if (!G.s.pts[ki]) kp = checkerPos(ki, 0, 1); }
+    g.save(); g.beginPath(); g.arc(kp.x, kp.y, L.r * 1.32, 0, 6.3);
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.setLineDash([3,3]); g.stroke(); g.setLineDash([]);
+    g.restore();
+  }
   if (G.sel){
     var i = G.sel.i;
     var p = i === 'bar' ? barPos(G.turn, G.s.bar[G.turn] - 1, G.s.bar[G.turn]) : checkerPos(i, G.s.pts[i] > 0 ? Math.abs(G.s.pts[i]) - 1 : Math.abs(G.s.pts[i]) - 1, Math.abs(G.s.pts[i]));
@@ -883,7 +920,7 @@ function drawAnim(g){
 // ==== FLOW START ====
 var G = {
   s: newGame(), turn: 'w', dice: [], used: [], phase: 'roll',
-  sel: null, targets: [], hintMoves: null, anim: [], suppress: null,
+  sel: null, targets: [], hintMoves: null, anim: [], suppress: null, kb: null,
   level: 3, matchTo: 5, score: { w: 0, b: 0 }, cube: { v: 1, owner: null },
   crawford: false, pendingDouble: null, busy: false, over: null,
   stats: { moves: 0, hits: 0, lost: 0, best: '' }, started: false
@@ -1098,7 +1135,7 @@ function aiPlay(){
    الواجهة، النرد المضاعف، الحفظ، اللمس
    ============================================================ */
 // ==== UI START ====
-function toAr(v){ return String(v).replace(/[0-9]/g, function(d){ return '0123456789'[+d]; }); }
+function toAr(v){ return String(v); }   // الأرقام لاتينية زي باقي الألعاب
 var PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
 var prefs = { level: 3, matchTo: 5, cube: 1, sound: 1, music: 1, rotated: 0 };
 
@@ -1212,12 +1249,7 @@ function finishGame(res){
   document.getElementById('endMoves').textContent = toAr(G.stats.moves);
   document.getElementById('endHits').textContent = toAr(G.stats.hits);
   document.getElementById('endLost').textContent = toAr(G.stats.lost);
-  var br = G.stats.best || '';
-  if (br && br.indexOf('-') > 0){
-    var DP = ['','واحد','اتنين','تلاتة','أربعة','خمسة','ستة'];
-    var pr = br.split('-');
-    document.getElementById('endBest').textContent = (DP[+pr[0]] || toAr(pr[0])) + ' و' + (DP[+pr[1]] || toAr(pr[1]));
-  } else document.getElementById('endBest').textContent = '—';
+  document.getElementById('endBest').textContent = G.stats.best ? toAr(G.stats.best) : '—';
   document.getElementById('btnNext').textContent = matchDone ? 'ماتش جديد' : 'اللعبة اللي بعدها';
   G.matchDone = matchDone;
   setTimeout(function(){ document.getElementById('ovEnd').classList.add('show'); }, 700);
@@ -1347,6 +1379,67 @@ function hint(){
   setTimeout(function(){ G.hintMoves = null; draw(); }, 4200);
 }
 
+/* ---------------- keyboard ---------------- */
+function anyOverlay(){
+  var ids = ['ovStart','ovMenu','ovRules','ovEnd'];
+  for (var i = 0; i < ids.length; i++){ var el = document.getElementById(ids[i]); if (el.classList.contains('show')) return ids[i]; }
+  return null;
+}
+function kbMove(dx, dy){
+  var cur = G.kb && G.kb.i;
+  if (cur === null || cur === undefined || cur === 'bar'){
+    G.kb = { i: dy > 0 ? 5 : 0 };   // start from a home point
+    draw(); return;
+  }
+  var col = pointCol(cur), top = pointTop(cur);
+  if (dx){ col = Math.max(0, Math.min(11, col + dx)); }
+  if (dy){ top = !top; }
+  var idx = top ? (12 + col) : (11 - col);
+  G.kb = { i: idx };
+  draw();
+}
+function kbActivate(){
+  if (!G.kb) { G.kb = { i: 5 }; draw(); return; }
+  var idx = G.kb.i;
+  if (G.phase === 'move' && G.turn === 'w'){
+    for (var i = 0; i < G.targets.length; i++){
+      if (G.targets[i].to === idx){
+        var tg = G.targets[i], from = G.sel.i;
+        G.used[tg.di] = true; G.sel = null; G.targets = []; G.hintMoves = null;
+        playMove({ from: from, to: tg.to, die: tg.die }, function(){ afterHumanMove(); G.kb = { i: tg.to === 'off' ? 5 : tg.to }; });
+        return;
+      }
+    }
+    if (idx === 'bar' && G.s.bar.w > 0){ select('bar'); return; }
+    if (idx !== 'bar' && G.s.pts[idx] > 0){ select(idx); return; }
+    sfx('bad');
+  }
+}
+function onKey(e){
+  var ov = anyOverlay();
+  if (ov === 'ovStart'){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); ac(); startMatch(); } return; }
+  if (ov === 'ovEnd'){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); nextGame(); } else if (e.key === 'Escape'){ document.getElementById('ovEnd').classList.remove('show'); openMenu(); } return; }
+  if (ov === 'ovRules'){ if (e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); document.getElementById('ovRules').classList.remove('show'); } return; }
+  if (ov === 'ovMenu'){ if (e.key === 'Escape'){ document.getElementById('ovMenu').classList.remove('show'); } return; }
+  if (document.getElementById('cube').classList.contains('show')){
+    if (e.key === 'Enter' || e.key === 'y'){ cubeTake(); return; }
+    if (e.key === 'Escape' || e.key === 'n'){ cubePass(); return; }
+  }
+  var k = e.key;
+  if (k === 'Enter' || k === ' '){
+    e.preventDefault();
+    if (G.phase === 'roll' && G.turn === 'w' && !G.busy) doRoll('w');
+    else kbActivate();
+    return;
+  }
+  if (k === 'ArrowLeft'){ e.preventDefault(); kbMove(-1, 0); return; }
+  if (k === 'ArrowRight'){ e.preventDefault(); kbMove(1, 0); return; }
+  if (k === 'ArrowUp'){ e.preventDefault(); kbMove(0, -1); return; }
+  if (k === 'ArrowDown'){ e.preventDefault(); kbMove(0, 1); return; }
+  if (k === 'Escape'){ G.sel = null; G.targets = []; G.hintMoves = null; G.kb = null; draw(); return; }
+  if (k === 'h' || k === 'H'){ hint(); return; }
+  if (k === 'd' || k === 'D'){ if (canDouble('w')) offerDouble('w'); return; }
+}
 /* ---------------- sizing + init ---------------- */
 var view = { dpr: 1 };
 function resize(){
@@ -1441,6 +1534,14 @@ function init(){
     if (SFX_ON){ ac(); sfx('place'); }
   });
   CV.addEventListener('pointerdown', function(e){ e.preventDefault(); onTap(e); }, { passive: false });
+  document.addEventListener('keydown', onKey);
+  CV.addEventListener('mousemove', function(e){
+    if (G.phase !== 'move' || G.turn !== 'w') return;
+    var r = CV.getBoundingClientRect(), hit = hitTest(e.clientX - r.left, e.clientY - r.top);
+    if (!hit || hit.kind === 'off'){ if (G.kb){ G.kb = null; draw(); } return; }
+    var idx = hit.kind === 'bar' ? 'bar' : hit.i;
+    if (!G.kb || G.kb.i !== idx){ G.kb = { i: idx }; draw(); }
+  });
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function(){ setTimeout(resize, 250); });
   var saved = loadSave();
@@ -1448,17 +1549,12 @@ function init(){
   resize();
   // شاشة أول مرة
   G.started = false; draw();
-  if (window.innerWidth < 520 && window.innerHeight > window.innerWidth && !prefs.rotated){
-    document.getElementById('rotate').classList.add('show');
-  }
-  document.getElementById('rotateOk').addEventListener('click', function(){
-    document.getElementById('rotate').classList.remove('show'); prefs.rotated = 1; savePrefs();
-  });
+
 }
 document.addEventListener('DOMContentLoaded', init);
 // ==== UI END ====
 </script>
-<script data-build="111">
+<script data-build="112">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
