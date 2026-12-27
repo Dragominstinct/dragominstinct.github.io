@@ -271,7 +271,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 .upDesc{font-size:9px;line-height:1.45;text-align:center;min-height:26px}
 .upPips{justify-content:center;margin-top:1px}
 .upPips i{width:11px;height:4px}
-.upBuy{width:100%;min-height:34px;font-size:11.5px}
+.upBuy{width:100%;min-height:44px;font-size:11.5px}
 .upRow{display:flex;align-items:center;gap:8px;border:1px solid rgba(232,189,82,.25);border-radius:10px;
   padding:7px 9px;background:rgba(255,255,255,.035);text-align:right}
 .upRow.max{border-color:rgba(255,230,160,.55);background:rgba(255,230,160,.07)}
@@ -281,7 +281,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 .upPips{display:flex;gap:3px;margin-top:3px}
 .upPips i{width:13px;height:5px;border-radius:3px;background:rgba(255,230,160,.16);display:block}
 .upPips i.on{background:linear-gradient(180deg,#ffe6a0,#e0b23c)}
-.upBuy{flex:0 0 auto;min-height:38px;padding:0 12px;border-radius:9px;font-family:inherit;font-size:12px;
+.upBuy{flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:9px;font-family:inherit;font-size:12px;
   font-weight:900;color:#2a1f14;background:linear-gradient(180deg,#ffe6a0,#e0b23c);border:1.5px solid #fff2c8}
 .upBuy:disabled{background:rgba(255,255,255,.06);color:#8d7a5e;border-color:rgba(160,140,110,.3)}
 .upBuy.maxed{background:transparent;color:#ffe6a0;border-color:rgba(255,230,160,.5)}
@@ -319,8 +319,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 .statGrid span{font-size:9px;color:#a68e6a}
 
 /* وضع التصويب في لوحة البرج */
-.pMode{margin-top:3px;font-size:10px;font-weight:800;color:#ffe0a0;background:rgba(255,230,160,.1);
-  border:1px solid rgba(232,189,82,.4);border-radius:7px;padding:3px 8px;cursor:pointer;font-family:inherit;
+.pMode{margin-top:3px;font-size:11px;font-weight:800;color:#ffe0a0;background:rgba(255,230,160,.1);
+  border:1px solid rgba(232,189,82,.4);border-radius:7px;padding:0 10px;min-height:44px;cursor:pointer;font-family:inherit;
   display:inline-flex;align-items:center;gap:4px}
 .pMode:active{transform:scale(.96)}
 .pMode b{color:#fff3cf}
@@ -330,6 +330,147 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
 /* شريط القرابين في شاشة النهاية */
 .endOffer{margin:0;font-size:12px;color:#ffe0a0;font-weight:800}
+
+/* أعمدة الشاشات */
+.colA,.colB{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+
+/* ===== تخطيط عريض: تليفون عرضي · تابلت · لاب · كمبيوتر ===== */
+@media (min-aspect-ratio: 1/1), (min-width: 820px){
+  .bar{height:50px}
+  .bar p{font-size:10px}
+  #stage{flex-direction:row;--rail:clamp(210px,23vw,330px)}
+  #view{flex:1 1 auto;min-width:0}
+  #bottom{position:absolute;top:0;right:0;bottom:0;width:var(--rail);height:auto;margin:0;z-index:6;
+    display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px;
+    background:linear-gradient(180deg,#3d2c1c,#241a10);border-top:0;
+    border-inline-start:2px solid rgba(232,189,82,.4)}
+  #hud{flex-direction:column;align-items:flex-start;gap:6px;top:10px;left:10px;right:auto;width:auto}
+  #hud #btnSpeed{margin-inline-start:0}
+  .chip{height:42px;font-size:13px}
+  #intel{top:auto;bottom:auto;left:10px;right:auto;width:150px;flex-direction:column;align-items:flex-start;gap:5px;margin-top:206px}
+  #toast{left:10px;right:auto;bottom:12px;max-width:158px;white-space:normal;font-size:10.5px;text-align:center;transform:translate(0,4px)}
+  #toast.on{transform:translate(0,0)}
+  #btnPower{right:calc(var(--rail) + 14px);bottom:14px}
+  #waveBanner{left:auto;right:calc(var(--rail) + 10px);top:10px;max-width:170px;white-space:normal;font-size:13px;padding:6px 10px;transform:translate(0,-6px) scale(.94)}
+  #waveBanner.on{transform:translate(0,0) scale(1)}
+  #shop{position:static;inset:auto;grid-template-columns:1fr;gap:8px;flex:1 1 auto;align-content:center}
+  .buy{min-height:56px;flex-direction:row;justify-content:space-between;gap:8px;padding:0 12px}
+  .buy canvas{width:34px;height:34px}
+  .buy .n{font-size:13.5px}
+  .buy .c{font-size:13px}
+  #panel{order:-1}
+  #panel{position:static;inset:auto;flex:0 0 auto;flex-wrap:wrap;gap:6px;padding:8px;border-radius:12px;
+    background:rgba(18,12,7,.92);border:1.5px solid rgba(232,189,82,.35)}
+  .pInfo{flex:1 1 100%}
+  #pStats{font-size:11px}
+  .screen{flex-direction:row;align-items:center;justify-content:center;gap:clamp(16px,3vw,48px);padding:16px 24px}
+  .colA,.colB{max-width:min(48%,540px)}
+  .screen h1{font-size:clamp(28px,3.2vw,46px)}
+  .sub{max-width:440px;font-size:13px}
+  .legend{max-width:520px;gap:6px 14px}
+  .legend div{font-size:11px}
+  .maps{max-width:520px;grid-template-columns:repeat(3,1fr)}
+  .mapCard{min-height:64px}
+  .altarList{max-width:640px;grid-template-columns:repeat(3,1fr)}
+  .blessList{max-width:460px}
+  .statGrid{max-width:460px}
+  .play{min-height:48px}
+  #btnPower{width:64px;height:64px}
+}
+
+/* ===== لوحة البرج + المتجر مع بعض على الشاشات الكبيرة ===== */
+@media (min-width:820px) and (min-height:520px){
+  #bottom:has(#panel:not(.hide)) #shop{display:grid}
+}
+
+/* ===== شاشات كبيرة (لاب/كمبيوتر): نكبّر الخط والأزرار ===== */@media (min-width:1200px){
+  .bar{height:58px}
+  .bar h1{font-size:19px}
+  .bar p{font-size:11.5px}
+  .bar .ico{width:48px;height:48px;font-size:19px}
+  .bar .back{width:48px;height:48px}
+  #stage{--rail:clamp(280px,20vw,380px)}
+  .chip{height:48px;font-size:15px;padding:0 12px}
+  .chip .k{font-size:13px}
+  #btnSpeed{height:48px;font-size:15px;min-width:56px}
+  .buy{min-height:74px;padding:0 16px}
+  .buy canvas{width:42px;height:42px}
+  .buy .n{font-size:16px}
+  .buy .c{font-size:15px}
+  #shop{gap:10px}
+  #panel{padding:12px}
+  .pTop b{font-size:16px}
+  #pStats{font-size:13px}
+  #pUp,#pSell{font-size:14px;min-height:48px}
+  #btnPower{width:74px;height:74px}
+  #toast{font-size:13px;max-width:230px}
+  #intel .ttl,#intel .en{font-size:12px}
+  .screen h1{font-size:clamp(40px,3.4vw,62px)}
+  .colA,.colB{max-width:min(46%,620px)}
+  .sub{font-size:15px;max-width:520px}
+  .legend{max-width:620px}
+  .legend div{font-size:12.5px;padding:7px 10px}
+  .maps{max-width:620px}
+  .mapCard{min-height:86px}
+  .mapCard .mn{font-size:15px}
+  .mapCard .md{font-size:10px}
+  .mapCard .st{font-size:12px}
+  .play{min-height:60px;font-size:19px;padding:0 46px}
+  .ghost{min-height:50px;font-size:14.5px}
+  .best{font-size:12.5px}
+  .kicker{font-size:11px}
+  .altarList{max-width:760px}
+  .upName{font-size:13px}
+  .upDesc{font-size:10px}
+  .upBuy{font-size:12.5px}
+  .statGrid{max-width:520px}
+  .statGrid b{font-size:19px}
+  .statGrid span{font-size:10.5px}
+  .blessList{max-width:520px}
+}
+
+/* ===== شاشات قصيرة (تليفون عرضي) : نضغط المحتوى عشان ما يطلعش برّة ===== */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px){
+  .screen{gap:9px;padding:10px 16px}
+  .screen h1{font-size:clamp(22px,2.6vw,34px)}
+  .kicker{font-size:9px;letter-spacing:.3em}
+  .sub{font-size:11.5px;line-height:1.55;max-width:400px}
+  .legend{max-width:470px;gap:3px 9px}
+  .legend div{font-size:9.5px;line-height:1.3;padding:3px 6px}
+  .maps{max-width:430px}
+  .mapCard{min-height:58px;padding:4px}
+  .mapCard .mn{font-size:12px}
+  .mapCard .md{font-size:8px}
+  .mapCard .st{font-size:9px}
+  .best{font-size:10.5px}
+  .altarList{max-width:560px;gap:5px}
+  .upName{font-size:10.5px}
+  .upDesc{font-size:8px;min-height:20px;line-height:1.3}
+  .upBuy{min-height:44px;font-size:10.5px}
+  .upPips i{width:9px;height:3px}
+  .blessList{max-width:400px;gap:6px}
+  .bCard{padding:6px 8px}
+  .statGrid{gap:4px;max-width:400px}
+  .statGrid div{padding:3px 2px}
+  .statGrid b{font-size:12.5px}
+  .statGrid span{font-size:8px}
+  .endStats{font-size:11px}
+  .row{gap:8px}
+}
+
+/* ===== تابلت طولي ===== */
+@media (min-width:600px) and (max-aspect-ratio: 1/1){
+  .legend{max-width:460px}
+  .maps{max-width:460px}
+  .sub{max-width:420px;font-size:13px}
+  .altarList{max-width:480px}
+  .blessList{max-width:420px}
+  .statGrid{max-width:420px}
+  .screen h1{font-size:clamp(30px,4.6vw,42px)}
+  #bottom{height:calc(112px + env(safe-area-inset-bottom))}
+  .buy canvas{width:40px;height:40px}
+  .buy .n{font-size:13px}
+}
 
 /* معبد الشمس */
 #app.sun .screen{background:radial-gradient(120% 85% at 50% 0%,rgba(58,34,14,.84),rgba(20,11,6,.95) 72%)}
@@ -394,6 +535,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     </div>
 
     <section id="startScreen" class="screen">
+      <div class="colA">
       <div class="kicker">أرض المعبد</div>
       <h1>دفاع عن المعبد</h1>
       <p class="sub">اللصوص جايين على المعبد. حطّ أبراج على خانات المسار، طوّرها، واصمد 15 موجة.</p>
@@ -406,6 +548,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         <div class="wide"><b>بركات الآلهة</b> — كل 3 موجات تختار بركة تغيّر الجولة</div>
         <div class="wide"><b>المذبح</b> — قرابين من كل جولة تشتري بيها ترقيات دائمة</div>
       </div>
+      </div>
+      <div class="colB">
       <div class="maps" id="mapPick">
         <button class="mapCard sel" data-map="sand">
           <span class="mn">معبد الرمال</span>
@@ -428,14 +572,18 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       <button class="ghost altarBtn" id="btnAltar">المذبح · 0 قرابين</button>
       <p class="best" id="wavesLine">15 موجة • 5 أبراج • 10 خانات</p>
       <p class="best" id="startBest">لسه مفيش نتيجة محفوظة</p>
+      </div>
     </section>
 
     <section id="endScreen" class="screen hide">
+      <div class="colA">
       <div class="kicker">النتيجة</div>
       <h1 id="endTitle">المعبد صمد</h1>
       <p class="sub" id="endSub"></p>
       <div class="endStats" id="endStats"></div>
       <div class="endStats" id="endStats2" style="font-size:11.5px;color:#c8ab7d"></div>
+      </div>
+      <div class="colB">
       <div class="statGrid" id="endGrid"></div>
       <p class="best" id="endBest"></p>
       <p class="endOffer" id="endOffer"></p>
@@ -444,15 +592,20 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         <button class="ghost" id="btnEndless">كمّل</button>
       </div>
       <button class="ghost" id="btnHome" style="width:100%;max-width:300px">رجوع للمركز</button>
+      </div>
     </section>
 
     <section id="altarScreen" class="screen hide">
+      <div class="colA">
       <div class="kicker">بين الجولات</div>
       <h1>المذبح</h1>
       <p class="sub">كل جولة بتديك قرابين. اصرفها هنا على ترقيات دائمة بتفضل معاك في كل الجولات والمعابد.</p>
       <p class="best" id="altarOffer">قرابينك: 0</p>
-      <div class="altarList" id="altarList"></div>
       <button class="play" id="btnAltarBack" style="min-height:46px;font-size:14px;padding:0 26px">رجوع</button>
+      </div>
+      <div class="colB">
+      <div class="altarList" id="altarList"></div>
+      </div>
     </section>
 
     <section id="blessScreen" class="screen hide">
@@ -464,7 +617,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   </main>
 </div>
 
-<script src="../shared/core.js?v=112"></script>
+<script src="../shared/core.js?v=113"></script>
 <script>
 /* دفاع عن المعبد — simulation core. No DOM, no canvas: runs in the page and in Node for balance tests. */
 (function (root, factory) {
@@ -712,7 +865,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
   /* أرقام عربي-هندي زي باقي المركز */
   var ARD = '0123456789';
-  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+  function ar(v) { return String(v); }
 
   function createGame(opt) {
     opt = opt || {};
@@ -1345,6 +1498,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   'use strict';
   var L = root.TDLogic;
   var MW = L.MAP_W, MH = L.MAP_H;
+  /* مؤشر الكيبورد (بيتغير من طبقة الواجهة) */
+  var KBC = { on: false, slot: -1 };
 
   /* لوحة ألوان لكل خريطة: الصحرا والنيل */
   var PAL = {
@@ -1551,6 +1706,20 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.translate(-1, -1);
     c.strokeStyle = 'rgba(255,240,205,.30)';
     c.lineWidth = 22;
+    strokePolyline(c, pts);
+    c.restore();
+
+    /* bevel: ظل على الحافة السفلية ولمعة على العليا */
+    c.save();
+    c.translate(0, 10.5);
+    c.strokeStyle = 'rgba(58,38,16,.22)';
+    c.lineWidth = 4.5;
+    strokePolyline(c, pts);
+    c.restore();
+    c.save();
+    c.translate(0, -10.5);
+    c.strokeStyle = 'rgba(255,250,228,.34)';
+    c.lineWidth = 3;
     strokePolyline(c, pts);
     c.restore();
 
@@ -1870,7 +2039,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
     /* 4 أعمدة بتاج */
     for (var ci2 = 0; ci2 < 4; ci2++) {
-      var cx2 = -22 + ci2 * 14.6;
+      var cx2 = [-24, -17.5, 17.5, 24][ci2];
       var cgd = c.createLinearGradient(cx2 - 2, 0, cx2 + 2, 0);
       cgd.addColorStop(0, COL.stoneLight);
       cgd.addColorStop(1, COL.stoneDark);
@@ -1999,6 +2168,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     var s = (map || CUR).slots[tw.slot];
     c.save();
     c.translate(s.x, s.y + 4);
+    /* ظل مسقط باتجاه الضوء */
+    c.fillStyle = 'rgba(56,38,18,.20)';
+    c.beginPath(); c.ellipse(6, 8, 17, 6, 0, 0, 6.283); c.fill();
     if (tw.pop > 0) {
       var ps = 1 + 0.3 * Math.sin(tw.pop * Math.PI);
       c.scale(ps, ps);
@@ -2617,6 +2789,69 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.restore();
   }
 
+  /* خلفية صحراوية واسعة للشاشات العريضة عشان ما يبقاش في فراغ حوالين اللوح */
+  var wideCache = { key: '', cv: null };
+  function paintWide(c, w, h, theme, vig) {
+    if (vig == null) vig = 0.62;
+    var key = w + 'x' + h + ':' + (theme || 'desert') + ':' + vig;
+    if (wideCache.key !== key) {
+      var cv2 = document.createElement('canvas');
+      cv2.width = w; cv2.height = h;
+      var g = cv2.getContext('2d');
+      var sun = theme === 'sun', nile = theme === 'nile';
+      var g1 = g.createLinearGradient(0, 0, 0, h);
+      if (nile) { g1.addColorStop(0, '#1b3a3c'); g1.addColorStop(0.55, '#122a2b'); g1.addColorStop(1, '#081314'); }
+      else if (sun) { g1.addColorStop(0, '#5a3413'); g1.addColorStop(0.5, '#3a2010'); g1.addColorStop(1, '#180c05'); }
+      else { g1.addColorStop(0, '#3f2b18'); g1.addColorStop(0.5, '#2b1d11'); g1.addColorStop(1, '#140d08'); }
+      g.fillStyle = g1; g.fillRect(0, 0, w, h);
+
+      var pal = nile ? ['rgba(46,86,88,.42)', 'rgba(24,54,56,.55)', 'rgba(70,116,112,.24)']
+        : (sun ? ['rgba(120,74,26,.45)', 'rgba(88,50,16,.55)', 'rgba(168,108,42,.26)']
+          : ['rgba(104,74,40,.45)', 'rgba(74,50,26,.55)', 'rgba(140,102,58,.26)']);
+      for (var i = 0; i < 9; i++) {
+        var cy = h * (0.34 + i * 0.072);
+        var cx = ((i * 0.37 + 0.13) % 1) * w;
+        var rw = w * (0.34 + (i % 3) * 0.12);
+        var rh = h * (0.055 + (i % 2) * 0.035);
+        var g2 = g.createRadialGradient(cx, cy, 1, cx, cy, rw);
+        g2.addColorStop(0, pal[i % 3]);
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        g.save(); g.translate(cx, cy); g.scale(1, rh / rw);
+        g.fillStyle = g2;
+        g.beginPath(); g.arc(0, 0, rw, 0, 6.283); g.fill();
+        g.restore();
+      }
+      /* نخل وصخور في الأطراف عشان الخلفية الواسعة ما تبقاش فاضية */
+      var ps = Math.max(0.6, h / 520);
+      var spots = [[0.06, 0.66], [0.13, 0.90], [0.91, 0.64], [0.97, 0.88], [0.03, 0.44], [0.94, 0.40]];
+      g.save();
+      g.globalAlpha = 0.9;
+      for (var q = 0; q < spots.length; q++) {
+        g.save();
+        g.translate(spots[q][0] * w, spots[q][1] * h);
+        g.scale(ps, ps);
+        if (nile) papyrus(g, 0, 0, 1.1);
+        else palm(g, 0, 0);
+        g.restore();
+      }
+      for (var q2 = 0; q2 < 6; q2++) {
+        g.save();
+        g.translate((0.04 + q2 * 0.185) * w, (0.56 + (q2 % 3) * 0.13) * h);
+        g.scale(ps, ps);
+        rock(g, 0, 0, 0.8 + (q2 % 2) * 0.35);
+        g.restore();
+      }
+      g.restore();
+
+      /* ظلمة على الأطراف تركّز العين على اللوح */      var gv = g.createRadialGradient(w / 2, h * 0.5, Math.min(w, h) * 0.30, w / 2, h * 0.5, Math.max(w, h) * 0.78);
+      gv.addColorStop(0, 'rgba(0,0,0,0)');
+      gv.addColorStop(1, 'rgba(0,0,0,' + vig + ')');
+      g.fillStyle = gv; g.fillRect(0, 0, w, h);
+      wideCache.key = key; wideCache.cv = cv2;
+    }
+    c.drawImage(wideCache.cv, 0, 0);
+  }
+
   /* ---------------- view ---------------- */
   function createRenderer(canvas) {
     var ctx = canvas.getContext('2d');
@@ -2629,12 +2864,14 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       var w = Math.max(1, Math.round(rect.width)), h = Math.max(1, Math.round(rect.height));
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      var padTop = 50;
-      var avail = Math.max(80, h - padTop);
-      var scale = Math.min(w / MW, avail / MH);
+      var padTop = (root.__tdRailInset > 0) ? 10 : 50;
+      var padBottom = (root.__tdRailInset > 0) ? 10 : 0;
+      var avail = Math.max(80, h - padTop - padBottom);
+      var availW = Math.max(80, w - (root.__tdRailInset || 0));
+      var scale = Math.min(availW / MW, avail / MH);
       view.dpr = dpr; view.w = w; view.h = h;
       view.scale = scale;
-      view.ox = (w - MW * scale) / 2;
+      view.ox = (availW - MW * scale) / 2;
       view.oy = padTop + (avail - MH * scale) / 2;
       return view;
     }
@@ -2698,6 +2935,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      /* كثبان واسعة لو الشاشة أعرض من اللوح */
+      if (canvas.width - MW * sc * dpr > 70) paintWide(ctx, canvas.width, canvas.height, MP.theme, (root.__tdRailInset > 0) ? 0.62 : 0.30);
+
       /* شمس غاربة في خلفية معبد الشمس */
       if (sunMap) {
         var sx0 = canvas.width * 0.15, sy0 = Math.max(24, view.oy * dpr * 0.46);
@@ -2716,6 +2956,14 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       var mx = Math.round(view.ox * dpr), my = Math.round(view.oy * dpr);
       var shdx = Math.round(shx * dpr), shdy = Math.round(shy * dpr);
+      /* ظل اللوح عشان يبان بارز عن الخلفية */
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.55)';
+      ctx.shadowBlur = 16 * dpr;
+      ctx.shadowOffsetY = 9 * dpr;
+      ctx.fillStyle = '#170f07';
+      ctx.fillRect(mx - 2, my - 2, Math.round(MW * sc * dpr) + 4, Math.round(MH * sc * dpr) + 4);
+      ctx.restore();
       ctx.drawImage(staticFor(MP, Math.round(sc * dpr * 100) / 100), mx - STATIC_PAD + shdx, my - STATIC_PAD + shdy);
       /* إطار ذهبي رفيع حوالين الخريطة */
       ctx.strokeStyle = 'rgba(232,189,82,.42)';
@@ -2723,6 +2971,23 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       ctx.strokeRect(mx + 1, my + 1, Math.round(MW * sc * dpr) - 2, Math.round(MH * sc * dpr) - 2);
 
       ctx.setTransform(dpr * sc, 0, 0, dpr * sc, dpr * view.ox + shx * dpr, dpr * view.oy + shy * dpr);
+
+      /* نار المبخرتين بتترعش */
+      var fx0 = MP.temple.x, fy0 = MP.temple.y - 14;
+      for (var bz = 0; bz < 2; bz++) {
+        var bxx = fx0 + (bz ? 49 : -49), byy = fy0;
+        var fl = 1 + 0.18 * Math.sin(ui.t * 9 + bz * 2.1) + 0.10 * Math.sin(ui.t * 21 + bz);
+        var bg2 = ctx.createRadialGradient(bxx, byy, 1, bxx, byy, 9 * fl);
+        bg2.addColorStop(0, 'rgba(255,232,170,.85)');
+        bg2.addColorStop(0.45, 'rgba(255,150,60,.35)');
+        bg2.addColorStop(1, 'rgba(255,120,40,0)');
+        ctx.fillStyle = bg2;
+        ctx.beginPath(); ctx.arc(bxx, byy, 9 * fl, 0, 6.283); ctx.fill();
+        ctx.fillStyle = 'rgba(255,220,140,.9)';
+        ctx.beginPath();
+        ctx.ellipse(bxx, byy - 1.5 * fl, 1.5, 3.2 * fl, 0, 0, 6.283);
+        ctx.fill();
+      }
 
       /* غبار طاير في الضوء */
       for (var dp = 0; dp < 14; dp++) {
@@ -2812,12 +3077,29 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
           ctx.stroke();
         }
       }
+
+      /* مؤشر الكيبورد على الخانة الحالية */
+      if (KBC.on && KBC.slot >= 0 && MP.slots[KBC.slot]) {
+        var kp = MP.slots[KBC.slot];
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,246,214,.95)';
+        ctx.lineWidth = 2.4;
+        rr(ctx, kp.x - 16, kp.y - 16, 32, 32, 7); ctx.stroke();
+        ctx.strokeStyle = 'rgba(232,189,82,.7)';
+        ctx.lineWidth = 1.2;
+        rr(ctx, kp.x - 20, kp.y - 20, 40, 40, 10); ctx.stroke();
+        ctx.restore();
+      }
     }
 
     return { resize: resize, draw: draw, toMap: toMap, view: view };
   }
 
-  root.TDRender = { createRenderer: createRenderer, drawTowerIcon: function (c, tw, t) { drawTowerBody(c, tw, t, false); } };
+  root.TDRender = {
+    createRenderer: createRenderer,
+    setCursor: function (on, slot) { KBC.on = !!on; KBC.slot = slot; },
+    drawTowerIcon: function (c, tw, t) { drawTowerBody(c, tw, t, false); }
+  };
 })(window);
 
 </script>
@@ -2828,7 +3110,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   var L = window.TDLogic;
   var GC = window.GC || null;
   var ARD = '0123456789';
-  function ar(v) { return String(v).replace(/[0-9]/g, function (d) { return ARD[+d]; }); }
+  function ar(v) { return String(v); }
 
   var canvas = document.getElementById('cv');
   var R = window.TDRender.createRenderer(canvas);
@@ -3219,6 +3501,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     ui.selectedSlot = null;
     ui.hoverSlot = null;
     ui.placingType = null;
+    kbSet(-1);
     ended = false;
     running = true;
     lastWaveShown = -1;
@@ -3377,6 +3660,57 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     return bestI;
   }
 
+  function activateSlot(slot) {
+    if (!running || ended || !game) return false;
+    var SL = (game.map ? game.map.slots : L.SLOTS);
+    if (slot == null || slot < 0 || slot >= SL.length) return false;
+    var s = SL[slot];
+    var existing = game.slotTower[slot];
+    if (existing) {
+      ui.selectedSlot = slot;
+      ui.placingType = null;
+      refreshPanel();
+      syncHud(true);
+      ripple(s.x, s.y, true);
+      sfx('select');
+      return true;
+    }
+    if (ui.placingType) {
+      if (game.gold < L.TOWERS[ui.placingType].cost) {
+        toast('الفلوس مش كفاية');
+        sfx('no');
+        ripple(s.x, s.y, false);
+        shake(0.25);
+        return false;
+      }
+      game.buy(slot, ui.placingType);
+      sfx('build');
+      ripple(s.x, s.y, true);
+      shake(0.35);
+      ui.selectedSlot = null;
+      syncHud(true);
+      return true;
+    }
+    toast('اختار برج من تحت الأول');
+    sfx('no');
+    ripple(s.x, s.y, false);
+    el.shop.classList.remove('nudge');
+    void el.shop.offsetWidth;
+    el.shop.classList.add('nudge');
+    return false;
+  }
+
+  function pickType(type) {
+    if (!game || ended) return;
+    ui.placingType = type;
+    ui.selectedSlot = null;
+    showPanel(false);
+    if (game.gold < game.costOf(type)) toast('الفلوس مش كفاية للبرج ده');
+    else toast('دوس على خانة فاضية تحطه');
+    sfx('select');
+    syncHud(true);
+  }
+
   function tapAt(clientX, clientY) {
     if (!running || ended) return;
     var pt = R.toMap(clientX, clientY);
@@ -3388,38 +3722,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       syncHud(true);
       return;
     }
-    var existing = game.slotTower[slot];
-    if (existing) {
-      ui.selectedSlot = slot;
-      ui.placingType = null;
-      refreshPanel();
-      syncHud(true);
-      ripple(pt.x, pt.y, true);
-      sfx('select');
-      return;
-    }
-    if (ui.placingType) {
-      if (game.gold < L.TOWERS[ui.placingType].cost) {
-        toast('الفلوس مش كفاية');
-        sfx('no');
-        ripple(pt.x, pt.y, false);
-        shake(0.25);
-        return;
-      }
-      game.buy(slot, ui.placingType);
-      sfx('build');
-      ripple(pt.x, pt.y, true);
-      shake(0.35);
-      ui.selectedSlot = null;
-      syncHud(true);
-      return;
-    }
-    toast('اختار برج من تحت الأول');
-    sfx('no');
-    ripple(pt.x, pt.y, false);
-    el.shop.classList.remove('nudge');
-    void el.shop.offsetWidth;
-    el.shop.classList.add('nudge');
+    activateSlot(slot);
   }
 
   canvas.addEventListener('pointerdown', function (ev) {
@@ -3434,19 +3737,89 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     ui.hoverSlot = s >= 0 ? s : null;
   });
 
+  /* ---------- كيبورد وماوس للاب والكمبيوتر ---------- */
+  var kb = { on: false, slot: -1 };
+  function kbSet(slot) {
+    kb.slot = slot; kb.on = slot >= 0;
+    if (window.TDRender && window.TDRender.setCursor) window.TDRender.setCursor(kb.on, kb.slot);
+  }
+  function kbSlots() { return (game && game.map ? game.map.slots : L.SLOTS); }
+  function kbMove(dx, dy) {
+    var SL = kbSlots();
+    if (!SL || !SL.length) return;
+    if (kb.slot < 0 || kb.slot >= SL.length) { kbSet(0); sfx('select'); return; }
+    var cur = SL[kb.slot], best = -1, bestScore = 1e9;
+    for (var i = 0; i < SL.length; i++) {
+      if (i === kb.slot) continue;
+      var vx = SL[i].x - cur.x, vy = SL[i].y - cur.y;
+      var along = vx * dx + vy * dy;
+      if (along <= 4) continue;
+      var perp = Math.abs(vx * dy - vy * dx);
+      var score = along + perp * 2.4;
+      if (score < bestScore) { bestScore = score; best = i; }
+    }
+    if (best >= 0) { kbSet(best); sfx('select'); }
+  }
+  function togglePause() {
+    if (!game || ended) return;
+    var p = game.setPaused(!game.paused);
+    sfx(p ? 'pause' : 'select');
+    syncHud(true);
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    var k = ev.key;
+    var onStart = el.startScreen && !el.startScreen.classList.contains('hide');
+    var onEnd = el.endScreen && !el.endScreen.classList.contains('hide');
+    var onBless = el.blessScreen && !el.blessScreen.classList.contains('hide');
+    var onAltar = el.altarScreen && !el.altarScreen.classList.contains('hide');
+
+    if (k === 'Escape') {
+      ev.preventDefault();
+      if (onAltar) { el.btnAltarBack.click(); return; }
+      if (onBless) return;
+      if (!el.panel.classList.contains('hide')) {
+        ui.selectedSlot = null; ui.placingType = null; showPanel(false); syncHud(true); return;
+      }
+      togglePause();
+      return;
+    }
+    if (k === 'Enter' || k === ' ') {
+      if (onStart) { ev.preventDefault(); el.btnPlay.click(); return; }
+      if (onEnd) { ev.preventDefault(); el.btnAgain.click(); return; }
+      if (onBless) { ev.preventDefault(); var b0 = el.blessList.querySelector('.bCard'); if (b0) b0.click(); return; }
+      if (onAltar) { ev.preventDefault(); return; }
+    }
+    if (!running || ended || !game) return;
+    if (kb.slot >= kbSlots().length) kbSet(-1);
+
+    if (k === 'ArrowLeft') { ev.preventDefault(); kbMove(-1, 0); }
+    else if (k === 'ArrowRight') { ev.preventDefault(); kbMove(1, 0); }
+    else if (k === 'ArrowUp') { ev.preventDefault(); kbMove(0, -1); }
+    else if (k === 'ArrowDown') { ev.preventDefault(); kbMove(0, 1); }
+    else if (k === 'Enter' || k === ' ') {
+      ev.preventDefault();
+      if (kb.slot < 0) { kbSet(0); sfx('select'); }
+      else activateSlot(kb.slot);
+    }
+    else if (k === 'w' || k === 'W') { if (game.phase === 'prep') el.waveChip.click(); }
+    else if (k === 'p' || k === 'P') togglePause();
+    else if (k === 'm' || k === 'M') el.btnSound.click();
+    else if (k === 'r' || k === 'R') el.btnRestart.click();
+    else if (k === 'f' || k === 'F') el.btnPower.click();
+    else if (k === 't' || k === 'T') el.btnSpeed.click();
+    else if (k >= '1' && k <= '5') {
+      var types = ['arrow', 'fire', 'bolt', 'slow', 'sun'];
+      pickType(types[parseInt(k, 10) - 1]);
+    }
+  });
+
   /* ---------- أزرار ---------- */
   el.shop.addEventListener('click', function (ev) {
     var btn = ev.target.closest('.buy');
     if (!btn) return;
     var type = btn.getAttribute('data-type');
-    if (!game || ended) return;
-    ui.placingType = type;
-    ui.selectedSlot = null;
-    showPanel(false);
-    if (game.gold < game.costOf(type)) toast('الفلوس مش كفاية للبرج ده');
-    else toast('دوس على خانة فاضية تحطه');
-    sfx('select');
-    syncHud(true);
+    pickType(type);
   });
 
   el.btnSpeed.addEventListener('click', function () {
@@ -3806,7 +4179,12 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   }
 
   /* ---------- إقلاع ---------- */
-  function resize() { R.resize(); }
+  function resize() {
+    /* لو الشاشة عريضة وفيه رف جانبي، نوسّط اللوح في المساحة الفاضية منه */
+    var wide = window.matchMedia('(min-aspect-ratio: 1/1), (min-width: 820px)').matches;
+    window.__tdRailInset = wide ? Math.round((document.getElementById('bottom') || { getBoundingClientRect: function () { return { width: 0 }; } }).getBoundingClientRect().width) : 0;
+    R.resize();
+  }
   window.addEventListener('resize', resize);
   if (window.ResizeObserver) {
     new ResizeObserver(function () { R.resize(); }).observe(canvas);
@@ -3941,7 +4319,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 })();
 
 </script>
-<script data-build="112">
+<script data-build="113">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
 </script>
 <script>
