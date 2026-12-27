@@ -55,8 +55,8 @@
       #newgame { border-width: 3px; box-shadow: inset 0 0 0 4px #c8d2a4, inset 0 0 0 5px #26301a; }
       /* nothing saved to continue: the key is there, greyed out, and does nothing */
       #resume[disabled] { color: #9ba57f; border-color: #9ba57f; cursor: default; }
-      /* in the game: a small house, the way back to this screen */
-      #home {
+      /* in the game: a small house and a pause key, beside the movement pad */
+      #home, #pause {
         position: absolute; display: none;
         align-items: center; justify-content: center; box-sizing: border-box;
         padding: 0; background: #c8d2a4; color: #26301a;
@@ -64,10 +64,18 @@
         -webkit-appearance: none; appearance: none;
         touch-action: manipulation; cursor: pointer;
       }
-      #home.show { display: flex; pointer-events: auto; }
-      #home .ico { width: 58%; height: 58%; display: block; fill: currentColor; }
+      #home.show, #pause.show { display: flex; pointer-events: auto; }
+      #home .ico, #pause .ico { width: 58%; height: 58%; display: block; fill: currentColor; }
+      #pause.on { background: #26301a; color: #c8d2a4; }
+
+      /* the one line of guidance under the choices */
+      #hint {
+        position: absolute; text-align: center; font-weight: 700;
+        color: #26301a; line-height: 1.35; display: none;
+      }
+      #hint.show { display: block; }
     </style>
-  <script data-build="76">
+  <script data-build="77">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -83,10 +91,18 @@
         <div class="keys" id="keys-wall"></div>
         <div class="lab" id="lab-map">المابات</div>
         <div class="keys" id="keys-map"></div>
+        <div class="lab" id="lab-sound">الصوت</div>
+        <div class="keys" id="keys-sound"></div>
         <button id="newgame" type="button">لعبة جديدة</button>
         <button id="resume" type="button">الاستمرار على جيم قديم</button>
         <a id="leave" href="https://dragominstinct.github.io/">الخروج من اللعبة</a>
       </div>
+        <div id="hint">كل ٦ فواكه = مستوى جديد · المعيّنة نقاط زيادة<br>المبطّئة تهدّي السرعة · والفخ شكله <span style="unicode-bidi:isolate;direction:ltr">X</span></div>
+      <button id="pause" type="button" aria-label="إيقاف مؤقت">
+        <svg class="ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
+          <path d="M2 1h1v6H2zM5 1h1v6H5z"/>
+        </svg>
+      </button>
       <button id="home" type="button" aria-label="الشاشة الرئيسية">
         <svg class="ico" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true" focusable="false">
           <path d="M3 0h2v1H3zM2 1h4v1H2zM1 2h6v1H1zM0 3h8v1H0zM1 4h6v1H1zM1 5h2v3H1zM5 5h2v3H5z"/>
@@ -102,6 +118,8 @@
         var newGameEl = document.getElementById('newgame');
         var resumeEl = document.getElementById('resume');
         var leaveEl = document.getElementById('leave');
+        var pauseEl = document.getElementById('pause');
+        var hintEl = document.getElementById('hint');
 
         // ---- the screen ---------------------------------------------------------------
         var COLS = 20, ROWS = 30;
@@ -142,6 +160,7 @@
           'S': ['111', '100', '111', '001', '111'],
           'T': ['111', '010', '010', '010', '010'],
           'V': ['101', '101', '101', '101', '010'],
+          'X': ['101', '101', '010', '101', '101'],
           'Y': ['101', '101', '010', '010', '010'],
           ' ': ['000', '000', '000', '000', '000']
         };
@@ -178,8 +197,10 @@
           fast:   { tick: 110, floor: 70,  label: 'سريع' }
         };
         var WALLS = { closed: { label: 'مقفولة' }, open: { label: 'مفتوحة' } };
+        var SOUNDS = { on: { label: 'مفتوح' }, off: { label: 'مكتوم' } };
         var SPEED_ORDER = ['slow', 'normal', 'fast'];
         var WALL_ORDER = ['closed', 'open'];
+        var SOUND_ORDER = ['on', 'off'];
 
         function blockCells(rects) {
           var out = [];
@@ -199,9 +220,18 @@
                    start: [10, 15], dir: { x: 1, y: 0 } },
           cross: { label: 'صليب',
                    rects: [[3, 14, 16, 15], [9, 5, 10, 24]],
-                   start: [4, 22], dir: { x: 1, y: 0 } }
+                   start: [4, 22], dir: { x: 1, y: 0 } },
+          maze: { label: 'متاهة',
+                  rects: [[3, 3, 4, 11], [8, 3, 9, 9], [13, 3, 14, 11],
+                          [3, 18, 4, 26], [8, 20, 9, 26], [13, 18, 14, 26],
+                          [16, 13, 18, 15]],
+                  start: [6, 15], dir: { x: 1, y: 0 } },
+          tunnels: { label: 'أنفاق',
+                     rects: [[0, 5, 7, 6], [12, 5, 19, 6], [0, 14, 7, 15],
+                             [12, 14, 19, 15], [0, 23, 7, 24], [12, 23, 19, 24]],
+                     start: [10, 10], dir: { x: 1, y: 0 } }
         };
-        var MAP_ORDER = ['empty', 'quads', 'cross'];
+        var MAP_ORDER = ['empty', 'quads', 'cross', 'maze', 'tunnels'];
         for (var mk in MAPS) {
           MAPS[mk].blocks = blockCells(MAPS[mk].rects);
           MAPS[mk].set = {};
@@ -224,6 +254,7 @@
         var speedKey = readChoice('nokia.snake.speed', 'normal', SPEED_ORDER);
         var wallKey = readChoice('nokia.snake.wall', 'closed', WALL_ORDER);
         var mapKey = readChoice('nokia.snake.map', 'empty', MAP_ORDER);
+        var soundKey = readChoice('nokia.snake.sound', 'on', SOUND_ORDER);
 
         var MENU_ROWS = [
           { kind: 'speed', label: 'السرعة', values: SPEED_ORDER, text: function (v) { return SPEEDS[v].label; },
@@ -231,12 +262,51 @@
           { kind: 'wall', label: 'الحيطة', values: WALL_ORDER, text: function (v) { return WALLS[v].label; },
             chosen: function () { return wallKey; } },
           { kind: 'map', label: 'المابات', values: MAP_ORDER, text: function (v) { return MAPS[v].label; },
-            chosen: function () { return mapKey; } }
+            chosen: function () { return mapKey; } },
+          { kind: 'sound', label: 'الصوت', values: SOUND_ORDER, text: function (v) { return SOUNDS[v].label; },
+            chosen: function () { return soundKey; } }
         ];
 
         // ---- game state ---------------------------------------------------------------
         var snake, dir, queue, food, score, foods, best, alive, tickMs, acc, last, paused;
+        var level, foodsLevel, combo, comboTick, x2Left, slowUntil, bonus, ticks, bestLen, flashLevel;
         var mode = 'idle';     // idle: the choices and لعبة جديدة; play: the snake runs; dead: the score
+
+        // ---- the extras: a bonus item on the board, a slow-down, a doubler, and one thing to avoid ----
+        var BONUS_KINDS = { star: { life: 45 }, slow: { life: 45 }, x2: { life: 45 }, bomb: { life: 55 } };
+        var SLOW_MS = 7000, SLOW_FACTOR = 1.55, LEVEL_FOODS = 6, BONUS_EVERY = 5, X2_FOODS = 3, LEVEL_MAX = 9;
+
+        // ---- sound: short square beeps, the phone's own voice -------------------------
+        var actx = null;
+        function beep(freq, dur, when, vol) {
+          if (soundKey !== 'on') return;
+          try {
+            if (!actx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return;
+              actx = new AC();
+            }
+            if (actx.state === 'suspended') actx.resume();
+            var t0 = actx.currentTime + (when || 0);
+            var o = actx.createOscillator(), g = actx.createGain();
+            o.type = 'square';
+            o.frequency.setValueAtTime(freq, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            o.connect(g); g.connect(actx.destination);
+            o.start(t0); o.stop(t0 + dur + 0.03);
+          } catch (e) {}
+        }
+        function sEat() { beep(680, 0.055); }
+        function sBonus() { beep(880, 0.05); beep(1180, 0.07, 0.07); }
+        function sLevel() { beep(540, 0.06); beep(720, 0.06, 0.09); beep(960, 0.1, 0.18); }
+        function sDie() { beep(320, 0.1); beep(210, 0.14, 0.11); beep(130, 0.2, 0.26); }
+        function sTap() { beep(560, 0.03, 0, 0.035); }
+        function buzz(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} }
+
+        function slowOn() { return slowUntil > 0 && performance.now() < slowUntil; }
+        function curTick() { return Math.max(42, Math.round(tickMs * (slowOn() ? SLOW_FACTOR : 1))); }
 
         function loadBest() {
           try { return parseInt(window.localStorage.getItem('nokia.snake.best') || '0', 10) || 0; }
@@ -245,8 +315,16 @@
         function saveBest() {
           try { window.localStorage.setItem('nokia.snake.best', String(best)); } catch (e) {}
         }
+        function loadBestLen() {
+          try { return parseInt(window.localStorage.getItem('nokia.snake.bestlen') || '0', 10) || 0; }
+          catch (e) { return 0; }
+        }
+        function saveBestLen() {
+          try { window.localStorage.setItem('nokia.snake.bestlen', String(bestLen)); } catch (e) {}
+        }
 
         best = loadBest();
+        bestLen = loadBestLen();
 
         // ---- a run left half way: saved on the way out, picked up by الاستمرار ----------
         var SAVE_KEY = 'nokia.snake.save';
@@ -266,7 +344,10 @@
         function writeSave() {
           var v = { body: [], dir: { x: dir.x, y: dir.y }, queue: queue.slice(0, 2),
                     food: { x: food.x, y: food.y }, score: score, foods: foods,
-                    speed: speedKey, wall: wallKey, map: mapKey, tick: tickMs };
+                    speed: speedKey, wall: wallKey, map: mapKey, tick: tickMs,
+                    level: level, foodsLevel: foodsLevel, combo: combo, comboTick: comboTick,
+                    x2: x2Left, slow: Math.max(0, slowUntil - performance.now()),
+                    bonus: bonus ? { x: bonus.x, y: bonus.y, kind: bonus.kind, left: bonus.left } : null };
           for (var i = 0; i < snake.length; i++) v.body.push([snake[i].x, snake[i].y]);
           try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(v)); } catch (e) {}
         }
@@ -304,6 +385,17 @@
           score = v.score || 0;
           foods = v.foods || 0;
           tickMs = v.tick || SPEEDS[speedKey].tick;
+          level = v.level || (1 + Math.floor(foods / LEVEL_FOODS));
+          foodsLevel = v.foodsLevel || (foods % LEVEL_FOODS);
+          combo = v.combo || 0;
+          comboTick = v.comboTick || 0;
+          x2Left = v.x2 || 0;
+          slowUntil = v.slow ? performance.now() + v.slow : 0;
+          bonus = null;
+          if (v.bonus && BONUS_KINDS[v.bonus.kind] && !isBlock(v.bonus.x, v.bonus.y)) {
+            bonus = { x: v.bonus.x, y: v.bonus.y, kind: v.bonus.kind, left: v.bonus.left || 20 };
+          }
+          ticks = 0; flashLevel = 0;
           acc = 0; last = null;
           alive = true;
           paused = false;
@@ -322,6 +414,8 @@
           dir = { x: d.x, y: d.y };
           queue = [];
           score = 0; foods = 0; tickMs = SPEEDS[speedKey].tick; acc = 0;
+          level = 1; foodsLevel = 0; combo = 0; comboTick = 0; x2Left = 0; slowUntil = 0;
+          bonus = null; ticks = 0; flashLevel = 0; paused = false;
           alive = true;
           mode = 'play';
           clearSave();
@@ -331,18 +425,52 @@
           syncUI();
         }
 
-        function spawnFood() {
-          var free = [], i, x, y;
+        function freeCell(minFromHead, avoid) {
+          var free = [], x, y, i;
           for (y = 0; y < ROWS; y++) {
             for (x = 0; x < COLS; x++) {
+              if (isBlock(x, y)) continue;
               var used = false;
               for (i = 0; i < snake.length; i++) {
                 if (snake[i].x === x && snake[i].y === y) { used = true; break; }
               }
-              if (!used && !isBlock(x, y)) free.push({ x: x, y: y });
+              if (used) continue;
+              if (food && food.x === x && food.y === y) continue;
+              if (avoid && avoid.x === x && avoid.y === y) continue;
+              if (minFromHead && Math.abs(x - snake[0].x) + Math.abs(y - snake[0].y) < minFromHead) continue;
+              free.push({ x: x, y: y });
             }
           }
-          food = free.length ? free[(Math.random() * free.length) | 0] : { x: 0, y: 0 };
+          return free.length ? free[(Math.random() * free.length) | 0] : null;
+        }
+
+        function spawnFood() {
+          var cell = freeCell(0, null);
+          food = cell || { x: 0, y: 0 };
+        }
+
+        // كل خمس فواكه بتظهر حاجة على الشاشة: نجمة أو مبطّئ أو مضاعف، ومن المستوى الثاني فخ
+        function spawnBonus() {
+          if (bonus) return;
+          var pool = ['star', 'slow', 'x2'];
+          if (level >= 2) pool.push('bomb');
+          if (level >= 3) pool.push('bomb');
+          var kind = pool[(Math.random() * pool.length) | 0];
+          var cell = freeCell(5, null);
+          if (!cell) return;
+          bonus = { x: cell.x, y: cell.y, kind: kind, left: BONUS_KINDS[kind].life };
+          dirty = true;
+        }
+
+        function eatBonus() {
+          var kind = bonus.kind;
+          bonus = null;
+          if (kind === 'bomb') { die(); return; }
+          if (kind === 'star') { score += 50 * (x2Left > 0 ? 2 : 1); sBonus(); }
+          else if (kind === 'slow') { slowUntil = performance.now() + SLOW_MS; sBonus(); }
+          else { x2Left = X2_FOODS; sBonus(); }
+          buzz(10);
+          dirty = true;
         }
 
         function turn(nx, ny) {
@@ -355,8 +483,12 @@
         function die() {
           alive = false;
           mode = 'dead';
+          paused = false;
           clearSave();
+          if (snake.length > (bestLen || 0)) { bestLen = snake.length; saveBestLen(); }
           if (score > best) { best = score; saveBest(); }
+          sDie();
+          buzz(45);
           dirty = true;
           layout();
           syncUI();
@@ -364,6 +496,8 @@
 
         function tick() {
           if (!alive) return;
+          ticks++;
+          if (bonus) { bonus.left--; if (bonus.left <= 0) bonus = null; }
           if (queue.length) dir = queue.shift();
           var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
           if (wallKey === 'open') {
@@ -382,12 +516,28 @@
           }
           snake.unshift(head);
           if (grow) {
-            score += 10;
             foods++;
+            // فاكهة ورا فاكهة بسرعة = سلسلة بتزود النقاط
+            if (ticks - comboTick <= 18) combo = Math.min(combo + 1, 6); else combo = 0;
+            comboTick = ticks;
+            var gain = 10 + combo * 2;
+            if (x2Left > 0) { gain *= 2; x2Left--; }
+            score += gain;
+            sEat(); buzz(8);
             tickMs = Math.max(SPEEDS[speedKey].floor, SPEEDS[speedKey].tick - TICK_STEP * Math.floor(foods / FOODS_PER_STEP));
+            foodsLevel++;
+            if (foodsLevel >= LEVEL_FOODS && level < LEVEL_MAX) {
+              foodsLevel = 0;
+              level++;
+              score += 25;
+              flashLevel = performance.now() + 900;
+              sLevel(); buzz([10, 30, 10]);
+            }
             spawnFood();
+            if (foods % BONUS_EVERY === 0) spawnBonus();
           } else {
             snake.pop();
+            if (bonus && head.x === bonus.x && head.y === bonus.y) eatBonus();
           }
           dirty = true;
         }
@@ -428,10 +578,11 @@
             right: { x: cx + Math.round(key / 2) + kg, y: row2, w: key, h: key }
           };
 
-          // the menu block: three rows of choices over the big key, then continue and leave
+          // the menu block: the rows of choices over the big key, then continue, leave and one hint line
           L.btnW = Math.min(fw - pad * 2, Math.round(fw * 0.74));
           L.optGap = Math.max(6, Math.round(key * 0.08));
           L.cx = cx;
+          L.hintFont = Math.max(10, Math.min(12, Math.round((fw - pad * 2) / 30)));
           var budget = fh * 0.96;
           if (mode === 'dead') {
             var db = deathBlock();
@@ -440,7 +591,7 @@
           var mb = menuBlock(key, budget);
           L.btnH = mb.btnH; L.subH = mb.subH; L.subGap = mb.subGap;
           L.menuGap = mb.menuGap; L.optH = mb.optH; L.labH = mb.labH;
-          L.rowGap = mb.rowGap; L.menuH = mb.h;
+          L.rowGap = mb.rowGap; L.menuH = mb.h; L.hintH = mb.hintH;
 
           // the way back to this screen, beside the movement pad
           var padRight = keys.right.x + keys.right.w;
@@ -448,6 +599,13 @@
           L.exitW = Math.max(46, Math.min(96, vw - L.exitX - 8));
           L.exitH = Math.max(38, Math.round(key * 0.72));
           L.exitY = row2 + Math.round((key - L.exitH) / 2);
+
+          // the pause key sits on the other side of the pad, the same size
+          var padLeft = keys.left.x;
+          L.pauseW = Math.max(46, Math.min(96, padLeft - 16));
+          L.pauseX = Math.max(8, padLeft - 8 - L.pauseW);
+          L.pauseY = L.exitY;
+          L.pauseH = L.exitH;
 
           placeMenu();
           applyMenuStyles();
@@ -482,6 +640,14 @@
           homeEl.style.top = L.exitY + 'px';
           homeEl.style.width = L.exitW + 'px';
           homeEl.style.height = L.exitH + 'px';
+          pauseEl.style.left = L.pauseX + 'px';
+          pauseEl.style.top = L.pauseY + 'px';
+          pauseEl.style.width = L.pauseW + 'px';
+          pauseEl.style.height = L.pauseH + 'px';
+          hintEl.style.left = (L.fx + L.pad) + 'px';
+          hintEl.style.width = (L.fw - L.pad * 2) + 'px';
+          hintEl.style.top = (Math.round(blockTop().menuTop) + L.menuH + Math.round(L.rowGap * 1.5)) + 'px';
+          hintEl.style.fontSize = L.hintFont + 'px';
           fitLabels();
         }
 
@@ -551,16 +717,20 @@
           var subGap = Math.max(6, Math.round(key * 0.09));
           var menuGap = Math.max(9, Math.round(key * 0.16));
           var optH = Math.min(Math.round(key * 0.62), 60);
+          var nRows = MENU_ROWS.length;
+          var hintH = Math.round(L.hintFont * 1.45 * 2) + 4;
           var labH = 0, rowGap = 0, total = 0;
           for (;;) {
             labH = Math.max(16, Math.round(optH * 0.52));
             rowGap = Math.max(6, Math.round(optH * 0.22));
-            total = 3 * (labH + optH) + 5 * rowGap + menuGap + btnH + 2 * (subGap + subH);
-            if (total <= budget || optH <= 30) break;
+            total = nRows * (labH + optH) + (2 * nRows - 1) * rowGap +
+                    menuGap + btnH + 2 * (subGap + subH) + Math.round(rowGap * 1.5) + hintH;
+            if (total <= budget || optH <= 28) break;
             optH -= 1;
           }
           return { optH: optH, labH: labH, rowGap: rowGap, menuGap: menuGap,
-                   btnH: btnH, subH: subH, subGap: subGap, h: total };
+                   btnH: btnH, subH: subH, subGap: subGap,
+                   h: total - hintH - Math.round(rowGap * 1.5), hintH: hintH };
         }
 
         // the three pixel lines over the menu on the death screen
@@ -623,13 +793,28 @@
             e.preventDefault();
             leaveToMenu();
           });
+          pauseEl.addEventListener('click', function (e) {
+            e.preventDefault();
+            togglePause();
+          });
         }
 
         function choose(kind, v) {
           if (kind === 'speed') speedKey = v;
           else if (kind === 'wall') wallKey = v;
           else if (kind === 'map') mapKey = v;
+          else if (kind === 'sound') { soundKey = v; }
           writeChoice('nokia.snake.' + kind, v);
+          sTap();
+          dirty = true;
+          syncUI();
+        }
+
+        function togglePause() {
+          if (mode !== 'play') return;
+          paused = !paused;
+          last = null;
+          sTap();
           dirty = true;
           syncUI();
         }
@@ -644,6 +829,9 @@
           if (!L) return;
           menuEl.classList.toggle('show', mode !== 'play');
           homeEl.classList.toggle('show', mode === 'play');
+          pauseEl.classList.toggle('show', mode === 'play');
+          pauseEl.classList.toggle('on', !!paused);
+          hintEl.classList.toggle('show', mode === 'idle');
           var saved = !!readSave();
           resumeEl.disabled = !saved;          // greyed out when there is nothing to pick up
           resumeEl.setAttribute('aria-disabled', saved ? 'false' : 'true');
@@ -720,6 +908,31 @@
           drawText('BEST', W - L.pad - textWidth('BEST', ls) - 8 - textWidth(bs, ds), labY, ls);
           drawText(bs, W - L.pad - textWidth(bs, ds), L.scoreY, ds);
 
+          // the level: one small square per level, in the middle of the score line
+          var pip = Math.max(3, Math.round(ls * 1.4)), pgap = Math.max(2, Math.round(ls * 0.6));
+          var pipsW = LEVEL_MAX * pip + (LEVEL_MAX - 1) * pgap;
+          var px0 = Math.round(W / 2 - pipsW / 2);
+          var py0 = Math.round(L.scoreY + textHeight(ds) / 2 - pip / 2);
+          for (var lv = 0; lv < LEVEL_MAX; lv++) {
+            var bx = px0 + lv * (pip + pgap);
+            if (lv < level) { ctx.fillStyle = INK; ctx.fillRect(bx, py0, pip, pip); }
+            else {
+              ctx.strokeStyle = 'rgba(38,48,26,.38)';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(bx + .5, py0 + .5, pip - 1, pip - 1);
+            }
+          }
+          // a thin bar under the pips: what is still running (مضاعف أو تبطيء)
+          var effFrac = 0;
+          if (flashLevel > performance.now()) effFrac = 1;
+          else if (x2Left > 0) effFrac = x2Left / X2_FOODS;
+          else if (slowOn()) effFrac = Math.max(0, (slowUntil - performance.now()) / SLOW_MS);
+          if (effFrac > 0) {
+            ctx.fillStyle = INK;
+            ctx.fillRect(px0, py0 + pip + 2, Math.max(2, Math.round(pipsW * Math.min(1, effFrac))), Math.max(1, Math.round(ls * 0.45)));
+          }
+          if (x2Left > 0) drawText('X2', px0 + pipsW + 8, L.scoreY, ls);
+
           // the screen: a square frame and a chunky cell grid
           ctx.fillStyle = INK;
           ctx.fillRect(L.fx - 2, L.fy - 2, L.fw + 4, L.fh + 4);
@@ -753,6 +966,40 @@
             ctx.fillStyle = INK;
             ctx.fillRect(Math.round(fr.x), Math.round(fr.y), fsq, fsq);
 
+            // the bonus item: a shape you can tell apart from the plain food
+            if (bonus) {
+              var blink = bonus.left <= 8 && (Math.floor(performance.now() / 220) % 2 === 0);
+              if (!blink) {
+                var brc2 = cellRect(bonus.x, bonus.y, Math.max(1, Math.round(L.cell * 0.1)));
+                var u = Math.max(1, Math.round(L.cell / 5));
+                var midX = Math.round(brc2.x + brc2.w / 2), midY = Math.round(brc2.y + brc2.h / 2);
+                ctx.fillStyle = INK;
+                if (bonus.kind === 'star') {
+                  for (var d = -2; d <= 2; d++) {
+                    var dw = (3 - Math.abs(d)) * u;
+                    ctx.fillRect(midX - Math.round(dw / 2), midY + d * u - Math.round(u / 2), dw, u);
+                  }
+                } else if (bonus.kind === 'slow') {
+                  var th = Math.max(2, Math.round(brc2.w / 5));
+                  ctx.fillRect(brc2.x, brc2.y, brc2.w, th);
+                  ctx.fillRect(brc2.x, brc2.y + brc2.h - th, brc2.w, th);
+                  ctx.fillRect(brc2.x, brc2.y, th, brc2.h);
+                  ctx.fillRect(brc2.x + brc2.w - th, brc2.y, th, brc2.h);
+                } else if (bonus.kind === 'x2') {
+                  var th2 = Math.max(2, Math.round(brc2.w / 3));
+                  ctx.fillRect(midX - Math.round(th2 / 2), brc2.y, th2, brc2.h);
+                  ctx.fillRect(brc2.x, midY - Math.round(th2 / 2), brc2.w, th2);
+                } else {
+                  var sq2 = Math.max(2, Math.round(brc2.w / 3));
+                  for (var k = 0; k < 5; k++) {
+                    var ox = Math.round(k * (brc2.w - sq2) / 4), oy = Math.round(k * (brc2.h - sq2) / 4);
+                    ctx.fillRect(brc2.x + ox, brc2.y + oy, sq2, sq2);
+                    ctx.fillRect(brc2.x + brc2.w - sq2 - ox, brc2.y + oy, sq2, sq2);
+                  }
+                }
+              }
+            }
+
             // the snake
             for (var i = 0; i < snake.length; i++) {
               var b = cellRect(snake[i].x, snake[i].y, 1);
@@ -765,6 +1012,16 @@
             var ey = head.y + head.h / 2 + dir.y * (head.h / 2 - eye * 1.2) - eye / 2;
             ctx.fillStyle = BG;
             ctx.fillRect(Math.round(ex), Math.round(ey), eye, eye);
+
+            // stopped: the field fades and two bars stand in the middle
+            if (paused) {
+              ctx.fillStyle = 'rgba(200,210,164,.84)';
+              ctx.fillRect(L.fx, L.fy, L.fw, L.fh);
+              var bw2 = Math.max(4, Math.round(L.cell * 0.85)), bh2 = Math.max(10, Math.round(L.cell * 2.6));
+              ctx.fillStyle = INK;
+              ctx.fillRect(Math.round(L.fx + L.fw / 2 - bw2 * 1.7), Math.round(L.fy + L.fh / 2 - bh2 / 2), bw2, bh2);
+              ctx.fillRect(Math.round(L.fx + L.fw / 2 + bw2 * 0.7), Math.round(L.fy + L.fh / 2 - bh2 / 2), bw2, bh2);
+            }
           } else if (mode === 'dead') {
             var top = blockTop();
             var gs = top.gs;
@@ -827,6 +1084,20 @@
         canvas.addEventListener('pointerleave', function () { swipe = null; });
 
         document.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+        document.addEventListener('keydown', function (e) {
+          var k = e.key;
+          if (k === ' ' || k === 'p' || k === 'P') {
+            if (mode === 'play') { togglePause(); e.preventDefault(); }
+            return;
+          }
+          if (mode !== 'play' || paused) return;
+          if (k === 'ArrowUp') press('up');
+          else if (k === 'ArrowDown') press('down');
+          else if (k === 'ArrowLeft') press('left');
+          else if (k === 'ArrowRight') press('right');
+          else return;
+          e.preventDefault();
+        });
         document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
         document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
         window.addEventListener('resize', resize);
@@ -839,7 +1110,7 @@
           last = now;
           if (mode === 'play' && !paused) {
             acc += dt;
-            while (acc >= tickMs) { acc -= tickMs; tick(); if (mode !== 'play') break; }
+            while (acc >= curTick()) { acc -= curTick(); tick(); if (mode !== 'play') break; }
           }
           if (flash.name && now < flash.until) dirty = true;
           if (dirty) { paint(); dirty = false; }
@@ -851,6 +1122,8 @@
         dir = { x: 1, y: 0 };
         queue = [];
         score = 0; foods = 0; tickMs = SPEEDS[speedKey].tick; acc = 0; alive = false;
+        level = 1; foodsLevel = 0; combo = 0; comboTick = 0; x2Left = 0; slowUntil = 0;
+        bonus = null; ticks = 0; flashLevel = 0;
         spawnFood();
         resize();
         syncUI();
@@ -883,6 +1156,9 @@
                         docW: document.documentElement.scrollWidth },
             len: snake.length, cells: cells, dir: { x: dir.x, y: dir.y },
             food: { x: food.x, y: food.y }, score: score, foods: foods, best: best,
+            level: level, foodsLevel: foodsLevel, combo: combo, x2: x2Left, slow: slowOn(),
+            bonus: bonus ? { x: bonus.x, y: bonus.y, kind: bonus.kind, left: bonus.left } : null,
+            bestLen: bestLen, sound: soundKey, tickNow: curTick(), paused: !!paused,
             alive: alive, mode: mode, tickMs: tickMs, paused: paused,
             keys: keys, btn: { w: L.btnW, h: L.btnH },
             speed: speedKey, wall: wallKey, map: mapKey,
@@ -927,14 +1203,18 @@
         window.__snakeDebug = {
           pause: function () { paused = true; },
           resume: function () { paused = false; last = null; },
+          togglePause: togglePause,
           step: function (n) { for (var i = 0; i < (n || 1); i++) tick(); paint(); },
           setFood: function (x, y) { food = { x: x, y: y }; dirty = true; },
+          setBonus: function (x, y, kind) { bonus = { x: x, y: y, kind: kind || 'star', left: 45 }; dirty = true; },
+          spawnBonus: spawnBonus,
           turn: turn,
           newGame: newGame,
           leave: leaveToMenu,
           resume: resumeGame,
           clearSave: clearSave,
           paint: paint,
+          tickNow: curTick,
           // food sweeps the whole board: how many landed on a block
           foodSweep: function (n) {
             var bad = 0, onSnake = 0, i, j;
