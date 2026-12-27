@@ -100,6 +100,46 @@
   @keyframes recPulse{0%,100%{opacity:1}50%{opacity:.55}}
   .endChip{direction:rtl;font-size:12px;letter-spacing:0}
   .hintRow{display:flex;gap:10px;justify-content:center;margin-top:2px;font-size:11px;color:#7d90a6}
+  /* ===== اختيار الشخصية ===== */
+  .chars{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%;max-width:330px}
+  .charBtn{min-height:86px;padding:7px 5px;border-radius:12px;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:linear-gradient(180deg,rgba(28,44,64,.85),rgba(10,18,28,.85));
+    border:1.5px solid rgba(255,255,255,.12);color:#cfdcec;transition:border-color .16s,box-shadow .16s,background .16s}
+  .charBtn .cn{font-size:12.5px;font-weight:900;color:#eaf2ff;white-space:nowrap}
+  .charBtn .cd{font-size:9px;color:#8fa3b8;line-height:1.45;text-align:center;min-height:26px}
+  .charBtn .cc{font-size:9.5px;font-weight:800;color:#ffd166;white-space:nowrap}
+  .charBtn.sel{border-color:#ffd166;background:linear-gradient(180deg,rgba(255,209,102,.17),rgba(10,18,28,.85));
+    box-shadow:0 0 16px -4px rgba(255,209,102,.65)}
+  .charBtn.sel .cd{color:#e6d3a6}
+  .charBtn.locked .cn{color:#9db0c4}
+  .charBtn:active{transform:translateY(1px)}
+  /* ===== المهام اليومية ===== */
+  .missions{width:100%;max-width:330px;display:flex;flex-direction:column;gap:4px}
+  .mTitle{font-size:10px;letter-spacing:.22em;color:#ffb347;font-weight:800;text-align:center}
+  .mRow{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#a9bbd0;
+    background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:5px 8px}
+  .mRow .mt{flex:1 1 auto;text-align:right;line-height:1.5}
+  .mRow .mp{font-size:10px;color:#ffd166;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mRow.done{border-color:rgba(127,217,166,.45);background:rgba(46,230,200,.07)}
+  .mRow.done .mt{color:#7fd9a6}
+  .mRow.done .mp{color:#7fd9a6}
+  .bankLine{margin:0;font-size:11px;color:#ffd166;letter-spacing:.06em}
+  /* شاشات قصيرة: نضغط المسافات شوية عشان كل حاجة تبان */
+  @media (max-height:700px){
+    .screen{gap:8px;padding:14px 18px}
+    .charBtn{min-height:72px}
+    .charBtn .cd{min-height:22px;font-size:8.5px}
+    .mRow{font-size:9.6px;padding:4px 7px}
+    .mTitle{font-size:9px}
+    .sub{font-size:11.5px;line-height:1.7}
+    .keys .key{font-size:10px;padding:6px 8px;min-height:28px}
+    .play{padding:14px 40px;min-height:52px;font-size:17px}
+  }
+  #btnRevive{font-size:13.5px;font-weight:900;color:#1a1004;
+    background:linear-gradient(180deg,#9dffd8,#2ee6c8 45%,#12a98f);border:1.5px solid rgba(180,255,235,.6);
+    border-radius:12px;padding:12px 24px;min-height:48px;font-family:inherit;cursor:pointer;
+    box-shadow:0 10px 22px -12px rgba(46,230,200,.9),inset 0 1px 0 rgba(255,255,255,.4)}
 </style>
 </head>
 <body>
@@ -134,8 +174,11 @@
         <span class="key">▲ نطة</span>
         <span class="key">▼ تزحلق</span>
       </div>
+      <div class="chars" id="chars"></div>
+      <div class="missions" id="missions"></div>
       <button class="play" id="btnPlay">ابدأ</button>
-      <p class="bestLine" id="startBest">أفضل مسافة: 0 م</p>
+      <p class="bestLine" id="startBest">أفضل مسافة: ٠ م</p>
+      <p class="bankLine" id="startBank">رصيدك: ٠ عملة</p>
     </section>
 
     <section class="screen hide" id="endScreen">
@@ -153,10 +196,12 @@
         <button class="play" id="btnAgain" style="font-size:17px;padding:14px 30px">العب تاني</button>
         <button class="ghost" id="btnHome">رجوع</button>
       </div>
+      <button class="ghost hide" id="btnRevive">كمّل بـ٦٠ عملة</button>
+      <p class="bankLine" id="endBank">رصيدك: ٠ عملة</p>
     </section>
   </main>
 </div>
-<script src="../shared/core.js?v=77"></script>
+<script src="../shared/core.js?v=78"></script>
 <script>
 (function(){
 "use strict";
@@ -186,6 +231,9 @@ var flashEl=document.getElementById('flash');
 var elEndScore=document.getElementById('endScore'), elEndBest=document.getElementById('endBest'),
     elEndCoins=document.getElementById('endCoins'), elNewRec=document.getElementById('newRec'),
     elStartBest=document.getElementById('startBest');
+var elStartBank=document.getElementById('startBank'), elEndBank=document.getElementById('endBank'),
+    btnRevive=document.getElementById('btnRevive'),
+    charsBox=document.getElementById('chars'), missionsBox=document.getElementById('missions');
 
 /* ======================== tuning ======================== */
 var LANE=[-1.02,0,1.02];
@@ -203,10 +251,104 @@ var GATE_Y=0.95;
 var INV_T=1.25;
 var HEARTS=3;
 
+/* ======================== الشخصيات ======================== */
+var CHARS=[
+  {id:'serag', name:'سراج', desc:'متوازن • ٣ قلوب', cost:0, hearts:3, magnet:0, rampMul:1, jumpMul:1,
+   coat:'#ffb347', trim:'#e08f2a', pack:'#2ee6c8', packDark:'#1fbfa6'},
+  {id:'nour',  name:'نور',  desc:'مغناطيس عملات • قلبين', cost:400, hearts:2, magnet:1.7, rampMul:1.05, jumpMul:1,
+   coat:'#7fe9ff', trim:'#3aa7c8', pack:'#ffd166', packDark:'#d9a93c'},
+  {id:'antar', name:'عنتر', desc:'٤ قلوب • أبطأ شوية', cost:900, hearts:4, magnet:0, rampMul:0.84, jumpMul:0.95,
+   coat:'#ff8a5c', trim:'#c8552e', pack:'#b6ff8a', packDark:'#8fd96a'}
+];
+
+/* ======================== الرصيد والمهام ======================== */
+function storeGet(k,d){
+  try{ var v=localStorage.getItem('metroRun.'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; }
+}
+function storeSet(k,v){
+  try{ localStorage.setItem('metroRun.'+k,JSON.stringify(v)); }catch(e){}
+}
+function bank(){ return storeGet('bank',0)|0; }
+function addBank(n){ var v=Math.max(0,bank()+n); storeSet('bank',v); return v; }
+function unlocked(){ var a=storeGet('chars',['serag']); return (a&&a.length)?a:['serag']; }
+function unlock(id){ var a=unlocked(); if(a.indexOf(id)<0){ a.push(id); storeSet('chars',a); } return a; }
+var charId = storeGet('char','serag');
+function charOf(id){
+  for(var i=0;i<CHARS.length;i++){ if(CHARS[i].id===id) return CHARS[i]; }
+  return CHARS[0];
+}
+if(unlocked().indexOf(charId)<0) charId='serag';
+
+var MISSION_POOL=[
+  {id:'coins',  txt:'اجمع ١٢٠ عملة في جولة واحدة', goal:120,  reward:80},
+  {id:'dist',   txt:'اوصل ٧٠٠ متر في جولة واحدة',  goal:700,  reward:100},
+  {id:'jumps',  txt:'اعمل ٢٥ نطة في جولة واحدة',    goal:25,   reward:60},
+  {id:'slides', txt:'اتزحلق ١٥ مرة في جولة',        goal:15,   reward:60},
+  {id:'mult',   txt:'وصل المضاعف لـ×٣ في جولة',     goal:3,    reward:70},
+  {id:'coins2', txt:'اجمع ٢٠٠ عملة في جولة واحدة', goal:200,  reward:110},
+  {id:'dist2',  txt:'اوصل ١٢٠٠ متر في جولة واحدة', goal:1200, reward:140}
+];
+function missionDef(id){
+  for(var i=0;i<MISSION_POOL.length;i++){ if(MISSION_POOL[i].id===id) return MISSION_POOL[i]; }
+  return MISSION_POOL[0];
+}
+function todayKey(){
+  var d=new Date();
+  return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+}
+var MISSION_GROUPS=[
+  ['coins','coins2'],
+  ['dist','dist2'],
+  ['jumps','slides','mult']
+];
+function missionState(){
+  var tk=todayKey(), s=storeGet('missions',null);
+  if(!s||s.date!==tk||!s.items||!s.items.length){
+    var seed=0,i,g;
+    for(i=0;i<tk.length;i++) seed=(seed*31+tk.charCodeAt(i))&0x7fffffff;
+    var picked=[];
+    /* مهمة من كل نوع: عملات، مسافة، ومهارة — عشان النهاردة متنزلش تلات مهام عملات */
+    for(g=0;g<MISSION_GROUPS.length;g++){
+      var pool=MISSION_GROUPS[g];
+      seed=(seed*1103515245+12345)&0x7fffffff;
+      picked.push(pool[seed%pool.length]);
+    }
+    s={date:tk, items:picked.map(function(id){ return {id:id, prog:0, done:false}; })};
+    storeSet('missions',s);
+  }
+  return s;
+}
+function missionValue(id){
+  if(!st) return 0;
+  if(id==='coins'||id==='coins2') return st.coins;
+  if(id==='dist'||id==='dist2') return Math.floor(st.dist);
+  if(id==='jumps') return st.jumps||0;
+  if(id==='slides') return st.slides||0;
+  if(id==='mult') return st.mult||1;
+  return 0;
+}
+function missionTick(force){
+  if(!st) return;
+  var s=missionState(), changed=false;
+  for(var i=0;i<s.items.length;i++){
+    var it=s.items[i];
+    if(it.done) continue;
+    var def=missionDef(it.id), v=missionValue(it.id);
+    if(v>it.prog){ it.prog=v; changed=true; }
+    if(it.prog>=def.goal){
+      it.done=true; changed=true;
+      addBank(def.reward);
+      showBanner('مهمة خلصت +'+arNum(def.reward));
+      sfx(760,1120,0.16,'triangle',0.075);
+    }
+  }
+  if(changed){ storeSet('missions',s); updateBankUI(); if(!st.running) renderMissions(); }
+}
+
 /* ======================== viewport ======================== */
 var W=360,H=584,DPR=1,CX=180,HORIZON=187,FOCAL=288,U=94;
 var Q=0;
-var backdrop=null, railPath=null, roadGrad=null;
+var backdrop=null, railPath=null, roadGrad=null, skyGrad=null;
 
 function resize(){
   var r=stage.getBoundingClientRect();
@@ -224,6 +366,11 @@ function resize(){
   roadGrad.addColorStop(0,'rgba(4,8,14,0)');
   roadGrad.addColorStop(0.55,'rgba(3,6,11,.18)');
   roadGrad.addColorStop(1,'rgba(2,4,8,.30)');
+  /* سما الفجر بتتبني مرة مع كل مقاس */
+  skyGrad=ctx.createLinearGradient(0,0,0,HORIZON+50);
+  skyGrad.addColorStop(0,'rgba(34,58,112,.88)');
+  skyGrad.addColorStop(0.55,'rgba(122,112,152,.62)');
+  skyGrad.addColorStop(1,'rgba(255,148,88,.34)');
 }
 
 function buildRails(){
@@ -305,7 +452,8 @@ function setBest(v){
 /* ======================== pools ======================== */
 var OBS=[], COINS=[], TP=[0,0,0];
 (function(){
-  for(var i=0;i<26;i++) OBS.push({active:false,type:0,lane:1,z:0,len:6,w:0.86,h:1.85,hit:false});
+  for(var i=0;i<26;i++) OBS.push({active:false,type:0,lane:1,z:0,len:6,w:0.86,h:1.85,hit:false,
+    lx:LANE[1],moving:false,from:1,to:1,mt:0});
   for(var j=0;j<80;j++) COINS.push({active:false,lane:1,z:0,y:0.72});
 })();
 function takeObs(){ for(var i=0;i<OBS.length;i++){ if(!OBS[i].active) return OBS[i]; } return null; }
@@ -397,18 +545,53 @@ var pv={running:false,over:false,t:0,dist:0,speed:0,hearts:3,coins:0,lane:1,lx:0
         shield:0,mult:1,milestone:0,pupT:0};
 
 function drawHearts(){
-  var html='';
-  for(var i=0;i<HEARTS;i++) html+='<div class="hp'+(i<st.hearts?'':' off')+'"></div>';
+  var html='', hh=(st&&st.maxHearts)||HEARTS;
+  for(var i=0;i<hh;i++) html+='<div class="hp'+(i<st.hearts?'':' off')+'"></div>';
   heartsEl.innerHTML=html;
 }
 function showStartBest(){ elStartBest.textContent='أفضل مسافة: '+arNum(best())+' م'; }
 
+function updateBankUI(){
+  var t='رصيدك: '+arNum(bank())+' عملة';
+  if(elStartBank) elStartBank.textContent=t;
+  if(elEndBank) elEndBank.textContent=t;
+}
+function renderChars(){
+  if(!charsBox) return;
+  var un=unlocked(), html='';
+  for(var i=0;i<CHARS.length;i++){
+    var c=CHARS[i], has=un.indexOf(c.id)>=0;
+    var tag = has ? (c.id===charId?'مختار':'متاح') : 'افتح بـ'+arNum(c.cost);
+    html+='<button class="charBtn'+(c.id===charId?' sel':'')+(has?'':' locked')+'" data-char="'+c.id+'">'+
+      '<span class="cn">'+c.name+'</span>'+
+      '<span class="cd">'+c.desc+'</span>'+
+      '<span class="cc">'+tag+'</span></button>';
+  }
+  charsBox.innerHTML=html;
+}
+function renderMissions(){
+  if(!missionsBox) return;
+  var ms=missionState(), html='<div class="mTitle">مهام النهاردة</div>';
+  for(var i=0;i<ms.items.length;i++){
+    var it=ms.items[i], def=missionDef(it.id);
+    var right = it.done ? 'خلصت +'+arNum(def.reward) : arNum(Math.min(it.prog,def.goal))+'/'+arNum(def.goal);
+    html+='<div class="mRow'+(it.done?' done':'')+'"><span class="mp">'+right+'</span><span class="mt">'+def.txt+'</span></div>';
+  }
+  missionsBox.innerHTML=html;
+}
+function refreshStart(){
+  showStartBest(); updateBankUI(); renderChars(); renderMissions();
+}
+
 function newGame(){
-  st={running:true,over:false,t:0,dist:0,speed:BASE_V,hearts:HEARTS,coins:0,
+  var C=charOf(charId);
+  st={running:true,over:false,t:0,dist:0,speed:BASE_V,hearts:C.hearts,maxHearts:C.hearts,coins:0,
       lane:1,lx:LANE[1],jumpY:0,vy:0,slideT:0,inv:0,shake:0,stumble:0,
       spawnD:55,prevFree:7,coinT:1.1,runPhase:0,hitFlash:0,scoreShown:-1,coinShown:-1,
       rows:0,lastGap:0,sq:1,lean:0,dustT:0,wasAir:false,combo:0,comboT:0,
-      shield:0,mult:1,milestone:0,pupT:15};
+      shield:0,mult:1,milestone:0,pupT:15,
+      char:C.id,magnet:C.magnet,rampMul:C.rampMul,jumpMul:C.jumpMul,
+      jumps:0,slides:0,revived:false,night:0};
   for(var i=0;i<OBS.length;i++) OBS[i].active=false;
   for(var j=0;j<COINS.length;j++) COINS[j].active=false;
   distChip.textContent=arNum(0)+' م'; coinChip.textContent='★ '+arNum(0);
@@ -479,10 +662,28 @@ function spawnRow(atZ){
     var v=TP[l]; if(!v) continue;
     var o=takeObs(); if(!o) continue;
     o.active=true; o.lane=l; o.hit=false;
+    o.moving=false; o.mt=0; o.from=l; o.to=l; o.lx=LANE[l];
     if(v===3){ o.type=0; o.len=6.5+Math.random()*3.5; o.w=0.86; o.h=1.85; }
     else if(v===1){ o.type=1; o.len=0.62; o.w=0.9; o.h=LOW_H; }
     else { o.type=2; o.len=0.5; o.w=0.94; o.h=1.95; }
     o.z=(atZ===undefined?SPAWN_Z:atZ);
+  }
+  /* عربة صيانة بتتنقل بين الحارات — لازم تلاقي طريق مفتوح */
+  if(atZ===undefined&&diff>0.12&&Math.random()<0.24){
+    var cand=[],q,oo;
+    for(q=0;q<OBS.length;q++){
+      oo=OBS[q];
+      if(oo.active&&oo.type===0&&!oo.moving&&oo.z>=SPAWN_Z-0.5) cand.push(oo);
+    }
+    if(cand.length){
+      oo=cand[(Math.random()*cand.length)|0];
+      var dir2=oo.lane===0?1:(oo.lane===2?-1:(Math.random()<0.5?1:-1));
+      var toL=oo.lane+dir2;
+      if(toL>=0&&toL<=2&&laneClear(toL,SPAWN_Z-2,7)){
+        oo.type=3; oo.moving=true; oo.from=oo.lane; oo.to=toL;
+        oo.len=4.6; oo.h=1.75; oo.w=0.9; oo.lx=LANE[oo.from]; oo.mt=0;
+      }
+    }
   }
 }
 
@@ -541,16 +742,36 @@ function hit(o){
   if(st.hearts<=0) gameOver();
 }
 
+function collectCoin(c){
+  c.active=false;
+  st.combo++; st.comboT=3.2;
+  var nm=multFor(st.combo);
+  if(nm>st.mult){
+    st.mult=nm; multChip.textContent='×'+arNum(nm); multChip.style.display='block';
+    showBanner('مضاعف النقاط');
+    sfx(900,1300,0.11,'triangle',0.06);
+  }
+  st.coins+=st.mult;
+  var cd=depth(c.z), cxp=px(LANE[c.lane],cd), cyp=py(c.y,cd);
+  burst(cxp,cyp,6,'#ffd166',240);
+  flyText(cxp+(cxp>CX?24:-24),cyp-26,'+'+arNum(st.mult),'#ffd166');
+  coinChip.classList.remove('pop'); void coinChip.offsetWidth; coinChip.classList.add('pop');
+  var f=820+Math.min(10,st.combo)*70;
+  sfx(f,f*1.5,0.075,'square',0.055);
+}
+
 function collide(){
   var ph=(st.slideT>0?SLIDE_H:PLAYER_H), feet=st.jumpY, i;
   if(st.inv<=0){
     for(i=0;i<OBS.length;i++){
       var o=OBS[i];
-      if(!o.active||o.hit||o.lane!==st.lane) continue;
+      if(!o.active||o.hit) continue;
+      var olx=(o.lx==null?LANE[o.lane]:o.lx);
+      if(Math.abs(olx-LANE[st.lane])>0.55) continue;
       var half=o.len*0.5+0.30;
       if(o.z>half||o.z<-half) continue;
       var bad;
-      if(o.type===0) bad=(feet<o.h-0.2);
+      if(o.type===0||o.type===3) bad=(feet<o.h-0.2);
       else if(o.type===1) bad=(feet<o.h-0.02);
       else bad=!(st.slideT>0&&feet<0.2);
       if(bad){ o.hit=true; hit(o); break; }
@@ -560,27 +781,23 @@ function collide(){
     var c=COINS[i];
     if(!c.active||c.lane!==st.lane) continue;
     if(c.z>0.9||c.z<-0.9) continue;
-    c.active=false;
-    st.combo++; st.comboT=3.2;
-    var nm=multFor(st.combo);
-    if(nm>st.mult){
-      st.mult=nm; multChip.textContent='×'+arNum(nm); multChip.style.display='block';
-      showBanner('مضاعف النقاط');
-      sfx(900,1300,0.11,'triangle',0.06);
-    }
-    st.coins+=st.mult;
-    var cd=depth(c.z), cxp=px(LANE[c.lane],cd), cyp=py(c.y,cd);
-    burst(cxp,cyp,6,'#ffd166',240);
-    flyText(cxp+(cxp>CX?24:-24),cyp-26,'+'+arNum(st.mult),'#ffd166');
-    coinChip.classList.remove('pop'); void coinChip.offsetWidth; coinChip.classList.add('pop');
-    var f=820+Math.min(10,st.combo)*70;
-    sfx(f,f*1.5,0.075,'square',0.055);
+    collectCoin(c);
   }
+}
+
+function nightAmount(d){
+  var cyc=(d%900)/900, a=0;
+  if(cyc>0.50&&cyc<0.62) a=(cyc-0.50)/0.12;
+  else if(cyc>=0.62&&cyc<0.90) a=1;
+  else if(cyc>=0.90) a=1-(cyc-0.90)/0.10;
+  return a<0?0:(a>1?1:a);
 }
 
 function gameOver(){
   st.running=false; st.over=true;
   bannerEl.classList.remove('on'); multChip.style.display='none'; shChip.style.display='none';
+  addBank(st.coins);
+  missionTick(true);
   var d=Math.floor(st.dist), b=best(), rec=d>b;
   if(rec) setBest(d);
   elEndScore.textContent=arNum(d);
@@ -590,14 +807,43 @@ function gameOver(){
   endScreen.classList.remove('hide');
   document.getElementById('hud').style.display='none';
   btnRestart.classList.add('dim');
+  updateBankUI();
+  if(btnRevive) btnRevive.classList.toggle('hide', !(!st.revived && bank()>=60));
   burst(CX,feetY0()-40,16,'#ffd166',220);
   sfx(300,80,0.6,'sawtooth',0.11);
+}
+
+function revive(){
+  if(!st||!st.over||st.revived) return false;
+  if(bank()<60) return false;
+  addBank(-60);
+  st.revived=true; st.over=false; st.running=true;
+  st.hearts=1; st.inv=2.6; st.shake=0.3; st.stumble=0;
+  var i;
+  for(i=0;i<OBS.length;i++){ var o=OBS[i]; if(o.active&&o.z<34) o.active=false; }
+  for(i=0;i<COINS.length;i++){ if(COINS[i].active&&COINS[i].z<0) COINS[i].active=false; }
+  endScreen.classList.add('hide');
+  document.getElementById('hud').style.display='flex';
+  if(btnRevive) btnRevive.classList.add('hide');
+  updateBankUI();
+  drawHearts();
+  showBanner('رجعت!');
+  burst(CX,feetY0()-60,18,'#2ee6c8',230);
+  sfx(600,980,0.22,'triangle',0.09);
+  lastT=performance.now(); acc=0;
+  return true;
 }
 
 /* ======================== update ======================== */
 function update(dt){
   st.t+=dt;
-  st.speed=Math.min(MAX_V,BASE_V+st.dist*V_RAMP);
+  st.speed=Math.min(MAX_V,BASE_V+st.dist*V_RAMP*(st.rampMul||1));
+  var nAmt=nightAmount(st.dist);
+  if(st.night!=null&&((st.night<0.5&&nAmt>=0.5)||(st.night>=0.5&&nAmt<0.5))){
+    showBanner(nAmt>=0.5?'الليل جه':'النهار طلع');
+    sfx(nAmt>=0.5?320:520,nAmt>=0.5?180:760,0.22,'triangle',0.06);
+  }
+  st.night=nAmt;
   var v=st.speed;
   if(st.stumble>0){ st.stumble-=dt; v*=0.55; }
   st.dist+=v*dt;
@@ -623,6 +869,11 @@ function update(dt){
     var o=OBS[i];
     if(!o.active) continue;
     o.z-=v*dt;
+    if(o.moving){
+      o.mt+=dt;
+      var mk=Math.min(1,o.mt/0.9);
+      o.lx=LANE[o.from]+(LANE[o.to]-LANE[o.from])*mk;
+    }
     if(o.z<-9) o.active=false;
   }
   for(i=0;i<COINS.length;i++){
@@ -630,6 +881,8 @@ function update(dt){
     if(!c.active) continue;
     c.z-=v*dt;
     if(c.z<-1.4) c.active=false;
+    /* مغناطيس نور: يسحب العملات اللي جنبه */
+    if(c.active&&st.magnet&&c.z<2.2&&c.z>-0.5&&Math.abs(LANE[c.lane]-st.lx)<1.15) collectCoin(c);
   }
   st.spawnD-=v*dt;
   if(st.spawnD<=0) spawnRow();
@@ -657,6 +910,7 @@ function update(dt){
     sfx(520,800,0.13,'triangle',0.055);
   }
   collide();
+  missionTick(false);
   updFx(dt);
   var d=Math.floor(st.dist);
   if(d!==st.scoreShown){ st.scoreShown=d; distChip.textContent=arNum(d)+' م'; }
@@ -800,7 +1054,7 @@ function drawObs(o){
   if(zF<-CAM_D+0.6) return;
   var dN=depth(zN), dF=depth(zF);
   if(dF<0.6) return;
-  var xc=LANE[o.lane], xL=xc-o.w/2, xR=xc+o.w/2;
+  var xc=(o.lx==null?LANE[o.lane]:o.lx), xL=xc-o.w/2, xR=xc+o.w/2;
   if(o.type===0){
     /* train */
     faceX(xL>0?xL:xR, zN, zF, 0, o.h, '#1d3448');
@@ -836,6 +1090,24 @@ function drawObs(o){
     faceZ(xL+o.w*0.06,xL+o.w*0.3,zN,0.06,o.h-0.06,'#1c2634');
     faceZ(xL+o.w*0.4,xL+o.w*0.64,zN,0.06,o.h-0.06,'#1c2634');
     faceZ(xL+o.w*0.74,xR-o.w*0.06,zN,0.06,o.h-0.06,'#1c2634');
+  } else if(o.type===3){
+    /* عربة صيانة بتتنقل بين الحارات */
+    faceX(xL>0?xL:xR, zN, zF, 0, o.h, '#2a2416');
+    faceZ(xL,xR,zN,0,o.h,'#e0a92c');
+    faceZ(xL,xR,zN,0,0.26,'#211c11');
+    faceZ(xL,xR,zN,o.h-0.14,o.h,'#211c11');
+    faceZ(xL+o.w*0.05,xR-o.w*0.05,zN,0.78,1.02,'#211c11');
+    faceZ(xL+o.w*0.05,xR-o.w*0.05,zN,1.30,1.42,'#f6d98a');
+    faceX(xL>0?xL:xR, zN+o.len*0.12, zN+o.len*0.26, 0, 0.28, '#12100a');
+    faceX(xL>0?xL:xR, zN+o.len*0.68, zN+o.len*0.82, 0, 0.28, '#12100a');
+    /* كشاف تحذير فوق */
+    var dW=depth(zN), wy=py(o.h+0.14,dW), wx=px(xc,dW);
+    if(glow){
+      var rw=Math.max(5,0.55*FOCAL/dW);
+      ctx.globalAlpha=0.55; ctx.drawImage(glow,wx-rw,wy-rw,rw*2,rw*2); ctx.globalAlpha=1;
+    }
+    ctx.fillStyle='#ff6a3d';
+    ctx.beginPath(); ctx.arc(wx,wy,Math.max(1.6,0.055*FOCAL/dW),0,6.283); ctx.fill();
   } else {
     /* high gate: slide under */
     faceZ(xL,xL+0.085,zN,0,o.h,'#3d5574');
@@ -923,23 +1195,24 @@ function drawPlayer(){
   ctx.fillStyle='#e9eff6';
   rrect(-0.17*s,hip+0.62*s-liftA,0.17*s,0.10*s,0.045*s); ctx.fill();
   rrect(0.005*s,hip+0.62*s-liftB,0.17*s,0.10*s,0.045*s); ctx.fill();
-  ctx.fillStyle='#ffb347';
+  var CC=charOf(st.char||charId);
+  ctx.fillStyle=CC.coat;
   rrect(-0.17*s,sh,0.34*s,0.52*s,0.08*s); ctx.fill();
-  ctx.fillStyle='#e08f2a';
+  ctx.fillStyle=CC.trim;
   rrect(0.07*s,sh+0.01*s,0.10*s,0.50*s,0.05*s); ctx.fill();
   /* backpack */
-  ctx.fillStyle='#2ee6c8';
+  ctx.fillStyle=CC.pack;
   rrect(-0.115*s,-1.04*s,0.23*s,0.27*s,0.055*s); ctx.fill();
-  ctx.fillStyle='#1fbfa6';
+  ctx.fillStyle=CC.packDark;
   rrect(-0.115*s,-1.04*s,0.23*s,0.075*s,0.05*s); ctx.fill();
-  ctx.fillStyle='#17a894';
+  ctx.fillStyle=CC.packDark;
   rrect(-0.085*s,-0.83*s,0.17*s,0.05*s,0.025*s); ctx.fill();
   /* straps */
-  ctx.fillStyle='#1fbfa6';
+  ctx.fillStyle=CC.packDark;
   rrect(-0.155*s,-1.09*s,0.045*s,0.20*s,0.02*s); ctx.fill();
   rrect(0.11*s,-1.09*s,0.045*s,0.20*s,0.02*s); ctx.fill();
   var armA=sw2*0.055*s;
-  ctx.fillStyle='#f0a33c';
+  ctx.fillStyle=CC.trim;
   rrect(-0.28*s,sh+0.02*s+armA,0.105*s,0.40*s,0.05*s); ctx.fill();
   rrect(0.175*s,sh+0.02*s-armA,0.105*s,0.40*s,0.05*s); ctx.fill();
   ctx.fillStyle='#d8a077';
@@ -1013,6 +1286,23 @@ function draw(){
   drawPlayer();
   drawFx();
   ctx.restore();
+  /* دورة نهار/ليل: النهار بيفتح المشهد، والليل بيغمقه */
+  var nt=(st.night||0), dayA=1-nt;
+  if(dayA>0.02&&skyGrad){
+    /* سما الفجر (التدرّج مبني مرة واحدة، الشفافية بس هي اللي بتتغير) */
+    ctx.globalAlpha=dayA;
+    ctx.fillStyle=skyGrad; ctx.fillRect(0,0,W,HORIZON+50);
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=0.20*dayA;
+    ctx.fillStyle='rgb(70,90,140)';
+    ctx.fillRect(0,0,W,H);
+    ctx.globalCompositeOperation='source-over';
+    ctx.globalAlpha=1;
+  }
+  if(nt>0.01){
+    ctx.fillStyle='rgba(3,7,24,'+(0.55*nt)+')';
+    ctx.fillRect(0,0,W,H);
+  }
   if(st.hitFlash>0&&!flashOn){ flashEl.style.opacity='0.42'; flashOn=true; }
   else if(st.hitFlash<=0&&flashOn){ flashEl.style.opacity='0'; flashOn=false; }
 }
@@ -1049,7 +1339,7 @@ function loop(now){
 function doJump(){
   if(!st||!st.running) return;
   if(st.jumpY>0){ st.shake=Math.max(st.shake,0.06); return; }
-  st.slideT=0; st.vy=JUMP_V; st.jumpY=0.0001; st.sq=0.8;
+  st.slideT=0; st.vy=JUMP_V*(st.jumpMul||1); st.jumpY=0.0001; st.sq=0.8; st.jumps=(st.jumps||0)+1;
   dust(feetX(),feetY0(),5);
   sfx(520,800,0.10,'triangle',0.055);
 }
@@ -1057,7 +1347,7 @@ function doSlide(){
   if(!st||!st.running) return;
   if(st.jumpY>0) st.vy=-15;
   if(st.slideT>0){ st.shake=Math.max(st.shake,0.05); return; }
-  st.slideT=SLIDE_T; st.sq=1.1; st.dustT=0;
+  st.slideT=SLIDE_T; st.sq=1.1; st.dustT=0; st.slides=(st.slides||0)+1;
   dust(feetX(),feetY0(),5);
   sfx(320,150,0.11,'triangle',0.05);
 }
@@ -1097,13 +1387,39 @@ window.addEventListener('keydown',function(e){
 });
 
 /* ======================== buttons ======================== */
+if(charsBox){
+  charsBox.addEventListener('click',function(ev){
+    var b=ev.target&&ev.target.closest?ev.target.closest('.charBtn'):null;
+    if(!b) return;
+    var id=b.getAttribute('data-char');
+    if(unlocked().indexOf(id)<0){
+      var c=charOf(id);
+      if(bank()>=c.cost){
+        addBank(-c.cost); unlock(id); charId=id; storeSet('char',id);
+        sfx(700,1080,0.18,'triangle',0.08);
+        showBanner('اتفتحت '+c.name);
+      } else {
+        showBanner('محتاج '+arNum(c.cost)+' عملة');
+        sfx(200,140,0.12,'square',0.06);
+      }
+    } else {
+      charId=id; storeSet('char',id);
+      sfx(560,760,0.07,'triangle',0.06);
+    }
+    if(st===pv){ pv.char=charId; }
+    refreshStart();
+  });
+}
+if(btnRevive){
+  btnRevive.addEventListener('click',function(){ if(!revive()){ showBanner('الرصيد مش كفاية'); sfx(200,140,0.12,'square',0.06); } });
+}
 document.getElementById('btnPlay').addEventListener('click',function(){ newGame(); });
 document.getElementById('btnAgain').addEventListener('click',function(){ newGame(); });
 document.getElementById('btnHome').addEventListener('click',function(){
   endScreen.classList.add('hide'); startScreen.classList.remove('hide');
   st=pv; pv.lx=LANE[1]; pv.lane=1; pv.jumpY=0; pv.vy=0; pv.slideT=0; pv.shield=0; pv.mult=1;
   multChip.style.display='none'; shChip.style.display='none'; bannerEl.classList.remove('on');
-  showStartBest(); btnRestart.classList.add('dim');
+  refreshStart(); btnRestart.classList.add('dim');
   document.getElementById('hud').style.display='flex';
   sfx(400,300,0.08,'triangle',0.04);
 });
@@ -1112,7 +1428,7 @@ btnBack.addEventListener('click',function(){
     st=pv; pv.lx=LANE[1]; pv.lane=1; pv.jumpY=0; pv.vy=0; pv.slideT=0; pv.shield=0; pv.mult=1;
     multChip.style.display='none'; shChip.style.display='none'; bannerEl.classList.remove('on');
     startScreen.classList.remove('hide'); endScreen.classList.add('hide');
-    showStartBest(); btnRestart.classList.add('dim');
+    refreshStart(); btnRestart.classList.add('dim');
     document.getElementById('hud').style.display='flex';
     sfx(400,300,0.08,'triangle',0.04);
     return;
@@ -1126,7 +1442,9 @@ document.addEventListener('visibilitychange',function(){ lastT=performance.now()
 resize();
 buildGlow();
 st=pv;
-showStartBest();
+pv.maxHearts=HEARTS;
+pv.char=charId;
+refreshStart();
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',function(){ setTimeout(resize,120); });
 raf=requestAnimationFrame(loop);
@@ -1134,6 +1452,12 @@ raf=requestAnimationFrame(loop);
 /* test hooks */
 window.__mr={
   start:newGame,
+  revive:revive,
+  bank:bank,
+  chars:function(){ return {id:charId, unlocked:unlocked(), list:CHARS}; },
+  missions:missionState,
+  setBank:function(n){ storeSet('bank',n); updateBankUI(); },
+  setChar:function(id){ charId=id; refreshStart(); },
   st:function(){ return st; },
   tick:function(dt){ if(st&&st.running) update(dt); },
   draw:function(){ if(st&&st.running) draw(); },
@@ -1143,7 +1467,7 @@ window.__mr={
 };
 })();
 </script>
-<script data-build="77">
+<script data-build="78">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

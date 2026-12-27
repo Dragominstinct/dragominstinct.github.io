@@ -199,6 +199,23 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
 .legend .wide{grid-column:1/-1}
 
+/* اختيار الخريطة */
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:320px}
+.mapCard{min-height:58px;padding:7px 8px;border-radius:11px;font-family:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  background:rgba(255,255,255,.04);border:1.5px solid rgba(232,189,82,.28);color:#e8d6b4;
+  transition:border-color .18s,background .18s,box-shadow .18s}
+.mapCard .mn{font-size:13px;font-weight:900;color:#ffeec8;white-space:nowrap}
+.mapCard .md{font-size:9.5px;color:#a68e6a;letter-spacing:.02em;white-space:nowrap}
+.mapCard.sel{border-color:#ffe6a0;background:linear-gradient(180deg,rgba(255,230,160,.18),rgba(232,189,82,.07));
+  box-shadow:0 0 16px -4px rgba(232,189,82,.6)}
+.mapCard.sel .md{color:#e0c79a}
+.mapCard:active{transform:translateY(1px)}
+#app.nile .screen{background:radial-gradient(120% 85% at 50% 0%,rgba(16,44,48,.82),rgba(8,18,20,.94) 72%)}
+#app.nile .screen h1{background:linear-gradient(180deg,#eafff8,#7fd6c4 55%,#2f8f9f);
+  -webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 10px rgba(127,214,196,.3))}
+#app.nile .kicker{color:#8fe0cf}
+
 /* أرقام واضحة: ٥ دايرة و٠ نقطة — لازم الحجم يكبر عشان يبانوا */
 .chip b{font-size:14.5px;letter-spacing:.5px}
 .waveChip b{font-size:16px}
@@ -271,6 +288,17 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         <div><b>صاعقة</b> — بتخترق دروع المدرّع</div>
         <div><b>بطء</b> — بيبطّأ السريع والزعيم</div>
         <div class="wide"><b>غضب حورس</b> — صاعقة بتمسح زحمة كاملة</div>
+        <div class="wide"><b>جديد</b> — نقب بيحفر مستقيم، طيف بيختفي، حامل الكنز بيسرق دهبك</div>
+      </div>
+      <div class="maps" id="mapPick">
+        <button class="mapCard sel" data-map="sand">
+          <span class="mn">معبد الرمال</span>
+          <span class="md">المسار الأصلي • ١٠ خانات</span>
+        </button>
+        <button class="mapCard" data-map="nile">
+          <span class="mn">معبد النيل</span>
+          <span class="md">مسار جديد • ١٢ خانة • أصعب</span>
+        </button>
       </div>
       <button class="play" id="btnPlay">ابدأ الدفاع</button>
       <p class="best" id="wavesLine">١٥ موجة • ٤ أبراج • ٨ خانات</p>
@@ -293,7 +321,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   </main>
 </div>
 
-<script src="../shared/core.js?v=77"></script>
+<script src="../shared/core.js?v=78"></script>
 <script>
 /* دفاع عن المعبد — simulation core. No DOM, no canvas: runs in the page and in Node for balance tests. */
 (function (root, factory) {
@@ -303,20 +331,6 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   'use strict';
 
   var MAP_W = 360, MAP_H = 500;
-
-  /* المسار: يدخل من يمين أعلى الخريطة ويلفّ ٤ حارات لحد المعبد في النص تحت */
-  var WAYPOINTS = [
-    { x: 392, y: 50 },
-    { x: 62,  y: 50 },
-    { x: 62,  y: 146 },
-    { x: 298, y: 146 },
-    { x: 298, y: 242 },
-    { x: 62,  y: 242 },
-    { x: 62,  y: 338 },
-    { x: 298, y: 338 },
-    { x: 298, y: 404 },
-    { x: 180, y: 404 }
-  ];
 
   function makePath(pts) {
     var segs = [], total = 0, i;
@@ -351,17 +365,66 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     };
   }
 
-  var PATH = makePath(WAYPOINTS);
+  /* خريطتين: معبد الرمال (الأصلية) ومعبد النيل (جديدة بمسار وخانات مختلفة) */
+  var MAPS = {
+    sand: {
+      id: 'sand', name: 'معبد الرمال', theme: 'desert',
+      gold: 240, hpMul: 1,
+      waypoints: [
+        { x: 392, y: 50 },
+        { x: 62,  y: 50 },
+        { x: 62,  y: 146 },
+        { x: 298, y: 146 },
+        { x: 298, y: 242 },
+        { x: 62,  y: 242 },
+        { x: 62,  y: 338 },
+        { x: 298, y: 338 },
+        { x: 298, y: 404 },
+        { x: 180, y: 404 }
+      ],
+      slots: [
+        { x: 130, y: 98 }, { x: 230, y: 98 }, { x: 180, y: 98 },
+        { x: 130, y: 194 }, { x: 230, y: 194 },
+        { x: 130, y: 290 }, { x: 230, y: 290 }, { x: 180, y: 290 },
+        { x: 96, y: 372 }, { x: 264, y: 372 }
+      ],
+      temple: { x: 180, y: 430, r: 36 }
+    },
+    nile: {
+      id: 'nile', name: 'معبد النيل', theme: 'nile',
+      gold: 300, hpMul: 1.06,
+      waypoints: [
+        { x: 392, y: 64 },
+        { x: 300, y: 64 },
+        { x: 300, y: 150 },
+        { x: 70,  y: 150 },
+        { x: 70,  y: 236 },
+        { x: 250, y: 236 },
+        { x: 250, y: 322 },
+        { x: 70,  y: 322 },
+        { x: 70,  y: 408 },
+        { x: 180, y: 408 }
+      ],
+      slots: [
+        { x: 150, y: 107 }, { x: 240, y: 107 },
+        { x: 150, y: 193 }, { x: 230, y: 193 }, { x: 300, y: 193 },
+        { x: 130, y: 279 }, { x: 215, y: 279 }, { x: 300, y: 279 },
+        { x: 140, y: 365 }, { x: 215, y: 365 },
+        { x: 120, y: 425 }, { x: 245, y: 425 }
+      ],
+      temple: { x: 180, y: 445, r: 36 }
+    }
+  };
+  var MAP_ORDER = ['sand', 'nile'];
+  MAP_ORDER.forEach(function (k) {
+    MAPS[k].path = makePath(MAPS[k].waypoints);
+    var t = MAPS[k].temple;
+    MAPS[k].entry = MAPS[k].waypoints[0];
+  });
 
-  var TEMPLE = { x: 180, y: 430, r: 36 };
-
-  /* خانات البناء الثمانية — كلها جانب المسار */
-  var SLOTS = [
-    { x: 130, y: 98 }, { x: 230, y: 98 },
-    { x: 130, y: 194 }, { x: 230, y: 194 },
-    { x: 130, y: 290 }, { x: 230, y: 290 },
-    { x: 96, y: 372 }, { x: 264, y: 372 }
-  ];
+  var PATH = MAPS.sand.path;
+  var TEMPLE = MAPS.sand.temple;
+  var SLOTS = MAPS.sand.slots;
 
   var LEVELS = [
     { dmg: 1, range: 1, rate: 1 },
@@ -397,7 +460,13 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     flyer:   { id: 'flyer',   name: 'طاير',  hp: 66,   speed: 86, armor: 0,  bounty: 10,  r: 8,  air: true },
     boss:    { id: 'boss',    name: 'زعيم',  hp: 2300, speed: 37, armor: 8,  resist: 0.35, bounty: 200, r: 16, air: false },
     healer:  { id: 'healer',  name: 'راهب',  hp: 165,  speed: 46, armor: 2,  bounty: 18, r: 10, air: false, heal: 12, healRange: 64 },
-    splitter:{ id: 'splitter',name: 'منقسم', hp: 185,  speed: 50, armor: 1,  bounty: 15, r: 12, air: false, split: 2 }
+    splitter:{ id: 'splitter',name: 'منقسم', hp: 185,  speed: 50, armor: 1,  bounty: 15, r: 12, air: false, split: 2 },
+    /* جديد: نقب بيمشي في خط مستقيم من غير ما يتبع المسار */
+    digger:  { id: 'digger',  name: 'نقب',  hp: 150,  speed: 44, armor: 2,  resist: 0.15, bounty: 17, r: 10, air: false, dig: true },
+    /* جديد: طيف بيختفي ويظهر، مينفعش يتضرب وهو مختفي */
+    ghost:   { id: 'ghost',   name: 'طيف',  hp: 130,  speed: 60, armor: 0,  resist: 0.3, bounty: 15, r: 9,  air: false, phase: true },
+    /* جديد: حامل الكنز بيسرق دهب لما يوصل، مش قلب */
+    looter:  { id: 'looter',  name: 'حامل الكنز', hp: 240, speed: 56, armor: 3, resist: 0.2, bounty: 26, r: 11, air: false, steal: true }
   };
 
   /* ١٥ موجة، صعوبة تصعد بالتدريج وكل نوع عدو بياخد دوره */
@@ -405,18 +474,18 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     [{ t: 'thief', n: 6, gap: 1.5 }],
     [{ t: 'thief', n: 8, gap: 1.3 }, { t: 'runner', n: 2, gap: 1.2, delay: 6 }],
     [{ t: 'runner', n: 9, gap: 1.1 }],
-    [{ t: 'thief', n: 10, gap: 1.1 }, { t: 'armored', n: 1, gap: 1, delay: 8 }],
+    [{ t: 'thief', n: 10, gap: 1.1 }, { t: 'armored', n: 1, gap: 1, delay: 8 }, { t: 'digger', n: 1, gap: 1, delay: 5 }],
     [{ t: 'armored', n: 3, gap: 2.4 }, { t: 'thief', n: 8, gap: 1.1, delay: 3 }],
-    [{ t: 'flyer', n: 6, gap: 1.6 }],
-    [{ t: 'runner', n: 12, gap: 0.85 }, { t: 'flyer', n: 4, gap: 1.6, delay: 5 }],
-    [{ t: 'armored', n: 5, gap: 2.2 }, { t: 'thief', n: 10, gap: 1.0, delay: 2 }, { t: 'healer', n: 1, gap: 1, delay: 9 }],
-    [{ t: 'flyer', n: 10, gap: 1.2 }, { t: 'runner', n: 8, gap: 1.0, delay: 4 }, { t: 'splitter', n: 2, gap: 2.2, delay: 6 }],
-    [{ t: 'armored', n: 7, gap: 2.0 }, { t: 'runner', n: 10, gap: 0.9, delay: 3 }, { t: 'healer', n: 2, gap: 2.0, delay: 7 }],
-    [{ t: 'thief', n: 14, gap: 0.55 }, { t: 'flyer', n: 8, gap: 1.3, delay: 3 }, { t: 'splitter', n: 3, gap: 2.0, delay: 5 }],
-    [{ t: 'armored', n: 9, gap: 1.9 }, { t: 'flyer', n: 8, gap: 1.4, delay: 4 }, { t: 'healer', n: 2, gap: 2.2, delay: 8 }],
-    [{ t: 'runner', n: 16, gap: 0.5 }, { t: 'armored', n: 6, gap: 1.8, delay: 5 }, { t: 'splitter', n: 4, gap: 1.9, delay: 3 }],
-    [{ t: 'armored', n: 9, gap: 1.6 }, { t: 'flyer', n: 9, gap: 1.2, delay: 2 }, { t: 'runner', n: 12, gap: 0.55, delay: 6 }, { t: 'healer', n: 3, gap: 1.8, delay: 9 }],
-    [{ t: 'boss', n: 1, gap: 1 }, { t: 'armored', n: 5, gap: 2.0, delay: 4 }, { t: 'flyer', n: 5, gap: 1.6, delay: 8 }, { t: 'healer', n: 2, gap: 2.0, delay: 6 }, { t: 'splitter', n: 3, gap: 2.0, delay: 10 }]
+    [{ t: 'flyer', n: 6, gap: 1.6 }, { t: 'ghost', n: 2, gap: 2.4, delay: 5 }],
+    [{ t: 'runner', n: 12, gap: 0.85 }, { t: 'flyer', n: 4, gap: 1.6, delay: 5 }, { t: 'looter', n: 1, gap: 1, delay: 8 }],
+    [{ t: 'armored', n: 5, gap: 2.2 }, { t: 'thief', n: 10, gap: 1.0, delay: 2 }, { t: 'healer', n: 1, gap: 1, delay: 9 }, { t: 'digger', n: 2, gap: 2.6, delay: 4 }],
+    [{ t: 'flyer', n: 10, gap: 1.2 }, { t: 'runner', n: 8, gap: 1.0, delay: 4 }, { t: 'splitter', n: 2, gap: 2.2, delay: 6 }, { t: 'ghost', n: 2, gap: 2.6, delay: 8 }],
+    [{ t: 'armored', n: 7, gap: 2.0 }, { t: 'runner', n: 10, gap: 0.9, delay: 3 }, { t: 'healer', n: 2, gap: 2.0, delay: 7 }, { t: 'looter', n: 2, gap: 3.0, delay: 5 }],
+    [{ t: 'thief', n: 14, gap: 0.55 }, { t: 'flyer', n: 8, gap: 1.3, delay: 3 }, { t: 'splitter', n: 3, gap: 2.0, delay: 5 }, { t: 'digger', n: 2, gap: 2.4, delay: 7 }],
+    [{ t: 'armored', n: 9, gap: 1.9 }, { t: 'flyer', n: 8, gap: 1.4, delay: 4 }, { t: 'healer', n: 2, gap: 2.2, delay: 8 }, { t: 'ghost', n: 3, gap: 2.2, delay: 6 }],
+    [{ t: 'runner', n: 16, gap: 0.5 }, { t: 'armored', n: 6, gap: 1.8, delay: 5 }, { t: 'splitter', n: 4, gap: 1.9, delay: 3 }, { t: 'looter', n: 2, gap: 3.2, delay: 9 }],
+    [{ t: 'armored', n: 9, gap: 1.6 }, { t: 'flyer', n: 9, gap: 1.2, delay: 2 }, { t: 'runner', n: 12, gap: 0.55, delay: 6 }, { t: 'healer', n: 3, gap: 1.8, delay: 9 }, { t: 'digger', n: 3, gap: 2.2, delay: 4 }, { t: 'ghost', n: 2, gap: 2.4, delay: 11 }],
+    [{ t: 'boss', n: 1, gap: 1 }, { t: 'armored', n: 5, gap: 2.0, delay: 4 }, { t: 'flyer', n: 5, gap: 1.6, delay: 8 }, { t: 'healer', n: 2, gap: 2.0, delay: 6 }, { t: 'splitter', n: 3, gap: 2.0, delay: 10 }, { t: 'looter', n: 2, gap: 3.0, delay: 12 }, { t: 'digger', n: 2, gap: 2.6, delay: 14 }]
   ];
   var TOTAL_WAVES = WAVES.length;
 
@@ -428,8 +497,10 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
   function createGame(opt) {
     opt = opt || {};
+    var mp = MAPS[opt.map] || MAPS.sand;
     var g = {
-      gold: opt.gold == null ? 240 : opt.gold,
+      map: mp,
+      gold: opt.gold == null ? mp.gold : opt.gold,
       lives: opt.lives == null ? 10 : opt.lives,
       maxLives: opt.lives == null ? 10 : opt.lives,
       waveIndex: 0,
@@ -448,7 +519,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       queue: [],
       waveClock: 0,
       waveActive: false,
-      stats: { kills: 0, leaked: 0, spent: 0, earned: 0, ability: 0 },
+      stats: { kills: 0, leaked: 0, spent: 0, earned: 0, ability: 0, stolen: 0 },
       towerSeq: 1,
       charge: 1, chargeMax: 3, chargeProg: 0, killsPerCharge: 22,
       endless: false,
@@ -487,7 +558,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       var tw = { id: g.towerSeq++, slot: slot, type: type, level: 1, cool: 0.25, invest: T.cost, angle: -Math.PI / 2, flash: 0, pop: 1 };
       g.towers.push(tw);
       g.slotTower[slot] = tw;
-      g.fx.push({ kind: 'build', x: SLOTS[slot].x, y: SLOTS[slot].y, t: 0, life: 0.45 });
+      g.fx.push({ kind: 'build', x: mp.slots[slot].x, y: mp.slots[slot].y, t: 0, life: 0.45 });
       return tw;
     };
 
@@ -507,7 +578,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       tw.level++;
       tw.flash = 0.5;
       tw.pop = 1;
-      g.fx.push({ kind: 'upgrade', x: SLOTS[slot].x, y: SLOTS[slot].y, t: 0, life: 0.6 });
+      g.fx.push({ kind: 'upgrade', x: mp.slots[slot].x, y: mp.slots[slot].y, t: 0, life: 0.6 });
       return true;
     };
 
@@ -520,7 +591,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       g.gold += back;
       g.towers.splice(g.towers.indexOf(tw), 1);
       delete g.slotTower[slot];
-      g.fx.push({ kind: 'sell', x: SLOTS[slot].x, y: SLOTS[slot].y, t: 0, life: 0.4, text: '+' + ar(back) });
+      g.fx.push({ kind: 'sell', x: mp.slots[slot].x, y: mp.slots[slot].y, t: 0, life: 0.4, text: '+' + ar(back) });
       return true;
     };
 
@@ -574,7 +645,10 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         { t: 'flyer', n: 6 + k * 2, gap: Math.max(0.8, 1.3 - k * 0.05), delay: 3 },
         { t: 'runner', n: 10 + k * 3, gap: Math.max(0.35, 0.55 - k * 0.02), delay: 6 },
         { t: 'healer', n: 2 + Math.floor(k / 2), gap: 2.4, delay: 4 },
-        { t: 'splitter', n: 2 + Math.floor(k / 2), gap: 2.2, delay: 8 }
+        { t: 'splitter', n: 2 + Math.floor(k / 2), gap: 2.2, delay: 8 },
+        { t: 'digger', n: 2 + Math.floor(k / 2), gap: 2.8, delay: 5 },
+        { t: 'ghost', n: 2 + Math.floor(k / 3), gap: 2.6, delay: 7 },
+        { t: 'looter', n: 1 + Math.floor(k / 4), gap: 3.4, delay: 9 }
       ];
       if (k % 3 === 0) out.push({ t: 'boss', n: Math.floor(k / 3), gap: 2.6, delay: 11 });
       return out;
@@ -605,17 +679,31 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
     function spawnAt(type, d, hpScale, bountyScale) {
       var E = ENEMIES[type];
-      var hp = E.hp * hpMulFor(g.waveIndex) * (hpScale || 1);
+      var hp = E.hp * hpMulFor(g.waveIndex) * mp.hpMul * (hpScale || 1);
       var en = {
         id: g.towerSeq++, type: type, hp: hp, maxHp: hp,
         d: d || 0, speed: E.speed, armor: E.armor, bounty: Math.round(E.bounty * (bountyScale == null ? 1 : bountyScale)),
         r: E.r, air: E.air,
         resist: E.resist || 0,
         slowT: 0, slowMul: 0, burnT: 0, burnDps: 0, x: 0, y: 0, wob: Math.random() * 6.28,
-        dead: false, hitFlash: 0, age: 0, healT: 0
+        dead: false, hitFlash: 0, age: 0, healT: 0,
+        hidden: false, phaseT: Math.random() * 2, rageT: 0
       };
-      PATH.at(en.d, pos);
-      en.x = pos.x; en.y = pos.y;
+      /* النقب بيحفر خط مستقيم من باب الدخول للمعبد بدل ما يلف في المسار */
+      if (E.dig) {
+        var s0 = mp.entry, tp = mp.temple;
+        var ddx = tp.x - s0.x, ddy = tp.y - s0.y;
+        var dl = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+        en.dig = true;
+        en.digLen = dl;
+        en.sx = s0.x; en.sy = s0.y;
+        en.dx = ddx / dl; en.dy = ddy / dl;
+        en.x = en.sx + en.dx * en.d;
+        en.y = en.sy + en.dy * en.d;
+      } else {
+        mp.path.at(en.d, pos);
+        en.x = pos.x; en.y = pos.y;
+      }
       g.enemies.push(en);
       return en;
     }
@@ -643,7 +731,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       if (g.chargeProg >= g.killsPerCharge && g.charge < g.chargeMax) {
         g.chargeProg = 0;
         g.charge++;
-        g.fx.push({ kind: 'charged', x: TEMPLE.x, y: TEMPLE.y - 34, t: 0, life: 0.9 });
+        g.fx.push({ kind: 'charged', x: mp.temple.x, y: mp.temple.y - 34, t: 0, life: 0.9 });
       }
     }
 
@@ -652,7 +740,22 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       var d = pierce ? dmg : Math.max(1, dmg * (1 - e.resist) - e.armor);
       e.hp -= d;
       e.hitFlash = 0.09;
-      if (e.hp <= 0) killEnemy(e);
+      if (e.hp <= 0) { killEnemy(e); return; }
+      /* الزعيم: لما ينزل نص صحة بغضب، بيسرع ودرعه يتقل ويستدعي مساعدين */
+      if (e.type === 'boss' && !e.phase2 && e.hp <= e.maxHp * 0.5) bossRage(e);
+    }
+
+    function bossRage(e) {
+      e.phase2 = true;
+      e.speed *= 1.24;
+      e.armor += 6;
+      e.rageT = 1.4;
+      e.healT = 0;
+      g.bossRage = (g.bossRage || 0) + 1;
+      g.fx.push({ kind: 'rage', x: e.x, y: e.y, t: 0, life: 1.0, r: 52 });
+      for (var i = 0; i < 4; i++) {
+        spawnAt('runner', Math.max(0, e.d - 8 - i * 5), 0.8, 0.5);
+      }
     }
 
     function inRange(tx, ty, range, e) {
@@ -662,10 +765,11 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
     function pickTarget(tw, S) {
       var best = null, bestD = -1;
-      var p = SLOTS[tw.slot];
+      var p = mp.slots[tw.slot];
       for (var i = 0; i < g.enemies.length; i++) {
         var e = g.enemies[i];
         if (e.dead) continue;
+        if (e.hidden) continue;
         if (e.air && !S.air) continue;
         if (!inRange(p.x, p.y, S.range, e)) continue;
         if (e.d > bestD) { bestD = e.d; best = e; }
@@ -691,7 +795,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
           var nxt = null, nd = 1e9;
           for (var i = 0; i < g.enemies.length; i++) {
             var e = g.enemies[i];
-            if (e.dead || chain.indexOf(e) >= 0) continue;
+            if (e.dead || e.hidden || chain.indexOf(e) >= 0) continue;
             if (e.air && !S.air) continue;
             var dx = e.x - cur.x, dy = e.y - cur.y, dd = dx * dx + dy * dy;
             if (dd < nd && dd <= S.chainRange * S.chainRange) { nd = dd; nxt = e; }
@@ -706,7 +810,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         g.rings.push({ x: p.x, y: p.y, r: 8, max: S.range, t: 0, life: 0.45 });
         for (var k = 0; k < g.enemies.length; k++) {
           var en = g.enemies[k];
-          if (en.dead || (en.air && !S.air)) continue;
+          if (en.dead || en.hidden || (en.air && !S.air)) continue;
           if (!inRange(p.x, p.y, S.range, en)) continue;
           en.slowT = Math.max(en.slowT, S.slowDur);
           en.slowMul = Math.max(en.slowMul, S.slow);
@@ -781,16 +885,39 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         else { e.slowMul = 0; }
         e.d += e.speed * mul * dt;
         if (e.hitFlash > 0) e.hitFlash -= dt;
-        PATH.at(e.d, pos);
-        e.x = pos.x;
-        e.y = pos.y;
-        e.dir = pos.dir;
-        if (e.d >= PATH.total) {
+        if (e.rageT > 0) e.rageT -= dt;
+        /* الطيف: بيختفي نص الوقت — مينفعش يتضرب وهو مختفي */
+        if (ENEMIES[e.type].phase) {
+          e.phaseT += dt;
+          var phc = e.phaseT % 3.4;
+          e.hidden = phc > 1.7;
+        }
+        if (e.dig) {
+          e.x = e.sx + e.dx * e.d;
+          e.y = e.sy + e.dy * e.d;
+          e.dir = 0;
+        } else {
+          mp.path.at(e.d, pos);
+          e.x = pos.x;
+          e.y = pos.y;
+          e.dir = pos.dir;
+        }
+        var endD = e.dig ? e.digLen : mp.path.total;
+        if (e.d >= endD) {
           g.enemies.splice(i, 1);
+          if (ENEMIES[e.type].steal && g.gold > 0) {
+            /* حامل الكنز بيسرق دهب مش قلب */
+            var steal = Math.min(g.gold, 40 + 6 * g.waveIndex);
+            g.gold -= steal;
+            g.stats.stolen += steal;
+            g.fx.push({ kind: 'leak', x: mp.temple.x, y: mp.temple.y - 26, t: 0, life: 0.7 });
+            g.fx.push({ kind: 'hurt', x: mp.temple.x, y: mp.temple.y - 52, t: 0, life: 1.0, text: '-' + ar(steal) });
+            continue;
+          }
           g.lives -= 1;
           g.stats.leaked++;
-          g.fx.push({ kind: 'leak', x: TEMPLE.x, y: TEMPLE.y - 26, t: 0, life: 0.7 });
-          g.fx.push({ kind: 'hurt', x: TEMPLE.x, y: TEMPLE.y - 52, t: 0, life: 0.95, text: '-' + ar(1) });
+          g.fx.push({ kind: 'leak', x: mp.temple.x, y: mp.temple.y - 26, t: 0, life: 0.7 });
+          g.fx.push({ kind: 'hurt', x: mp.temple.x, y: mp.temple.y - 52, t: 0, life: 0.95, text: '-' + ar(1) });
           if (g.lives <= 0) { g.lives = 0; g.phase = 'lost'; g.waveActive = false; g.queue = []; return; }
         }
       }
@@ -815,7 +942,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
           var bonus = 34 + 6 * g.waveIndex;
           g.gold += bonus;
           g.stats.earned += bonus;
-          g.fx.push({ kind: 'bonus', x: TEMPLE.x, y: TEMPLE.y - 62, t: 0, life: 1.2, text: '+' + ar(bonus) });
+          g.fx.push({ kind: 'bonus', x: mp.temple.x, y: mp.temple.y - 62, t: 0, life: 1.2, text: '+' + ar(bonus) });
           g.waveIndex++;
           if (g.waveIndex >= TOTAL_WAVES && !g.endless) { g.phase = 'won'; return; }
           g.phase = 'prep';
@@ -830,7 +957,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       for (var i = 0; i < g.towers.length; i++) {
         var tw = g.towers[i];
         var S = g.towerStats(tw);
-        var p = SLOTS[tw.slot];
+        var p = mp.slots[tw.slot];
         if (tw.flash > 0) tw.flash -= dt;
         tw.cool -= dt;
         if (tw.cool <= 0) {
@@ -858,6 +985,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     createGame: createGame,
     TOWERS: TOWERS, TOWER_ORDER: TOWER_ORDER, ENEMIES: ENEMIES, WAVES: WAVES,
     TOTAL_WAVES: TOTAL_WAVES, SLOTS: SLOTS, PATH: PATH, TEMPLE: TEMPLE,
+    MAPS: MAPS, MAP_ORDER: MAP_ORDER,
     LEVELS: LEVELS, MAP_W: MAP_W, MAP_H: MAP_H, hpMulFor: hpMulFor
   };
 });
@@ -870,12 +998,28 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   var L = root.TDLogic;
   var MW = L.MAP_W, MH = L.MAP_H;
 
-  var COL = {
-    sand: '#e4c68c', sandDeep: '#c9a468', sandLight: '#f2ddb0',
-    stone: '#8a7659', stoneDark: '#5d4d39', stoneLight: '#b3a082',
-    ink: '#33261a', lapis: '#1e4079', lapisLight: '#3a6fc0', lapisGlow: '#7fc0ff',
-    gold: '#e8bd52', goldLight: '#ffe6a0', blood: '#a8362a', fire: '#ef7a2c'
+  /* لوحة ألوان لكل خريطة: الصحرا والنيل */
+  var PAL = {
+    desert: {
+      sand: '#e4c68c', sandDeep: '#c9a468', sandLight: '#f2ddb0',
+      stone: '#8a7659', stoneDark: '#5d4d39', stoneLight: '#b3a082',
+      ink: '#33261a', lapis: '#1e4079', lapisLight: '#3a6fc0', lapisGlow: '#7fc0ff',
+      gold: '#e8bd52', goldLight: '#ffe6a0', blood: '#a8362a', fire: '#ef7a2c',
+      bg0: '#f0d9a9', bg1: '#e4c68c', bg2: '#cfab72', dune: '#f7e6c1', duneA: 0.35,
+      gravel: 'rgba(120,96,64,.18)', edge: '#6a5842', pave: '#c6a87c',
+      slotA: '#bda27a', slotB: '#cbb28a', slotEdge: '#7c6647', water: false
+    },
+    nile: {
+      sand: '#8fb3a0', sandDeep: '#6e9583', sandLight: '#b3d2bd',
+      stone: '#6f8f86', stoneDark: '#46645c', stoneLight: '#a3c2b5',
+      ink: '#22332e', lapis: '#1c5b74', lapisLight: '#3a8fa8', lapisGlow: '#9fe8ff',
+      gold: '#e8c15a', goldLight: '#fff0b8', blood: '#a8362a', fire: '#ef7a2c',
+      bg0: '#a9cbb6', bg1: '#8fb3a0', bg2: '#5f8a7d', dune: '#c9e2d1', duneA: 0.30,
+      gravel: 'rgba(40,70,58,.16)', edge: '#3f5f58', pave: '#cdd9c6',
+      slotA: '#a9c0b0', slotB: '#bcd2c0', slotEdge: '#4e6a60', water: true
+    }
   };
+  var COL = PAL.desert;
 
   function rr(c, x, y, w, h, r) {
     c.beginPath();
@@ -889,7 +1033,11 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
   /* ---------------- static map, drawn once ---------------- */
   var STATIC_PAD = 8;
-  function buildStatic(px) {
+  var CUR = L.MAPS.sand;
+  function buildStatic(px, map) {
+    CUR = map || L.MAPS.sand;
+    COL = PAL[CUR.theme] || PAL.desert;
+    var nile = CUR.theme === 'nile';
     var cv = document.createElement('canvas');
     cv.width = Math.round(MW * px) + STATIC_PAD * 2;
     cv.height = Math.round(MH * px) + STATIC_PAD * 2;
@@ -902,15 +1050,15 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
     /* خلفية رملية */
     var bg = c.createLinearGradient(0, 0, 0, MH);
-    bg.addColorStop(0, '#f0d9a9');
-    bg.addColorStop(0.45, COL.sand);
-    bg.addColorStop(1, '#cfab72');
+    bg.addColorStop(0, COL.bg0);
+    bg.addColorStop(0.45, COL.bg1);
+    bg.addColorStop(1, COL.bg2);
     c.fillStyle = bg;
     c.fillRect(0, 0, MW, MH);
 
     /* كثبان رملية خفيفة */
-    c.globalAlpha = 0.35;
-    c.fillStyle = '#f7e6c1';
+    c.globalAlpha = COL.duneA;
+    c.fillStyle = COL.dune;
     for (var i = 0; i < 7; i++) {
       c.beginPath();
       var y0 = 40 + i * 72;
@@ -924,7 +1072,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.globalAlpha = 1;
 
     /* حصى متناثر */
-    c.fillStyle = 'rgba(120,96,64,.18)';
+    c.fillStyle = COL.gravel;
     for (var s = 0; s < 90; s++) {
       var x = (s * 137.7) % MW, y = (s * 293.3) % MH;
       c.beginPath(); c.arc(x, y, 0.9 + (s % 3) * 0.5, 0, 6.283); c.fill();
@@ -937,8 +1085,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.fillStyle = vg;
     c.fillRect(0, 0, MW, MH);
 
+    if (nile) drawNileWater(c);
     drawPathStatic(c);
-    drawDecor(c);
+    if (nile) drawNileDecor(c); else drawDecor(c);
     drawForecourt(c);
     drawTempleStatic(c);
     drawSlotsStatic(c);
@@ -957,7 +1106,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
   function drawPathStatic(c) {
     var pts = [];
-    for (var d = -20; d <= L.PATH.total + 6; d += 4) pts.push(L.PATH.at(d, {}));
+    for (var d = -20; d <= CUR.path.total + 6; d += 4) pts.push(CUR.path.at(d, {}));
 
     /* ظل المسار (عمق) */
     c.save();
@@ -970,12 +1119,12 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
     /* حافة حجرية داكنة */
     c.lineJoin = 'round'; c.lineCap = 'round';
-    c.strokeStyle = '#6a5842';
+    c.strokeStyle = COL.edge;
     c.lineWidth = 34;
     strokePolyline(c, pts);
 
     /* رصف داخلي */
-    c.strokeStyle = '#c6a87c';
+    c.strokeStyle = COL.pave;
     c.lineWidth = 26;
     strokePolyline(c, pts);
 
@@ -1014,9 +1163,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.setLineDash([]);
 
     /* نقاط لازوردية على حافتي المسار */
-    for (var m = 26; m < L.PATH.total - 20; m += 34) {
-      var pm = L.PATH.at(m, {});
-      var pm2 = L.PATH.at(m + 6, {});
+    for (var m = 26; m < CUR.path.total - 20; m += 34) {
+      var pm = CUR.path.at(m, {});
+      var pm2 = CUR.path.at(m + 6, {});
       var ang2 = Math.atan2(pm2.y - pm.y, pm2.x - pm.x) + Math.PI / 2;
       c.fillStyle = 'rgba(30,64,121,.55)';
       c.beginPath(); c.arc(pm.x + Math.cos(ang2) * 12, pm.y + Math.sin(ang2) * 12, 1.9, 0, 6.283); c.fill();
@@ -1025,9 +1174,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
     /* أسهم اتجاه على المسار */
     c.fillStyle = 'rgba(60,45,28,.32)';
-    for (var k = 60; k < L.PATH.total - 30; k += 128) {
-      var q = L.PATH.at(k, {});
-      var q2 = L.PATH.at(k + 8, {});
+    for (var k = 60; k < CUR.path.total - 30; k += 128) {
+      var q = CUR.path.at(k, {});
+      var q2 = CUR.path.at(k + 8, {});
       var ang = Math.atan2(q2.y - q.y, q2.x - q.x);
       c.save(); c.translate(q.x, q.y); c.rotate(ang);
       c.beginPath(); c.moveTo(6, 0); c.lineTo(-4, -4.5); c.lineTo(-4, 4.5); c.closePath(); c.fill();
@@ -1040,6 +1189,67 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.moveTo(pts[0].x, pts[0].y);
     for (var i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
     c.stroke();
+  }
+
+  /* نهر النيل: شريط مية على يمين الخريطة وبِركة تحت الشمال */
+  function drawNileWater(c) {
+    var wg = c.createLinearGradient(316, 0, MW, 0);
+    wg.addColorStop(0, 'rgba(34,92,116,0)');
+    wg.addColorStop(0.4, 'rgba(34,92,116,.55)');
+    wg.addColorStop(1, 'rgba(24,72,96,.88)');
+    c.fillStyle = wg;
+    c.fillRect(316, 0, MW - 316, MH);
+    /* بِركة صغيرة تحت الشمال */
+    c.fillStyle = 'rgba(30,84,108,.60)';
+    c.beginPath(); c.ellipse(38, 466, 40, 28, 0, 0, 6.283); c.fill();
+    c.strokeStyle = 'rgba(200,240,255,.20)'; c.lineWidth = 1;
+    for (var i = 0; i < 5; i++) {
+      c.beginPath(); c.ellipse(38, 466, 12 + i * 6.5, 8 + i * 4.6, 0, 0.5, 2.7); c.stroke();
+    }
+    c.strokeStyle = 'rgba(200,240,255,.16)';
+    for (var k = 0; k < 30; k++) {
+      var y = (k * 37) % MH, x = 326 + (k * 13) % 24;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 5 + (k % 3) * 4, y); c.stroke();
+    }
+  }
+
+  function papyrus(c, x, y, s) {
+    c.save(); c.translate(x, y); c.scale(s || 1, s || 1);
+    c.strokeStyle = '#3f6b4d'; c.lineWidth = 1.6; c.lineCap = 'round';
+    for (var i = 0; i < 4; i++) {
+      var dx = -5 + i * 3.4;
+      c.beginPath(); c.moveTo(dx, 6); c.quadraticCurveTo(dx + 2, -8, dx + (i - 1.5) * 3, -18); c.stroke();
+      c.fillStyle = '#7fae6a';
+      c.beginPath(); c.ellipse(dx + (i - 1.5) * 3, -20, 1.8, 4.4, (i - 1.5) * 0.3, 0, 6.283); c.fill();
+    }
+    c.restore();
+  }
+
+  function lotus(c, x, y) {
+    c.save(); c.translate(x, y);
+    c.fillStyle = 'rgba(30,84,108,.45)';
+    c.beginPath(); c.ellipse(0, 0, 7, 4, 0, 0, 6.283); c.fill();
+    c.fillStyle = '#f3e6f0';
+    for (var i = 0; i < 5; i++) {
+      var a = -2.2 + i * 0.55;
+      c.beginPath();
+      c.ellipse(Math.cos(a) * 3.4, Math.sin(a) * 2.2 - 2, 2.6, 4.2, a * 0.5, 0, 6.283);
+      c.fill();
+    }
+    c.fillStyle = '#e8c15a';
+    c.beginPath(); c.arc(0, -3, 1.6, 0, 6.283); c.fill();
+    c.restore();
+  }
+
+  function drawNileDecor(c) {
+    papyrus(c, 304, 214, 1.1); papyrus(c, 300, 356, 0.9); papyrus(c, 338, 120, 1);
+    papyrus(c, 24, 410, 1); papyrus(c, 62, 476, 1.15); papyrus(c, 18, 330, 0.85);
+    lotus(c, 332, 268); lotus(c, 44, 490); lotus(c, 340, 402);
+    obelisk(c, 22, 176, 1);
+    brokenColumn(c, 34, 258);
+    brokenColumn(c, 332, 58);
+    rock(c, 300, 476); rock(c, 92, 476);
+    sphinx(c, 292, 476);
   }
 
   function drawDecor(c) {
@@ -1129,7 +1339,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   }
 
   function drawTempleStatic(c) {
-    var T = L.TEMPLE, x = T.x, y = T.y;
+    var T = CUR.temple, x = T.x, y = T.y;
     c.save();
     c.translate(x, y);
     c.scale(1.12, 1.12);
@@ -1207,7 +1417,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
   /* ساحة لازوردية قدام المعبد */
   function drawForecourt(c) {
-    var T = L.TEMPLE;
+    var T = CUR.temple;
     c.save();
     c.translate(T.x, T.y);
     c.fillStyle = 'rgba(30,64,121,.88)';
@@ -1223,17 +1433,17 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   }
 
   function drawSlotsStatic(c) {
-    for (var i = 0; i < L.SLOTS.length; i++) {
-      var s = L.SLOTS[i];
+    for (var i = 0; i < CUR.slots.length; i++) {
+      var s = CUR.slots[i];
       c.save();
       c.translate(s.x, s.y);
       c.fillStyle = 'rgba(80,60,38,.20)';
       rr(c, -13, -10, 28, 28, 5); c.fill();
-      c.fillStyle = '#bda27a';
+      c.fillStyle = COL.slotA;
       rr(c, -14, -14, 28, 28, 5); c.fill();
-      c.fillStyle = '#cbb28a';
+      c.fillStyle = COL.slotB;
       rr(c, -13, -13, 26, 12, 4); c.fill();
-      c.strokeStyle = '#7c6647'; c.lineWidth = 1.4;
+      c.strokeStyle = COL.slotEdge; c.lineWidth = 1.4;
       rr(c, -14, -14, 28, 28, 5); c.stroke();
       c.strokeStyle = 'rgba(240,225,190,.5)'; c.lineWidth = 1;
       rr(c, -11.5, -11.5, 23, 23, 4); c.stroke();
@@ -1263,8 +1473,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   }
 
   /* ---------------- towers ---------------- */
-  function drawTower(c, tw, t, selected) {
-    var s = L.SLOTS[tw.slot];
+  function drawTower(c, tw, t, selected, map) {
+    var s = (map || CUR).slots[tw.slot];
     c.save();
     c.translate(s.x, s.y + 4);
     if (tw.pop > 0) {
@@ -1377,6 +1587,29 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       c.stroke();
       c.fillStyle = 'rgba(140,205,255,.85)';
       c.beginPath(); c.arc(0, -29, 2, 0, 6.283); c.fill();
+    }
+
+    /* الترقية بتغيّر شكل البرج: مستوى ٢ بيرفع علم، ومستوى ٣ بيرفع تاج ذهبي */
+    if (tw.level >= 2) {
+      c.fillStyle = '#a8362a';
+      c.beginPath();
+      c.moveTo(9, -25); c.lineTo(15.5, -22.5); c.lineTo(15.5, -13); c.lineTo(9, -15.5);
+      c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(42,26,12,.55)'; c.lineWidth = 0.8; c.stroke();
+      c.strokeStyle = '#e8bd52'; c.lineWidth = 1.1;
+      c.beginPath(); c.moveTo(9, -25); c.lineTo(9, -6); c.stroke();
+    }
+    if (tw.level >= 3) {
+      c.fillStyle = 'rgba(255,230,160,.16)';
+      c.beginPath(); c.arc(0, -20, 16, 0, 6.283); c.fill();
+      c.fillStyle = '#ffe6a0';
+      c.beginPath();
+      c.moveTo(-6.5, -29); c.lineTo(-4.5, -36); c.lineTo(-1.5, -30.5);
+      c.lineTo(1.5, -37); c.lineTo(4.5, -30.5); c.lineTo(6.5, -35.5); c.lineTo(6.5, -28.5);
+      c.closePath(); c.fill();
+      c.strokeStyle = '#8a6a22'; c.lineWidth = 0.8; c.stroke();
+      c.fillStyle = '#fff6d8';
+      c.beginPath(); c.arc(0, -33, 1.2, 0, 6.283); c.fill();
     }
 
     /* لمعة الترقية */
@@ -1512,6 +1745,47 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       c.fillStyle = '#ffe9a8';
       c.beginPath(); c.arc(-4.2, -2, 1.5, 0, 6.283); c.fill();
       c.beginPath(); c.arc(4.2, -2, 1.5, 0, 6.283); c.fill();
+    } else if (e.type === 'digger') {
+      /* نقب: بيحفر خط مستقيم، مخالب وخوذة بكشاف */
+      c.beginPath(); c.ellipse(0, -1, 9.5, 7.5, 0, 0, 6.283); paint('#6b4a2e');
+      c.beginPath(); c.arc(0, -10, 5, 0, 6.283); paint('#4a3220');
+      c.fillStyle = '#c9a53f';
+      c.beginPath(); c.arc(0, -11, 5.6, Math.PI, 0); c.fill();
+      c.fillStyle = '#ffe9a8';
+      c.beginPath(); c.arc(0, -12.6, 1.6, 0, 6.283); c.fill();
+      c.strokeStyle = '#d9cbb0'; c.lineWidth = 1.8; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-7, 2); c.lineTo(-12, 5); c.moveTo(7, 2); c.lineTo(12, 5); c.stroke();
+      c.fillStyle = 'rgba(120,86,50,.45)';
+      c.beginPath(); c.arc(-11, 7, 2.4 + Math.sin(t * 9 + e.wob) * 0.8, 0, 6.283); c.fill();
+      c.beginPath(); c.arc(10, 8, 2 + Math.cos(t * 8 + e.wob) * 0.7, 0, 6.283); c.fill();
+    } else if (e.type === 'ghost') {
+      /* طيف: بيختفي ويظهر — الشفافية بتقول للاعب يقدر يضربه ولا لأ */
+      c.globalAlpha = e.hidden ? 0.28 : 0.95;
+      c.beginPath();
+      c.moveTo(0, -12);
+      c.quadraticCurveTo(9, -8, 8, 2);
+      c.quadraticCurveTo(6, 8 + Math.sin(t * 6 + e.wob) * 1.6, 3, 4);
+      c.quadraticCurveTo(0, 9 - Math.sin(t * 5 + e.wob) * 1.6, -3, 4);
+      c.quadraticCurveTo(-6, 8 + Math.cos(t * 6 + e.wob) * 1.6, -8, 2);
+      c.quadraticCurveTo(-9, -8, 0, -12);
+      c.closePath(); paint('#bcd8e6');
+      c.fillStyle = '#2b6f8f';
+      c.beginPath(); c.arc(-2.6, -6.5, 1.3, 0, 6.283); c.fill();
+      c.beginPath(); c.arc(2.6, -6.5, 1.3, 0, 6.283); c.fill();
+      c.globalAlpha = 1;
+    } else if (e.type === 'looter') {
+      /* حامل الكنز: بيجري على الدهب */
+      c.beginPath(); rr(c, -9, -4, 18, 12, 4); paint('#7a4a3a');
+      c.beginPath(); c.arc(0, -9.5, 5, 0, 6.283); paint('#5c3527');
+      c.fillStyle = '#e8bd52';
+      c.beginPath(); c.arc(0, -10.5, 1.6, 0, 6.283); c.fill();
+      c.beginPath(); c.arc(-9, 1, 6.4, 0, 6.283); paint('#c9a53f');
+      c.strokeStyle = '#8a6a22'; c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(-12, -4.4); c.lineTo(-6, -4.4); c.stroke();
+      c.fillStyle = '#ffe9a8';
+      c.beginPath(); c.arc(-9, 1, 2.2, 0, 6.283); c.fill();
+      c.strokeStyle = '#3f2318'; c.lineWidth = 1.8; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-3, 7); c.lineTo(-4.4, 10.6); c.moveTo(3, 7); c.lineTo(4.4, 10.6); c.stroke();
     } else if (e.type === 'boss') {
       /* جسم */
       c.beginPath(); rr(c, -12, -7, 24, 17, 4); paint('#3b2b45');
@@ -1530,6 +1804,13 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       /* عصا */
       c.strokeStyle = '#e8bd52'; c.lineWidth = 2;
       c.beginPath(); c.moveTo(-15, 9); c.lineTo(-12, -8); c.stroke();
+      /* المرحلة التانية: هالة غضب حمرا */
+      if (e.phase2) {
+        c.fillStyle = 'rgba(255,90,50,.16)';
+        c.beginPath(); c.arc(0, -8, 23, 0, 6.283); c.fill();
+        c.strokeStyle = 'rgba(255,120,70,.8)'; c.lineWidth = 1.8;
+        c.beginPath(); c.arc(0, -8, 20 + Math.sin(t * 8) * 2.2, 0, 6.283); c.stroke();
+      }
     }
 
     /* تأثير البطء */
@@ -1681,6 +1962,13 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         c.beginPath(); c.arc(f.x, f.y, 10 + k * 32, 0, 6.283); c.stroke();
         c.fillStyle = 'rgba(255,230,160,' + (0.5 * a) + ')';
         c.beginPath(); c.arc(f.x, f.y - 6 - k * 10, 2.6, 0, 6.283); c.fill();
+      } else if (f.kind === 'rage') {
+        var kr = 1 - k;
+        c.strokeStyle = 'rgba(255,120,70,' + (0.9 * kr) + ')';
+        c.lineWidth = 3 * kr + 0.6;
+        c.beginPath(); c.arc(f.x, f.y, f.r * (0.25 + k), 0, 6.283); c.stroke();
+        c.fillStyle = 'rgba(255,150,90,' + (0.30 * kr) + ')';
+        c.beginPath(); c.arc(f.x, f.y, f.r * 0.7 * kr + 4, 0, 6.283); c.fill();
       } else if (f.kind === 'leak') {
         c.fillStyle = 'rgba(200,60,40,' + (0.35 * a) + ')';
         c.beginPath(); c.arc(f.x, f.y, 40 * (0.6 + k), 0, 6.283); c.fill();
@@ -1688,9 +1976,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     }
   }
 
-  function drawRange(c, tw, t) {
+  function drawRange(c, tw, t, map) {
     var S = g_towerStats(tw);
-    var s = L.SLOTS[tw.slot];
+    var s = (map || CUR).slots[tw.slot];
     c.save();
     c.fillStyle = 'rgba(255,230,160,.10)';
     c.beginPath(); c.arc(s.x, s.y, S.range, 0, 6.283); c.fill();
@@ -1703,8 +1991,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   }
   var g_towerStats = null;
 
-  function drawGhost(c, slot, type, t) {
-    var s = L.SLOTS[slot];
+  function drawGhost(c, slot, type, t, map) {
+    var s = (map || CUR).slots[slot];
     var S = L.TOWERS[type];
     c.save();
     c.globalAlpha = 0.55;
@@ -1720,7 +2008,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   /* ---------------- view ---------------- */
   function createRenderer(canvas) {
     var ctx = canvas.getContext('2d');
-    var staticLayer = null, staticKey = 0;
+    var staticCache = {};
     var view = { scale: 1, ox: 0, oy: 0, dpr: 1, w: 0, h: 0 };
 
     function resize() {
@@ -1736,12 +2024,6 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       view.scale = scale;
       view.ox = (w - MW * scale) / 2;
       view.oy = padTop + (avail - MH * scale) / 2;
-      /* الطبقة الثابتة بتتبني بمقاس الشاشة بالظبط عشان الرسم يبقى نسخ 1:1 */
-      var key = Math.round(scale * dpr * 100) / 100;
-      if (!staticLayer || Math.abs(key - staticKey) > 0.02) {
-        staticKey = key;
-        staticLayer = buildStatic(key);
-      }
       return view;
     }
 
@@ -1758,6 +2040,16 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       var x = (clientX - rect.left - view.ox) / view.scale;
       var y = (clientY - rect.top - view.oy) / view.scale;
       return { x: x, y: y };
+    }
+
+    /* طبقة ثابتة لكل خريطة، بمقاس الشاشة بالظبط عشان الرسم يبقى نسخ 1:1 */
+    function staticFor(map, key) {
+      var c = staticCache[map.id];
+      if (!c || Math.abs(c.key - key) > 0.02) {
+        c = { key: key, layer: buildStatic(key, map) };
+        staticCache[map.id] = c;
+      }
+      return c.layer;
     }
 
     var glowSprite = null;
@@ -1777,6 +2069,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     var ensureTick = 0;
     function draw(g, ui) {
       if ((ensureTick++ % 30) === 0) ensure();
+      var MP = g.map || L.MAPS.sand;
+      var nile = MP.theme === 'nile';
       var dpr = view.dpr, sc = view.scale;
       var shk = ui.shake || 0;
       var shx = shk > 0 ? (Math.random() - 0.5) * shk * 7 : 0;
@@ -1786,8 +2080,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
       /* خلفية غامقة حوالين الخريطة عشان الملعب يبان متحدد */
       var bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      bgGrad.addColorStop(0, '#2e1f13');
-      bgGrad.addColorStop(1, '#140d08');
+      bgGrad.addColorStop(0, nile ? '#16292c' : '#2e1f13');
+      bgGrad.addColorStop(1, nile ? '#0a1416' : '#140d08');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -1795,7 +2089,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       var mx = Math.round(view.ox * dpr), my = Math.round(view.oy * dpr);
       var shdx = Math.round(shx * dpr), shdy = Math.round(shy * dpr);
-      ctx.drawImage(staticLayer, mx - STATIC_PAD + shdx, my - STATIC_PAD + shdy);
+      ctx.drawImage(staticFor(MP, Math.round(sc * dpr * 100) / 100), mx - STATIC_PAD + shdx, my - STATIC_PAD + shdy);
       /* إطار ذهبي رفيع حوالين الخريطة */
       ctx.strokeStyle = 'rgba(232,189,82,.42)';
       ctx.lineWidth = 2;
@@ -1806,16 +2100,16 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       /* هالة المعبد بتتنفس */
       if (!glowSprite) glowSprite = buildGlow();
       ctx.globalAlpha = 0.5 + 0.16 * Math.sin(ui.t * 2.1);
-      ctx.drawImage(glowSprite, L.TEMPLE.x - 66, L.TEMPLE.y - 78, 132, 132);
+      ctx.drawImage(glowSprite, MP.temple.x - 66, MP.temple.y - 78, 132, 132);
       ctx.globalAlpha = 1;
 
       /* المعبد بيتضرب */
       if (g.templeFlash > 0) {
-        var fg = ctx.createRadialGradient(L.TEMPLE.x, L.TEMPLE.y - 14, 4, L.TEMPLE.x, L.TEMPLE.y - 14, 46);
+        var fg = ctx.createRadialGradient(MP.temple.x, MP.temple.y - 14, 4, MP.temple.x, MP.temple.y - 14, 46);
         fg.addColorStop(0, 'rgba(230,70,45,' + (0.5 * g.templeFlash) + ')');
         fg.addColorStop(1, 'rgba(230,70,45,0)');
         ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(L.TEMPLE.x, L.TEMPLE.y - 14, 46, 0, 6.283); ctx.fill();
+        ctx.beginPath(); ctx.arc(MP.temple.x, MP.temple.y - 14, 46, 0, 6.283); ctx.fill();
       }
 
       /* شقوق في المعبد كل ما القلوب تقل */
@@ -1823,7 +2117,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
         var cracks = Math.min(4, 7 - g.lives);
         ctx.strokeStyle = 'rgba(45,30,16,.55)';
         ctx.lineWidth = 1.1;
-        var T0 = L.TEMPLE;
+        var T0 = MP.temple;
         for (var ci = 0; ci < cracks; ci++) {
           var ox = -22 + ci * 13, oy = T0.y - 20 + (ci % 2) * 9;
           ctx.beginPath();
@@ -1838,16 +2132,16 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       /* مدى البرج المختار */
       if (ui.selectedSlot != null) {
         var tw = g.slotTower[ui.selectedSlot];
-        if (tw) drawRange(ctx, tw, ui.t);
+        if (tw) drawRange(ctx, tw, ui.t, MP);
       }
       if (ui.placingType && ui.hoverSlot != null && !g.slotTower[ui.hoverSlot]) {
-        drawGhost(ctx, ui.hoverSlot, ui.placingType, ui.t);
+        drawGhost(ctx, ui.hoverSlot, ui.placingType, ui.t, MP);
       }
 
       /* أبراج */
       for (var i = 0; i < g.towers.length; i++) {
         var t2 = g.towers[i];
-        drawTower(ctx, t2, ui.t, t2.slot === ui.selectedSlot);
+        drawTower(ctx, t2, ui.t, t2.slot === ui.selectedSlot, MP);
       }
 
       /* أعداء */
@@ -1872,9 +2166,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
       /* توهج الخانات لو في برج مختار للبناء */
       if (ui.placingType && g.gold >= L.TOWERS[ui.placingType].cost) {
-        for (var s = 0; s < L.SLOTS.length; s++) {
+        for (var s = 0; s < MP.slots.length; s++) {
           if (g.slotTower[s]) continue;
-          var p = L.SLOTS[s];
+          var p = MP.slots[s];
           ctx.strokeStyle = 'rgba(255,230,160,.8)';
           ctx.lineWidth = 2;
           rr(ctx, p.x - 15, p.y - 15, 30, 30, 6);
@@ -1941,26 +2235,40 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   var ended = false;
   var lastShoot = 0;
   var muted = false;
-  var best = { wave: 0, won: false };
+  var mapId = 'sand';
+  var bests = {};
   var toastTimer = 0;
   var hudCache = { gold: -1, lives: -1, wave: -1, speed: -1, power: null, charge: -1 };
   var bannerTimer = 0;
   var lastWaveShown = -1;
 
   /* ---------- الحفظ ---------- */
-  function loadBest() {
-    if (!GC) return;
-    best.wave = GC.load('td.bestWave', 0) || 0;
-    best.won = !!GC.load('td.won', 0);
+  function bestOf(id) {
+    if (!bests[id]) {
+      var w = 0, won = false;
+      if (GC) {
+        w = GC.load('td.bestWave.' + id, 0) || 0;
+        won = !!GC.load('td.won.' + id, 0);
+        if (!w && id === 'sand') { w = GC.load('td.bestWave', 0) || 0; won = !!GC.load('td.won', 0); }
+      }
+      bests[id] = { wave: w, won: won };
+    }
+    return bests[id];
   }
-  function saveBest(wave, won) {
+  function saveBest(id, wave, won) {
     if (!GC) return;
-    if (wave > best.wave) { best.wave = wave; GC.save('td.bestWave', wave); }
-    if (won) { best.won = true; GC.save('td.won', 1); }
+    var b = bestOf(id);
+    if (wave > b.wave) { b.wave = wave; GC.save('td.bestWave.' + id, wave); }
+    if (won) { b.won = true; GC.save('td.won.' + id, 1); }
+    if (id === 'sand') {
+      if (wave > (GC.load('td.bestWave', 0) || 0)) GC.save('td.bestWave', wave);
+      if (won) GC.save('td.won', 1);
+    }
   }
-  function bestLine() {
-    if (!best.wave) return 'لسه مفيش نتيجة محفوظة';
-    return 'أفضل نتيجة: موجة ' + ar(best.wave) + (best.won ? ' — المعبد صمد' : '');
+  function bestLine(id) {
+    var b = bestOf(id || mapId);
+    if (!b.wave) return 'لسه مفيش نتيجة محفوظة';
+    return 'أفضل نتيجة: موجة ' + ar(b.wave) + (b.won ? ' — المعبد صمد' : '');
   }
 
   /* ---------- صوت ---------- */
@@ -2039,7 +2347,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 
   /* ---------- اللعبة ---------- */
   function newGame() {
-    game = L.createGame({});
+    game = L.createGame({ map: mapId });
     game.templeFlash = 0;
     ui.selectedSlot = null;
     ui.hoverSlot = null;
@@ -2057,7 +2365,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     el.endScreen.classList.add('hide');
     ui.shake = 0;
     ui.taps.length = 0;
-    if (!best.wave) {
+    if (!bestOf(mapId).wave) {
       setTimeout(function () {
         if (!running || ended) return;
         toast('اختار برج من تحت وحطه على خانة');
@@ -2163,8 +2471,9 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   /* ---------- لمس ---------- */
   function slotAt(pt) {
     var bestI = -1, bestD = 24 * 24;
-    for (var i = 0; i < L.SLOTS.length; i++) {
-      var s = L.SLOTS[i];
+    var SL = (game && game.map ? game.map.slots : L.SLOTS);
+    for (var i = 0; i < SL.length; i++) {
+      var s = SL[i];
       var dx = pt.x - s.x, dy = pt.y - s.y;
       var d = dx * dx + dy * dy;
       if (d < bestD) { bestD = d; bestI = i; }
@@ -2289,7 +2598,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       sfx('upgrade');
       refreshPanel();
       syncHud(true);
-      var sp = L.SLOTS[ui.selectedSlot];
+      var sp = game.map.slots[ui.selectedSlot];
       ripple(sp.x, sp.y, true);
       shake(0.4);
     }
@@ -2301,7 +2610,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     var tw = game.slotTower[ui.selectedSlot];
     if (!tw) return;
     var back = game.sellValue(tw);
-    var sslot = L.SLOTS[ui.selectedSlot];
+    var sslot = game.map.slots[ui.selectedSlot];
     game.sell(ui.selectedSlot);
     sfx('sell');
     ripple(sslot.x, sslot.y, true);
@@ -2364,7 +2673,8 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     ended = true;
     var won = game.phase === 'won';
     var reached = won ? L.TOTAL_WAVES : Math.min(game.waveIndex + 1, L.TOTAL_WAVES);
-    saveBest(reached, won);
+    saveBest(mapId, reached, won);
+    var mapName = (game.map && game.map.name) || '';
     el.endTitle.textContent = won ? 'المعبد صمد' : 'سقط المعبد';
     if (won) {
       el.endSub.textContent = 'خلصت الـ' + ar(15) + ' موجة وعدّت — تقدر تكمل موجات لا نهائية';
@@ -2375,8 +2685,11 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     }
     var livesTxt = game.lives === 0 ? 'القلوب خلصت'
       : (game.lives === 1 ? 'فضل لك قلب واحد' : 'فضل لك ' + ar(game.lives) + ' قلوب');
-    el.endStats.textContent = 'قتلت ' + ar(game.stats.kills) + ' عدو • ' + livesTxt;
-    el.endStats2.textContent = game.stats.ability ? 'استخدمت غضب حورس ' + ar(game.stats.ability) + ' مرة' : '';
+    el.endStats.textContent = mapName + ' • قتلت ' + ar(game.stats.kills) + ' عدو • ' + livesTxt;
+    var bits2 = [];
+    if (game.stats.ability) bits2.push('غضب حورس ' + ar(game.stats.ability) + ' مرة');
+    if (game.stats.stolen) bits2.push('اتسرق منك ' + ar(game.stats.stolen) + ' دهب');
+    el.endStats2.textContent = bits2.join(' • ');
     el.endBest.textContent = bestLine();
     el.endScreen.classList.remove('hide');
     el.endScreen.classList.toggle('win', won);
@@ -2407,6 +2720,14 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
       }
       if (game.templeFlash > 0) game.templeFlash = Math.max(0, game.templeFlash - dt * 1.8);
       if ((game.bossKills || 0) !== (game._bossSeen || 0)) { game._bossSeen = game.bossKills; shake(0.9); }
+      if ((game.bossRage || 0) !== (game._rageSeen || 0)) {
+        game._rageSeen = game.bossRage;
+        el.waveBanner.textContent = 'الزعيم غضب!';
+        el.waveBanner.classList.add('on');
+        bannerTimer = 1.6;
+        shake(1);
+        sfx('ability');
+      }
       /* أصوات الأبراج */
       if (game.shots.length > (game._shotSeen || 0)) {
         var last = game.shots[game.shots.length - 1];
@@ -2462,13 +2783,57 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   }
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
 
-  loadBest();
+  function setMap(id) {
+    if (!L.MAPS[id]) return;
+    mapId = id;
+    var cards = document.querySelectorAll('#mapPick .mapCard');
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].classList.toggle('sel', cards[i].getAttribute('data-map') === id);
+    }
+    el.startBest.textContent = bestLine(id);
+    var mp = L.MAPS[id];
+    if (GC) GC.save('td.map', id === 'nile' ? 1 : 0);
+    var app = document.getElementById('app');
+    if (app) app.classList.toggle('nile', id === 'nile');
+    var sub = document.querySelector('.bar p');
+    if (sub) sub.textContent = mp.name + ' • ' + ar(15) + ' موجة';
+    el.wavesLine.textContent = ar(15) + ' موجة • ' + ar(4) + ' أبراج • ' + ar(mp.slots.length) + ' خانات • غضب حورس';
+    /* معاينة الخريطة المختارة على شاشة البداية */
+    if (!running) {
+      game = L.createGame({ map: id });
+      game.templeFlash = 0;
+      game.enemies = [];
+    }
+  }
+
+  var pickEl = document.getElementById('mapPick');
+  if (pickEl) {
+    pickEl.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.mapCard') : null;
+      if (!btn) return;
+      setMap(btn.getAttribute('data-map'));
+      sfx('select');
+    });
+  }
+
+  if (GC && GC.load('td.map', 0) === 1) mapId = 'nile';
+  if (mapId === 'nile') {
+    var selCard = document.querySelector('#mapPick .mapCard[data-map="nile"]');
+    var defCard = document.querySelector('#mapPick .mapCard[data-map="sand"]');
+    if (selCard) selCard.classList.add('sel');
+    if (defCard) defCard.classList.remove('sel');
+    var app0 = document.getElementById('app');
+    if (app0) app0.classList.add('nile');
+    var sub0 = document.querySelector('.bar p');
+    if (sub0) sub0.textContent = L.MAPS.nile.name + ' • ' + ar(15) + ' موجة';
+    el.wavesLine.textContent = ar(15) + ' موجة • ' + ar(4) + ' أبراج • ' + ar(12) + ' خانات • غضب حورس';
+  }
   el.startBest.textContent = bestLine();
   el.endBest.textContent = bestLine();
-  el.wavesLine.textContent = ar(15) + ' موجة • ' + ar(4) + ' أبراج • ' + ar(8) + ' خانات • غضب حورس';
+  el.wavesLine.textContent = ar(15) + ' موجة • ' + ar(4) + ' أبراج • ' + ar(10) + ' خانات • غضب حورس';
 
   /* معاينة خريطة على شاشة البداية */
-  game = L.createGame({});
+  game = L.createGame({ map: mapId });
   game.templeFlash = 0;
   game.enemies = [];
   running = false;
@@ -2483,10 +2848,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
     c.translate(20, 26);
     c.scale(0.55, 0.55);
     var fake = { type: type, slot: 0, level: 1, flash: 0 };
-    var oldSlots = L.SLOTS[0];
-    L.SLOTS[0] = { x: 0, y: 0 };
     window.TDRender.drawTowerIcon ? window.TDRender.drawTowerIcon(c, fake, 0) : null;
-    L.SLOTS[0] = oldSlots;
   });
 
   resize();
@@ -2496,9 +2858,11 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
   window.__td = {
     start: newGame,
     state: function () { return game; },
+    setMap: function (id) { setMap(id); },
+    map: function () { return mapId; },
     tapSlot: function (slot) {
       var rect = canvas.getBoundingClientRect();
-      var s = L.SLOTS[slot];
+      var s = game.map.slots[slot];
       var x = rect.left + R.view.ox + s.x * R.view.scale;
       var y = rect.top + R.view.oy + s.y * R.view.scale;
       canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: x, clientY: y, bubbles: true }));
@@ -2525,7 +2889,7 @@ button:active,.buy:active,.back:active{transform:scale(.94)}
 })();
 
 </script>
-<script data-build="77">
+<script data-build="78">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
 </script>
 <script>
