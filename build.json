@@ -1,5 +1,5 @@
 {
-  "build": 107,
-  "stamp": "2026-12-27T22:49:58+02:00",
+  "build": 108,
+  "stamp": "2026-12-27T22:57:43+02:00",
   "note": "Bumped by tools/publish.sh on every publish. The hub links carry it as ?v=, and every game page compares it against the build it booted with and reloads itself once when they differ."
 }

@@ -124,8 +124,8 @@ export class Quality {
     return null;
   }
 
+  // ملخّص للاعب — الجودة بس، التفاصيل الرقمية للمطوّر مش للاعب
   summary() {
-    const p = this.preset;
-    return `جودة ${p.label}: دقة ${p.pixelRatio}× · جزيئات ${p.particles} · انعكاس ${p.reflSize}px/${p.reflEvery} · غبار ${p.dustSteps} خطوة · ظل ${p.shadowSize} · نخيل ${p.palms} · عشب ${p.grass}`;
+    return `جودة ${this.preset.label}`;
   }
 }

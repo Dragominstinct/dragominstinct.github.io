@@ -309,9 +309,9 @@ const G = {
 
 hud.setBest(race.bestLap);
 hud.setLoading(0.85);
-hud.el.autoNote.textContent = quality.detectInfo
-  ? `الجهاز: ${quality.detectInfo.renderer.slice(0, 46)} · ${quality.detectInfo.cores} أنوية · جودة ${PRESETS[initialLevel].label}`
-  : '';
+// سطر بسيط للاعب: الجودة بس، من غير أي أسماء تقنية للريندرر أو الـAPI
+const qualityLine = () => `الجودة: ${PRESETS[quality.level].label} · بتتظبط لوحدها حسب جهازك`;
+hud.el.autoNote.textContent = qualityLine();
 
 function startPosition() {
   const t = 0.988;
@@ -623,6 +623,7 @@ function frame(now) {
   // جودة تلقائية
   const changed = quality.update(dt);
   if (changed) {
+    hud.el.autoNote.textContent = qualityLine();
     hud.el.perfNote.textContent = `${quality.summary()} · مقاس ${Math.round(app.clientWidth)}×${Math.round(app.clientHeight)}`;
     audio.blip(changed === 'down' ? 420 : 720, 0.08, 0.12);
   }
