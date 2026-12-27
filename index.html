@@ -209,6 +209,11 @@
   .app.wide .label{font-size:clamp(14px,3.4vw,17px);-webkit-line-clamp:1;text-align:right;width:auto}
   .app.wide .desc{font-size:clamp(10.5px,2.6vw,12.5px);color:var(--muted);line-height:1.5;text-align:right}
   @media (min-width:760px){.heavy{grid-template-columns:1fr 1fr}}
+
+  /* كل الكروت شبكة واحدة متساوية: مفيش كروت عريضة مخلوطة */
+  .app .desc{display:none}
+  /* مساحة تحت عشان شريحة «النسخة» متغطيش آخر صف */
+  .wrap{padding-bottom:40px}
 </style>
 </head>
 <body>
@@ -226,28 +231,28 @@
     <!-- ===== لعبة =====
          لإضافة لعبة: انسخ البلوك ده وغيّر الأيقونة والاسم والرابط.
          الأيقونة: صورة مربعة 256×256 في icons/<اسم-اللعبة>.webp -->
-    <a class="app" href="./games/egypt/?v=118">
+    <a class="app" href="./games/egypt/?v=119">
       <span class="tile"><img src="./icons/egypt.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">صعود الإمبراطوريات</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/snake/?v=118">
+    <a class="app" href="./games/snake/?v=119">
       <span class="tile"><img src="./icons/snake.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">الثعبان</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/global-command/?v=118">
+    <a class="app" href="./games/global-command/?v=119">
       <span class="tile"><img src="./icons/global-command.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">Global Command</span></span>
     </a>
     <!-- ===== /لعبة ===== -->
 
     <!-- ===== لعبة ===== -->
-    <a class="app" href="./games/metro-buildit-iso/?v=118">
+    <a class="app" href="./games/metro-buildit-iso/?v=119">
       <span class="tile"><img src="./icons/metro-buildit-iso.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption">
         <span class="label">Metro BuildIt</span>
@@ -260,27 +265,27 @@
   </main>
 
   <section class="heavy">
-    <a class="app wide" href="./games/metro-run/?v=118">
+    <a class="app" href="./games/metro-run/?v=119">
       <span class="tile"><img src="./icons/metro-run.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">هروب المترو</span><span class="desc">عدّاء لا نهائي جوه أنفاق المترو</span></span>
     </a>
-    <a class="app wide" href="./games/temple-defense/?v=118">
+    <a class="app" href="./games/temple-defense/?v=119">
       <span class="tile"><img src="./icons/temple-defense.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">دفاع عن المعبد</span><span class="desc">برج دفاع قدام موجات الغزاة</span></span>
     </a>
-    <a class="app wide" href="./games/pool/?v=118">
+    <a class="app" href="./games/pool/?v=119">
       <span class="tile"><img src="./icons/pool.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">بلياردو</span><span class="desc">صوّب واضرب الكور في الجيب</span></span>
     </a>
-    <a class="app wide" href="./games/backgammon/?v=118">
+    <a class="app" href="./games/backgammon/?v=119">
       <span class="tile"><img src="./icons/backgammon.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">الطاولة</span><span class="desc">طاولة زهر ضد الكمبيوتر</span></span>
     </a>
-    <a class="app wide" href="./games/chess/?v=118">
+    <a class="app" href="./games/chess/?v=119">
       <span class="tile"><img src="./icons/chess.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">شطرنج</span><span class="desc">ماتشات متدرجة ضد الكمبيوتر</span></span>
     </a>
-    <a class="app wide" href="./games/dune-rush/?v=118">
+    <a class="app" href="./games/dune-rush/?v=119">
       <span class="tile"><img src="./icons/dune-rush.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">سباق الكثبان</span><span class="desc">سباق عربيات فخم وسط الكثبان — Dune Rush</span></span>
     </a>
@@ -289,143 +294,143 @@
   <section class="group">
     <h2 class="group-title"><span>ألعاب صغيرة</span></h2>
     <main class="apps">
-    <a class="app" href="./games/blocks/?v=118">
+    <a class="app" href="./games/blocks/?v=119">
       <span class="tile"><img src="./icons/blocks.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">بلوكات</span></span>
     </a>
-    <a class="app" href="./games/connect4/?v=118">
+    <a class="app" href="./games/connect4/?v=119">
       <span class="tile"><img src="./icons/connect4.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">أربعة في صف</span></span>
     </a>
-    <a class="app" href="./games/memory/?v=118">
+    <a class="app" href="./games/memory/?v=119">
       <span class="tile"><img src="./icons/memory.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">الذاكرة</span></span>
     </a>
-    <a class="app" href="./games/merge/?v=118">
+    <a class="app" href="./games/merge/?v=119">
       <span class="tile"><img src="./icons/merge.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">الدَّمج</span></span>
     </a>
-    <a class="app" href="./games/parking/?v=118">
+    <a class="app" href="./games/parking/?v=119">
       <span class="tile"><img src="./icons/parking.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">باركنج</span></span>
     </a>
-    <a class="app" href="./games/reflex/?v=118">
+    <a class="app" href="./games/reflex/?v=119">
       <span class="tile"><img src="./icons/reflex.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">سرعة</span></span>
     </a>
-    <a class="app" href="./games/damg/?v=118">
+    <a class="app" href="./games/damg/?v=119">
       <span class="tile"><img src="./icons/damg.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">الأعمدة</span></span>
     </a>
-    <a class="app" href="./games/huroof/?v=118">
+    <a class="app" href="./games/huroof/?v=119">
       <span class="tile"><img src="./icons/huroof.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">حُروف</span></span>
     </a>
-    <a class="app" href="./games/lamha/?v=118">
+    <a class="app" href="./games/lamha/?v=119">
       <span class="tile"><img src="./icons/lamha.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">لَمْحَة</span></span>
     </a>
-    <a class="app" href="./games/makhzan/?v=118">
+    <a class="app" href="./games/makhzan/?v=119">
       <span class="tile"><img src="./icons/makhzan.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">المخزن</span></span>
     </a>
-    <a class="app" href="./games/neon-runner/?v=118">
+    <a class="app" href="./games/neon-runner/?v=119">
       <span class="tile"><img src="./icons/neon-runner.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">عدّاء النيون</span></span>
     </a>
-    <a class="app" href="./games/sada/?v=118">
+    <a class="app" href="./games/sada/?v=119">
       <span class="tile"><img src="./icons/sada.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">صَدَى</span></span>
     </a>
-    <a class="app" href="./games/tower/?v=118">
+    <a class="app" href="./games/tower/?v=119">
       <span class="tile"><img src="./icons/tower.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">بُرج</span></span>
     </a>
-    <a class="app" href="./games/shot/?v=118">
+    <a class="app" href="./games/shot/?v=119">
       <span class="tile"><img src="./icons/shot.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">رمية</span></span>
     </a>
-    <a class="app" href="./games/mines/?v=118">
+    <a class="app" href="./games/mines/?v=119">
       <span class="tile"><img src="./icons/mines.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">حقل الألغام</span></span>
     </a>
-    <a class="app" href="./games/puzzle/?v=118">
+    <a class="app" href="./games/puzzle/?v=119">
       <span class="tile"><img src="./icons/puzzle.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">بازل</span></span>
     </a>
-    <a class="app" href="./games/rhythm/?v=118">
+    <a class="app" href="./games/rhythm/?v=119">
       <span class="tile"><img src="./icons/rhythm.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">نبض</span></span>
     </a>
-    <a class="app" href="./games/quiz/?v=118">
+    <a class="app" href="./games/quiz/?v=119">
       <span class="tile"><img src="./icons/quiz.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">مسابقة</span></span>
     </a>
-        <a class="app" href="./games/sudoku/?v=118">
+        <a class="app" href="./games/sudoku/?v=119">
       <span class="tile"><img src="./icons/sudoku.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">سودوكو</span></span>
     </a>
-    <a class="app" href="./games/dama/?v=118">
+    <a class="app" href="./games/dama/?v=119">
       <span class="tile"><img src="./icons/dama.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">داما</span></span>
     </a>
-    <a class="app" href="./games/penalty/?v=118">
+    <a class="app" href="./games/penalty/?v=119">
       <span class="tile"><img src="./icons/penalty.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">ركلات</span></span>
     </a>
-    <a class="app" href="./games/fishing/?v=118">
+    <a class="app" href="./games/fishing/?v=119">
       <span class="tile"><img src="./icons/fishing.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">صيد</span></span>
     </a>
-    <a class="app" href="./games/crossy/?v=118">
+    <a class="app" href="./games/crossy/?v=119">
       <span class="tile"><img src="./icons/crossy.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">عبور</span></span>
     </a>
-    <a class="app" href="./games/bubbles/?v=118">
+    <a class="app" href="./games/bubbles/?v=119">
       <span class="tile"><img src="./icons/bubbles.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">فقاعات</span></span>
     </a>
-    <a class="app" href="./games/darts/?v=118">
+    <a class="app" href="./games/darts/?v=119">
       <span class="tile"><img src="./icons/darts.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">سهام</span></span>
     </a>
-    <a class="app" href="./games/flappy/?v=118">
+    <a class="app" href="./games/flappy/?v=119">
       <span class="tile"><img src="./icons/flappy.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">طيّار</span></span>
     </a>
-    <a class="app" href="./games/jump/?v=118">
+    <a class="app" href="./games/jump/?v=119">
       <span class="tile"><img src="./icons/jump.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">قفز</span></span>
     </a>
-    <a class="app" href="./games/match3/?v=118">
+    <a class="app" href="./games/match3/?v=119">
       <span class="tile"><img src="./icons/match3.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">مطابقة حلوى</span></span>
     </a>
-    <a class="app" href="./games/pipes/?v=118">
+    <a class="app" href="./games/pipes/?v=119">
       <span class="tile"><img src="./icons/pipes.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">توصيل مواسير</span></span>
     </a>
-    <a class="app" href="./games/colors/?v=118">
+    <a class="app" href="./games/colors/?v=119">
       <span class="tile"><img src="./icons/colors.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">درجات</span></span>
     </a>
-    <a class="app" href="./games/math/?v=118">
+    <a class="app" href="./games/math/?v=119">
       <span class="tile"><img src="./icons/math.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">حساب</span></span>
     </a>
-    <a class="app" href="./games/sorting/?v=118">
+    <a class="app" href="./games/sorting/?v=119">
       <span class="tile"><img src="./icons/sorting.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">السير</span></span>
     </a>
-    <a class="app" href="./games/shapes/?v=118">
+    <a class="app" href="./games/shapes/?v=119">
       <span class="tile"><img src="./icons/shapes.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">شكل</span></span>
     </a>
-    <a class="app" href="./games/words/?v=118">
+    <a class="app" href="./games/words/?v=119">
       <span class="tile"><img src="./icons/words.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">كلمات</span></span>
     </a>
-    <a class="app" href="./games/tangram/?v=118">
+    <a class="app" href="./games/tangram/?v=119">
       <span class="tile"><img src="./icons/tangram.webp" alt="" width="256" height="256" decoding="async"></span>
       <span class="caption"><span class="label">تانجرام</span></span>
     </a>
@@ -545,5 +550,5 @@
     refresh();
   })();
 </script>
-<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 118</div></body>
+<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 119</div></body>
 </html>
