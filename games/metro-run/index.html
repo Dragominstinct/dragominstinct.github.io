@@ -296,7 +296,7 @@
     </section>
   </main>
 </div>
-<script src="../shared/core.js?v=88"></script>
+<script src="../shared/core.js?v=89"></script>
 <script>
 (function(){
 "use strict";
@@ -541,9 +541,9 @@ function resize(){
   roadGrad.addColorStop(1,'rgba(2,4,8,.30)');
   buildSky();
   initAmb();
-  fogGrad=ctx.createLinearGradient(0,HORIZON-4,0,HORIZON+100);
-  fogGrad.addColorStop(0,rgba(linePal().sky[2],0.92));
-  fogGrad.addColorStop(0.45,rgba(linePal().sky[2],0.35));
+  fogGrad=ctx.createLinearGradient(0,HORIZON-90,0,HORIZON+100);
+  fogGrad.addColorStop(0,rgba(linePal().sky[2],0));
+  fogGrad.addColorStop(0.47,rgba(linePal().sky[2],0.62));
   fogGrad.addColorStop(1,rgba(linePal().sky[2],0));
 }
 
@@ -954,9 +954,9 @@ function renderUps(){
 
 function applyLine(){
   buildBackdrop(); buildSky(); initAmb();
-  fogGrad=ctx.createLinearGradient(0,HORIZON-4,0,HORIZON+100);
-  fogGrad.addColorStop(0,rgba(linePal().sky[2],0.92));
-  fogGrad.addColorStop(0.45,rgba(linePal().sky[2],0.35));
+  fogGrad=ctx.createLinearGradient(0,HORIZON-90,0,HORIZON+100);
+  fogGrad.addColorStop(0,rgba(linePal().sky[2],0));
+  fogGrad.addColorStop(0.47,rgba(linePal().sky[2],0.62));
   fogGrad.addColorStop(1,rgba(linePal().sky[2],0));
 }
 
@@ -1965,7 +1965,7 @@ function draw(){
   drawSide();
   drawPlatforms();
   drawPillars();
-  if(fogGrad){ ctx.fillStyle=fogGrad; ctx.fillRect(0,HORIZON-4,W,110); }
+  if(fogGrad){ ctx.fillStyle=fogGrad; ctx.fillRect(0,HORIZON-90,W,190); }
   drawWorld();
   drawPlayer();
   drawAmb();
@@ -2248,7 +2248,7 @@ window.__mr={
 };
 })();
 </script>
-<script data-build="88">
+<script data-build="89">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
