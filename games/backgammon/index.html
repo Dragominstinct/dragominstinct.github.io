@@ -30,6 +30,7 @@ body{
   background:linear-gradient(180deg,rgba(20,42,35,.95),rgba(10,22,18,.85));border-bottom:1px solid rgba(232,194,106,.18)}
 .badge{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);white-space:nowrap}
 .badge b{color:var(--gold);font-size:13px}
+#pipBadge{border-inline-start:1px solid rgba(232,194,106,.22);padding-inline-start:10px}
 #scoreBadge b{font-size:15px;letter-spacing:.5px}
 .spacer{flex:1 1 auto}
 .iconbtn{width:36px;height:36px;min-width:36px;border-radius:10px;border:1px solid rgba(232,194,106,.25);
@@ -101,7 +102,7 @@ body{
 #cube.show{display:flex}
 #cube button{min-height:36px;padding:0 10px;font-size:12px}
 @media (orientation:portrait){ #dice{display:none} #status{text-align:right} }
-@media (max-width:560px){ #pipBadge{display:none} #matchTo{display:none} #hdr{gap:4px} }
+@media (orientation:portrait), (max-width:600px){ #pipBadge{display:none} #matchTo{display:none} #hdr{gap:4px} }
 @media (max-height:430px){
   .ov{padding:4px} .card{padding:8px 12px}
   #hdr{min-height:34px;padding:2px 6px} #ftr{padding:3px 6px 4px} .die{width:28px;height:28px}
@@ -130,8 +131,8 @@ body{
     <div class="badge" id="scoreBadge"><span>أنت</span><b id="hScore">0</b><span>—</span><span>الخصم</span><b id="aScore">0</b><span id="matchTo">ماتش لـ5</span></div>
     <div class="badge" id="pipBadge" title="عدد النقاط المتبقية"><span>نقاطك</span><b id="pipMe">167</b><span>· الخصم</span><b id="pipAi">167</b></div>
     <div class="spacer"></div>
-    <button class="iconbtn" id="btnSound" title="الصوت">🔊</button>
-    <button class="iconbtn" id="btnMenu" title="القائمة">☰</button>
+    <button class="iconbtn" id="btnSound" title="الصوت"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.6 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="iconbtn" id="btnMenu" title="القائمة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
   <main id="stage"><canvas id="board"></canvas></main>
   <footer id="ftr">
@@ -169,7 +170,7 @@ body{
     </div>
     <button class="btn primary big" id="btnStart">ابدأ اللعب</button>
     <button class="btn ghost big" id="btnResume" style="display:none">كمّل اللعبة المحفوظة</button>
-    <p class="sub" style="margin-top:10px;text-align:center">تلمّس أي حجر عشان تشوف نقلاته · 💡 بيوريك أحسن نقلة</p>
+    <p class="sub" style="margin-top:10px;text-align:center">تلمّس أي حجر عشان تشوف نقلاته · زر اللمبة بيوريك أحسن نقلة</p>
   </div>
 </div>
 <!-- ===== menu ===== -->
@@ -553,13 +554,24 @@ function pointCol(i){ return i >= 12 ? (i - 12) : (11 - i); }
 function pointTop(i){ return i >= 12; }
 function computeLayout(){
   var W = CV.clientWidth, H = CV.clientHeight;
-  var maxAspect = 2.5;
-  var bw0 = W - 6, bh0 = bw0 / maxAspect;
-  if (bh0 > H - 6){ bh0 = H - 6; bw0 = Math.min(W - 6, bh0 * maxAspect); }
-  var bx = (W - bw0) / 2;
-  var by = (H - bh0) / 2;
-  var info = (H - bh0) > 130;                    // مساحة فوق اللوح للمعلومات
-  if (info) by = H - bh0 - 8;
+  var rot = H > W * 1.12;                       // طولي: اللوح بيتقلب وياخد الفراغ كله
+  var cardH = 0, bl, bs, tx = 0, ty = 0, bx = 0, by = 0, bw0, bh0;
+  if (rot){
+    cardH = Math.min(120, Math.max(74, H * 0.115));
+    var avail = H - cardH - 6;
+    bs = W - 6;
+    bl = Math.min(avail, bs * 2.6);
+    if (bl < avail){ ty = cardH + (avail - bl) / 2 + 3; } else { ty = H - 6 - bl; }
+    tx = (W - bs) / 2;
+    bw0 = bl; bh0 = bs; bx = 0; by = 0;
+  } else {
+    var maxAspect = 2.5;
+    bw0 = W - 6; bh0 = bw0 / maxAspect;
+    if (bh0 > H - 6){ bh0 = H - 6; bw0 = Math.min(W - 6, bh0 * maxAspect); }
+    bx = (W - bw0) / 2;
+    by = (H - bh0) / 2;
+    if ((H - bh0) > 130) by = H - bh0 - 8;
+  }
   var fr = Math.max(5, Math.min(bw0, bh0) * 0.034);
   var tw = Math.max(22, bw0 * 0.072);
   var felt = { x: bx + fr, y: by + fr, w: bw0 - fr * 2 - tw, h: bh0 - fr * 2 };
@@ -567,10 +579,26 @@ function computeLayout(){
   var pw = (felt.w - bw) / 12;
   var ph = felt.h * 0.435;
   var r = Math.max(5, Math.min(pw * 0.415, (ph - 6) / 5.6));
-  return { w: W, h: H, info: info, board: { x: bx, y: by, w: bw0, h: bh0 }, fr: fr, tw: tw, felt: felt,
+  return { w: W, h: H, rot: rot, cardH: cardH, tx: tx, ty: ty, labels: [],
+           info: (!rot) && ((H - bh0) > 130),
+           board: { x: bx, y: by, w: bw0, h: bh0 }, fr: fr, tw: tw, felt: felt,
            bar: { x: felt.x + felt.w / 2 - bw / 2, w: bw },
            pw: pw, ph: ph, r: r,
            tray: { x: felt.x + felt.w + fr * 0.35, y: felt.y, w: tw - fr * 0.7, h: felt.h } };
+}
+function label(g, x, y, text, font, color, align, baseline){
+  if (!L.rot){ g.save(); g.font = font; g.fillStyle = color; g.textAlign = align || 'center'; g.textBaseline = baseline || 'alphabetic'; g.fillText(text, x, y); g.restore(); return; }
+  L.labels.push({ x: x, y: y, t: text, f: font, c: color, a: align || 'center', b: baseline || 'alphabetic' });
+}
+function flushLabels(g){
+  if (!L.rot || !L.labels.length) return;
+  g.save();
+  for (var i = 0; i < L.labels.length; i++){
+    var l = L.labels[i];
+    g.font = l.f; g.fillStyle = l.c; g.textAlign = l.a; g.textBaseline = l.b;
+    g.fillText(l.t, l.y + L.tx, l.x + L.ty);
+  }
+  g.restore(); L.labels = [];
 }
 function ptX(col){ return L.felt.x + col * L.pw + (col >= 6 ? L.bar.w : 0) + L.pw / 2; }
 function ptBaseY(top){ return top ? L.felt.y : L.felt.y + L.felt.h; }
@@ -649,9 +677,11 @@ function draw(){
   var g = CX, w = L.w, h = L.h;
   g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   g.clearRect(0, 0, w, h);
+  L.labels = [];
   var tg0 = g.createRadialGradient(w*0.5, h*0.35, 20, w*0.5, h*0.5, Math.max(w,h)*0.8);
   tg0.addColorStop(0, '#1a3a30'); tg0.addColorStop(.6, '#0c1b16'); tg0.addColorStop(1, '#060d0b');
   g.fillStyle = tg0; g.fillRect(0, 0, w, h);
+  if (L.rot){ g.save(); g.transform(0, 1, 1, 0, L.tx, L.ty); }
   var B = L.board;
   // ---- wood frame ----
   var wood = g.createLinearGradient(B.x, B.y, B.x + B.w, B.y + B.h);
@@ -680,12 +710,14 @@ function draw(){
   lg.addColorStop(0, 'rgba(255,255,220,.13)'); lg.addColorStop(.55, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.5)');
   g.fillStyle = lg; g.fillRect(f.x, f.y, f.w, f.h);
   g.restore();
-  drawTableInfo(g);
   drawPoints(g);
   drawTray(g);
   drawCheckers(g);
   drawAnim(g);
   drawSelection(g);
+  if (L.rot) g.restore();
+  flushLabels(g);
+  drawTableInfo(g);
 }
 function drawDie(g, x, y, size, val, used){
   var r = size * 0.16;
@@ -710,75 +742,52 @@ function drawDie(g, x, y, size, val, used){
   g.restore();
 }
 function drawTableInfo(g){
-  if (!L.info) return;
-  var cx = L.w/2, top = L.board.y - 6, portrait = L.h > L.w;
-  g.save(); g.textAlign = 'center';
-  if (!portrait){
-    g.fillStyle = 'rgba(232,194,106,.16)';
-    g.font = 'bold ' + Math.round(Math.min(L.w*0.12, 54)) + 'px "Segoe UI",Tahoma,sans-serif';
-    g.fillText('الطاولة', cx, top*0.42);
-    g.font = 'bold ' + Math.round(Math.min(L.w*0.05, 20)) + 'px "Segoe UI",Tahoma,sans-serif';
-    g.fillStyle = 'rgba(243,230,200,.75)';
-    var who0 = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
-    g.fillText(who0, cx, top*0.42 + 26);
-    g.font = '13px "Segoe UI",Tahoma,sans-serif';
-    g.fillStyle = 'rgba(159,179,168,.9)';
-    g.fillText('نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v), cx, top*0.42 + 48);
-    g.restore(); return;
-  }
-  var H1 = top;                       // available height above the board
-  var W = L.w;
-  var k = Math.max(1, Math.min(1.65, H1 / 430));     // يكبر مع المساحة المتاحة
-  var dsz = Math.min(W * 0.13 * k, 128);
-  var hasDice = G.dice && G.dice.length;
-  var cardW = Math.min(W * 0.88, 560 * k);
-  var cardH = (34 + 40 + (hasDice ? dsz + 26 : 40) + 30 + 26 + 22) * (k > 1.15 ? k : 1);
-  var cardX = (W - cardW) / 2, cardY = Math.max(8, (H1 - cardH) / 2);
-  roundRect(g, cardX, cardY, cardW, cardH, 18 * Math.min(k, 1.4));
-  g.fillStyle = 'rgba(10,26,21,.72)'; g.fill();
-  g.strokeStyle = 'rgba(232,194,106,.28)'; g.lineWidth = 1.5; g.stroke();
-  var cy = cardY + 34 * k;
-  g.textAlign = 'center';
-  g.fillStyle = 'rgba(232,194,106,.62)';
-  g.font = 'bold ' + Math.round(19 * k) + 'px "Segoe UI",Tahoma,sans-serif';
-  g.fillText('الطاولة', cx, cy);
-  cy += 40 * k;
-  var who = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
-  g.fillStyle = G.turn === 'w' ? '#e8c26a' : '#9fb3a8';
-  g.font = 'bold ' + Math.round(30 * k) + 'px "Segoe UI",Tahoma,sans-serif';
-  g.fillText(who, cx, cy);
-  cy += 26 * k;
-  if (hasDice){
-    var gap = dsz * 0.26;
-    var total = G.dice.length * dsz + (G.dice.length - 1) * gap;
-    for (var i = 0; i < G.dice.length; i++){
-      var dx = cx - total/2 + dsz/2 + i * (dsz + gap);
-      drawDie(g, dx, cy + dsz/2, dsz, G.dice[i], G.used[i]);
+  if (L.rot){
+    var W = L.w, top = 4, bot = Math.max(60, L.ty - 6), hh = bot - top;
+    roundRect(g, 6, top, W - 12, hh, 14);
+    g.fillStyle = 'rgba(10,26,21,.78)'; g.fill();
+    g.strokeStyle = 'rgba(232,194,106,.26)'; g.lineWidth = 1.2; g.stroke();
+    var dsz = Math.min(40, hh * 0.46), gap = dsz * 0.22;
+    var nd = (G.dice && G.dice.length) ? G.dice.length : 0;
+    var dx0 = 16 + dsz/2;
+    for (var i = 0; i < nd; i++) drawDie(g, dx0 + i * (dsz + gap), top + hh * 0.40, dsz, G.dice[i], G.used[i]);
+    if (!nd){
+      g.save(); g.textAlign = 'left'; g.fillStyle = 'rgba(159,179,168,.7)';
+      g.font = Math.round(Math.min(13, hh*0.2)) + 'px "Segoe UI",Tahoma,sans-serif';
+      g.fillText('ارمِ', 16, top + hh * 0.55); g.restore();
     }
-    cy += dsz + 26 * k;
-  } else {
-    g.fillStyle = 'rgba(159,179,168,.65)'; g.font = Math.round(15*k) + 'px "Segoe UI",Tahoma,sans-serif';
-    g.fillText('ارمِ النرد عشان تبدأ دورك', cx, cy + 12 * k);
-    cy += 40 * k;
+    var txr = W - 18, leftLimit = 16 + (nd ? nd * (dsz + gap) : 40);
+    var who = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
+    var l1 = who + '  ·  أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b);
+    var l2 = 'نقاطك ' + toAr(pipCount(G.s,'w')) + ' · الخصم ' + toAr(pipCount(G.s,'b')) + ' · ×' + toAr(G.cube.v);
+    var maxW = txr - leftLimit - 6;
+    g.save(); g.textAlign = 'right';
+    var f1 = Math.round(Math.min(17, hh * 0.24));
+    g.font = 'bold ' + f1 + 'px "Segoe UI",Tahoma,sans-serif';
+    while (f1 > 10 && g.measureText(l1).width > maxW){ f1--; g.font = 'bold ' + f1 + 'px "Segoe UI",Tahoma,sans-serif'; }
+    g.fillStyle = G.turn === 'w' ? '#e8c26a' : '#cfe0d6';
+    g.fillText(l1, txr, top + hh * 0.42);
+    var f2 = Math.round(Math.min(13, hh * 0.17));
+    g.font = f2 + 'px "Segoe UI",Tahoma,sans-serif';
+    while (f2 > 9 && g.measureText(l2).width > maxW){ f2--; g.font = f2 + 'px "Segoe UI",Tahoma,sans-serif'; }
+    g.fillStyle = 'rgba(159,179,168,.95)';
+    g.fillText(l2, txr, top + hh * 0.76);
+    g.restore();
+    return;
   }
-  g.fillStyle = 'rgba(243,230,200,.92)'; g.font = 'bold ' + Math.round(18 * k) + 'px "Segoe UI",Tahoma,sans-serif';
-  g.fillText('أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b), cx, cy);
-  cy += 26 * k;
-  var fit = function(txt, base, maxW){
-    var f = Math.round(base);
-    g.font = f + 'px "Segoe UI",Tahoma,sans-serif';
-    while (f > 9 && g.measureText(txt).width > maxW){ f--; g.font = f + 'px "Segoe UI",Tahoma,sans-serif'; }
-    return f;
-  };
-  var line1 = 'ماتش لـ' + toAr(G.matchTo) + '  ·  نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v);
-  g.fillStyle = 'rgba(159,179,168,.92)';
-  fit(line1, 14 * k, cardW - 26);
-  g.fillText(line1, cx, cy);
-  cy += 22 * k;
-  var line2 = 'لف الموبايل بالعرض — اللوح هيبقى أكبر وأوضح';
-  g.fillStyle = 'rgba(232,194,106,.5)';
-  fit(line2, 12 * k, cardW - 26);
-  g.fillText(line2, cx, cy);
+  if (!L.info) return;
+  var cx = L.w/2, tp = L.board.y - 6;
+  g.save(); g.textAlign = 'center';
+  g.fillStyle = 'rgba(232,194,106,.16)';
+  g.font = 'bold ' + Math.round(Math.min(L.w*0.12, 54)) + 'px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('الطاولة', cx, tp*0.42);
+  g.font = 'bold ' + Math.round(Math.min(L.w*0.05, 20)) + 'px "Segoe UI",Tahoma,sans-serif';
+  g.fillStyle = 'rgba(243,230,200,.75)';
+  var who0 = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
+  g.fillText(who0, cx, tp*0.42 + 26);
+  g.font = '13px "Segoe UI",Tahoma,sans-serif';
+  g.fillStyle = 'rgba(159,179,168,.9)';
+  g.fillText('نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v), cx, tp*0.42 + 48);
   g.restore();
 }
 function drawPoints(g){
@@ -794,9 +803,8 @@ function drawPoints(g){
     g.fillStyle = grd; g.fill();
     g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.stroke();
     if (i === 0 || i === 5 || i === 6 || i === 11 || i === 12 || i === 17 || i === 18 || i === 23){
-      g.save(); g.fillStyle = 'rgba(232,194,106,.5)'; g.font = Math.max(9, Math.round(L.pw*0.24)) + 'px system-ui'; g.textAlign = 'center';
-      g.fillText(toAr(i + 1), cx, top ? L.felt.y + L.ph + Math.max(11, L.pw*0.3) : L.felt.y + L.felt.h - L.ph - Math.max(5, L.pw*0.16));
-      g.restore();
+      label(g, cx, top ? L.felt.y + L.ph + Math.max(11, L.pw*0.3) : L.felt.y + L.felt.h - L.ph - Math.max(5, L.pw*0.16),
+            toAr(i + 1), Math.max(9, Math.round(L.pw*0.24)) + 'px system-ui', 'rgba(232,194,106,.5)', 'center');
     }
   }
   // bar
@@ -828,10 +836,8 @@ function drawTray(g){
       g.fillStyle = p === 'w' ? '#e8d6ac' : '#a8302a'; g.fill();
       g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke();
     }
-    g.save();
-    g.fillStyle = 'rgba(243,230,200,.75)'; g.font = 'bold ' + Math.max(10, Math.round(L.tray.w*0.42)) + 'px system-ui'; g.textAlign = 'center';
-    g.fillText(toAr(n), t.x + t.w/2, p === 'w' ? t.y + t.h - 2 : t.y + t.h/2 - 4);
-    g.restore();
+    label(g, t.x + t.w/2, p === 'w' ? t.y + t.h - 2 : t.y + t.h/2 - 4, toAr(n),
+          'bold ' + Math.max(10, Math.round(L.tray.w*0.42)) + 'px system-ui', 'rgba(243,230,200,.75)', 'center');
   });
 }
 function drawCheckers(g){
@@ -847,10 +853,8 @@ function drawCheckers(g){
     }
     if (n > 5){
       var mid = checkerPos(i, Math.min(4, n - 1), n);
-      g.save(); g.font = 'bold ' + Math.round(L.r*0.95) + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(toAr(n), mid.x + 1, mid.y + 1);
-      g.fillStyle = color === 'w' ? '#3a2c14' : '#ffe8e0'; g.fillText(toAr(n), mid.x, mid.y);
-      g.restore();
+      label(g, mid.x + 1, mid.y + 1, toAr(n), 'bold ' + Math.round(L.r*0.95) + 'px system-ui', 'rgba(0,0,0,.55)', 'center', 'middle');
+      label(g, mid.x, mid.y, toAr(n), 'bold ' + Math.round(L.r*0.95) + 'px system-ui', color === 'w' ? '#3a2c14' : '#ffe8e0', 'center', 'middle');
     }
   }
   ['w','b'].forEach(function(p){
@@ -886,9 +890,7 @@ function drawSelection(g){
     g.fillStyle = 'rgba(232,194,106,.20)'; g.fill();
     g.strokeStyle = 'rgba(232,194,106,.95)'; g.lineWidth = 2; g.setLineDash([4,3]); g.stroke();
     g.setLineDash([]);
-    g.fillStyle = '#ffe9b8'; g.font = 'bold ' + Math.round(L.r*0.9) + 'px system-ui';
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(tg.die), pos.x, pos.y);
+    label(g, pos.x, pos.y, String(tg.die), 'bold ' + Math.round(L.r*0.9) + 'px system-ui', '#ffe9b8', 'center', 'middle');
     g.restore();
   }
   if (G.hintMoves && G.hintMoves.length){
@@ -1038,7 +1040,7 @@ function doRoll(who){
     if (!moves.length){
       G.phase = 'wait';
       setStatus(who === 'w' ? 'مفيش نقلة بالنرد ده — الدور بيروح للخصم' : 'الخصم مالوش نقلات');
-      toast(who === 'w' ? 'النرد ده مسدود عليك 😕' : 'الخصم اتقفل');
+      toast(who === 'w' ? 'النرد ده مسدود عليك' : 'الخصم اتقفل');
       setTimeout(function(){ endTurn(); }, 1100);
       return;
     }
@@ -1195,7 +1197,7 @@ function offerDouble(by){
   } else {
     G.pendingDouble = 'b';
     var c = document.getElementById('cube');
-    document.getElementById('cubeTxt').textContent = 'الخصم عرض مضاعفة → النرد ×' + toAr(G.cube.v * 2);
+    document.getElementById('cubeTxt').textContent = 'الخصم عرض مضاعفة — النرد ×' + toAr(G.cube.v * 2);
     c.classList.add('show');
     sfx('double');
   }
@@ -1240,7 +1242,7 @@ function finishGame(res){
   sfx(res.winner === 'w' ? 'win' : 'lose');
   vibrate(res.winner === 'w' ? [20,60,20,60,30] : [60]);
   save();
-  document.getElementById('endTitle').textContent = res.winner === 'w' ? (matchDone ? 'كسبت الماتش! 🏆' : 'كسبت!') : (matchDone ? 'الخصم كسب الماتش' : 'الخصم كسب');
+  document.getElementById('endTitle').textContent = res.winner === 'w' ? (matchDone ? 'كسبت الماتش!' : 'كسبت!') : (matchDone ? 'الخصم كسب الماتش' : 'الخصم كسب');
   var sub = res.dropped ? 'بالمضاعفة' : (pts === 3 ? 'باكجومون — ×3' : pts === 2 ? 'جومون — ×2' : 'لعبة نظيفة');
   if (G.crawford) sub += ' · اللعبة الجاية كراوفورد (من غير مضاعفة)';
   document.getElementById('endSub').textContent = sub;
@@ -1309,6 +1311,7 @@ function loadPrefs(){
 
 /* ---------------- input ---------------- */
 function hitTest(px, py){
+  if (L.rot){ var bx0 = py - L.ty, by0 = px - L.tx; px = bx0; py = by0; }
   var f = L.felt, t = L.tray;
   if (px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h) return { kind: 'off' };
   if (px >= L.bar.x - 2 && px <= L.bar.x + L.bar.w + 2) return { kind: 'bar' };
@@ -1373,7 +1376,7 @@ function hint(){
   G.hintMoves = best.moves;
   sfx('place');
   toast('أحسن نقلة: ' + best.moves.map(function(m){
-    return (m.from === 'bar' ? 'البار' : toAr(m.from + 1)) + '→' + (m.to === 'off' ? 'طلوع' : toAr(m.to + 1));
+    return (m.from === 'bar' ? 'البار' : toAr(m.from + 1)) + ' إلى ' + (m.to === 'off' ? 'طلوع' : toAr(m.to + 1));
   }).join(' · '));
   draw();
   setTimeout(function(){ G.hintMoves = null; draw(); }, 4200);
@@ -1490,6 +1493,8 @@ function openMenu(){
 
   document.getElementById('ovMenu').classList.add('show');
 }
+var SV_SOUND = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.6 6a8.5 8.5 0 0 1 0 12"/></svg>';
+var SV_MUTE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3l4.5-3.5v12L7 14.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
 function init(){
   loadPrefs();
   SFX_ON = !!prefs.sound; MUSIC_ON = !!prefs.music;
@@ -1527,7 +1532,7 @@ function init(){
   document.getElementById('cubeTake').addEventListener('click', cubeTake);
   document.getElementById('cubePass').addEventListener('click', cubePass);
   var sndBtn = document.getElementById('btnSound');
-  function paintSound(){ sndBtn.textContent = SFX_ON ? '🔊' : '🔇'; sndBtn.style.opacity = SFX_ON ? 1 : .5; }
+  function paintSound(){ sndBtn.innerHTML = SFX_ON ? SV_SOUND : SV_MUTE; sndBtn.style.opacity = SFX_ON ? 1 : .5; }
   paintSound();
   sndBtn.addEventListener('click', function(){
     SFX_ON = !SFX_ON; prefs.sound = SFX_ON ? 1 : 0; paintSound(); savePrefs();
@@ -1554,7 +1559,7 @@ function init(){
 document.addEventListener('DOMContentLoaded', init);
 // ==== UI END ====
 </script>
-<script data-build="114">
+<script data-build="115">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
