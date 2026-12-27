@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
   <head>
 <link rel="icon" href="../../icon-192.png">
+
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#20261b" />
@@ -188,6 +189,20 @@
         pointer-events: none; white-space: nowrap;
       }
       #toast.show { display: block; }
+      html.wide #sheetBody { width: 100%; max-width: 780px; margin: 0 auto; }
+      html.wide .grid { grid-template-columns: repeat(6, 1fr) !important; }
+      html.wide:not(.short) .grid { grid-template-columns: repeat(6, 1fr) !important;
+                        grid-auto-rows: minmax(72px, 150px); align-content: center; }
+      html.wide:not(.short) .big { font-size: 21px; min-height: 58px; }
+      html.wide:not(.short) .half { font-size: 15px; min-height: 50px; }
+      html.wide:not(.short) .stage .num { font-size: 27px; }
+      html.wide:not(.short) .stage .st { font-size: 12px; }
+      html.wide:not(.short) .line { font-size: 17px; }
+      html.wide:not(.short) .line.small, html.wide:not(.short) .tips { font-size: 13.5px; }
+      html.wide:not(.short) .stats div { font-size: 15px; }
+      html.wide:not(.short) .stats b { font-size: 16px; }
+      html.wide:not(.short) .chips4 .half { font-size: 15px; min-height: 48px; }
+      button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
       .homecard { display: none; flex: 0 0 auto; min-height: 0; margin-top: 10px; padding: 8px 10px;
                   border: 2px solid var(--ink); background: var(--bg);
                   flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
@@ -200,9 +215,9 @@
       .hcRow b { font-size: clamp(13px, 3vh, 30px); }
       .hcBar { width: 100%; height: 8px; border: 1px solid var(--ink); position: relative; }
       .hcBar i { position: absolute; top: 0; bottom: 0; right: 0; background: var(--ink); }
-      @media (min-height: 880px) { .homecard { display: flex; } }
+      @media (min-height: 700px) { .homecard { display: flex; } }
     </style>
-  <script data-build="116">
+  <script data-build="117">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -710,12 +725,9 @@
           if (o.type === 'len')   return 'وصّل طولك ' + ar(o.n);
           return 'التقط ' + ar(o.n) + ' نجمة';
         }
-        // every number is wrapped in an LTR isolate, so «21» can never be read as «12»
-        var ISO_A = '\u2066', ISO_B = '\u2069';
-        function arDigits(n) {
-          return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; });
-        }
-        function ar(n) { return ISO_A + arDigits(n) + ISO_B; }
+        // digits are Latin everywhere, as the user asked for all his games
+        function arDigits(n) { return String(n); }
+        function ar(n) { return String(n); }
 
         function objValue() {
           if (!stage) return 0;
@@ -1103,7 +1115,7 @@
           var s = Math.max(0, Math.round(ms / 1000));
           var m = Math.floor(s / 60);
           s = s % 60;
-          return ISO_A + arDigits(m) + ':' + (s < 10 ? '0' : '') + arDigits(s) + ISO_B;
+          return m + ':' + (s < 10 ? '0' : '') + s;
         }
 
         function hideSheet() {
@@ -1113,6 +1125,7 @@
           sheetBodyEl.classList.remove('home');
           sheetBodyEl.classList.remove('end');
           sheetFootEl.innerHTML = '';
+          window.__primary = null;
         }
 
         function sheetOpen(head, sub) {
@@ -1126,6 +1139,7 @@
           var b = el('button', 'big' + (cls ? ' ' + cls : ''), text);
           b.type = 'button';
           b.addEventListener('click', function (e) { e.preventDefault(); sTap(); onClick(); });
+          if (cls && cls.indexOf('main') >= 0) window.__primary = b;
           return b;
         }
         function halfBtn(text, onClick, on) {
@@ -1362,6 +1376,7 @@
           hideSheet();
           sheetOpen('رحلة النيل', 'النجوم: ★ ' + ar(totalStars()) + ' من ' + ar(STAGE_COUNT * 3));
           var grid = el('div', 'grid');
+          var prim = null, lastOpen = null;
           for (var i = 0; i < STAGE_COUNT; i++) {
             (function (i) {
               var s = STAGES[i];
@@ -1372,10 +1387,15 @@
               b.appendChild(el('span', 'num', ar(s.n)));
               b.appendChild(el('span', 'st', '★'.repeat(stars) + '☆'.repeat(3 - stars)));
               b.disabled = !open;
-              if (open) b.addEventListener('click', function (e) { e.preventDefault(); sTap(); openStage(i); });
+              if (open) {
+                b.addEventListener('click', function (e) { e.preventDefault(); sTap(); openStage(i); });
+                lastOpen = b;
+                if (!stars && !prim) prim = b;
+              }
               grid.appendChild(b);
             })(i);
           }
+          window.__primary = prim || lastOpen;
           sheetBodyEl.appendChild(grid);
           sheetBodyEl.appendChild(el('div', 'tips', 'كل مرحلة بتفتح اللي بعدها لما تخلصها · النجمة التانية والتالتة بالنقاط'));
           sheetFootEl.appendChild(halfBtn('رجوع', function () { goHome(); }));
@@ -1458,6 +1478,7 @@
           bar.appendChild(fill);
           card.appendChild(bar);
           sheetBodyEl.appendChild(card);
+          sheetBodyEl.classList.add('home');
 
           if (stage.n < STAGE_COUNT) sheetFootEl.appendChild(bigBtn('المرحلة اللي بعدها', 'main', function () { nextStage(); }));
           else sheetFootEl.appendChild(bigBtn('خلصت الرحلة', 'main', function () { goMap(); }));
@@ -1539,10 +1560,10 @@
           var v = Math.min(objValue(), stage.obj.n);
           hudObjEl.textContent = 'مرحلة ' + ar(stage.n) + ' · ' + objLabel(stage.obj) + ' · ' + ar(v) + ' من ' + ar(stage.obj.n);
           hudBarFillEl.style.width = Math.round(100 * objFrac()) + '%';
-          hudEl.style.left = (L.fx) + 'px';
-          hudEl.style.width = (L.fw) + 'px';
+          hudEl.style.left = (L.scoreX) + 'px';
+          hudEl.style.width = (L.scoreW) + 'px';
           hudEl.style.top = (L.hudY) + 'px';
-          hudEl.style.fontSize = Math.max(11, Math.round(L.fw * 0.037)) + 'px';
+          hudEl.style.fontSize = Math.max(11, Math.round(L.scoreW * (L.wide ? 0.032 : 0.037))) + 'px';
         }
 
         function toast(text) {
@@ -1558,45 +1579,82 @@
         // ---- layout ------------------------------------------------------------------
         function layout() {
           var vw = window.innerWidth, vh = window.innerHeight;
-          var pad = Math.max(8, Math.round(vw * 0.028));
-          var key = Math.round(Math.max(48, Math.min(78, Math.min(vw * 0.185, vh * 0.105))));
-          var kg = Math.max(6, Math.round(key * 0.11));
-          var padH = key * 2 + kg;
-          var digScale = Math.max(2, Math.round(vw * 0.0105));
-          var labScale = Math.max(1, digScale - 1);
-          var scoreH = textHeight(digScale);
-          var gapScore = Math.max(6, Math.round(scoreH * 0.5));
-          var gapKeys = Math.max(10, Math.round(key * 0.22));
+          var wide = vw >= 700;
+          document.documentElement.classList.toggle('wide', wide);
+          document.documentElement.classList.toggle('short', vh < 520);
+          var pad, cell, fx, fy, fw, fh, scoreX, scoreW, scoreY, digScale, labScale, hudY,
+              hudH, key, kg, row1, row2, cx, panel, keysTop;
 
-          var inner = Math.max(5, Math.round(vw * 0.019));
-          var border = Math.max(3, Math.round(vw * 0.009));
-          var hudH = (mode === 'play' && stage) ? Math.max(26, Math.round(vw * 0.072)) : 0;
+          if (wide) {
+            pad = Math.max(14, Math.round(Math.min(vw, vh) * 0.032));
+            var sw = Math.round(Math.min(Math.max(vh * 0.45, 240), Math.min(vw * 0.30, 560)));
+            var gapW = Math.max(12, Math.round(vh * 0.03));
+            var fwMax = vw - pad * 2 - sw - gapW;
+            var fhMax = vh - pad * 2;
+            cell = Math.max(6, Math.min(Math.floor(fwMax / COLS), Math.floor(fhMax / ROWS)));
+            fw = cell * COLS; fh = cell * ROWS;
+            var startX = Math.max(pad, Math.round((vw - (fw + gapW + sw)) / 2));
+            fx = startX;
+            fy = pad + Math.round((fhMax - fh) / 2);
+            scoreX = startX + fw + gapW; scoreW = sw; scoreY = pad;
+            digScale = Math.max(3, Math.round(sw * 0.024));
+            labScale = Math.max(2, digScale - 1);
+            hudH = (mode === 'play' && stage) ? Math.max(28, Math.round(sw * 0.085)) : 0;
+            hudY = scoreY + textHeight(digScale) + 6;
+            key = Math.round(Math.max(48, Math.min(96, sw * 0.28)));
+            kg = Math.max(6, Math.round(key * 0.11));
+            var exitH0 = Math.max(44, Math.round(key * 0.62));
+            var dpadH = key * 2 + kg;
+            var spaceTop = hudY + hudH;
+            var bottomY = vh - pad - exitH0;
+            var freeH = Math.max(0, bottomY - 14 - spaceTop - dpadH);
+            row1 = spaceTop + Math.round(freeH * 0.45);
+            row2 = row1 + key + kg;
+            cx = scoreX + Math.round(sw / 2);
+            panel = { x: 0, y: 0, w: vw, h: vh, border: 0, inner: 0 };
+          } else {
+            pad = Math.max(8, Math.round(vw * 0.028));
+            key = Math.round(Math.max(48, Math.min(78, Math.min(vw * 0.185, vh * 0.105))));
+            kg = Math.max(6, Math.round(key * 0.11));
+            var padH = key * 2 + kg;
+            digScale = Math.max(2, Math.round(vw * 0.0105));
+            labScale = Math.max(1, digScale - 1);
+            var scoreH = textHeight(digScale);
+            var gapScore = Math.max(6, Math.round(scoreH * 0.5));
+            var gapKeys = Math.max(10, Math.round(key * 0.22));
 
-          var availH = vh - pad * 2 - (scoreH + gapScore + hudH) - gapKeys - padH - inner * 2 - border * 2;
-          var availW = vw - pad * 2 - inner * 2 - border * 2;
-          var cell = Math.floor(Math.min(availW / COLS, availH / ROWS));
-          cell = Math.max(6, cell);
-          var fw = cell * COLS, fh = cell * ROWS;
-          var panelW = fw + inner * 2 + border * 2;
-          var panelH = scoreH + gapScore + hudH + fh + inner * 2 + border * 2;
-          var total = panelH + gapKeys + padH;
-          var top = Math.max(pad, Math.round((vh - total) / 2));
+            var inner = Math.max(5, Math.round(vw * 0.019));
+            var border = Math.max(3, Math.round(vw * 0.009));
+            hudH = (mode === 'play' && stage) ? Math.max(26, Math.round(vw * 0.072)) : 0;
 
-          var panelX = Math.round((vw - panelW) / 2);
-          var panelY = top;
-          var scoreY = panelY + border + inner;
-          var fx = panelX + border + inner;
-          var fy = scoreY + scoreH + gapScore + hudH;
-          var cx = Math.round(vw / 2);
+            var availH = vh - pad * 2 - (scoreH + gapScore + hudH) - gapKeys - padH - inner * 2 - border * 2;
+            var availW = vw - pad * 2 - inner * 2 - border * 2;
+            cell = Math.floor(Math.min(availW / COLS, availH / ROWS));
+            cell = Math.max(6, cell);
+            fw = cell * COLS; fh = cell * ROWS;
+            var panelW = fw + inner * 2 + border * 2;
+            var panelH = scoreH + gapScore + hudH + fh + inner * 2 + border * 2;
+            var total = panelH + gapKeys + padH;
+            var top = Math.max(pad, Math.round((vh - total) / 2));
 
-          L = { vw: vw, vh: vh, pad: pad, cell: cell, fx: fx, fy: fy, fw: fw, fh: fh,
-                scoreY: scoreY, digScale: digScale, labScale: labScale, key: key, kg: kg,
-                panel: { x: panelX, y: panelY, w: panelW, h: panelH, border: border, inner: inner },
-                hudY: scoreY + scoreH + 2,
-                keysTop: panelY + panelH + gapKeys };
+            var panelX = Math.round((vw - panelW) / 2);
+            var panelY = top;
+            scoreY = panelY + border + inner;
+            fx = panelX + border + inner;
+            fy = scoreY + scoreH + gapScore + hudH;
+            cx = Math.round(vw / 2);
+            scoreX = fx; scoreW = fw;
+            hudY = scoreY + scoreH + 2;
+            row1 = panelY + panelH + gapKeys;
+            row2 = row1 + key + kg;
+            panel = { x: panelX, y: panelY, w: panelW, h: panelH, border: border, inner: inner };
+          }
 
-          var row1 = L.keysTop;
-          var row2 = row1 + key + kg;
+          keysTop = row1;
+          L = { vw: vw, vh: vh, wide: wide, pad: pad, cell: cell, fx: fx, fy: fy, fw: fw, fh: fh,
+                scoreX: scoreX, scoreW: scoreW, scoreY: scoreY, digScale: digScale, labScale: labScale,
+                key: key, kg: kg, panel: panel, hudY: hudY, keysTop: keysTop };
+
           keys = {
             up:    { x: cx - Math.round(key / 2), y: row1, w: key, h: key },
             left:  { x: cx - Math.round(key / 2) - key - kg, y: row2, w: key, h: key },
@@ -1604,27 +1662,39 @@
             right: { x: cx + Math.round(key / 2) + kg, y: row2, w: key, h: key }
           };
 
-          // the way back to the menu, and the pause, beside the movement pad
-          var padRight = keys.right.x + keys.right.w;
-          L.exitX = padRight + 8;
-          L.exitW = Math.max(48, Math.min(96, vw - L.exitX - 8));
-          L.exitH = Math.max(44, Math.round(key * 0.72));
-          L.exitY = row2 + Math.round((key - L.exitH) / 2);
+          var exitX, exitY, exitW, exitH, pauseX, pauseY, pauseW, pauseH;
+          if (wide) {
+            exitH = Math.max(44, Math.round(key * 0.62));
+            pauseH = exitH;
+            exitW = Math.round((scoreW - 10) / 2);
+            pauseW = exitW;
+            exitY = vh - pad - exitH;
+            pauseY = exitY;
+            pauseX = scoreX;
+            exitX = scoreX + exitW + 10;
+          } else {
+            var padRight = keys.right.x + keys.right.w;
+            exitX = padRight + 8;
+            exitW = Math.max(48, Math.min(96, vw - exitX - 8));
+            exitH = Math.max(44, Math.round(key * 0.72));
+            exitY = row2 + Math.round((key - exitH) / 2);
+            var padLeft = keys.left.x;
+            pauseW = Math.max(48, Math.min(96, padLeft - 16));
+            pauseX = Math.max(8, padLeft - 8 - pauseW);
+            pauseY = exitY;
+            pauseH = exitH;
+          }
+          L.exitX = exitX; L.exitY = exitY; L.exitW = exitW; L.exitH = exitH;
+          L.pauseX = pauseX; L.pauseY = pauseY; L.pauseW = pauseW; L.pauseH = pauseH;
 
-          var padLeft = keys.left.x;
-          L.pauseW = Math.max(48, Math.min(96, padLeft - 16));
-          L.pauseX = Math.max(8, padLeft - 8 - L.pauseW);
-          L.pauseY = L.exitY;
-          L.pauseH = L.exitH;
-
-          homeEl.style.left = L.exitX + 'px';
-          homeEl.style.top = L.exitY + 'px';
-          homeEl.style.width = L.exitW + 'px';
-          homeEl.style.height = L.exitH + 'px';
-          pauseEl.style.left = L.pauseX + 'px';
-          pauseEl.style.top = L.pauseY + 'px';
-          pauseEl.style.width = L.pauseW + 'px';
-          pauseEl.style.height = L.exitH + 'px';
+          homeEl.style.left = exitX + 'px';
+          homeEl.style.top = exitY + 'px';
+          homeEl.style.width = exitW + 'px';
+          homeEl.style.height = exitH + 'px';
+          pauseEl.style.left = pauseX + 'px';
+          pauseEl.style.top = pauseY + 'px';
+          pauseEl.style.width = pauseW + 'px';
+          pauseEl.style.height = pauseH + 'px';
 
           placeSheet();
           syncUI();
@@ -1633,10 +1703,22 @@
         function placeSheet() {
           if (!L) return;
           var p = L.panel;
-          sheetEl.style.left = (p.x + 2) + 'px';
-          sheetEl.style.top = (p.y + 2) + 'px';
-          sheetEl.style.width = (p.w - 4) + 'px';
-          sheetEl.style.height = (p.h - 4) + 'px';
+          if (L.wide) {
+            var m = Math.max(16, Math.round(L.vh * 0.05));
+            var w = Math.min(L.vw - m * 2, 1000);
+            var x = Math.round((L.vw - w) / 2);
+            sheetEl.style.left = x + 'px';
+            sheetEl.style.top = m + 'px';
+            sheetEl.style.width = w + 'px';
+            sheetEl.style.height = (L.vh - m * 2) + 'px';
+            sheetHeadEl.style.fontSize = Math.max(18, Math.round(Math.min(w, L.vh) * 0.045)) + 'px';
+            return;
+          }
+          // on phones the sheet takes the whole screen: no dead strip under the card
+          sheetEl.style.left = '0px';
+          sheetEl.style.top = '0px';
+          sheetEl.style.width = L.vw + 'px';
+          sheetEl.style.height = L.vh + 'px';
           sheetHeadEl.style.fontSize = Math.max(15, Math.round(L.fw * 0.058)) + 'px';
         }
 
@@ -2004,23 +2086,23 @@
           var bs = arDigits(Math.max(best, score));
           ctx.textAlign = 'right';
           ctx.font = uiFont(labPx);
-          ctx.fillText('نقاط', L.fx + L.fw, base);
+          ctx.fillText('نقاط', L.scoreX + L.scoreW, base);
           var labW = ctx.measureText('نقاط').width;
           ctx.font = uiFont(digPx);
-          ctx.fillText(sc, L.fx + L.fw - labW - 6, base);
+          ctx.fillText(sc, L.scoreX + L.scoreW - labW - 6, base);
 
           ctx.textAlign = 'left';
           ctx.font = uiFont(digPx);
-          ctx.fillText(bs, L.fx, base);
+          ctx.fillText(bs, L.scoreX, base);
           var bsW = ctx.measureText(bs).width;
           ctx.font = uiFont(labPx);
-          ctx.fillText('أفضل', L.fx + bsW + 6, base);
+          ctx.fillText('أفضل', L.scoreX + bsW + 6, base);
 
           ctx.textAlign = 'center';
           if (!stage) {
             var pip = Math.max(3, Math.round(L.labScale * 1.4)), pgap = Math.max(2, Math.round(L.labScale * 0.6));
             var pipsW = LEVEL_MAX * pip + (LEVEL_MAX - 1) * pgap;
-            var px0 = Math.round(L.fx + L.fw / 2 - pipsW / 2);
+            var px0 = Math.round(L.scoreX + L.scoreW / 2 - pipsW / 2);
             var py0 = Math.round(L.scoreY + h / 2 - pip / 2);
             for (var lv = 0; lv < LEVEL_MAX; lv++) {
               var bx = px0 + lv * (pip + pgap);
@@ -2050,7 +2132,7 @@
             ctx.fillStyle = INK;
             ctx.font = uiFont(labPx * 1.15);
             var lab = 'مستوى ' + arDigits(stage.n) + (shield ? ' · درع' : '');
-            ctx.fillText(lab, L.fx + L.fw / 2, base);
+            ctx.fillText(lab, L.scoreX + L.scoreW / 2, base);
           }
           ctx.textAlign = 'left';
         }
@@ -2058,17 +2140,26 @@
         function paint(now) {
           now = now || performance.now();
           ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-          var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-          bgGrad.addColorStop(0, '#3b4433');
-          bgGrad.addColorStop(1, '#141810');
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, W, H);
-          var p0 = L.panel;
-          var drop = ctx.createRadialGradient(W / 2, p0.y + p0.h + 26, 8, W / 2, p0.y + p0.h + 26, W * 0.75);
-          drop.addColorStop(0, 'rgba(0,0,0,.45)');
-          drop.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = drop;
-          ctx.fillRect(0, p0.y + p0.h - 10, W, Math.min(H, 120));
+          if (L.wide) {
+            var lg = ctx.createLinearGradient(0, 0, 0, H);
+            lg.addColorStop(0, shade(BG, 0.13));
+            lg.addColorStop(0.55, BG);
+            lg.addColorStop(1, shade(BG, -0.11));
+            ctx.fillStyle = lg;
+            ctx.fillRect(0, 0, W, H);
+          } else {
+            var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+            bgGrad.addColorStop(0, '#3b4433');
+            bgGrad.addColorStop(1, '#141810');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+            var p0 = L.panel;
+            var drop = ctx.createRadialGradient(W / 2, p0.y + p0.h + 26, 8, W / 2, p0.y + p0.h + 26, W * 0.75);
+            drop.addColorStop(0, 'rgba(0,0,0,.45)');
+            drop.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = drop;
+            ctx.fillRect(0, p0.y + p0.h - 10, W, Math.min(H, 120));
+          }
 
           ctx.save();
           if (shake.t > 0 && shake.mag > 0) {
@@ -2076,8 +2167,10 @@
             ctx.translate((Math.random() - 0.5) * shake.mag * k * 2,
                           (Math.random() - 0.5) * shake.mag * k * 2);
           }
-          drawBezel();
-          drawScoreLine();
+          var sheetUp = !!(sheetEl && sheetEl.classList.contains('show'));
+          var chrome = !sheetUp;
+          if (!L.wide) drawBezel();
+          if (chrome) drawScoreLine();
 
           var t = (mode === 'play' && !paused && alive) ? Math.min(1, acc / Math.max(1, curTick())) : 1;
 
@@ -2101,10 +2194,12 @@
           }
 
           var dim = mode !== 'play';
-          drawKey(keys.up, 'up', dim);
-          drawKey(keys.left, 'left', dim);
-          drawKey(keys.down, 'down', dim);
-          drawKey(keys.right, 'right', dim);
+          if (chrome) {
+            drawKey(keys.up, 'up', dim);
+            drawKey(keys.left, 'left', dim);
+            drawKey(keys.down, 'down', dim);
+            drawKey(keys.right, 'right', dim);
+          }
           ctx.restore();
 
           if (fadeT > 0) {
@@ -2172,6 +2267,16 @@
         }, { passive: false });
         document.addEventListener('keydown', function (e) {
           var k = e.key;
+          if (k === 'Enter' || k === 'Escape') {
+            var sheetShown = sheetEl.classList.contains('show');
+            if (k === 'Enter') {
+              if (sheetShown && window.__primary) { window.__primary.click(); e.preventDefault(); }
+            } else {
+              if (mode === 'play') { togglePause(); e.preventDefault(); }
+              else if (sheetShown) { goHome(); e.preventDefault(); }
+            }
+            return;
+          }
           if (k === ' ' || k === 'p' || k === 'P') {
             if (mode === 'play') { togglePause(); e.preventDefault(); }
             return;
