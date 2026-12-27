@@ -29,7 +29,7 @@
     color:#f6efe2;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
   #app{position:fixed;inset:0;overflow:hidden;background:#0d0906}
   /* لاندسكيب إجباري: الصفحة بتتدوّر لوحدها في الوضع الرأسي، من غير أي رسالة «لف الموبايل» */
-  html.rotated #app{position:absolute;width:100vh;height:100vw;left:100vw;top:0;
+  html.rotated #app{position:absolute;width:100vh;height:100vw;left:100vw;top:0;right:auto;bottom:auto;
     transform:rotate(90deg);transform-origin:0 0}
   canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .hidden{display:none !important}
@@ -121,7 +121,7 @@
   #loading .bar{width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
   #loading .bar i{display:block;height:100%;width:30%;background:var(--gold);transition:width .3s}
 </style>
-<script data-build="99">
+<script data-build="100">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
