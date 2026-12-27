@@ -6,7 +6,7 @@
 <meta name="screen-orientation" content="landscape">
 <title>Metro BuildIt — خريطة METROPOLIS</title>
 <link rel="stylesheet" href="./style.css">
-<script data-build="97">
+<script data-build="98">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -118,8 +118,10 @@
   .storage-row{display:flex;gap:6px;margin-top:2px}
   .storage-item{
     background:rgba(4,20,55,.68);border:1px solid rgba(80,170,255,.22);
-    border-radius:10px;padding:3px 6px;text-align:center;min-width:46px;
+    border-radius:10px;padding:3px 7px;text-align:center;min-width:54px;max-width:88px;
+    box-sizing:border-box;overflow:hidden;white-space:nowrap;
   }
+  .storage-item .s-nums{overflow:hidden;white-space:nowrap}
   .storage-item .s-ic{font-size:15px;display:block;line-height:1.1}
   .storage-item .s-nums{
     display:flex;align-items:baseline;justify-content:center;gap:2px;
@@ -134,10 +136,13 @@
   .currency-box{
     display:flex;align-items:center;gap:5px;
     background:rgba(4,20,55,.75);border:1px solid rgba(80,170,255,.3);
-    border-radius:16px;padding:3px 8px 3px 4px;font-weight:800;font-size:13px;
+    border-radius:16px;padding:3px 10px 3px 5px;font-weight:800;font-size:12px;
+    min-width:58px;box-sizing:border-box;
   }
+  .currency-box > span:not(.cur-ic){min-width:30px;text-align:center;display:inline-block;white-space:nowrap;}
   .cur-ic{font-size:16px}
   .plus-btn{
+    display:none;
     width:22px;height:22px;border-radius:6px;
     background:linear-gradient(180deg,#ffb74d,#f57c00);
     color:#fff;font-weight:900;font-size:15px;
@@ -159,9 +164,9 @@
   }
 
   /* ===== جانب شمال ===== */
-  .side-left{position:absolute;top:118px;left:12px;z-index:10;display:flex;flex-direction:column;gap:10px;align-items:center}
+  .side-left{position:absolute;top:92px;left:10px;z-index:10;display:flex;flex-direction:column;gap:8px;align-items:center}
   .side-icon{
-    width:36px;height:36px;border-radius:9px;
+    width:44px;height:44px;border-radius:11px;
     display:grid;place-items:center;font-size:20px;position:relative;cursor:pointer;
     filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:transform .12s;
   }
@@ -175,7 +180,7 @@
   /* ===== جانب يمين ===== */
   .side-right{position:absolute;top:62px;right:10px;z-index:10;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
   .shop-bag{
-    width:40px;height:40px;border-radius:12px;
+    width:44px;height:44px;border-radius:12px;
     background:linear-gradient(180deg,#ffd54f,#f9a825);
     border:2px solid #fff59d;
     display:grid;place-items:center;font-size:20px;position:relative;
@@ -183,10 +188,13 @@
     cursor:pointer;
   }
   .event-bubble{
-    display:flex;align-items:center;gap:5px;
+    display:flex;align-items:center;justify-content:center;gap:4px;
+    min-width:62px;height:44px;box-sizing:border-box;
     background:rgba(4,20,55,.72);border:1px solid rgba(100,181,246,.35);
-    border-radius:14px;padding:3px 6px;font-size:11px;font-weight:800;color:#e3f2fd;cursor:pointer;
+    border-radius:14px;padding:0 8px;font-size:11.5px;font-weight:900;color:#e3f2fd;cursor:pointer;
+    white-space:nowrap;overflow:hidden;letter-spacing:0;
   }
+  .event-bubble.live{border-color:#ffd54f;box-shadow:0 0 10px rgba(255,213,79,.45)}
   .event-bubble .ev-ic{
     width:28px;height:28px;border-radius:50%;
     display:grid;place-items:center;font-size:16px;
@@ -200,7 +208,7 @@
   .dock-bl{position:absolute;bottom:10px;left:10px;z-index:10;display:flex;align-items:flex-end;gap:8px}
   .trophy-cluster{display:flex;flex-direction:column;align-items:center;gap:4px}
   .trophy-btn{
-    width:40px;height:40px;border-radius:50%;
+    width:44px;height:44px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#4fc3f7,#0277bd);
     border:2px solid #b3e5fc;
     display:grid;place-items:center;font-size:19px;
@@ -208,6 +216,18 @@
     cursor:pointer;
   }
   .trophy-btn.small{width:32px;height:32px;font-size:16px}
+  .trophy-btn.metro-btn{
+    width:46px;height:46px;font-size:21px;position:relative;
+    background:radial-gradient(circle at 35% 30%,#ffd54f,#e08a10 78%);
+    border:2px solid #fff3c4;
+    box-shadow:0 4px 12px rgba(0,0,0,.45), 0 0 14px rgba(255,197,60,.55);
+  }
+  .trophy-btn.metro-btn .ic{width:23px;height:23px;color:#2b1a05}
+  .trophy-btn .badge-num{
+    position:absolute;top:-5px;left:-5px;background:#ff1744;color:#fff;
+    font-size:10px;font-weight:900;border-radius:99px;padding:1px 5px;border:1.5px solid #03102e;
+  }
+  .trophy-btn .badge-num.zero{display:none}
   .social-pod{
     display:flex;flex-direction:column;gap:5px;
     background:rgba(5,22,58,.78);border:1px solid rgba(80,170,255,.3);
@@ -215,7 +235,7 @@
   }
   .pod-row{display:flex;gap:6px;align-items:center}
   .cyber-btn{
-    width:36px;height:36px;border-radius:50%;
+    width:44px;height:44px;border-radius:50%;
     background:radial-gradient(circle at 35% 30%,#4fc3f7,#0277bd 75%);
     border:2px solid #b3e5fc;
     display:grid;place-items:center;font-size:16px;
@@ -324,7 +344,7 @@
   .tl-row{justify-content:flex-end}
   .storage-row{margin-left:60px}
   .hud-tr{gap:10px}
-  .clip-btn.side-icon{width:36px;height:36px;font-size:17px}
+  .clip-btn.side-icon{width:44px;height:44px;font-size:20px}
   #loading-screen{z-index:999}
 
   /* ===== إضافات الصفحة: الكانفس والتحميل ===== */
@@ -348,7 +368,7 @@
   .date-chip{display:flex;align-items:center;gap:5px}
   .date-chip .ic{width:13px;height:13px}
   .alert-chip{
-    position:absolute;top:33px;left:50%;transform:translateX(-50%);z-index:11;
+    position:absolute;top:42px;left:50%;transform:translateX(-50%);z-index:11;
     display:flex;align-items:center;gap:5px;height:23px;padding:0 9px;
     background:rgba(122,18,28,.86);border:1px solid #ff8a80;border-radius:12px;
     color:#ffe4e1;font-size:10.5px;font-weight:800;font-family:inherit;cursor:pointer;
@@ -361,8 +381,9 @@
   .build-tray{display:flex;flex-direction:column;gap:5px;width:160px;grid-template-columns:none}
   .tray-tabs{display:flex;gap:4px}
   .tray-tab{
-    flex:1;height:23px;border-radius:7px;border:1px solid rgba(129,212,250,.45);
-    background:rgba(10,40,90,.9);color:#bbdefb;font-size:9.5px;font-weight:800;font-family:inherit;
+    flex:1;height:30px;border-radius:7px;border:1px solid rgba(129,212,250,.45);
+    background:rgba(10,40,90,.9);color:#bbdefb;font-size:8.5px;font-weight:800;font-family:inherit;
+    padding:0 2px;
   }
   .tray-tab.active{background:linear-gradient(180deg,#29b6f6,#0277bd);color:#fff;border-color:#b3e5fc}
   .tray-page{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
@@ -380,6 +401,39 @@
   .build-item.poor .price{color:#ff8a80}
   .build-tray .build-item[data-build="demolish"]{width:auto;height:34px;flex-direction:row;justify-content:center;gap:7px}
   .build-tray .build-item[data-build="demolish"] small{font-size:10px}
+  /* ===== شاشة نهاية المدينة ===== */
+  .end-screen{
+    position:fixed;inset:0;z-index:950;display:grid;place-items:center;padding:10px;
+    background:radial-gradient(120% 90% at 50% 20%, rgba(6,20,48,.72), rgba(3,10,26,.94));
+    backdrop-filter:blur(3px);
+  }
+  .end-screen[hidden]{display:none}
+  .end-card{
+    width:min(620px,96vw);max-height:96vh;overflow:auto;
+    background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:14px;
+    box-shadow:0 18px 40px rgba(0,0,0,.6);padding:12px 14px 14px;
+    display:flex;flex-direction:column;gap:7px;align-items:stretch;
+    animation:endIn .45s cubic-bezier(.2,.9,.25,1);
+  }
+  @keyframes endIn{from{transform:translateY(18px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+  .end-kicker{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.32em;color:var(--honey-deep);text-align:center}
+  .end-title{font-size:19px;text-align:center;letter-spacing:.02em}
+  .end-sub{font-size:11px;text-align:center;color:var(--ink-soft);margin-top:-3px}
+  .end-stars{display:flex;justify-content:center;gap:4px;font-size:20px;color:var(--honey);letter-spacing:2px}
+  .end-stars .dim{color:#c8bfae}
+  .end-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px}
+  .end-cell{background:var(--paper-2);border:1.5px solid rgba(14,26,36,.35);border-radius:8px;padding:4px 5px;display:flex;flex-direction:column;gap:1px}
+  .end-cell .k{font-size:8.5px;color:var(--ink-soft)}
+  .end-cell .v{font-size:12px;font-weight:800}
+  .end-actions{display:flex;gap:6px;margin-top:4px}
+  .end-btn{
+    flex:1;min-height:44px;border-radius:9px;border:2px solid var(--ink);
+    background:var(--paper-3);color:var(--ink);font-family:inherit;font-weight:800;font-size:12px;
+    box-shadow:var(--hard);cursor:pointer;
+  }
+  .end-btn.gold{background:var(--honey);color:#2b1a05}
+  .end-btn:active{transform:translateY(1px);box-shadow:none}
+
   .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
   .stat-cell{
     display:flex;flex-direction:column;gap:1px;padding:5px 7px;border-radius:9px;
@@ -401,6 +455,16 @@
   .ev-opts .sim-btn[disabled]{opacity:.45}
   .rep-head{font-size:12px;font-weight:800;color:#ffd54f;margin-top:2px}
   .rep-head.small{font-size:11px;color:#90caf9}
+
+  /* p18: touch targets */
+  .gear-btn,.pct-btn,.modal-close,.sim-btn,.tray-tab,.alert-chip,.build-item[data-build="demolish"]{position:relative}
+  .gear-btn::after,.pct-btn::after,.modal-close::after,.alert-chip::after{
+    content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    width:44px;height:44px;border-radius:14px;
+  }
+  .sim-btn::after{content:"";position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:44px}
+  .tray-tab::after{content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:44px;height:44px;border-radius:14px}
+  .build-item[data-build="demolish"]::after{content:"";position:absolute;left:0;right:0;top:0;height:44px}
 </style>
 <script>
 /* فرض العرض قبل أول رسم: الصندوق بيتقاس قبل ما المتصفح يرسم أي فريم */
@@ -460,7 +524,6 @@
     <!-- فوق يمين -->
     <div class="hud-tr">
       <button class="gear-btn" id="btnGear"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gear"/></svg></button>
-      <div class="currency-box"><span class="cur-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-key"/></svg></span><span>...</span></div>
       <div class="currency-box"><span class="cur-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg></span><span id="coinVal">500</span>
         <button class="plus-btn" id="btnAddCoin">+</button></div>
       <div class="currency-box"><span class="cur-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-cash"/></svg></span><span id="cashVal">10</span>
@@ -500,7 +563,7 @@
         </div>
       </div>
       <div class="trophy-cluster">
-        <button class="trophy-btn small" id="btnSeason"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-trophy"/></svg></button>
+        <button class="trophy-btn metro-btn" id="btnMetro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-map"/></svg><span class="badge-num zero" id="metroBadge">٠</span></button>
         <button class="trophy-btn" id="btnClub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-globe"/></svg></button>
       </div>
     </div>
@@ -511,10 +574,12 @@
       <div class="build-tray collapsed" id="buildTray">
         <div class="tray-tabs">
           <button class="tray-tab active" data-tray="1">مباني</button>
-          <button class="tray-tab" data-tray="2">شبكات وخدمات</button>
+          <button class="tray-tab" data-tray="2">خدمات</button>
+          <button class="tray-tab" data-tray="3">مترو</button>
         </div>
         <div class="tray-page" id="trayPage1"></div>
         <div class="tray-page" id="trayPage2" hidden></div>
+        <div class="tray-page" id="trayPage3" hidden></div>
         <button class="build-item" data-build="demolish"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-tractor"/></svg><small>هدم</small></button>
       </div>
     </div>
@@ -531,6 +596,20 @@
   </div>
 
   <div id="toast"></div>
+
+  <div class="end-screen" id="endScreen" hidden>
+    <div class="end-card">
+      <div class="end-kicker">METRO BUILDIT</div>
+      <h2 class="end-title" id="endTitle">مدينتك وصلت للحلم</h2>
+      <p class="end-sub" id="endSub">خلّصت خطة المدينة الكبيرة.</p>
+      <div class="end-stars" id="endStars"></div>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-actions">
+        <button class="end-btn gold" id="endContinue">كمّل بناء</button>
+        <button class="end-btn" id="endNew">مدينة جديدة</button>
+      </div>
+    </div>
+  </div>
 
 </div>
 

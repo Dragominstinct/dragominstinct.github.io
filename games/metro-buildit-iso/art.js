@@ -380,11 +380,13 @@ function houseBlock(b, h) {
   b.box(0.16, 0.24, 0.03, C.door, { y: 0.12, z: d / 2 + 0.012 });
 }
 
-function house(b, gx, gz) {
+function house(b, gx, gz, lv) {
   const h = hash(gx, gz, 1);
   const dc = Math.hypot(gx - 15.5, gz - 15.5) / 16;
   let v;
-  if (dc < 0.3) v = h % 4 === 0 ? 1 : 2;
+  if (lv >= 3) v = 2;
+  else if (lv === 2) v = h % 3 === 0 ? 1 : 2;
+  else if (dc < 0.3) v = h % 4 === 0 ? 1 : 2;
   else if (dc < 0.62) v = h % 3 === 0 ? 0 : 1;
   else v = h % 4 === 0 ? 1 : 0;
   if (v === 0) houseCottage(b, h);
@@ -433,9 +435,10 @@ function shopTwoFloor(b, h) {
   b.cyl(0.06, 0.06, 0.12, 8, 0xe9dfc4, { x: -0.26, y: 0.84, z: -0.2 });
 }
 
-function shop(b, gx, gz) {
+function shop(b, gx, gz, lv) {
   const h = hash(gx, gz, 2);
-  if (h % 2 === 0) shopKiosk(b, h);
+  if (lv >= 2) shopTwoFloor(b, h);
+  else if (h % 2 === 0) shopKiosk(b, h);
   else shopTwoFloor(b, h);
 }
 
@@ -494,10 +497,18 @@ function officeTwin(b, h) {
 function officeSkyscraper(b, h) {
   const glass = pick(GLASS, h);
   const trim = pick([0xf3e7cd, 0xe6d6b4, C.carCream, 0xd9cfb8], h >>> 3);
-  b.box(0.98, 0.02, 0.98, C.sidewalk, { y: 0.012 });
-  b.box(0.84, 0.2, 0.84, trim, { y: 0.1 });
-  glassBox(b, 0.6, 0.16, 0.6, C.glassLight, { y: 0.1 });
-  const tiers = [{ w: 0.64, h: 0.92 }, { w: 0.5, h: 0.8 }, { w: 0.36, h: 0.68 }];
+  const VAR = h % 4;
+  const k = 0.82 + ((h >>> 5) % 40) / 100;          /* ارتفاع متغيّر لكل برج */
+  b.box(0.99, 0.03, 0.99, C.sidewalk, { y: 0.014 });
+  b.box(0.94, 0.22, 0.94, trim, { y: 0.11 });
+  glassBox(b, 0.88, 0.18, 0.88, C.glassLight, { y: 0.11 });
+  const tierSets = [
+    [{ w: 0.9, h: 0.66 }, { w: 0.76, h: 0.56 }, { w: 0.6, h: 0.48 }],
+    [{ w: 0.92, h: 0.5 }, { w: 0.8, h: 0.46 }, { w: 0.66, h: 0.42 }, { w: 0.5, h: 0.38 }],
+    [{ w: 0.86, h: 0.9 }, { w: 0.62, h: 0.7 }],
+    [{ w: 0.7, h: 0.6 }, { w: 0.62, h: 0.52 }, { w: 0.54, h: 0.46 }, { w: 0.46, h: 0.4 }, { w: 0.36, h: 0.34 }]
+  ];
+  const tiers = tierSets[VAR].map(function (t) { return { w: t.w, h: t.h * k }; });
   let y = 0.2;
   tiers.forEach((tier) => {
     b.box(tier.w, tier.h, tier.w, glass, { y: y + tier.h / 2 });
@@ -521,13 +532,32 @@ function officeSkyscraper(b, h) {
     b.box(tier.w + 0.07, 0.05, tier.w + 0.07, trim, { y: y + tier.h });
     y += tier.h;
   });
-  if (GLOW) b.glowBox(0.42, 0.06, 0.42, C.lit, { y: y + 0.02 });
-  else b.box(0.4, 0.05, 0.4, trim, { y: y + 0.02 });
-  b.cyl(0.09, 0.11, 0.16, 12, trim, { y: y + 0.08 });
-  b.cyl(0.055, 0.07, 0.1, 12, C.metal, { y: y + 0.21 });
-  b.cyl(0.012, 0.012, 0.42, 6, C.metal, { y: y + 0.46 });
-  if (GLOW) b.glowBox(0.05, 0.05, 0.05, 0xff5a3c, { y: y + 0.68 });
-  else b.box(0.04, 0.04, 0.04, C.carRed, { y: y + 0.68 });
+  /* السطح: مسطّح بمعدات، أو قبة، أو صاري، أو مروحة */
+  if (VAR === 0) {
+    if (GLOW) b.glowBox(0.42, 0.06, 0.42, C.lit, { y: y + 0.02 });
+    else b.box(0.4, 0.05, 0.4, trim, { y: y + 0.02 });
+    b.cyl(0.09, 0.11, 0.16, 12, trim, { y: y + 0.08 });
+    b.cyl(0.012, 0.012, 0.42, 6, C.metal, { y: y + 0.42 });
+    if (GLOW) b.glowBox(0.05, 0.05, 0.05, 0xff5a3c, { y: y + 0.62 });
+    else b.box(0.04, 0.04, 0.04, C.carRed, { y: y + 0.62 });
+  } else if (VAR === 1) {
+    b.box(0.5, 0.1, 0.5, trim, { y: y + 0.05 });
+    b.box(0.26, 0.12, 0.26, C.metalDark, { y: y + 0.14 });
+    b.cyl(0.02, 0.02, 0.5, 6, C.metal, { y: y + 0.36 });
+    if (GLOW) b.glowBox(0.05, 0.05, 0.05, 0xff5a3c, { y: y + 0.6 });
+    else b.box(0.04, 0.04, 0.04, C.carRed, { y: y + 0.6 });
+  } else if (VAR === 2) {
+    b.cyl(0.26, 0.3, 0.16, 16, trim, { y: y + 0.08 });
+    b.cyl(0.14, 0.2, 0.12, 16, C.metalDark, { y: y + 0.2 });
+    b.cyl(0.015, 0.015, 0.34, 6, C.metal, { y: y + 0.42 });
+  } else {
+    b.box(0.56, 0.07, 0.56, C.metalDark, { y: y + 0.035 });
+    [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]].forEach(function (p) {
+      b.box(0.14, 0.1, 0.14, trim, { x: p[0], y: y + 0.12, z: p[1] });
+    });
+    if (GLOW) b.glowBox(0.3, 0.04, 0.3, C.lit, { y: y + 0.2 });
+    else b.box(0.3, 0.04, 0.3, trim, { y: y + 0.2 });
+  }
 }
 
 /* برج دائري: شكل منحني */
@@ -559,9 +589,17 @@ function officeRound(b, h) {
   b.cyl(0.01, 0.01, 0.3, 6, C.metal, { y: y + 0.28 });
 }
 
-function office(b, gx, gz) {
+function office(b, gx, gz, lv) {
   const h = hash(gx, gz, 3);
   const dc = Math.hypot(gx - 15.5, gz - 15.5) / 16;
+  if (lv >= 3) {
+    const r = h % 10;
+    if (r === 0 || r === 7) officeRound(b, h);
+    else if (r === 3 || r === 8) officeTwin(b, h);
+    else officeSkyscraper(b, h);
+    return;
+  }
+  if (lv === 2) { officeTower(b, h); return; }
   if (dc < 0.26) {
     if (h % 4 === 0) officeRound(b, h);
     else officeSkyscraper(b, h);
@@ -1165,7 +1203,7 @@ function landmarkTile(b, gx, gz) {
 
 const SPECIAL = { power: powerTile, water: waterTile, school: schoolTile, clinic: clinicTile, police: policeTile, landmark: landmarkTile };
 
-export function buildingMesh(type, gx, gz, nb) {
+export function buildingMesh(type, gx, gz, nb, lv) {
   const b = new Builder();
   b.seed = hash(gx, gz, 13);
   const n = nb || {};
@@ -1178,8 +1216,9 @@ export function buildingMesh(type, gx, gz, nb) {
     const roofSave = st.roof ? ROOF.slice() : null;
     if (st.wall) { WALL.length = 0; WALL.push(...st.wall); }
     if (st.roof) { ROOF.length = 0; ROOF.push(...st.roof); }
-    const fn = SPECIAL[type] || st[type] || parkTile;
-    fn(b, gx, gz);
+    const LV3 = { house: house, shop: shop, office: office };
+    const fn = (lv >= 3 && LV3[type]) || SPECIAL[type] || st[type] || parkTile;
+    fn(b, gx, gz, lv || 1);
     if (wallSave) { WALL.length = 0; WALL.push(...wallSave); }
     if (roofSave) { ROOF.length = 0; ROOF.push(...roofSave); }
     rot = facing(n);

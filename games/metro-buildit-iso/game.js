@@ -46,6 +46,19 @@ const BUILDINGS = {
 /* صينية البناء على صفحتين: أساسيات المدينة / شبكات وخدمات */
 const TRAY_1 = ['res', 'comm', 'ind', 'road', 'park', 'service'];
 const TRAY_2 = ['power', 'water', 'school', 'police', 'clinic', 'landmark'];
+const TRAY_3 = ['metro_station', 'metro_line', 'metro_end'];
+
+/* مترو المدينة: أسعار وأرقام النظام */
+const METRO = {
+  stationCost: 450,
+  tileCost: 12,
+  catchR: 2,
+  jobR: 3,
+  walkR: 4,
+  ridePerStation: 130,
+  fare: 0.0024,
+  colors: [0xE8A33D, 0x2FA8A0, 0xD9553F, 0x7E57C2, 0x2E7D32, 0x1E88E5, 0xB8860B]
+};
 
 const BASE_POWER_CAP = 22;
 const BASE_WATER_CAP = 52;
@@ -72,20 +85,125 @@ const state = {
   lastSeason: null,
   lastEventAt: -99,
   eventOpen: false,
+  metro: { stations: [], lines: [], seq: 1 },
+  metroDraw: null,
 };
 
 const GRID = CONFIG.GRID;
 const HALF = (GRID - 1) / 2;   // 15.5
 
-/* ---------- الصوت ---------- */
+/* ============================================================
+   الصوت: موسيقى المدينة ومؤثراتها — كلها بتتولد بالكود (WebAudio)
+   أربع كوردات، عود ودف وبيس، وهمهمة مدينة. مفيش ملف صوت واحد.
+   ============================================================ */
 const SND = (function () {
-  let ac = null, on = true;
+  let ac = null, on = true, master = null, musicBus = null, sfxBus = null, started = false;
+  let step = 0, nextTime = 0, timer = 0, mood = 0;
+  const BPM = 72, SPB = 60 / BPM;
   try { const p = localStorage.getItem('metropol.snd'); if (p === '0') on = false; } catch (e) { }
+
   function ctx() {
-    if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); }
+    if (!ac) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      ac = new C();
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 22; comp.ratio.value = 3;
+      comp.connect(ac.destination);
+      master = ac.createGain(); master.gain.value = 0.9; master.connect(comp);
+      musicBus = ac.createGain(); musicBus.gain.value = 0.0001; musicBus.connect(master);
+      sfxBus = ac.createGain(); sfxBus.gain.value = 0.85; sfxBus.connect(master);
+    }
     if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { } }
     return ac;
   }
+  function hz(root, semi) { return root * Math.pow(2, semi / 12); }
+
+  const PROG = [
+    { root: 146.83, ch: [0, 3, 7, 10] },
+    { root: 116.54, ch: [0, 4, 7, 11] },
+    { root: 174.61, ch: [0, 4, 7, 11] },
+    { root: 130.81, ch: [0, 4, 7, 10] }
+  ];
+
+  function pad(t, root, ch) {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.075, t + 1.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + SPB * 4.2);
+    const f = ac.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 900 + mood * 140; f.Q.value = 0.6;
+    g.connect(f); f.connect(musicBus);
+    ch.slice(0, 3).forEach(function (semi, i) {
+      const o = ac.createOscillator();
+      o.type = i === 2 ? 'sine' : 'triangle';
+      o.frequency.value = hz(root, semi + 12 + mood * 2) * (1 + (i - 1) * 0.0015);
+      o.connect(g); o.start(t); o.stop(t + SPB * 4.4);
+    });
+  }
+  function pluck(t, f, vol) {
+    const o = ac.createOscillator(), g = ac.createGain(), bq = ac.createBiquadFilter();
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(f, t);
+    bq.type = 'lowpass';
+    bq.frequency.setValueAtTime(2600, t);
+    bq.frequency.exponentialRampToValueAtTime(700, t + 0.28);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+    o.connect(bq); bq.connect(g); g.connect(musicBus);
+    o.start(t); o.stop(t + 0.46);
+  }
+  function bass(t, f) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.085, t + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + SPB * 1.6);
+    o.connect(g); g.connect(musicBus); o.start(t); o.stop(t + SPB * 1.7);
+  }
+  function shaker(t, vol) {
+    const n = Math.floor(ac.sampleRate * 0.05);
+    const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 5);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 5200;
+    const g = ac.createGain(); g.gain.value = vol || 0.02;
+    src.connect(f); f.connect(g); g.connect(musicBus); src.start(t);
+  }
+  function playStep(t) {
+    const bar = Math.floor(step / 8) % 4;
+    const s = step % 8;
+    const c = PROG[bar];
+    if (s === 0) pad(t, c.root, c.ch);
+    if (s === 0 || s === 4) bass(t, hz(c.root, 0) / 2);
+    pluck(t, hz(c.root, c.ch[(s + bar) % c.ch.length] + 24), s % 2 ? 0.034 : 0.05);
+    if (s % 2 === 1) shaker(t, 0.02);
+  }
+  function tick() {
+    if (!ac || !on) return;
+    while (nextTime < ac.currentTime + 0.5) { playStep(nextTime); nextTime += SPB / 2; step++; }
+  }
+  function startMusic() {
+    const a = ctx(); if (!a || started || !on) return;
+    started = true; step = 0; nextTime = a.currentTime + 0.2;
+    musicBus.gain.cancelScheduledValues(a.currentTime);
+    musicBus.gain.setValueAtTime(0.0001, a.currentTime);
+    musicBus.gain.exponentialRampToValueAtTime(0.5, a.currentTime + 3.5);
+    timer = setInterval(tick, 200);
+    tick();
+  }
+  function stopMusic() {
+    if (!started) return;
+    started = false;
+    clearInterval(timer);
+    if (ac && musicBus) {
+      musicBus.gain.cancelScheduledValues(ac.currentTime);
+      musicBus.gain.setValueAtTime(Math.max(0.0001, musicBus.gain.value), ac.currentTime);
+      musicBus.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.6);
+    }
+  }
+
   function tone(f, t0, dur, type, vol, to) {
     const a = ctx(); if (!a || !on) return;
     const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + t0;
@@ -95,33 +213,79 @@ const SND = (function () {
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+    o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + dur + 0.03);
   }
-  function knock(vol, hz) {
+  function knock(vol, hz2, dur) {
     const a = ctx(); if (!a || !on) return;
-    const n = Math.floor(a.sampleRate * 0.09), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    const n = Math.floor(a.sampleRate * (dur || 0.09));
+    const buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
     const src = a.createBufferSource(); src.buffer = buf;
-    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz || 900;
+    const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = hz2 || 900;
     const g = a.createGain(); g.gain.value = vol;
-    src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+    src.connect(f); f.connect(g); g.connect(sfxBus); src.start();
   }
+  function bell(f, t, vol) {
+    [1, 2.01, 3.02].forEach(function (m, i) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f * m;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime((vol || 0.06) / (i + 1.6), t + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9 - i * 0.22);
+      o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t + 1);
+    });
+  }
+  function sweep(t, dur, f0, f1, vol) {
+    const n = Math.floor(ac.sampleRate * dur);
+    const buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+    const src = ac.createBufferSource(); src.buffer = buf;
+    const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.4;
+    f.frequency.setValueAtTime(f0, t);
+    f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const g = ac.createGain(); g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(sfxBus); src.start(t);
+  }
+
   return {
     get on() { return on; },
-    toggle() { on = !on; try { localStorage.setItem('metropol.snd', on ? '1' : '0'); } catch (e) { } if (on) tone(660, 0, 0.08, 'sine', 0.05); return on; },
-    unlock() { ctx(); },
+    unlock() { ctx(); if (on) startMusic(); },
+    pause() { stopMusic(); },
+    resume() { if (on) startMusic(); },
+    toggle() {
+      on = !on;
+      try { localStorage.setItem('metropol.snd', on ? '1' : '0'); } catch (e) { }
+      if (on) { ctx(); startMusic(); } else { stopMusic(); }
+      return on;
+    },
+    mood(seasonKey) {
+      mood = seasonKey === 'winter' ? -1 : seasonKey === 'summer' ? 1 : 0;
+    },
     tap() { tone(620, 0, 0.04, 'sine', 0.03, 520); },
-    place() { knock(0.22, 800); tone(330, 0.02, 0.12, 'triangle', 0.05, 392); },
+    place() { knock(0.2, 800, 0.09); tone(330, 0.02, 0.12, 'triangle', 0.045, 392); },
     up() { tone(392, 0, 0.1, 'triangle', 0.05, 523); tone(659, 0.08, 0.14, 'triangle', 0.04); },
-    demolish() { knock(0.3, 500); tone(220, 0.02, 0.16, 'sawtooth', 0.035, 140); },
-    err() { tone(200, 0, 0.14, 'square', 0.035, 150); },
-    coin() { tone(1046, 0, 0.05, 'sine', 0.03); tone(1568, 0.045, 0.07, 'sine', 0.022); },
-    level() { [523, 659, 784, 1046].forEach((f, i) => tone(f, i * 0.09, 0.16, 'triangle', 0.045)); },
+    demolish() { knock(0.28, 420, 0.16); tone(220, 0.02, 0.16, 'sawtooth', 0.03, 140); },
+    err() { tone(200, 0, 0.14, 'square', 0.03, 150); },
+    coin() { tone(1046, 0, 0.05, 'sine', 0.028); tone(1568, 0.045, 0.07, 'sine', 0.02); },
+    level() { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, i * 0.09, 0.16, 'triangle', 0.045); }); },
     month() { tone(880, 0, 0.06, 'sine', 0.02); tone(1174, 0.06, 0.08, 'sine', 0.016); },
-    quest() { [659, 880, 1174].forEach((f, i) => tone(f, i * 0.07, 0.12, 'triangle', 0.04)); }
+    quest() { [659, 880, 1174].forEach(function (f, i) { tone(f, i * 0.07, 0.12, 'triangle', 0.04); }); },
+    station() {
+      const a = ctx(); if (!a || !on) return;
+      bell(hz(146.83, 24), a.currentTime, 0.07);
+      bell(hz(146.83, 31), a.currentTime + 0.26, 0.05);
+    },
+    rail() { const a = ctx(); if (!a || !on) return; knock(0.08, 2400, 0.045); },
+    train() { const a = ctx(); if (!a || !on) return; sweep(a.currentTime, 1.2, 900, 240, 0.045); },
+    grow() { const a = ctx(); if (!a || !on) return; [523, 659, 880].forEach(function (f, i) { tone(f, i * 0.06, 0.3, 'sine', 0.03); }); },
+    abandon() { const a = ctx(); if (!a || !on) return; tone(196, 0, 0.5, 'sine', 0.028, 120); knock(0.1, 300, 0.2); },
+    dbg() { return { state: ac ? ac.state : 'none', started: started, step: step, on: on, mood: mood }; }
   };
 })();
 document.addEventListener('pointerdown', () => SND.unlock(), { once: true });
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) SND.pause(); else SND.resume();
+});
 
 /* ---------- عناصر الصفحة ---------- */
 const $ = (id) => document.getElementById(id);
@@ -233,7 +397,8 @@ function recalc() {
 
   s.workers = state.pop * 0.45;
   s.unemployment = s.workers > 1 ? Math.max(0, (s.workers - s.jobs) / s.workers) : 0;
-  const jobsPop = s.jobs / 0.45;
+  metroAccess(s);
+  const jobsPop = s.accessJobs / 0.45;
   s.popTarget = Math.min(s.homes, jobsPop) * clamp(0.45 + state.happy / 150, 0.3, 0.96);
 
   state.power = s.powerDemand;
@@ -268,6 +433,7 @@ function happyTarget() {
   t -= s.powerShort * 26 + s.waterShort * 22;
   t -= s.unemployment * 30;
   if ((s.count.landmark || 0) > 0) t += 6;
+  t += (s.metroShare || 0) * 12;
   return clamp(t, 5, 100);
 }
 
@@ -286,7 +452,8 @@ function incomeRate() {
   const season = s.season.income;
   const shortage = (1 - 0.45 * s.powerShort) * (1 - 0.4 * s.waterShort);
   const service = 0.7 + 0.3 * s.serviceAvg;
-  return base * tax * season * shortage * service;
+  const fares = (s.riders || 0) * METRO.fare;
+  return base * tax * season * shortage * service + fares;
 }
 
 /* ---------- التنبيهات: اللي المدينة ناقصها دلوقتي ---------- */
@@ -301,6 +468,10 @@ function cityAlerts() {
   if (s.cov.health < 1) out.push({ k: 'health', ic: 'ic-shield', t: 'نقص مستشفيات', d: `محتاج ${AD(s.need.health)} مستشفى للسكان الحاليين` });
   if (s.cov.safety < 1) out.push({ k: 'safety', ic: 'ic-lock', t: 'نقص شرطة', d: `محتاج ${AD(s.need.safety)} مركز شرطة` });
   if (s.offRoad > 0) out.push({ k: 'road', ic: 'ic-road', t: 'مباني من غير طريق', d: `${AD(s.offRoad)} مبنى مش جنبه طريق — دخله ضعيف` });
+  if (s.orphanStations > 0) out.push({ k: 'metro', ic: 'ic-map', t: 'محطات مش على خط', d: `${AD(s.orphanStations)} محطة لسه من غير خط — اوصلها عشان تنقل ركاب` });
+  if (s.stations > 0 && s.riders >= s.rideCap && s.rideCap > 0) out.push({ k: 'metro', ic: 'ic-map', t: 'المترو مزدحم', d: `${AD(s.riders)} راكب على ${AD(s.rideCap)} مكان — ابنِ محطات أو خط تاني` });
+  if (s.stations === 0 && state.pop > 300) out.push({ k: 'metro', ic: 'ic-map', t: 'مفيش مواصلات', d: `مدينة فيها ${AD(Math.round(state.pop))} ساكن من غير مترو — الوظائف البعيدة مش بتوصل` });
+  if (s.stations > 0 && s.metroShare < 0.4 && state.pop > 500) out.push({ k: 'metro', ic: 'ic-map', t: 'المحطات بعيدة عن البيوت', d: `${AD(Math.round((1 - s.metroShare) * 100))}٪ من السكان مش جنب محطة` });
   return out;
 }
 
@@ -353,6 +524,52 @@ plotEdge.rotation.x = -Math.PI / 2;
 plotEdge.position.y = 0.015;
 scene.add(plotEdge);
 
+/* ---------- الجو: ثلج ومطر وتراب وورق بيتحرك مع الفصل ---------- */
+const WEATHER = { mesh: null, kind: '', pos: null, speed: 0 };
+const WEATHER_OF = {
+  winter: { color: 0xffffff, size: 0.14, speed: 1.1, n: 260, opacity: 0.85 },
+  spring: { color: 0xa8d8ff, size: 0.09, speed: 6.5, n: 220, opacity: 0.5 },
+  summer: { color: 0xffe6b0, size: 0.1, speed: 0.35, n: 120, opacity: 0.4 },
+  autumn: { color: 0xd9883a, size: 0.16, speed: 1.7, n: 200, opacity: 0.8 }
+};
+function buildWeather(kind) {
+  if (WEATHER.mesh) { scene.remove(WEATHER.mesh); WEATHER.mesh.geometry.dispose(); WEATHER.mesh = null; }
+  const cfg = WEATHER_OF[kind] || WEATHER_OF.spring;
+  WEATHER.kind = kind; WEATHER.speed = cfg.speed;
+  const n = cfg.n;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * GRID;
+    pos[i * 3 + 1] = Math.random() * 13;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * GRID;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: cfg.color, size: cfg.size, transparent: true, opacity: cfg.opacity,
+    depthWrite: false, sizeAttenuation: true
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  scene.add(pts);
+  WEATHER.mesh = pts; WEATHER.pos = pos;
+}
+function updateWeather(dt) {
+  if (!WEATHER.mesh) return;
+  const p = WEATHER.pos, n = p.length / 3;
+  const sway = WEATHER.kind === 'autumn' || WEATHER.kind === 'winter' ? Math.sin(performance.now() / 900) * 0.4 : 0;
+  for (let i = 0; i < n; i++) {
+    p[i * 3 + 1] -= WEATHER.speed * dt;
+    p[i * 3] += sway * dt;
+    if (p[i * 3 + 1] < 0) {
+      p[i * 3 + 1] = 13;
+      p[i * 3] = (Math.random() - 0.5) * GRID;
+      p[i * 3 + 2] = (Math.random() - 0.5) * GRID;
+    }
+  }
+  WEATHER.mesh.geometry.attributes.position.needsUpdate = true;
+}
+
 /* مؤشر الخلية */
 const indicator = new THREE.Group();
 const indFill = new THREE.Mesh(
@@ -374,6 +591,10 @@ scene.add(indicator);
 
 const buildingGroup = new THREE.Group();
 scene.add(buildingGroup);
+
+/* طبقة المترو: الأنفاق والمحطات والقطارات */
+const metroGroup = new THREE.Group();
+scene.add(metroGroup);
 
 /* طبقة نور المباني: كل شبابيك المدينة المولعة في mesh واحد */
 let glowMesh = null;
@@ -498,6 +719,105 @@ function spawnCar(gx, gz) {
   });
 }
 
+/* ---------- المارة: ناس بتمشي على الرصيف ---------- */
+const WALKER_MAX = 46;
+const walkers = [];
+let walkerBody = null, walkerHead = null;
+const WALKER_COLORS = [0x2f4a57, 0x8b3a3a, 0x3f6f4a, 0x6b4a7a, 0xb5762f, 0x35506b, 0x7a6a52, 0x9c4a5a];
+const _wm = new THREE.Matrix4();
+const _wq = new THREE.Quaternion();
+const _wp = new THREE.Vector3();
+const _ws = new THREE.Vector3(1, 1, 1);
+const _wc = new THREE.Color();
+
+function buildWalkers() {
+  if (walkerBody) return;
+  const bodyGeo = new THREE.BoxGeometry(0.1, 0.26, 0.1);
+  bodyGeo.translate(0, 0.13, 0);
+  const bodyMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0.02 });
+  walkerBody = new THREE.InstancedMesh(bodyGeo, bodyMat, WALKER_MAX);
+  walkerBody.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  walkerBody.castShadow = true;
+  walkerBody.count = 0;
+  const headGeo = new THREE.SphereGeometry(0.058, 6, 5);
+  headGeo.translate(0, 0.31, 0);
+  const headMat = new THREE.MeshStandardMaterial({ color: 0xd9a97e, roughness: 0.8 });
+  walkerHead = new THREE.InstancedMesh(headGeo, headMat, WALKER_MAX);
+  walkerHead.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  walkerHead.count = 0;
+  scene.add(walkerBody); scene.add(walkerHead);
+}
+
+function spawnWalker(gx, gz) {
+  const dirs = [];
+  if (isRoad(gx + 1, gz)) dirs.push([1, 0]);
+  if (isRoad(gx - 1, gz)) dirs.push([-1, 0]);
+  if (isRoad(gx, gz + 1)) dirs.push([0, 1]);
+  if (isRoad(gx, gz - 1)) dirs.push([0, -1]);
+  if (!dirs.length) return;
+  const d = dirs[hash(gx, gz, 41) % dirs.length];
+  walkers.push({
+    gx: gx, gz: gz, dx: d[0], dz: d[1],
+    prog: (hash(gx, gz, 44) % 100) / 100,
+    speed: 0.16 + (hash(gx, gz, 43) % 12) / 100,
+    side: hash(gx, gz, 45) % 2 ? 1 : -1,
+    bob: hash(gx, gz, 46) % 10
+  });
+}
+
+function syncWalkers() {
+  buildWalkers();
+  for (let i = walkers.length - 1; i >= 0; i--) {
+    if (!isRoad(walkers[i].gx, walkers[i].gz)) walkers.splice(i, 1);
+  }
+  const roads = state.buildings.filter(function (b) { return b.type === 'road'; });
+  const want = Math.min(WALKER_MAX, Math.floor(roads.length / 2));
+  let guard = 0;
+  while (walkers.length < want && roads.length && guard++ < roads.length * 2) {
+    const b = roads[(guard * 7 + 3) % roads.length];
+    if (walkers.some(function (w) { return w.gx === b.x && w.gz === b.z; })) continue;
+    spawnWalker(b.x, b.z);
+  }
+}
+
+function updateWalkers(dt) {
+  if (!walkerBody) return;
+  for (let i = 0; i < walkers.length && i < WALKER_MAX; i++) {
+    const w = walkers[i];
+    w.prog += w.speed * dt;
+    if (w.prog >= 1) {
+      w.prog -= 1;
+      let nd = null;
+      if (isRoad(w.gx + w.dx, w.gz + w.dz)) nd = [w.dx, w.dz];
+      else {
+        const turns = [[w.dz, w.dx], [-w.dz, -w.dx]].filter(function (t) { return isRoad(w.gx + t[0], w.gz + t[1]); });
+        if (turns.length) nd = turns[hash(w.gx, w.gz, 47) % turns.length];
+        else if (isRoad(w.gx - w.dx, w.gz - w.dz)) nd = [-w.dx, -w.dz];
+      }
+      if (!nd) { w.prog = 0.02; continue; }
+      w.dx = nd[0]; w.dz = nd[1];
+      w.gx += w.dx; w.gz += w.dz;
+    }
+    const px = (w.gx - HALF) + w.dx * w.prog + w.dz * 0.3 * w.side;
+    const pz = (w.gz - HALF) + w.dz * w.prog - w.dx * 0.3 * w.side;
+    const bobY = Math.abs(Math.sin((w.prog + w.bob * 0.1) * Math.PI * 4)) * 0.03;
+    _wp.set(px, 0.06 + bobY, pz);
+    _wq.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(w.dx, w.dz));
+    _wm.compose(_wp, _wq, _ws);
+    walkerBody.setMatrixAt(i, _wm);
+    walkerHead.setMatrixAt(i, _wm);
+    if (walkerBody.setColorAt) {
+      _wc.setHex(WALKER_COLORS[hash(w.gx, w.gz, 48) % WALKER_COLORS.length]);
+      walkerBody.setColorAt(i, _wc);
+    }
+  }
+  walkerBody.count = Math.min(walkers.length, WALKER_MAX);
+  walkerHead.count = walkerBody.count;
+  walkerBody.instanceMatrix.needsUpdate = true;
+  walkerHead.instanceMatrix.needsUpdate = true;
+  if (walkerBody.instanceColor) walkerBody.instanceColor.needsUpdate = true;
+}
+
 function syncTraffic() {
   for (let i = cars.length - 1; i >= 0; i--) {
     const c = cars[i];
@@ -507,6 +827,7 @@ function syncTraffic() {
       cars.splice(i, 1);
     }
   }
+  syncWalkers();
   const roads = state.buildings.filter((b) => b.type === 'road');
   const want = Math.min(34, Math.floor(roads.length / 3));
   let guard = 0;
@@ -637,7 +958,7 @@ function finishPaint() {
 function occupied(gx, gz){ return state.buildings.some(b => b.x === gx && b.z === gz); }
 function cellAt(gx, gz){ return state.buildings.find(b => b.x === gx && b.z === gz); }
 
-const LEVEL_SCALE = [1, 1.34, 1.7];
+const LEVEL_SCALE = [1, 1.18, 1.45];
 const anims = [];
 function popIn(mesh) {
   const full = mesh.scale.y;
@@ -658,9 +979,11 @@ function stepAnims(dt) {
 
 function addBuilding(gx, gz, key, lv, animate){
   const d = BUILDINGS[key];
-  const mesh = buildingMesh(d.art, gx, gz, roadNeighbors(gx, gz));
+  const mesh = buildingMesh(d.art, gx, gz, roadNeighbors(gx, gz), lv);
   mesh.position.set(gx - HALF, 0, gz - HALF);
-  mesh.scale.y = LEVEL_SCALE[lv - 1] || 1;
+  /* المبنى مبيخرجش عن بلاطته: فراغ بسيط بين الجيران */
+  if (key !== 'road') { mesh.scale.x = 0.9; mesh.scale.z = 0.9; }
+  mesh.scale.y = (key === 'road') ? 1 : (LEVEL_SCALE[lv - 1] || 1);
   if (animate) popIn(mesh);
   buildingGroup.add(mesh);
   if (key === 'road') roadKeys.add(cellKey(gx, gz));
@@ -688,6 +1011,12 @@ function isUnlocked(key) {
 
 function demolishAt(gx, gz) {
   const b = cellAt(gx, gz);
+  if (!b && removeStationAt(gx, gz)) {
+    rebuildMetro(); updateHUD(); queueSave();
+    SND.demolish(); buzz(12);
+    toast('المحطة اتشالت');
+    return;
+  }
   if (!b) { toast('دوس على مبنى عشان تشيله'); SND.err(); return; }
   const d = BUILDINGS[b.type];
   const refund = Math.round(d.cost * 0.5);
@@ -713,12 +1042,15 @@ function buildAt(gx, gz) {
   const trayBox = document.getElementById('buildTray');
   if (trayBox.classList.contains('collapsed')) { toast('اضغط على الخوذة لفتح صينية البناء'); return; }
   if (state.selectedBuild === 'demolish') { demolishAt(gx, gz); return; }
+  if (state.selectedBuild === 'metro_station') { placeStation(gx, gz); return; }
+  if (state.selectedBuild === 'metro_line') { metroLineTap(gx, gz); return; }
   const key = state.selectedBuild;
   const d = BUILDINGS[key];
   if (!d) return;
   if (!isUnlocked(key)) { toast(`«${d.full || d.name}» بيتفتح عند مستوى ${AD(d.lvl)}`); SND.err(); return; }
 
   const b = cellAt(gx, gz);
+  if (!b && stationAt(gx, gz)) { toast('في محطة مترو هنا — اختار خلية فاضية'); SND.err(); return; }
   if (!b) {
     if (d.unique && state.buildings.some(x => x.type === key)) { toast('معلم المدينة واحد بس في المدينة'); SND.err(); return; }
     if (state.coins < d.cost) { toast('العملات مش كفاية — محتاج ' + AD(d.cost)); SND.err(); return; }
@@ -741,8 +1073,19 @@ function buildAt(gx, gz) {
     if (state.coins < cost) { toast(`محتاج ${AD(cost)} عملة للترقية`); SND.err(); return; }
     state.coins -= cost;
     b.lv = lv + 1;
-    b.mesh.scale.y = LEVEL_SCALE[b.lv - 1];
-    popIn(b.mesh);
+    if (b.type !== 'road') {
+      buildingGroup.remove(b.mesh);
+      const bd = BUILDINGS[b.type] || d;
+      const nm = buildingMesh(bd.art, b.x, b.z, roadNeighbors(b.x, b.z), b.lv);
+      nm.position.set(b.x - HALF, 0, b.z - HALF);
+      nm.scale.x = 0.9; nm.scale.z = 0.9;
+      buildingGroup.add(nm);
+      b.mesh = nm;
+      b.mesh.scale.y = LEVEL_SCALE[b.lv - 1];
+      popIn(b.mesh);
+    } else {
+      b.mesh.scale.y = 1;
+    }
     SND.up(); buzz(12);
     addXP(8);
     updateHUD();
@@ -781,12 +1124,29 @@ function addXP(amount){
   updateHUD();
 }
 
-function formatNum(n){ return AD(Math.floor(n).toLocaleString('en-US').replace(/,/g, ' ')); }
+/* رقم مختصر للشريط: ١٫٢ مليون / ٨٤٠ ألف — عشان مفيش قص */
+function shortNum(n){
+  n = Math.floor(n);
+  const fix = v => AD(v.toFixed(1).replace(/\.0$/, ''));
+  if (n >= 1000000000) return '\u2066' + fix(n / 1000000000) + ' مليار\u2069';
+  if (n >= 1000000) return '\u2066' + fix(n / 1000000) + ' مليون\u2069';
+  if (n >= 100000) {
+    const k = Math.round(n / 1000);
+    if (k >= 1000) return '\u2066' + fix(n / 1000000) + ' مليون\u2069';
+    return '\u2066' + AD(k) + ' ألف\u2069';
+  }
+  return formatNum(n);
+}
+
+/* الأرقام الكبيرة بتتعزل باتجاه LTR عشان الفواصل متتقلبش في العربي */
+function formatNum(n){
+  return '\u2066' + AD(Math.floor(n).toLocaleString('en-US')) + '\u2069';
+}
 
 /* ---------- HUD ---------- */
 function setCap(id, v) {
   const e = document.getElementById(id);
-  if (e) e.textContent = AD(v);
+  if (e) e.textContent = shortNum(v);
 }
 let RECALCING = false;
 function updateHUD() {
@@ -795,11 +1155,11 @@ function updateHUD() {
   document.getElementById('lvlBadge').textContent = AD(state.level);
   document.getElementById('popNum').textContent = formatNum(state.pop);
   document.getElementById('happyNum').textContent = AD(Math.floor(state.happy)) + '%';
-  document.getElementById('coinVal').textContent = formatNum(state.coins);
+  document.getElementById('coinVal').textContent = shortNum(state.coins);
   document.getElementById('cashVal').textContent = AD(Math.floor(state.cash));
-  document.getElementById('powerVal').textContent = AD(Math.floor(state.power));
-  document.getElementById('storeVal').textContent = AD(Math.floor(state.store));
-  document.getElementById('waterVal').textContent = AD(Math.floor(state.water));
+  document.getElementById('powerVal').textContent = shortNum(state.power);
+  document.getElementById('storeVal').textContent = shortNum(state.store);
+  document.getElementById('waterVal').textContent = shortNum(state.water);
   setCap('powerCap', state.powerCap);
   setCap('storeCap', state.storeCap);
   setCap('waterCap', state.waterCap);
@@ -813,8 +1173,27 @@ function updateHUD() {
 
   const dc = document.getElementById('dateChip');
   if (dc) dc.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#${s.season.ic}"/></svg>` +
-    `<span>${s.season.name} · ${MONTHS[state.date.m]} <b>${AD(state.date.y)}</b></span>`;
+    `<span>${MONTHS[state.date.m]} <b>${AD(state.date.y)}</b></span>`;
 
+  /* فقاعات الجانب: مهام جاهزة · الموسم · محطات المترو */
+  const ready = questOpen().filter(questDone).length;
+  const evs = [
+    { id: 'ev1', ic: 'ic-check', txt: ready > 0 ? 'مهام جاهزة' : 'مهام', hot: ready > 0 },
+    { id: 'ev2', ic: s.season.ic, txt: s.season.name, hot: false },
+    { id: 'ev3', ic: 'ic-map', txt: 'مترو ' + AD(s.stations), hot: false }
+  ];
+  evs.forEach(function (e) {
+    const el = document.getElementById(e.id);
+    if (!el) return;
+    /* اللمعة الدهبي مربوطة بالرقم نفسه: صفر = زرار عادي */
+    el.classList.toggle('live', e.hot === true);
+    const ic = el.querySelector('.ev-ic');
+    if (ic) ic.classList.toggle('gold', e.hot === true);
+    const label = el.querySelector('span:last-child');
+    if (label && label.textContent !== e.txt) label.textContent = e.txt;
+  });
+  const mb = document.getElementById('metroBadge');
+  if (mb) { mb.textContent = AD(s.stations); mb.classList.toggle('zero', s.stations === 0); }
   const chip = document.getElementById('alertChip');
   if (chip) {
     const n = cityAlerts().length;
@@ -1018,8 +1397,16 @@ canvas.addEventListener('wheel', (e) => {
 /* ---------- الحلقة ---------- */
 let lastTime = performance.now();
 let monthTimer = 0;
+const FPS = { frames: 0, t0: performance.now(), fps: 0, worst: 999, samples: [] };
 function animate(now){
   requestAnimationFrame(animate);
+  FPS.frames++;
+  if (now - FPS.t0 >= 1000) {
+    FPS.fps = Math.round(FPS.frames * 1000 / (now - FPS.t0));
+    FPS.frames = 0; FPS.t0 = now;
+    FPS.samples.push(FPS.fps);
+    if (FPS.samples.length > 30) FPS.samples.shift();
+  }
   const dt = Math.min(now - lastTime, 250);
   lastTime = now;
   if (!document.hidden) {
@@ -1029,6 +1416,9 @@ function animate(now){
       onMonth();
     }
     updateTraffic(dt / 1000);
+    updateWalkers(dt / 1000);
+    updateMetroTrains(dt / 1000);
+    updateWeather(dt / 1000);
     stepAnims(dt);
     if (Math.abs(viewSize - viewTarget) > 0.02) {
       viewSize += (viewTarget - viewSize) * Math.min(1, dt / 140);
@@ -1037,6 +1427,457 @@ function animate(now){
     renderer.render(scene, camera);
   }
 }
+
+
+/* ============================================================
+   مترو المدينة — الخطوط والمحطات والركاب والقطارات
+   ============================================================ */
+let metroTrains = [];
+
+function stationAt(gx, gz) {
+  return state.metro.stations.find(function (s) { return s.x === gx && s.z === gz; }) || null;
+}
+function stationById(id) {
+  return state.metro.stations.find(function (s) { return s.id === id; }) || null;
+}
+function lineById(id) {
+  return state.metro.lines.find(function (l) { return l.id === id; }) || null;
+}
+function lineStations(l) {
+  return l.stations.map(stationById).filter(Boolean);
+}
+
+/* مسار على شكل L بين محطتين: كل البلاطات اللي النفق بيمر عليها */
+function pathTiles(a, b) {
+  const out = [{ x: a.x, z: a.z }];
+  let x = a.x, z = a.z;
+  while (x !== b.x) { x += Math.sign(b.x - x); out.push({ x: x, z: z }); }
+  while (z !== b.z) { z += Math.sign(b.z - z); out.push({ x: x, z: z }); }
+  return out;
+}
+function linePath(l) {
+  const st = lineStations(l);
+  const tiles = [];
+  for (let i = 0; i < st.length - 1; i++) {
+    const seg = pathTiles(st[i], st[i + 1]);
+    for (let k = (i === 0 ? 0 : 1); k < seg.length; k++) tiles.push(seg[k]);
+  }
+  return tiles;
+}
+function lineCost(a, b) {
+  return (Math.abs(a.x - b.x) + Math.abs(a.z - b.z)) * METRO.tileCost;
+}
+
+/* الوظايف اللي جنب المحطة (مشي) */
+function stationJobs(st) {
+  let j = 0;
+  for (const b of state.buildings) {
+    if (b.cond === 'abandoned') continue;
+    const d = BUILDINGS[b.type];
+    if (!d || !d.jobs) continue;
+    if (Math.abs(b.x - st.x) + Math.abs(b.z - st.z) <= 3) {
+      j += d.jobs * (1 + ((b.lv || 1) - 1) * 0.55) * (hasRoad(b.x, b.z) ? 1 : 0.4);
+    }
+  }
+  return j;
+}
+
+/* المحطات المربوطة ببعض في نفس الشبكة */
+function stationComponents() {
+  const parent = {};
+  function find(id) {
+    if (parent[id] === undefined) { parent[id] = id; return id; }
+    if (parent[id] !== id) parent[id] = find(parent[id]);
+    return parent[id];
+  }
+  function uni(a, b) {
+    const ra = find(a), rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  }
+  state.metro.stations.forEach(function (st) { find(st.id); });
+  state.metro.lines.forEach(function (l) {
+    for (let i = 1; i < l.stations.length; i++) uni(l.stations[i - 1], l.stations[i]);
+  });
+  const comp = {}, rootOf = {};
+  state.metro.stations.forEach(function (st) {
+    const r = find(st.id);
+    rootOf[st.id] = r;
+    if (!comp[r]) comp[r] = [];
+    comp[r].push(st);
+  });
+  return { comp: comp, rootOf: rootOf };
+}
+
+/* قلب النظام: كل وظيفة في المدينة، السكان بيوصلوها إزاي؟
+   مشي (٤ بلاطات) = كاملة · مترو (محطة جنب الشغل وشبكة فيها محطة جنب البيوت) = ٩٠٪ · عربية = بتقل كل ما المدينة كبرت */
+function metroAccess(s) {
+  const net = stationComponents();
+  const homes = [], jobsB = [];
+  for (const b of state.buildings) {
+    const d = BUILDINGS[b.type];
+    if (!d || b.cond === 'abandoned') continue;
+    const lvF = 1 + ((b.lv || 1) - 1) * 0.55;
+    const accF = hasRoad(b.x, b.z) ? 1 : 0.4;
+    if (d.homes) homes.push({ x: b.x, z: b.z, homes: d.homes * lvF * accF });
+    if (d.jobs) jobsB.push({ x: b.x, z: b.z, jobs: d.jobs * lvF * accF });
+  }
+  const stationHomes = {};
+  state.metro.stations.forEach(function (st) {
+    let h = 0;
+    homes.forEach(function (o) {
+      if (Math.abs(o.x - st.x) + Math.abs(o.z - st.z) <= METRO.catchR) h += o.homes;
+    });
+    stationHomes[st.id] = h;
+  });
+  const compHomes = {};
+  Object.keys(net.comp).forEach(function (root) {
+    let h = 0;
+    net.comp[root].forEach(function (st) { h += stationHomes[st.id] || 0; });
+    compHomes[root] = h;
+  });
+  const carFactor = clamp(0.55 - state.pop / 6000, 0.22, 0.55);
+  let accessJobs = 0, served = 0;
+  jobsB.forEach(function (j) {
+    let walk = false;
+    for (const h of homes) {
+      if (Math.abs(h.x - j.x) + Math.abs(h.z - j.z) <= METRO.walkR) { walk = true; break; }
+    }
+    if (walk) { accessJobs += j.jobs; served += j.jobs; return; }
+    let st = null, best = 99;
+    for (const cand of state.metro.stations) {
+      const dd = Math.abs(cand.x - j.x) + Math.abs(cand.z - j.z);
+      if (dd <= METRO.jobR && dd < best) { best = dd; st = cand; }
+    }
+    if (st && compHomes[net.rootOf[st.id]] > 0) { accessJobs += j.jobs * 0.9; served += j.jobs; return; }
+    accessJobs += j.jobs * carFactor;
+  });
+  let metroHomes = 0;
+  homes.forEach(function (h) {
+    for (const st of state.metro.stations) {
+      if (Math.abs(h.x - st.x) + Math.abs(h.z - st.z) <= METRO.catchR) { metroHomes += h.homes; return; }
+    }
+  });
+  s.accessJobs = Math.round(accessJobs);
+  s.servedJobs = Math.round(served);
+  s.metroHomes = metroHomes;
+  s.metroShare = s.homes > 0 ? clamp(metroHomes / s.homes, 0, 1) : 0;
+  s.carFactor = carFactor;
+  s.stations = state.metro.stations.length;
+  s.lines = state.metro.lines.length;
+  s.rideCap = state.metro.stations.length * METRO.ridePerStation;
+  s.riders = Math.round(Math.min(state.pop, s.rideCap));
+  s.orphanStations = state.metro.stations.filter(function (st) {
+    return !state.metro.lines.some(function (l) { return l.stations.indexOf(st.id) >= 0; });
+  }).length;
+  return s;
+}
+
+/* ---------- رسم المترو على الخريطة ---------- */
+/* الكوبري المعلّق: عمود + كمرة + خط ملوّن فوقها + قطر بيمشي عليها */
+const METRO_BEAM_GEO = new THREE.BoxGeometry(0.62, 0.14, 1.06);
+const METRO_BEAM_MAT = new THREE.MeshStandardMaterial({ color: 0xd3ccbc, roughness: 0.8, metalness: 0.05 });
+const METRO_LINE_GEO = new THREE.BoxGeometry(0.12, 0.045, 1.06);
+const METRO_WALL_GEO = new THREE.BoxGeometry(0.05, 0.15, 1.06);
+const METRO_WALL_MAT = new THREE.MeshStandardMaterial({ color: 0xe8e2d4, roughness: 0.75, metalness: 0.04 });
+const METRO_RAIL_GEO = new THREE.BoxGeometry(0.045, 0.035, 1.06);
+const METRO_RAIL_MAT = new THREE.MeshStandardMaterial({ color: 0x59636d, roughness: 0.45, metalness: 0.55 });
+const METRO_PILLAR_GEO = new THREE.BoxGeometry(0.17, 1.42, 0.17);
+const METRO_PILLAR_MAT = new THREE.MeshStandardMaterial({ color: 0xb8b1a2, roughness: 0.9, metalness: 0.03 });
+const METRO_SHADOW_GEO = new THREE.BoxGeometry(0.34, 0.02, 1.0);
+const METRO_SHADOW_MAT = new THREE.MeshBasicMaterial({ color: 0x1b2731, transparent: true, opacity: 0.18, depthWrite: false });
+const METRO_PLAT_GEO = new THREE.BoxGeometry(0.9, 0.12, 1.26);
+const METRO_PLAT_MAT = new THREE.MeshStandardMaterial({ color: 0xe4ddcd, roughness: 0.8, metalness: 0.03 });
+const METRO_CANOPY_GEO = new THREE.BoxGeometry(0.92, 0.06, 1.3);
+const METRO_CANOPY_MAT = new THREE.MeshStandardMaterial({ color: 0xf2ede4, roughness: 0.7 });
+const METRO_POST_GEO = new THREE.BoxGeometry(0.075, 0.58, 0.075);
+const METRO_POST_MAT = new THREE.MeshStandardMaterial({ color: 0x6f7b84, roughness: 0.6, metalness: 0.3 });
+const METRO_HOUSE_GEO = new THREE.BoxGeometry(0.78, 0.92, 0.62);
+const METRO_HOUSE_MAT = new THREE.MeshStandardMaterial({ color: 0xe8e1d1, roughness: 0.85 });
+const METRO_GLASS_GEO = new THREE.BoxGeometry(0.82, 0.34, 0.66);
+const METRO_GLASS_MAT = new THREE.MeshStandardMaterial({ color: 0x5f8fa8, roughness: 0.25, metalness: 0.5 });
+const METRO_ROOF_GEO = new THREE.BoxGeometry(0.9, 0.1, 0.74);
+const METRO_ROOF_MAT = new THREE.MeshStandardMaterial({ color: 0x2b3944, roughness: 0.75 });
+const METRO_TRAIN_GEO = new THREE.BoxGeometry(0.46, 0.36, 1.0);
+const METRO_CAB_GEO = new THREE.BoxGeometry(0.34, 0.14, 0.66);
+const METRO_CAB_MAT = new THREE.MeshStandardMaterial({ color: 0xf2ede4, roughness: 0.7 });
+
+function lineMat(l) {
+  return new THREE.MeshStandardMaterial({ color: l.color, roughness: 0.55, metalness: 0.12 });
+}
+
+function rebuildMetro() {
+  while (metroGroup.children.length) metroGroup.remove(metroGroup.children[0]);
+  metroTrains = [];
+  const BEAM_Y = 1.42;
+
+  state.metro.lines.forEach(function (l) {
+    const tiles = linePath(l);
+    if (tiles.length < 2) return;
+    const mat = lineMat(l);
+    /* ظل خفيف على الأرض بيوضّح مسار الخط */
+    tiles.forEach(function (t) {
+      const sh = new THREE.Mesh(METRO_SHADOW_GEO, METRO_SHADOW_MAT);
+      sh.position.set(t.x - HALF, 0.02, t.z - HALF);
+      metroGroup.add(sh);
+    });
+    /* الكمرة + الخط الملوّن + الأعمدة */
+    for (let k = 1; k < tiles.length; k++) {
+      const a = tiles[k - 1], b = tiles[k];
+      const cx = (a.x + b.x) / 2 - HALF, cz = (a.z + b.z) / 2 - HALF;
+      const along = a.x !== b.x;
+      const beam = new THREE.Mesh(METRO_BEAM_GEO, METRO_BEAM_MAT);
+      beam.position.set(cx, BEAM_Y, cz);
+      beam.castShadow = true; beam.receiveShadow = true;
+      if (along) beam.rotation.y = Math.PI / 2;
+      metroGroup.add(beam);
+      /* حواجز على الحرفين + سكة على السطح + خط ملوّن في النص */
+      [-0.29, 0.29].forEach(function (off) {
+        const wall = new THREE.Mesh(METRO_WALL_GEO, METRO_WALL_MAT);
+        wall.position.set(along ? cx : cx + off, BEAM_Y + 0.14, along ? cz + off : cz);
+        wall.rotation.y = along ? Math.PI / 2 : 0;
+        wall.castShadow = true;
+        metroGroup.add(wall);
+      });
+      [-0.11, 0.11].forEach(function (off) {
+        const rail = new THREE.Mesh(METRO_RAIL_GEO, METRO_RAIL_MAT);
+        rail.position.set(along ? cx : cx + off, BEAM_Y + 0.1, along ? cz + off : cz);
+        rail.rotation.y = along ? Math.PI / 2 : 0;
+        metroGroup.add(rail);
+      });
+      const line = new THREE.Mesh(METRO_LINE_GEO, mat);
+      line.position.set(cx, BEAM_Y + 0.16, cz);
+      if (along) line.rotation.y = Math.PI / 2;
+      metroGroup.add(line);
+      /* العمود بينزل على أرض فاضية بس — مش جوه مبنى ولا محطة */
+      if (k % 2 === 1 && !cellAt(a.x, a.z) && !stationAt(a.x, a.z)) {
+        const pil = new THREE.Mesh(METRO_PILLAR_GEO, METRO_PILLAR_MAT);
+        pil.position.set(a.x - HALF, BEAM_Y / 2, a.z - HALF);
+        pil.castShadow = true;
+        metroGroup.add(pil);
+      }
+    }
+    const tm = new THREE.Mesh(METRO_TRAIN_GEO, METRO_CAB_MAT);
+    tm.castShadow = true;
+    const car2 = new THREE.Mesh(METRO_TRAIN_GEO, METRO_CAB_MAT);
+    car2.position.z = -1.12;
+    car2.castShadow = true;
+    const stripe2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.09, 1.02), mat);
+    stripe2.position.set(0, -0.09, -1.12);
+    car2.add(stripe2);
+    const win2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.94), new THREE.MeshStandardMaterial({ color: 0x1b2731, roughness: 0.25, metalness: 0.5 }));
+    win2.position.set(0, 0.03, -1.12);
+    car2.add(win2);
+    tm.add(car2);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.09, 1.02), mat);
+    stripe.position.y = -0.09;
+    tm.add(stripe);
+    const win = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.94), new THREE.MeshStandardMaterial({ color: 0x1b2731, roughness: 0.25, metalness: 0.5 }));
+    win.position.y = 0.03;
+    tm.add(win);
+    const roofBox = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.5), new THREE.MeshStandardMaterial({ color: 0xb9b2a4, roughness: 0.7 }));
+    roofBox.position.y = 0.2;
+    tm.add(roofBox);
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.07, 0.05), new THREE.MeshStandardMaterial({ color: 0xfff3c4, emissive: 0xffe08a, emissiveIntensity: 0.8, roughness: 0.4 }));
+    lamp.position.set(0, -0.02, 0.52);
+    tm.add(lamp);
+    metroGroup.add(tm);
+    metroTrains.push({ mesh: tm, path: tiles, s: 0, dir: 1, speed: 2.4 });
+  });
+
+  /* المحطات: مبنى في الشارع + رصيف معلّق + مظلّة + لافتة بلون الخط */
+  state.metro.stations.forEach(function (st) {
+    const g = new THREE.Group();
+    const lines = state.metro.lines.filter(function (l) { return l.stations.indexOf(st.id) >= 0; });
+    const cols = lines.length ? lines.map(function (l) { return l.color; }) : [0x8a8f96];
+
+    const house = new THREE.Mesh(METRO_HOUSE_GEO, METRO_HOUSE_MAT);
+    house.position.set(0, 0.46, -0.32);
+    house.castShadow = true; house.receiveShadow = true;
+    g.add(house);
+    const glass = new THREE.Mesh(METRO_GLASS_GEO, METRO_GLASS_MAT);
+    glass.position.set(0, 0.62, -0.32);
+    g.add(glass);
+    const roof = new THREE.Mesh(METRO_ROOF_GEO, METRO_ROOF_MAT);
+    roof.position.set(0, 0.98, -0.32);
+    roof.castShadow = true;
+    g.add(roof);
+
+    const plat = new THREE.Mesh(METRO_PLAT_GEO, METRO_PLAT_MAT);
+    plat.position.set(0, BEAM_Y - 0.02, 0);
+    plat.castShadow = true; plat.receiveShadow = true;
+    g.add(plat);
+    const canopy = new THREE.Mesh(METRO_CANOPY_GEO, METRO_CANOPY_MAT);
+    canopy.position.set(0, BEAM_Y + 0.62, 0);
+    canopy.castShadow = true;
+    g.add(canopy);
+    [[-0.42, -0.68], [0.42, -0.68], [-0.42, 0.68], [0.42, 0.68]].forEach(function (p) {
+      const post = new THREE.Mesh(METRO_POST_GEO, METRO_POST_MAT);
+      post.position.set(p[0], BEAM_Y + 0.29, p[1]);
+      g.add(post);
+    });
+    /* سلّم نازل من الرصيف للشارع */
+    const stairMat = new THREE.MeshStandardMaterial({ color: 0xbfb8a8, roughness: 0.85 });
+    const stair = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 1.25), stairMat);
+    stair.position.set(0.62, BEAM_Y * 0.52, 0);
+    stair.rotation.z = -0.62;
+    stair.castShadow = true;
+    g.add(stair);
+    const landing = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.6), stairMat);
+    landing.position.set(0.86, 0.05, 0.42);
+    g.add(landing);
+    cols.slice(0, 2).forEach(function (c, i) {
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.13, 0.1), new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.2 }));
+      sign.position.set(0, BEAM_Y + 0.5 - i * 0.14, 0.68);
+      g.add(sign);
+    });
+    g.position.set(st.x - HALF, 0, st.z - HALF);
+    metroGroup.add(g);
+  });
+}
+
+let metroSfxT = 0;
+function updateMetroTrains(dt) {
+  metroSfxT += dt;
+  if (metroSfxT > 22 && metroTrains.length && !document.hidden) { metroSfxT = 0; SND.train(); }
+  for (const t of metroTrains) {
+    const len = t.path.length - 1;
+    if (len < 1) continue;
+    t.s += dt * t.speed * t.dir;
+    if (t.s >= len) { t.s = len; t.dir = -1; }
+    else if (t.s <= 0) { t.s = 0; t.dir = 1; }
+    const i = Math.floor(t.s), f = t.s - i;
+    const a = t.path[i], b = t.path[Math.min(i + 1, len)];
+    t.mesh.position.set(a.x + (b.x - a.x) * f - HALF, 1.66, a.z + (b.z - a.z) * f - HALF);
+    t.mesh.rotation.y = Math.atan2(b.x - a.x, b.z - a.z);
+  }
+}
+
+/* ---------- بناء المحطات ومد الخطوط ---------- */
+function placeStation(gx, gz) {
+  if (occupied(gx, gz)) { toast('في مبنى هنا — المحطة على أرض فاضية'); SND.err(); return; }
+  if (stationAt(gx, gz)) { toast('في محطة هنا بالفعل'); SND.err(); return; }
+  if (!hasRoad(gx, gz)) { toast('المحطة لازم تكون جنب طريق'); SND.err(); return; }
+  if (state.coins < METRO.stationCost) { toast('المحطة بـ' + AD(METRO.stationCost) + ' عملة'); SND.err(); return; }
+  state.coins -= METRO.stationCost;
+  const st = { id: 'S' + (state.metro.seq++), x: gx, z: gz };
+  state.metro.stations.push(st);
+  rebuildMetro();
+  updateHUD(); queueSave();
+  SND.station(); buzz(14);
+  toast('محطة جديدة (' + AD(state.metro.stations.length) + ') — دلوقتي اوصلها بخط من «خط»');
+}
+
+function metroLineTap(gx, gz) {
+  const st = stationAt(gx, gz);
+  if (!st) { toast('دوس على محطة مترو عشان تبدأ أو تمد الخط'); SND.err(); return; }
+  const draw = state.metroDraw;
+  if (!draw) {
+    let ln = null;
+    for (const l of state.metro.lines) {
+      if (l.stations[0] === st.id || l.stations[l.stations.length - 1] === st.id) { ln = l; break; }
+    }
+    if (ln) {
+      state.metroDraw = { line: ln.id, from: st.id };
+      toast('بتمد ' + ln.name + ' — دوس على المحطة اللي بعدها');
+    } else {
+      const id = 'L' + (state.metro.seq++);
+      const line = {
+        id: id,
+        name: 'خط ' + (state.metro.lines.length + 1),
+        color: METRO.colors[state.metro.lines.length % METRO.colors.length],
+        stations: [st.id]
+      };
+      state.metro.lines.push(line);
+      state.metroDraw = { line: id, from: st.id };
+      toast('ابتدى خط جديد — دوس على المحطة اللي بعدها');
+    }
+    rebuildMetro(); updateHUD(); SND.tap();
+    return;
+  }
+  const line = lineById(draw.line);
+  if (!line) { state.metroDraw = null; return; }
+  if (draw.from === st.id) { finishLine(); return; }
+  if (line.stations.indexOf(st.id) >= 0) { finishLine(); return; }
+  const from = stationById(draw.from);
+  if (!from) { state.metroDraw = null; return; }
+  const cost = lineCost(from, st);
+  if (state.coins < cost) { toast('محتاج ' + AD(cost) + ' عملة للمسار'); SND.err(); return; }
+  state.coins -= cost;
+  line.stations.push(st.id);
+  state.metroDraw.from = st.id;
+  rebuildMetro(); updateHUD(); queueSave();
+  SND.rail(); buzz(10);
+  toast(line.name + ': ' + AD(line.stations.length) + ' محطات · ' + AD(cost) + ' عملة');
+}
+
+function finishLine() {
+  const d = state.metroDraw;
+  state.metroDraw = null;
+  const line = d ? lineById(d.line) : null;
+  if (line && line.stations.length < 2) {
+    state.metro.lines = state.metro.lines.filter(function (l) { return l.id !== line.id; });
+    toast('الخط اتشال — محتاج محطتين على الأقل');
+  } else if (line) {
+    toast(line.name + ' جاهز · ' + AD(line.stations.length) + ' محطات · ' + AD(Math.round(STATS.riders)) + ' راكب');
+    SND.station(); buzz([12, 40, 12]);
+  }
+  rebuildMetro(); updateHUD(); queueSave();
+}
+
+function removeLine(id) {
+  state.metro.lines = state.metro.lines.filter(function (l) { return l.id !== id; });
+  if (state.metroDraw && state.metroDraw.line === id) state.metroDraw = null;
+  rebuildMetro(); updateHUD(); queueSave();
+}
+
+function removeStationAt(gx, gz) {
+  const st = stationAt(gx, gz);
+  if (!st) return false;
+  state.metro.stations = state.metro.stations.filter(function (x) { return x.id !== st.id; });
+  state.metro.lines.forEach(function (l) {
+    l.stations = l.stations.filter(function (id) { return id !== st.id; });
+  });
+  state.metro.lines = state.metro.lines.filter(function (l) { return l.stations.length >= 2; });
+  if (state.metroDraw && state.metroDraw.from === st.id) state.metroDraw = null;
+  return true;
+}
+
+/* ---------- لوحة المترو ---------- */
+function openMetro() {
+  const s = STATS || recalc();
+  const pct = function (v) { return AD(Math.round(v * 100)) + '٪'; };
+  const rows = [
+    ['المحطات', AD(s.stations), s.orphanStations ? AD(s.orphanStations) + ' مش على خط' : 'كلها موصولة'],
+    ['الخطوط', AD(s.lines), ''],
+    ['الركاب', formatNum(s.riders) + ' / ' + formatNum(s.rideCap), s.rideCap && s.riders >= s.rideCap ? 'مزدحم' : 'فيه مكان'],
+    ['سكان جنب محطة', pct(s.metroShare), ''],
+    ['وظايف موصولة', formatNum(s.accessJobs) + ' / ' + formatNum(s.jobs), 'منها ' + formatNum(s.servedJobs) + ' بمشي أو مترو'],
+    ['دخل التذاكر', AD(Math.round(s.riders * METRO.fare * 10) / 10) + ' في الثانية', '']
+  ];
+  const grid = '<div class="stat-grid">' + rows.map(function (r) {
+    return '<div class="stat-cell"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span>' +
+      (r[2] ? '<span class="h">' + r[2] + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+  const lines = state.metro.lines.map(function (l) {
+    const hex = l.color.toString(16).padStart(6, '0');
+    return '<div class="opt-row"><span><b style="color:#' + hex + '">■</b> ' + l.name + ' · ' +
+      AD(l.stations.length) + ' محطات · ' + AD(linePath(l).length) + ' بلاطة</span>' +
+      '<button class="sim-btn" style="padding:3px 9px;font-size:10px" data-delline="' + l.id + '">شطب</button></div>';
+  }).join('');
+  const hint = '<div class="opt-row"><div style="font-size:10px;line-height:1.5">المترو بيوصّل البيوت بالوظايف البعيدة. ' +
+    'من غير مترو العربية بتوصل ' + pct(s.carFactor) + ' بس من الوظايف البعيدة، وكل ما المدينة كبرت النسبة دي بتقل. ' +
+    'المحطة بتخدم كل بيت في مسافة ' + AD(METRO.catchR) + ' بلاطة حواليها.</div></div>';
+  openModal('مترو المدينة', grid + hint + (lines
+    ? '<div class="rep-head small">الخطوط</div>' + lines
+    : '<div class="opt-row"><div>مفيش خطوط لسه — من صينية البناء اختار «مترو» وابدأ بمحطة.</div></div>'));
+}
+document.getElementById('modalBody').addEventListener('click', function (e) {
+  const b = e.target.closest('[data-delline]');
+  if (!b) return;
+  removeLine(b.dataset.delline);
+  toast('الخط اتشطب');
+  openMetro();
+});
 
 /* ---------- صينية البناء والخوذة ---------- */
 const ICON_OF = {
@@ -1062,9 +1903,24 @@ function buildTray() {
       box.appendChild(b);
     });
   });
+  const box3 = document.getElementById('trayPage3');
+  if (box3) {
+    const items = [
+      { k: 'metro_station', ic: 'ic-map', nm: 'محطة', pr: AD(METRO.stationCost) },
+      { k: 'metro_line', ic: 'ic-road', nm: 'خط', pr: AD(METRO.tileCost) + '/بلاطة' },
+      { k: 'metro_end', ic: 'ic-check', nm: 'إنهاء', pr: '' }
+    ];
+    box3.innerHTML = items.map(function (it) {
+      return '<button class="build-item" data-build="' + it.k + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + it.ic + '"/></svg>' +
+        '<small>' + it.nm + '</small>' + (it.pr ? '<span class="price">' + it.pr + '</span>' : '') + '</button>';
+    }).join('');
+  }
 }
 
 function syncTray() {
+  document.querySelectorAll('#trayPage3 .build-item').forEach((el) => {
+    el.classList.toggle('active', state.selectedBuild === el.dataset.build);
+  });
   document.querySelectorAll('#buildTray .build-item[data-build]').forEach((el) => {
     const key = el.dataset.build;
     if (key === 'demolish') return;
@@ -1081,13 +1937,26 @@ function syncTray() {
 
 function setTrayPage(p) {
   document.querySelectorAll('.tray-tab').forEach((t) => t.classList.toggle('active', t.dataset.tray === p));
-  const p1 = document.getElementById('trayPage1');
-  const p2 = document.getElementById('trayPage2');
-  if (p1) p1.hidden = p !== '1';
-  if (p2) p2.hidden = p !== '2';
+  ['1', '2', '3'].forEach(function (k) {
+    const el = document.getElementById('trayPage' + k);
+    if (el) el.hidden = k !== p;
+  });
+}
+
+/* أدوات المترو من الصينية */
+function selectMetroTool(key) {
+  if (key === 'metro_end') { finishLine(); SND.tap(); return; }
+  if (state.metroDraw) finishLine();
+  state.selectedBuild = key;
+  syncTray();
+  SND.tap();
+  toast(key === 'metro_station'
+    ? 'دوس على أرض فاضية جنب طريق — المحطة ' + AD(METRO.stationCost) + ' عملة'
+    : 'دوس على محطة تبدأ خط جديد، وبعدها المحطات واحدة واحدة. «إنهاء» يقفل الخط');
 }
 
 function selectBuild(key) {
+  if (state.metroDraw) finishLine();
   state.selectedBuild = key;
   syncTray();
   SND.tap();
@@ -1103,6 +1972,7 @@ trayEl.addEventListener('click', (e) => {
   if (!btn) return;
   const key = btn.dataset.build;
   if (key === 'demolish') { selectBuild('demolish'); return; }
+  if (key.indexOf('metro_') === 0) { selectMetroTool(key); return; }
   if (!isUnlocked(key)) {
     toast(`«${BUILDINGS[key].full || BUILDINGS[key].name}» بيتفتح عند مستوى ${AD(BUILDINGS[key].lvl)}`);
     SND.err();
@@ -1231,10 +2101,17 @@ function openCityOverview() {
     ['شرطة', `${AD(s.service.safety)} / ${AD(s.need.safety)}`, ''],
     ['المباني', AD(s.total), `${AD(s.roads)} بلاطة طريق`],
     ['من غير طريق', AD(s.offRoad), s.offRoad ? 'دخلهم ضعيف' : 'كله موصول'],
+    ['وظايف موصولة', formatNum(s.accessJobs), `من ${formatNum(s.jobs)} وظيفة`],
+    ['المترو', AD(s.stations) + ' محطة', AD(s.lines) + ' خط · ' + formatNum(s.riders) + ' راكب'],
     ['دخل الشهر', formatNum(state.monthIncome), `${AD(Math.round(incomeRate()))} في الثانية`],
     ['الموسم', s.season.name, '']
   ];
-  openModal('نظرة عامة على المدينة', '<div class="stat-grid">' + rows.map((r) =>
+  const goal = '<div class="rep-head small">هدف المدينة الكبير</div>' + goalRows().map(function (r) {
+    const pct = Math.min(100, Math.round(r.p * 100));
+    return '<div class="opt-row"><span>' + r.k + '</span><b>' + r.ar + '</b></div>' +
+      '<div style="height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:-3px 0 2px"><i style="display:block;height:100%;width:' + pct + '%;background:' + (pct >= 100 ? '#66bb6a' : '#ffd54f') + '"></i></div>';
+  }).join('');
+  openModal('نظرة عامة على المدينة', goal + '<div class="stat-grid">' + rows.map((r) =>
     `<div class="stat-cell"><span class="k">${r[0]}</span><span class="v">${r[1]}</span>` +
     `${r[2] ? `<span class="h">${r[2]}</span>` : ''}</div>`).join('') + '</div>');
 }
@@ -1279,11 +2156,12 @@ document.querySelectorAll('.cyber-btn').forEach(btn => {
     const k = btn.dataset.social;
     if (k === 'city') { openCityOverview(); return; }
     if (k === 'tasks') { openQuests(); return; }
+    if (k === 'star') { openMetro(); return; }
     const map = {
       road:   ['تخطيط الطرق', 'اختار «طرق» من صينية البناء واسحب على الأرض لرسم طريق. أي مبنى جنبه طريق دخله كامل، واللي من غير طريق دخله ضعيف.'],
       chat:   ['المحادثة العامة', `أهلاً بك أيها العمدة! المدينة فيها ${formatNum(state.pop)} ساكن ورضاهم ${AD(Math.floor(state.happy))}٪.`],
       star:   ['التقييم والنجوم', `سكان المدينة راضون بنسبة ${AD(Math.floor(state.happy))}٪ · ${AD(cityAlerts().length)} تنبيه مفتوح`],
-      book:   ['دليل العمدة', '١) ارسم طرق. ٢) ابنِ سكني جنب الطريق. ٣) افتح تجاري وصناعي عشان الوظائف. ٤) راقب الكهرباء والمياه وابنِ محطة وبرج مياه قبل ما ينقصوا. ٥) الخدمات (مدارس، مستشفيات، شرطة) بترفع الرضا.'],
+      book:   ['دليل العمدة', '١) ارسم طرق. ٢) ابنِ سكني جنب الطريق. ٣) افتح تجاري وصناعي عشان الوظائف. ٤) راقب الكهرباء والمياه وابنِ محطة وبرج مياه قبل ما ينقصوا. ٥) الخدمات (مدارس، مستشفيات، شرطة) بترفع الرضا. ٦) المدينة مش بتكبر بالبيوت لوحدها: السكان محتاجين يوصلوا للوظايف. من غير مترو العربية بتوصل جزء بس، وكل ما تكبر النسبة بتقل — ابنِ محطات وامد خطوط بينها.'],
       people: ['الأندية', 'لا توجد أندية نشطة. أنشئ ناديك وادعُ أصدقاءك.']
     };
     const [title, body] = map[k] || ['قائمة', ''];
@@ -1309,6 +2187,10 @@ function openQuests() {
   openModal('مهام المدينة · جاهز ' + ready + '/' + open, `<div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">` + rows + `</div>`);
 }
 document.getElementById('btnClip').addEventListener('click', openQuests);
+document.getElementById('ev1').addEventListener('click', openQuests);
+document.getElementById('ev2').addEventListener('click', openReport);
+document.getElementById('ev3').addEventListener('click', openMetro);
+document.getElementById('btnMetro').addEventListener('click', openMetro);
 document.getElementById('modalBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-quest]'); if (!b) return;
   const q = QUESTS.find(x => x.id === b.dataset.quest);
@@ -1357,11 +2239,62 @@ document.getElementById('btnShop').addEventListener('click', () => openModal('ا
   <div class="opt-row"><span>+5 كهرباء</span>
     <button class="sim-btn gold" onclick="state.power=clamp(state.power+5,0,state.powerCap);updateHUD();toast('تم الشراء')">300 </button></div>
 `));
-document.getElementById('btnSeason').addEventListener('click', () => toast('موسم 1 نشط'));
 document.getElementById('btnClub').addEventListener('click', () => openModal('النادي', `<div class="opt-row"><div>أنشئ ناديك وادعُ أصدقاءك.</div></div>`));
 document.getElementById('btnCollapse').addEventListener('click', () => {
   const pod = document.querySelector('.social-pod');
   pod.style.display = pod.style.display === 'none' ? 'flex' : 'none';
+});
+
+/* ---------- هدف المدينة الكبير + شاشة النهاية ---------- */
+const GOAL = { pop: 4000, happy: 75, share: 0.6, jobs: 1 };
+function goalRows() {
+  const s = STATS || recalc();
+  return [
+    { k: 'سكان المدينة', v: state.pop, need: GOAL.pop, ar: AD(Math.floor(state.pop)) + ' / ' + AD(GOAL.pop), p: state.pop / GOAL.pop },
+    { k: 'رضا السكان', v: state.happy, need: GOAL.happy, ar: AD(Math.floor(state.happy)) + '٪ / ' + AD(GOAL.happy) + '٪', p: state.happy / GOAL.happy },
+    { k: 'سكان جنب مترو', v: s.metroShare, need: GOAL.share, ar: AD(Math.round(s.metroShare * 100)) + '٪ / ' + AD(GOAL.share * 100) + '٪', p: s.metroShare / GOAL.share },
+    { k: 'وظايف موصولة', v: s.jobs ? s.accessJobs / s.jobs : 0, need: 1, ar: AD(s.jobs ? Math.round(s.accessJobs / s.jobs * 100) : 0) + '٪ / ١٠٠٪', p: s.jobs ? s.accessJobs / s.jobs : 0 }
+  ];
+}
+function goalDone() { return goalRows().every(function (r) { return r.v >= r.need; }); }
+
+function showEndScreen() {
+  const s = STATS || recalc();
+  const months = (state.date.y - 2024) * 12 + state.date.m + 1;
+  const stars = clamp(Math.round(1 + state.happy / 26 + s.metroShare * 1.4), 1, 5);
+  document.getElementById('endStars').innerHTML = [0, 1, 2, 3, 4].map(function (i) {
+    return '<span class="' + (i < stars ? '' : 'dim') + '">★</span>';
+  }).join('');
+  const cells = [
+    ['شهور اللعب', AD(months)],
+    ['سكان', formatNum(state.pop)],
+    ['رضا', AD(Math.floor(state.happy)) + '٪'],
+    ['مباني', AD(s.total)],
+    ['محطات', AD(s.stations)],
+    ['خطوط', AD(s.lines)],
+    ['ركاب', formatNum(s.riders)],
+    ['دخل/ثانية', AD(Math.round(incomeRate()))]
+  ];
+  document.getElementById('endStats').innerHTML = cells.map(function (c) {
+    return '<div class="end-cell"><span class="k">' + c[0] + '</span><span class="v">' + c[1] + '</span></div>';
+  }).join('');
+  document.getElementById('endTitle').textContent = 'مدينتك وصلت للحلم';
+  document.getElementById('endSub').textContent = 'خطة المدينة الكبيرة خلصت: سكان، رضا، ومترو بيغطي المدينة.';
+  document.getElementById('endScreen').hidden = false;
+  state.goalDone = true;
+  SND.level(); buzz([20, 60, 20, 60, 40]);
+  queueSave();
+}
+function checkGoal() {
+  if (state.goalDone || document.getElementById('endScreen').hidden === false) return;
+  if (goalDone()) showEndScreen();
+}
+document.getElementById('endContinue').addEventListener('click', function () {
+  document.getElementById('endScreen').hidden = true;
+  toast('كمّل براحتك — المدينة مفتوحة', 2400);
+});
+document.getElementById('endNew').addEventListener('click', function () {
+  if (window.resetCity) window.resetCity();
 });
 
 /* ---------- محرك المدينة: نبضة كل ثانية ---------- */
@@ -1377,6 +2310,7 @@ function simTick() {
   state.monthIncome += inc;
   updateHUD();
   dirty = true;
+  checkGoal();
 }
 setInterval(simTick, 1000);
 
@@ -1407,6 +2341,8 @@ function onMonth() {
   const next = seasonNow();
   if (next !== state.lastSeason) {
     state.lastSeason = next;
+    SND.mood(next.key);
+    buildWeather(next.key);
     toast(`دخل ${next.name} — ${seasonNote(next)}`, 2800);
   }
   maybeEvent();
@@ -1440,7 +2376,7 @@ window.addEventListener('orientationchange', () => setTimeout(resizeAll, 120));
    الحفظ التلقائي — مفتاح خاص باللعبة دي لوحدها
    ============================================================ */
 var SAVE_KEY = 'metropol.iso';
-var SAVE_V = 2;
+var SAVE_V = 3;
 var dirty = false;
 var saveTimer = 0;
 
@@ -1459,8 +2395,13 @@ function snapshot(){
     water: Math.floor(state.water),
     date: { m: state.date.m, y: state.date.y },
     claimed: state.claimed.slice(0, 40),
+    goalDone: !!state.goalDone,
     cam: { a: +camAngle.toFixed(4), v: +viewSize.toFixed(2), x: +target.x.toFixed(2), z: +target.z.toFixed(2) },
-    buildings: state.buildings.map(b => ({ x: b.x, z: b.z, t: b.type, lv: b.lv || 1 }))
+    buildings: state.buildings.map(b => ({ x: b.x, z: b.z, t: b.type, lv: b.lv || 1 })),
+    metro: {
+      stations: state.metro.stations.map(function (st) { return { id: st.id, x: st.x, z: st.z }; }),
+      lines: state.metro.lines.map(function (l) { return { id: l.id, name: l.name, color: l.color, stations: l.stations.slice() }; })
+    }
   };
 }
 
@@ -1489,7 +2430,7 @@ function loadSave(){
   if (!raw) return 0;
   var d = null;
   try { d = JSON.parse(raw); } catch (e) { return 0; }
-  if (!d || (d.v !== 1 && d.v !== SAVE_V) || !Array.isArray(d.buildings)) return 0;
+  if (!d || !(d.v >= 1 && d.v <= SAVE_V) || !Array.isArray(d.buildings)) return 0;
 
   var list = d.buildings.filter(function(b){
     return b && BUILDINGS[b.t] && b.x >= 0 && b.z >= 0 && b.x < GRID && b.z < GRID;
@@ -1515,6 +2456,7 @@ function loadSave(){
   state.water = clamp(num(d.water, 0), 0, state.waterCap);
   if (d.date && Number.isFinite(d.date.m) && Number.isFinite(d.date.y)) state.date = { m: Math.max(0, Math.min(11, d.date.m | 0)), y: d.date.y | 0 };
   if (Array.isArray(d.claimed)) state.claimed = d.claimed.filter(x => typeof x === 'string').slice(0, 40);
+  state.goalDone = !!d.goalDone;
   if (d.cam) {
     if (Number.isFinite(d.cam.a)) camAngle = d.cam.a;
     if (Number.isFinite(d.cam.v)) setView(d.cam.v);
@@ -1524,6 +2466,22 @@ function loadSave(){
     updateCamera();
   }
 
+  if (d.metro && Array.isArray(d.metro.stations)) {
+    state.metro.stations = d.metro.stations.filter(function (x) {
+      return x && x.x >= 0 && x.z >= 0 && x.x < GRID && x.z < GRID;
+    }).map(function (x) { return { id: String(x.id), x: x.x | 0, z: x.z | 0 }; });
+    state.metro.lines = (d.metro.lines || []).filter(function (l) {
+      return l && Array.isArray(l.stations);
+    }).map(function (l) {
+      return {
+        id: String(l.id), name: String(l.name || 'خط'),
+        color: (typeof l.color === 'number' ? l.color : 0xE8A33D),
+        stations: l.stations.filter(function (id) { return state.metro.stations.some(function (st) { return st.id === id; }); })
+      };
+    }).filter(function (l) { return l.stations.length >= 2; });
+    state.metro.seq = state.metro.stations.length + state.metro.lines.length + 1;
+  }
+  rebuildMetro();
   state.buildings.forEach(function(b){ if (b.type === 'road') rebuildRoad(b); });
   syncTraffic();
   rebuildLamps();
@@ -1548,18 +2506,40 @@ setInterval(function(){ if (dirty) saveNow(); }, 10000);
 
 /* ---------- مدينة البداية: أول مرة بس، عشان اللعبة متفتحش على أرض فاضية ---------- */
 function seedTown() {
-  const plan = [
-    ['road', 15, 13], ['road', 15, 14], ['road', 15, 15], ['road', 15, 16], ['road', 15, 17], ['road', 15, 18],
-    ['road', 13, 16], ['road', 14, 16], ['road', 16, 16], ['road', 17, 16],
-    ['res', 14, 14], ['res', 16, 14], ['res', 14, 15], ['res', 16, 15],
-    ['res', 14, 17], ['res', 16, 17], ['res', 13, 15], ['res', 17, 17],
-    ['comm', 13, 17], ['comm', 17, 15],
-    ['park', 14, 13], ['park', 16, 18],
-    ['service', 14, 18],
-    ['ind', 18, 16]
-  ];
-  plan.forEach(p => { if (!occupied(p[1], p[2])) addBuilding(p[1], p[2], p[0], 1, true); });
-  state.buildings.forEach(b => { if (b.type === 'road') rebuildRoad(b); });
+  /* شبكة: شوارع على ١١ و١٥ و١٩ في الاتجاهين → ٩ بلوكات، والمباني بتطل على الشارع */
+  const roads = [];
+  [11, 15, 19].forEach(function (line) {
+    for (let k = 11; k <= 19; k++) { roads.push(['road', line, k]); roads.push(['road', k, line]); }
+  });
+  const seen = {};
+  roads.forEach(function (r) {
+    const key = r[1] + ',' + r[2];
+    if (seen[key]) return;
+    seen[key] = 1;
+    if (!occupied(r[1], r[2])) addBuilding(r[1], r[2], 'road', 1, true);
+  });
+  /* البلوكات: ٣×٣ خلايا، بنحط المباني على الأطراف ونسيب نص البلوك فاضي */
+  const plan = [];
+  for (let bi = 0; bi < 2; bi++) {
+    for (let bj = 0; bj < 2; bj++) {
+      const x0 = 12 + bi * 4, z0 = 12 + bj * 4;
+      const cells = [
+        [x0, z0], [x0 + 1, z0], [x0 + 2, z0],
+        [x0, z0 + 1], [x0 + 2, z0 + 1],
+        [x0, z0 + 2], [x0 + 1, z0 + 2], [x0 + 2, z0 + 2]
+      ];
+      cells.forEach(function (c, i) {
+        let t = 'res';
+        const r = (i + bi * 3 + bj * 5) % 8;
+        if (r === 3) t = 'comm';
+        else if (r === 5) t = 'park';
+        else if (r === 7) t = 'service';
+        plan.push([t, c[0], c[1]]);
+      });
+    }
+  }
+  plan.forEach(function (p) { if (!occupied(p[1], p[2])) addBuilding(p[1], p[2], p[0], 1, true); });
+  state.buildings.forEach(function (b) { if (b.type === 'road') rebuildRoad(b); });
   state.coins = 620;
   updateHUD();
   state.happy = happyTarget();
@@ -1567,7 +2547,7 @@ function seedTown() {
   state.monthPop = state.pop;
   state.store = 12;
   state.lastSeason = seasonNow();
-  target.x = 0.3; target.z = 0.9; setView(11);
+  target.x = 0; target.z = 0; setView(12);
   camAngle = Math.PI / 4;
   updateCamera();
   afterRoadChange();
@@ -1583,6 +2563,9 @@ function init(){
   updateHUD();
   const restored = loadSave();
   if (!restored && !state.buildings.length) seedTown();
+  rebuildMetro();
+  SND.mood(seasonNow().key);
+  buildWeather(seasonNow().key);
   requestAnimationFrame(animate);
   setTimeout(() => document.getElementById('loading-screen').classList.add('hidden'), 450);
   setTimeout(() => {
@@ -1605,7 +2588,15 @@ function screenOf(gx, gz){
   }
   return { x: lx, y: ly };
 }
-window.__metro = { state, buildAt, demolishAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY, simTick, recalc, incomeRate, cityAlerts, hasRoad, getStats: () => STATS, onMonth, openEvent, EVENTS };
+window.__snd = SND;
+window.__CONFIG = CONFIG;
+window.__walkers = function () { return walkers.length; };
+window.__short = shortNum;
+window.__focus = function (gx, gz, v) { target.x = gx - HALF; target.z = gz - HALF; setView(v || 9); updateCamera(); };
+window.__fps = FPS;
+window.__goal = { goalRows, goalDone, showEndScreen };
+window.__metro = { state, buildAt, demolishAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY, simTick, recalc, incomeRate, cityAlerts, hasRoad, getStats: () => STATS, onMonth, openEvent, EVENTS,
+  METRO, placeStation, metroLineTap, finishLine, removeLine, removeStationAt, rebuildMetro, openMetro, linePath, stationAt, getTrains: () => metroTrains };
 window.state = state;
 window.clamp = clamp;
 window.updateHUD = updateHUD;
