@@ -117,7 +117,8 @@ function shade(color, k) {
 
 export function setTheme(name) {
   activeTheme = THEMES[name] || THEMES.warm;
-  GLOW = !!activeTheme.glow;
+  /* شبابيك مولعة: بنبنيها دايماً ونسطّع نورها بالليل (مش بنشيلها بالنهار) */
+  GLOW = true;
   Object.assign(C, activeTheme.colors);
   WALL.length = 0; WALL.push(...activeTheme.walls);
   ROOF.length = 0; ROOF.push(...activeTheme.roofs);
@@ -133,6 +134,10 @@ export function themeNames() { return Object.keys(THEMES); }
 
 const WALL = [0xf6e0ac, 0xf0c98a, 0xe89a5a, 0xd9774a, 0xc75a44, 0xe8b93f, 0xdc9c8a, 0xf7efd8, 0xc8dcc0, 0xa9c6d8, 0xf2b8a0, 0xe6a94a];
 const ROOF = [0xa8402c, 0xb04a30, 0xc2603c, 0x8f4b32, 0x6d4c34, 0xa8402c, 0xb04a30, 0xc2603c, 0x47684f, 0x4c6b86];
+
+/* آخر لون سقف اتختار — buildingMesh بيحفظه على الميش عشان الـLOD يستخدم نفس اللون */
+let LAST_ROOF = 0xa8503c;
+function pickRoof(i) { LAST_ROOF = pick(ROOF, i); return LAST_ROOF; }
 const GLASS = [0x3f6f86, 0x35607a, 0x4a7f96, 0x2f5568, 0x46808f];
 
 /* ---------- عشوائية ثابتة ---------- */
@@ -300,11 +305,11 @@ function hedgeRing(b, inset = 0.46, h = 0.05, color = C.hedge) {
 }
 
 /* ============================================================
-   بيوت سكنية — ٣ كثافات
+   بيوت سكنية — 3 كثافات
    ============================================================ */
 function houseCottage(b, h) {
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, h >>> 3);
+  const roof = pickRoof(h >>> 3);
   const w = 0.56, d = 0.5, bh = 0.46;
   hedgeRing(b, 0.46, 0.055);
   // ساحة خضرا صغيرة
@@ -325,7 +330,7 @@ function houseCottage(b, h) {
 
 function houseTown(b, h) {
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, (h >>> 5) + 2);
+  const roof = pickRoof((h >>> 5) + 2);
   const w = 0.78, d = 0.66, bh = 0.82;
   const flat = h % 4 === 0;
   b.box(0.96, 0.02, 0.96, C.sidewalk, { y: 0.012 });
@@ -355,7 +360,7 @@ function houseTown(b, h) {
 
 function houseBlock(b, h) {
   const wall = pick(WALL, h + 3);
-  const roof = pick(ROOF, h >>> 4);
+  const roof = pickRoof(h >>> 4);
   const w = 0.92, d = 0.8, bh = 1.12;
   b.box(0.98, 0.02, 0.98, C.sidewalk, { y: 0.012 });
   b.box(w, bh, d, wall, { y: bh / 2 });
@@ -399,7 +404,7 @@ function house(b, gx, gz, lv) {
    ============================================================ */
 function shopKiosk(b, h) {
   const wall = pick(WALL, h + 5);
-  const roof = pick(ROOF, h >>> 3);
+  const roof = pickRoof(h >>> 3);
   b.box(0.94, 0.02, 0.94, C.sidewalk, { y: 0.012 });
   b.box(0.8, 0.38, 0.6, wall, { y: 0.19 });
   // واجهة زجاج
@@ -420,7 +425,7 @@ function shopKiosk(b, h) {
 
 function shopTwoFloor(b, h) {
   const wall = pick(WALL, h + 7);
-  const roof = pick(ROOF, (h >>> 4) + 1);
+  const roof = pickRoof((h >>> 4) + 1);
   b.box(0.94, 0.02, 0.94, C.sidewalk, { y: 0.012 });
   b.box(0.82, 0.72, 0.7, wall, { y: 0.36 });
   // زجاج الدور الأرضي
@@ -805,7 +810,7 @@ const EURO_ROOF = [0xa8402c, 0xb04a30, 0xc2603c, 0x8f4b32, 0x9c4433, 0x6d4c34];
 function houseEgyptian(b, gx, gz) {
   const h = hash(gx, gz, 21);
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, h >>> 3);
+  const roof = pickRoof(h >>> 3);
   const w = 0.86, d = 0.72, bh = 0.6 + (h % 3) * 0.2;
   b.box(0.98, 0.02, 0.98, 0xcbb894, { y: 0.012 });
   b.box(w, bh, d, wall, { y: bh / 2 });
@@ -838,7 +843,7 @@ function houseEgyptian(b, gx, gz) {
 function shopEgyptian(b, gx, gz) {
   const h = hash(gx, gz, 22);
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, h >>> 4);
+  const roof = pickRoof(h >>> 4);
   b.box(0.98, 0.02, 0.98, 0xcbb894, { y: 0.012 });
   b.box(0.88, 0.58, 0.74, wall, { y: 0.29 });
   b.box(0.92, 0.09, 0.78, roof, { y: 0.62 });
@@ -861,7 +866,7 @@ function shopEgyptian(b, gx, gz) {
 function officeEgyptian(b, gx, gz) {
   const h = hash(gx, gz, 23);
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, h >>> 3);
+  const roof = pickRoof(h >>> 3);
   b.box(0.98, 0.02, 0.98, 0xcbb894, { y: 0.012 });
   const bh = 1.15 + (h % 2) * 0.3;
   b.box(0.66, bh, 0.66, wall, { y: bh / 2 });
@@ -895,7 +900,7 @@ function factoryEgyptian(b, gx, gz) {
 function houseEuropean(b, gx, gz) {
   const h = hash(gx, gz, 31);
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, h >>> 3);
+  const roof = pickRoof(h >>> 3);
   const w = 0.72, d = 0.62, bh = 0.8;
   b.box(0.96, 0.02, 0.96, 0xd6ccb6, { y: 0.012 });
   b.box(w, bh, d, wall, { y: bh / 2 });
@@ -917,7 +922,7 @@ function houseEuropean(b, gx, gz) {
 function shopEuropean(b, gx, gz) {
   const h = hash(gx, gz, 32);
   const wall = pick(WALL, h);
-  const roof = pick(ROOF, h >>> 4);
+  const roof = pickRoof(h >>> 4);
   b.box(0.98, 0.02, 0.98, 0xd6ccb6, { y: 0.012 });
   b.box(0.84, 0.62, 0.7, wall, { y: 0.31 });
   b.gable(0.96, 0.4, 0.82, roof, { y: 0.62 });
@@ -933,7 +938,7 @@ function shopEuropean(b, gx, gz) {
 function officeEuropean(b, gx, gz) {
   const h = hash(gx, gz, 33);
   const wall = pick([0xe8dcc4, 0xdfd2b8, 0xf2ead8, 0xd9c9ad], h);
-  const roof = pick(ROOF, h >>> 3);
+  const roof = pickRoof(h >>> 3);
   b.box(0.98, 0.02, 0.98, 0xd6ccb6, { y: 0.012 });
   const bh = 1.25 + (h % 2) * 0.25;
   b.box(0.68, bh, 0.68, wall, { y: bh / 2 });
@@ -974,7 +979,7 @@ export function styleName() { return STYLE; }
 
 function styleAt(gx, gz) {
   if (STYLE === 'mixed') {
-    // أحياء: ٨×٨ لكل أسلوب
+    // أحياء: 8×8 لكل أسلوب
     const q = ((Math.floor(gx / 8) + Math.floor(gz / 8)) % 2 + 2) % 2;
     return q === 0 ? STYLES.egyptian : STYLES.european;
   }
@@ -1225,6 +1230,7 @@ export function buildingMesh(type, gx, gz, nb, lv) {
   }
   const mesh = b.build(solidMat);
   if (rot) mesh.rotation.y = rot;
+  mesh.userData.roof = LAST_ROOF;
   return mesh;
 }
 
@@ -1275,8 +1281,8 @@ export function buildLampLayer(lamps, strength = 1) {
     }
   };
   for (const l of lamps) {
-    quad(l.x, l.z, 3.0, [0.42 * k, 0.34 * k, 0.2 * k]);
-    quad(l.x, l.z, 0.42, [1.05 * k, 0.9 * k, 0.6 * k]);
+    quad(l.x, l.z, 1.45, [0.14 * k, 0.105 * k, 0.055 * k]);
+    quad(l.x, l.z, 0.38, [0.62 * k, 0.5 * k, 0.3 * k]);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

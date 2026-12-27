@@ -7,7 +7,9 @@
 <title>Metro BuildIt — خريطة METROPOLIS</title>
 <link rel="icon" href="../../icon-192.png">
 <link rel="stylesheet" href="./style.css">
-<script data-build="105">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0b1220">
+<script data-build="106">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -172,6 +174,7 @@
     filter:drop-shadow(0 3px 5px rgba(0,0,0,.55));transition:transform .12s;
   }
   .side-icon:active{transform:scale(.92)}
+  .badge-num{font-family:'IBM Plex Mono',ui-monospace,'Courier New',monospace;font-variant-numeric:tabular-nums;letter-spacing:0}
   .side-icon .badge-num{
     position:absolute;top:-4px;right:-4px;
     background:#ff1744;color:#fff;font-size:10px;font-weight:900;
@@ -629,7 +632,11 @@
 </script>
 <script type="module" src="./game.js"></script>
 <script>
-(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
