@@ -1,6 +1,6 @@
 // Service worker للعبة: تخزين كامل عشان تفتح أوفلاين، وتنقّل من الشبكة الأول
 // عشان أي نشر جديد يوصل للتطبيق المثبّت من أول فتحة.
-const CACHE = 'metro-run-v120';
+const CACHE = 'metro-run-v121';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {

@@ -1,6 +1,6 @@
 // Service worker للعبة: تخزين كامل عشان تفتح أوفلاين، وتنقّل من الشبكة الأول
 // عشان أي نشر جديد يوصل للتطبيق المثبّت من أول فتحة.
-const CACHE = 'temple-defense-v120';
+const CACHE = 'temple-defense-v121';
 const ASSETS = ['./', './index.html', './icon-256.png', '../shared/core.js'];
 
 self.addEventListener('install', (e) => {
