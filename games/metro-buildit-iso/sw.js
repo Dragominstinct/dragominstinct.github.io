@@ -1,5 +1,5 @@
 /* Metro BuildIt ISO — أوفلاين كامل */
-const CACHE = 'metro-buildit-iso-v1';
+const CACHE = 'metro-buildit-iso-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,20 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+    // التنقّل: الشبكة الأول عشان أي نشر جديد يوصل للتطبيق المثبّت، والكاش لما النت يقطع.
+  if (req.mode === 'navigate') {
+    e.respondWith((async () => {
+      try {
+        const res = await fetch(new Request(req.url, { cache: 'no-store' }));
+        if (res && res.ok) { const c = await caches.open(CACHE); c.put('./index.html', res.clone()); }
+        return res;
+      } catch (err) {
+        return (await caches.match('./index.html', { ignoreSearch: true })) || new Response('offline', { status: 503 });
+      }
+    })());
+    return;
+  }
+
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);

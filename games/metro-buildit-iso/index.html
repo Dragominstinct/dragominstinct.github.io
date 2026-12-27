@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="./style.css">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b1220">
-<script data-build="113">
+<script data-build="114">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -379,6 +379,7 @@
     box-shadow:0 3px 10px rgba(0,0,0,.45);
   }
   .alert-chip .ic{width:12px;height:12px}
+  .alert-chip{position:absolute;top:42px;left:50%;transform:translateX(-50%);max-width:calc(100% - 26px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .alert-chip[hidden]{display:none}
   .storage-item .s-val.low{color:#ff8a80}
   .happy-num.low{color:#ff8a80}
@@ -461,7 +462,7 @@
   .rep-head.small{font-size:11px;color:#90caf9}
 
   /* p18: touch targets */
-  .gear-btn,.pct-btn,.modal-close,.sim-btn,.tray-tab,.alert-chip,.build-item[data-build="demolish"]{position:relative}
+  .gear-btn,.pct-btn,.modal-close,.sim-btn,.tray-tab,.build-item[data-build="demolish"]{position:relative}
   .gear-btn::after,.pct-btn::after,.modal-close::after,.alert-chip::after{
     content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
     width:44px;height:44px;border-radius:14px;

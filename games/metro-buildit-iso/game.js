@@ -3147,3 +3147,79 @@ window.updateHUD = updateHUD;
 window.toast = toast;
 window.closeModal = closeModal;
 window.claimReward = claimReward;
+
+/* ============================================================
+   تكييف الواجهة مع المقاسات الكبيرة + كيبورد وماوس
+   ============================================================ */
+const UI_SEL = ['#dateChip', '#alertChip', '#compass', '.hud-tl', '.hud-tr', '.side-left', '.side-right', '.dock-bl', '.dock-br'];
+function applyUiScale(){
+  const w = appEl.clientWidth || window.innerWidth;
+  const h = appEl.clientHeight || window.innerHeight;
+  const k = Math.max(1, Math.min(1.85, Math.min(w / 900, h / 500)));
+  UI_SEL.forEach(function (sel) {
+    document.querySelectorAll('#game > ' + sel).forEach(function (el) { el.style.zoom = k; });
+  });
+  UI_SCALE = k;
+}
+let UI_SCALE = 1;
+applyUiScale();
+window.addEventListener('resize', function () { setTimeout(applyUiScale, 40); });
+
+/* آخر مكان للماوس فوق الخريطة — عشان Enter يبني في المكان اللي انت واقف عليه */
+let lastHover = null;
+canvas.addEventListener('pointermove', function (e) {
+  lastHover = { x: e.clientX, y: e.clientY };
+}, { passive: true });
+
+function typingInField(){
+  const a = document.activeElement;
+  return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
+}
+
+window.addEventListener('keydown', function (e) {
+  if (typingInField()) return;
+  const modalOpen = overlay.classList.contains('show');
+  const k = e.key;
+  const step = e.shiftKey ? 260 : 96;
+
+  if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
+    e.preventDefault();
+    const dx = k === 'ArrowLeft' ? step : k === 'ArrowRight' ? -step : 0;
+    const dy = k === 'ArrowUp' ? step : k === 'ArrowDown' ? -step : 0;
+    panByClient(dx, dy);
+    return;
+  }
+  if (k === '+' || k === '=' || k === 'PageUp') { e.preventDefault(); setView(viewSize * 0.86); return; }
+  if (k === '-' || k === '_' || k === 'PageDown') { e.preventDefault(); setView(viewSize * 1.16); return; }
+
+  if (k === 'Escape') {
+    if (modalOpen) { closeModal(); return; }
+    if (state.selectedBuild) {
+      state.selectedBuild = null;
+      syncTray();
+      toast('اتلغى الاختيار');
+      return;
+    }
+    return;
+  }
+
+  if (k === 'Enter') {
+    if (modalOpen) {
+      const btn = document.querySelector('#modalBody .ev-opt, #modalBody .opt, #modalBody button');
+      if (btn) { btn.click(); return; }
+      closeModal();
+      return;
+    }
+    if (state.selectedBuild && lastHover) {
+      const cell = pickCell(lastHover.x, lastHover.y);
+      if (cell) { buildAt(cell.gx, cell.gz); return; }
+    }
+    const tray = document.getElementById('buildTray');
+    if (tray && tray.classList.contains('collapsed')) { tray.classList.remove('collapsed'); SND.tap(); }
+    return;
+  }
+
+  /* مفاتيح سريعة للأدوات */
+  const quick = { r: 'road', h: 'res', c: 'comm', i: 'ind', p: 'park', s: 'service', x: 'demolish' };
+  if (!modalOpen && quick[k.toLowerCase()]) { selectBuild(quick[k.toLowerCase()]); return; }
+});

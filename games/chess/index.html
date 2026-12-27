@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#10161b" />
+<link rel="icon" type="image/webp" href="./icons/chess.webp" />
+<link rel="apple-touch-icon" href="./icons/chess.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <title>الشطرنج</title>
@@ -64,7 +66,8 @@ body { display: flex; flex-direction: column; }
 .brand p { margin: 4px 0 0; color: var(--muted); font-size: 11.5px; }
 
 .menu-card {
-  width: 100%; max-width: 470px; flex: 0 0 auto;
+  width: 100%; max-width: 470px; flex: 0 1 auto;
+  display: flex; flex-direction: column; max-height: calc(100dvh - 22px);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.03));
   border: 1px solid var(--panel-line);
   border-radius: 22px;
@@ -88,9 +91,13 @@ body { display: flex; flex-direction: column; }
   display: flex; justify-content: space-between; gap: 8px;
   font-size: 11.5px; color: var(--muted); margin: 2px 4px 9px;
 }
-.progress-line b { color: #ffe9b8; font-size: 13px; }
+.progress-line b { color: #ffe9b8; font-size: 13px; direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
-.opps { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow-y: auto; padding: 1px; }
+.opps { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 64px; overflow-y: auto; padding: 1px; scrollbar-width: thin; }
+.opps.sc { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent); }
+#tab-campaign, #tab-quick { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+#tab-quick { overflow-y: auto; scrollbar-width: thin; }
+#tab-campaign > .progress-line, #tab-campaign > #resumeBtn { flex: 0 0 auto; }
 .opp {
   display: flex; align-items: center; gap: 9px; width: 100%;
   min-height: 52px; padding: 6px 9px; text-align: right;
@@ -123,7 +130,7 @@ body { display: flex; flex-direction: column; }
 }
 .opp.locked .rate { color: var(--muted); }
 .opp .n i.lvl {
-  font-style: normal; font-size: 9.5px; font-weight: 600;
+  font-style: normal; font-size: 11px; font-weight: 600;
   padding: 2px 7px; border-radius: 8px; margin-inline-start: 6px;
   background: rgba(226, 183, 87, 0.16); color: #ffe0a3;
   border: 1px solid rgba(226, 183, 87, 0.32); vertical-align: middle;
@@ -200,14 +207,14 @@ button.ghost {
 .captured { display: flex; flex-wrap: wrap; gap: 0; flex: 1; min-width: 0; }
 .captured svg { width: 15px; height: 15px; opacity: 0.9; }
 .clock {
-  font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700;
+  direction: ltr; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700;
   padding: 5px 9px; border-radius: 10px; min-width: 60px; text-align: center;
   background: rgba(255, 255, 255, 0.06); border: 1px solid var(--panel-line);
 }
 .clock.active { background: rgba(226, 183, 87, 0.18); border-color: rgba(226, 183, 87, 0.6); color: #ffe9b8; }
 .clock.low { color: #ff9d92; border-color: rgba(226, 112, 95, 0.55); }
 
-.stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; }
+.stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; padding: 6px 0; }
 
 .boardwrap { position: relative; display: flex; gap: 6px; align-items: stretch; direction: ltr; }
 .boardframe { position: relative; }
@@ -245,6 +252,16 @@ button.ghost {
 }
 
 .sq { position: relative; display: grid; place-items: center; overflow: hidden; }
+.sq.pick { cursor: grab; }
+.sq.pick:active { cursor: grabbing; }
+.sq.kb { outline: 3px solid #86d3ff; outline-offset: -3px; z-index: 5; }
+.sq.kb::after { background: rgba(134, 211, 255, 0.14); }
+@media (hover: hover) {
+  .sq.pick:not(.sel):not(.last):not(.kb):hover::after { background: rgba(255, 255, 255, 0.13); }
+  button:not(:disabled):hover { filter: brightness(1.14); }
+  button:not(:disabled) { cursor: pointer; }
+  .promo-btn:hover { background: rgba(226, 183, 87, 0.2); }
+}
 .sq.light {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), inset 0 -1px 1px rgba(0, 0, 0, 0.12);
   background:
@@ -263,7 +280,7 @@ button.ghost {
 .sq.check::after { background: radial-gradient(circle at 50% 50%, rgba(226, 70, 50, 0.95) 0%, rgba(226, 70, 50, 0.45) 45%, transparent 72%); }
 .sq.hint::after { background: rgba(116, 211, 143, 0.42); }
 
-.coord { position: absolute; font-size: 8.5px; font-weight: 700; opacity: 0.6; pointer-events: none; line-height: 1; z-index: 4; }
+.coord { position: absolute; font-size: 10px; font-weight: 700; opacity: 0.6; pointer-events: none; line-height: 1; z-index: 4; }
 .coord.file { bottom: 2px; left: 3px; }
 .coord.rank { top: 2px; right: 3px; }
 .sq.light .coord { color: #7b5c37; }
@@ -369,7 +386,7 @@ button.ghost {
   border-radius: 12px; padding: 8px 6px; text-align: center;
 }
 .stat .k { display: block; font-size: 10px; color: var(--muted); margin-bottom: 3px; }
-.stat .v { display: block; font-size: 14px; font-weight: 700; }
+.stat .v { display: block; font-size: 14px; font-weight: 700; direction: ltr; font-variant-numeric: tabular-nums; }
 .stat .v.good { color: var(--good); }
 .stat .v.bad { color: var(--bad); }
 
@@ -389,7 +406,7 @@ button.ghost {
 }
 .set-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--gold); }
 .set-row select {
-  font: inherit; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; min-height: 40px;
+  font: inherit; font-size: 12.5px; padding: 8px 10px; border-radius: 10px; min-height: 44px;
   background: #1b262e; color: var(--ink); border: 1px solid var(--panel-line);
 }
 
@@ -402,29 +419,107 @@ button.ghost {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-/* ---------------- شاشة عريضة ---------------- */
-@media (min-width: 700px) and (orientation: landscape) {
+/* ---------------- شاشة عريضة (تاب/لاب/كمبيوتر) ---------------- */
+@media (min-width: 700px) and (min-height: 521px) and (orientation: landscape) {
   #game {
-    display: grid; grid-template-columns: minmax(0, 1fr) 220px;
+    display: grid; grid-template-columns: auto clamp(220px, 26vw, 420px);
+    align-items: stretch; justify-content: center; padding: 12px; gap: 12px 16px;
+  }
+  .boardcol {
+    grid-column: 1; grid-row: 1;
+    display: flex; flex-direction: column; justify-content: center; align-items: stretch;
+    gap: 5px; min-height: 0; min-width: 0;
+  }
+  .stage { flex: 0 0 auto; }
+  #panel { grid-column: 2; grid-row: 1; width: auto; align-self: stretch; overflow: hidden; gap: 6px; }
+  .ticker { display: none; }
+  .actions { flex-wrap: wrap; gap: 6px; }
+  .act { flex: 1 1 44%; min-height: 46px; font-size: 10.5px; padding: 4px 2px; }
+  .act .ico, .act .ico svg { width: 17px; height: 17px; }
+  .coachline { max-height: 42px; overflow: hidden; font-size: 11px; line-height: 1.6; }
+  .moves { min-height: 40px; font-size: 11.5px; line-height: 1.8; }
+  .moves .mv { min-width: 52px; }
+  .status { font-size: 12px; min-height: 16px; }
+  .brand h1 { font-size: 26px; }
+  .gbar { min-height: 40px; }
+}
+
+/* موبايل عرضي قصير: الأشرطة على الجنب عشان اللوحة تاخد أكبر مساحة */
+@media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+  #game {
+    display: grid; grid-template-columns: auto clamp(220px, 30vw, 300px);
     grid-template-rows: auto minmax(0, 1fr) auto;
-    align-items: stretch; padding: 10px; gap: 8px 12px;
+    align-items: stretch; justify-content: center; padding: 8px; gap: 6px 10px;
   }
   .boardcol { display: contents; }
   .stage { grid-column: 1; grid-row: 1 / span 3; }
   #barTop { grid-column: 2; grid-row: 1; }
   #barBottom { grid-column: 2; grid-row: 3; }
-  #panel { grid-column: 2; grid-row: 2; width: 220px; overflow: hidden; gap: 5px; }
+  #panel { grid-column: 2; grid-row: 2; width: auto; overflow: hidden; gap: 4px; }
   .ticker { display: none; }
-  .actions { flex-wrap: wrap; gap: 5px; }
-  .act { flex: 1 1 44%; min-height: 44px; font-size: 9.5px; padding: 4px 2px; }
-  .act .ico, .act .ico svg { width: 15px; height: 15px; }
-  .coachline { max-height: 32px; overflow: hidden; font-size: 9.5px; line-height: 1.5; }
-  .moves { min-height: 36px; font-size: 10.5px; line-height: 1.6; }
-  .moves .mv { min-width: 44px; }
-  .status { font-size: 11px; min-height: 15px; }
-  .opps { max-height: 52vh; }
+  .actions { flex-wrap: wrap; gap: 4px; }
+  .act { flex: 1 1 44%; min-height: 44px; font-size: 10px; padding: 3px 2px; }
+  .act .ico, .act .ico svg { width: 16px; height: 16px; }
+  .coachline { max-height: 34px; overflow: hidden; font-size: 10.5px; line-height: 1.5; }
+  .moves { min-height: 34px; font-size: 11px; line-height: 1.7; }
+  .moves .mv { min-width: 46px; }
+  .status { font-size: 11.5px; min-height: 15px; }
   .brand h1 { font-size: 26px; }
   .gbar { min-height: 34px; }
+}
+
+/* لاب/كمبيوتر: خطوط أكبر وتوزيع أوسع */
+@media (min-width: 1000px) {
+  #game { padding: 14px; gap: 12px 16px; width: 100%; max-width: 1720px; margin-inline: auto; }
+  .gbar { min-height: 44px; }
+  .gbar .avatar { width: 38px; height: 38px; border-radius: 11px; }
+  .gbar .name { font-size: 15px; }
+  .gbar .sub { font-size: 11.5px; }
+  .captured svg { width: 20px; height: 20px; }
+  .clock { font-size: 16px; min-width: 76px; padding: 7px 11px; }
+  .status { font-size: 13px; min-height: 19px; }
+  .coachline { max-height: 60px; font-size: 12.5px; line-height: 1.7; }
+  .moves { font-size: 13px; line-height: 2; padding: 8px 10px; }
+  .moves .mv { min-width: 66px; }
+  .moves .no { font-size: 11.5px; }
+  .act { font-size: 11.5px; min-height: 52px; }
+  .act .ico, .act .ico svg { width: 20px; height: 20px; }
+  #panel { gap: 8px; }
+  .coord { font-size: 12px; }
+  .opp .n i.lvl { font-size: 12px; }
+}
+
+/* القائمة على الشاشات العريضة */
+@media (min-width: 900px) and (orientation: landscape) {
+  #menu { flex-direction: row; align-items: center; justify-content: center; gap: 42px; padding: 24px; overflow: hidden; }
+  .brand { flex: 0 0 auto; max-width: 330px; margin: 0; }
+  .brand .mark { width: 68px; height: 68px; margin-bottom: 12px; }
+  .brand .mark svg { width: 46px; height: 46px; }
+  .brand h1 { font-size: 36px; }
+  .brand p { font-size: 14px; margin-top: 9px; line-height: 1.8; }
+  .menu-card { flex: 0 1 560px; max-width: 560px; padding: 14px 13px 15px; }
+  .opps { max-height: none; gap: 7px; }
+  .hint-line { position: fixed; inset-inline: 0; bottom: 10px; max-width: none; margin: 0; font-size: 12.5px; line-height: 1.7; text-align: center; padding: 0 24px; }
+  .tab { font-size: 15px; }
+  .opp .n { font-size: 15px; }
+  .opp .s { font-size: 11.5px; }
+  .opp { min-height: 58px; }
+  .opp .face { width: 42px; height: 42px; }
+  .chip { font-size: 14px; }
+}
+
+/* موبايل عرضي قصير */
+@media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+  #menu { flex-direction: row; align-items: center; justify-content: center; gap: 18px; padding: 10px 14px; overflow: hidden; }
+  .brand { flex: 0 0 220px; max-width: 220px; margin: 0; }
+  .brand .mark { width: 40px; height: 40px; margin-bottom: 6px; border-radius: 13px; }
+  .brand .mark svg { width: 28px; height: 28px; }
+  .brand h1 { font-size: 20px; }
+  .brand p { font-size: 10.5px; line-height: 1.6; margin-top: 4px; }
+  .menu-card { flex: 0 1 470px; max-width: 470px; padding: 9px 9px 10px; }
+  .hint-line { display: none; }
+  .opps { max-height: none; }
+  .tabs { margin-bottom: 8px; }
 }
 
 /* شاشات ضيقة جدًا */
@@ -454,8 +549,8 @@ button.ghost {
 
       <div id="tab-campaign">
         <div class="progress-line">
-          <span>تقدمك <b id="progText">0 / 12</b></span>
-          <span>تقييمك <b id="ratingText">1200</b></span>
+          <span>تقدمك <b id="progText" dir="ltr">0 / 12</b></span>
+          <span>تقييمك <b id="ratingText" dir="ltr">1200</b></span>
         </div>
         <div id="opponents" class="opps"></div>
         <button id="resumeBtn" class="ghost hidden">استكمال اللعبة المحفوظة</button>
@@ -483,7 +578,7 @@ button.ghost {
       </div>
     </div>
 
-    <p class="hint-line">اسحب القطعة، أو دوس عليها وبعدين دوس على المربع. تقدر توقف اللعبة في أي وقت وترجع تكملها.</p>
+    <p class="hint-line">اسحب القطعة، أو دوس عليها وبعدين دوس على المربع. على الكمبيوتر: الأسهم تحرّك المؤشر و Enter تختار و Esc ترجع. تقدر توقف اللعبة في أي وقت وترجع تكملها.</p>
   </section>
 
   <!-- ============ اللعب ============ -->
@@ -1422,8 +1517,7 @@ button.ghost {
 (function () {
   'use strict';
   var E = window.ChessEngine;
-  var AR = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-  function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
+  function ar(n) { return String(n); }  // أرقام لاتينية زي ما حمو طلب
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) {
     var e = document.createElement(tag);
@@ -1776,7 +1870,7 @@ button.ghost {
     selected: -1, legal: [], lastMove: null, hint: null,
     thinking: false, over: false, pendingPromo: null, dragging: null,
     clocks: { w: 0, b: 0 }, clockTimer: null, tickAt: 0,
-    stats: null, evalCp: 0, preEval: null, coachPending: false
+    stats: null, evalCp: 0, preEval: null, coachPending: false, kbSq: -1
   };
 
   function saveSettings() { store(SET_KEY, settings); }
@@ -1825,6 +1919,11 @@ button.ghost {
 
   var FACE_TYPE = { 1: E.PAWN, 2: E.KNIGHT, 3: E.BISHOP, 4: E.ROOK, 5: E.QUEEN };
 
+  function fadeOpps() {
+    var o = $('opponents');
+    if (o) o.classList.toggle('sc', o.scrollHeight > o.clientHeight + 2);
+  }
+
   function renderOpponents() {
     var box = $('opponents'); box.innerHTML = '';
     var won = Object.keys(progress.wins).filter(function (k) { return progress.wins[k]; }).length;
@@ -1852,6 +1951,7 @@ button.ghost {
       });
       box.appendChild(b);
     });
+    setTimeout(fadeOpps, 30);
   }
 
   /* ---------------- بدء اللعبة ---------------- */
@@ -1868,7 +1968,7 @@ button.ghost {
     G.keys = {};
     G.keys[E.posKey(G.pos)] = 1;
     G.selected = -1; G.legal = []; G.lastMove = null; G.hint = null;
-    G.thinking = false; G.over = false; G.pendingPromo = null;
+    G.thinking = false; G.over = false; G.pendingPromo = null; G.kbSq = -1;
     G.evalCp = 0; G.preEval = null; G.coachPending = false;
     G.clocks = { w: G.timeControl || 0, b: G.timeControl || 0 };
     G.stats = {
@@ -1889,6 +1989,7 @@ button.ghost {
     if (G.timeControl === 0) { $('clockTop').classList.add('hidden'); $('clockBottom').classList.add('hidden'); }
     else { $('clockTop').classList.remove('hidden'); $('clockBottom').classList.remove('hidden'); }
     saveGame();
+    setTimeout(fitBoard, 40);
     if (G.pos.turn !== G.playerColor) setTimeout(engineTurn, 420);
     else schedulePreEval();
     if (settings.music) Music.start();
@@ -1954,6 +2055,9 @@ button.ghost {
       d.className = cls;
       var html = '';
       var pc = b[sq];
+      if (pc && E.COLOR_OF(pc) === G.playerColor && G.pos.turn === G.playerColor && !G.over && !G.thinking) cls += ' pick';
+      if (sq === G.kbSq) cls += ' kb';
+      d.className = cls;
       if (pc) html += pieceSVG(E.TYPE_OF(pc), E.COLOR_OF(pc), 'pc');
       var target = G.legal.some(function (m) { return m.to === sq; });
       if (target) html += b[sq] ? '<span class="cap-ring"></span>' : '<span class="dot"></span>';
@@ -2061,17 +2165,27 @@ button.ghost {
   function fitBoard() {
     var game = $('game'), stage = document.querySelector('.stage');
     if (!stage || game.classList.contains('hidden')) return;
-    var landscape = window.matchMedia('(min-width: 700px) and (orientation: landscape)').matches;
-    var w = stage.clientWidth - 16;
+    var wide = window.matchMedia('(min-width: 700px) and (min-height: 521px) and (orientation: landscape)').matches;
+    var shortL = window.matchMedia('(min-width: 700px) and (max-height: 520px) and (orientation: landscape)').matches;
     var h;
-    if (landscape) {
+    var used = ($('barTop').offsetHeight || 38) + ($('barBottom').offsetHeight || 38) + ($('ticker').offsetHeight || 15);
+    var w;
+    if (wide || shortL) {
+      var panelW = $('panel') ? $('panel').offsetWidth : 0;
+      var padH = wide ? 24 : 16;
+      w = game.clientWidth - panelW - (wide ? 16 : 10) - padH - 22;
+    } else {
+      w = stage.clientWidth - 16;
+    }
+    if (wide) {
+      h = game.clientHeight - ($('barTop').offsetHeight || 44) - ($('barBottom').offsetHeight || 44) - 32;
+    } else if (shortL) {
       h = stage.clientHeight - 6;
     } else {
-      var used = ($('barTop').offsetHeight || 38) + ($('barBottom').offsetHeight || 38) + ($('ticker').offsetHeight || 15);
       h = game.clientHeight - used - 142;
     }
     var size = Math.floor(Math.min(w, h));
-    size = clamp(size, 200, 760);
+    size = clamp(size, 200, (wide || shortL) ? 1040 : 820);
     document.documentElement.style.setProperty('--board', size + 'px');
   }
 
@@ -2388,7 +2502,7 @@ button.ghost {
       stat('أكلات', ar(s.captures)) +
       stat('كشات', ar(s.checks)) +
       stat('أخطاء كبيرة', ar(s.blunders), s.blunders ? 'bad' : 'good') +
-      stat('دقة اللعب', accuracy() == null ? '—' : ar(accuracy()) + '٪',
+      stat('دقة اللعب', accuracy() == null ? '—' : ar(accuracy()) + '%',
         accuracy() == null ? '' : accuracy() >= 80 ? 'good' : accuracy() >= 60 ? '' : 'bad');
     $('sheetResult').classList.remove('hidden');
   }
@@ -2688,6 +2802,64 @@ button.ghost {
     });
   }
 
+  /* ---------------- الكيبورد ---------------- */
+  function kbEnsure() {
+    if (G.kbSq >= 0) return;
+    G.kbSq = G.playerColor === E.WHITE ? E.sq(4, 1) : E.sq(4, 6);
+  }
+
+  function kbStep(dx, dy) {
+    kbEnsure();
+    var white = G.orientation === E.WHITE;
+    var f = E.fileOf(G.kbSq) + (white ? dx : -dx);
+    var r = E.rankOf(G.kbSq) + (white ? -dy : dy);
+    G.kbSq = E.sq(clamp(f, 0, 7), clamp(r, 0, 7));
+    renderBoard();
+  }
+
+  function kbActivate() {
+    kbEnsure();
+    if (G.over || G.thinking || G.pendingPromo) return;
+    if (G.selected >= 0 && G.legal.some(function (m) { return m.to === G.kbSq; })) {
+      attemptMove(G.selected, G.kbSq);
+      return;
+    }
+    var pc = G.pos.b[G.kbSq];
+    if (pc && E.COLOR_OF(pc) === G.playerColor && G.pos.turn === G.playerColor) selectSquare(G.kbSq);
+    else if (G.selected >= 0) clearSelection();
+  }
+
+  function anySheet() {
+    return ['sheetResult', 'sheetPromo', 'sheetSettings'].some(function (id) {
+      var n = $(id); return n && !n.classList.contains('hidden');
+    });
+  }
+
+  function bindKeys() {
+    window.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return;
+      var k = e.key;
+      if (k === 'Escape') {
+        if ($('sheetSettings') && !$('sheetSettings').classList.contains('hidden')) { e.preventDefault(); $('sheetSettings').classList.add('hidden'); return; }
+        if ($('sheetPromo') && !$('sheetPromo').classList.contains('hidden')) { e.preventDefault(); $('promoCancel').click(); return; }
+        if (G.selected >= 0) { e.preventDefault(); clearSelection(); return; }
+        if (!$('game').classList.contains('hidden') && !anySheet()) { e.preventDefault(); goMenu(); }
+        return;
+      }
+      if ($('game').classList.contains('hidden') || anySheet()) return;
+      var dirs = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+      if (dirs[k]) { e.preventDefault(); kbStep(dirs[k][0], dirs[k][1]); return; }
+      if (k === 'Enter' || k === ' ' || k === 'Spacebar') { e.preventDefault(); kbActivate(); return; }
+      var low = (k || '').toLowerCase();
+      if (low === 'u') { e.preventDefault(); undoMove(); }
+      else if (low === 'h') { e.preventDefault(); showHint(); }
+      else if (low === 'n') { e.preventDefault(); startGame({ mode: G.mode, opponent: G.opponent, level: G.level, style: G.style, playerColor: G.playerColor, timeControl: G.timeControl }); }
+      else if (low === 'm') { e.preventDefault(); goMenu(); }
+    });
+  }
+
   /* ---------------- التشغيل ---------------- */
   function bindUI() {
     document.querySelectorAll('.tab').forEach(function (t) {
@@ -2720,7 +2892,10 @@ button.ghost {
       G.pendingPromo = null; $('sheetPromo').classList.add('hidden'); clearSelection();
     });
     $('setClose').addEventListener('click', function () { Sound.play('ui'); $('sheetSettings').classList.add('hidden'); });
-    window.addEventListener('resize', function () { if (!$('game').classList.contains('hidden')) { fitBoard(); renderBoard(); } });
+    window.addEventListener('resize', function () {
+      fadeOpps();
+      if (!$('game').classList.contains('hidden')) { fitBoard(); renderBoard(); }
+    });
     window.addEventListener('orientationchange', function () { setTimeout(function () { fitBoard(); renderBoard(); }, 260); });
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) { if (Music.playing) Music.stop(); }
@@ -2737,6 +2912,7 @@ button.ghost {
     renderOpponents();
     bindUI();
     bindBoard();
+    bindKeys();
     applyTheme();
     G.active = true;
     var d = store(SAVE_KEY);
@@ -2755,7 +2931,7 @@ button.ghost {
   window.ChessGame = { G: G, startGame: startGame, settings: settings, progress: progress };
 })();
 </script>
-<script data-build="113">
+<script data-build="114">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
