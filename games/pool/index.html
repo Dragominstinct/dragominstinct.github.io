@@ -155,7 +155,7 @@
 <div id="app">
   <header class="bar">
     <a href="../index.html" aria-label="رجوع"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <span class="mid"><span class="mode" id="modeLabel">بلياردو</span><span class="sub2" id="modeSub">٨ كرات</span></span>
+    <span class="mid"><span class="mode" id="modeLabel">بلياردو</span><span class="sub2" id="modeSub">8 كرات</span></span>
     <button id="snd" aria-label="الصوت">
       <svg class="ic-on" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.9 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
       <svg class="ic-off" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15.6 9.6l4.2 4.8M19.8 9.6l-4.2 4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
@@ -168,7 +168,7 @@
     <canvas id="cv"></canvas>
     <div class="hud">
       <div class="pchip" id="chip0"><span class="pn" id="pn0">أنت</span><span class="grp" id="grp0"></span></div>
-      <div class="pmid" id="pmid"><span id="plab">الضربات</span><b id="pval">٠</b></div>
+      <div class="pmid" id="pmid"><span id="plab">الضربات</span><b id="pval">0</b></div>
       <div class="pchip" id="chip1"><span class="pn" id="pn1">الكمبيوتر</span><span class="grp" id="grp1"></span></div>
     </div>
     <div class="toast" id="toast"></div>
@@ -184,11 +184,11 @@
     <div class="kicker">صالة بلياردو</div>
     <h1>بلياردو</h1>
     <div class="ballrow"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b8"></i><i class="b9"></i></div>
-    <p class="sub">طاولة كاملة بقواعد ٨ كرات، خصم بيحسب الزوايا، ولف للكرة. اسحب للخلف وسيب.</p>
+    <p class="sub">طاولة كاملة بقواعد 8 كرات، خصم بيحسب الزوايا، ولف للكرة. اسحب للخلف وسيب.</p>
     <div class="cards">
       <button class="card2 wide" data-go="ai">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9.2 9.2a4 4 0 0 1 5.6 5.6"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
-        <span class="txt"><span class="t">٨ كرات ضد الكمبيوتر</span><span class="d">قواعد كاملة · فاولات · كرة في اليد</span></span>
+        <span class="txt"><span class="t">8 كرات ضد الكمبيوتر</span><span class="d">قواعد كاملة · فاولات · كرة في اليد</span></span>
       </button>
       <button class="card2" data-go="pvp">
         <svg viewBox="0 0 24 24"><circle cx="8.5" cy="9" r="3"/><circle cx="15.5" cy="9" r="3"/><path d="M3.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6"/><path d="M12 14.6c2.3 0 4.3 1.6 4.9 4.4"/></svg>
@@ -196,7 +196,7 @@
       </button>
       <button class="card2" data-go="challenge">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
-        <span class="t">تحديات الضربات</span><span class="d">١٢ مرحلة · نجوم</span>
+        <span class="t">تحديات الضربات</span><span class="d">12 مرحلة · نجوم</span>
       </button>
       <button class="card2" data-go="free">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.4 1.6"/><path d="M9 3h6"/></svg>
@@ -209,7 +209,7 @@
 
 <section class="screen" id="diff">
   <div class="mwrap">
-    <div class="kicker">٨ كرات</div>
+    <div class="kicker">8 كرات</div>
     <h1>مستوى الخصم</h1>
     <p class="sub">الكمبيوتر بيشوف الطاولة ويختار الجيب والزاوية. أول كورة تدخل تحدد كورك (صلبة أو مخططة)، والثامنة آخر حاجة. أي فاول = كرة في اليد للخصم.</p>
     <div class="chips" id="diffChips">
@@ -218,7 +218,7 @@
       <button data-d="2"><span>أسطورة</span><small>ندرة يغلط</small></button>
     </div>
     <button class="go" id="diffGo">ابدأ الماتش</button>
-    <div class="mfoot"><button id="diffBack">رجوع</button><span class="best">فوزك على الأسطورة <b id="wins2">٠</b></span></div>
+    <div class="mfoot"><button id="diffBack">رجوع</button><span class="best">فوزك على الأسطورة <b id="wins2">0</b></span></div>
   </div>
 </section>
 
@@ -226,16 +226,16 @@
   <div class="mwrap">
     <div class="kicker">تحديات الضربات</div>
     <h1>المراحل</h1>
-    <p class="sub">ادخل كل الكور في عدد الضربات المسموح. ٣ نجوم = من غير ولا ضربة زيادة.</p>
+    <p class="sub">ادخل كل الكور في عدد الضربات المسموح. 3 نجوم = من غير ولا ضربة زيادة.</p>
     <div class="lvls" id="lvls"></div>
-    <div class="mfoot"><button id="lvBack">رجوع</button><span class="best">مجموع النجوم <b id="starTotal">٠</b>/٣٦</span></div>
+    <div class="mfoot"><button id="lvBack">رجوع</button><span class="best">مجموع النجوم <b id="starTotal">0</b>/36</span></div>
   </div>
 </section>
 
 <div class="over hide" id="over">
   <div class="card">
     <div class="k" id="ovk">خلصت</div>
-    <h2 id="ovh">٠</h2>
+    <h2 id="ovh">0</h2>
     <div class="stars" id="ovs"></div>
     <div class="stats" id="ovstats"></div>
     <p id="ovp"></p>
@@ -244,12 +244,12 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=109"></script>
+<script src="../shared/core.js?v=110"></script>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
-function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d];});}
+function ar(n){return String(n).replace(/[0-9]/g,function(d){return '0123456789'[+d];});}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(ax,ay,bx,by){var dx=bx-ax,dy=by-ay;return Math.sqrt(dx*dx+dy*dy);}
 function rnd(){return Math.random();}
@@ -746,7 +746,7 @@ function resolveFree(res){
     if(S.streak>S.stats.best) S.stats.best=S.streak;
     toast('+'+ar(pots*10+Math.max(0,S.streak-1)*5),'good');
   } else { S.streak=0; }
-  if(aliveObject()===0){ S.score+=50; toast('نضّفت الطاولة +٥٠','good'); sndWin(); rack(); }
+  if(aliveObject()===0){ S.score+=50; toast('نضّفت الطاولة +50','good'); sndWin(); rack(); }
   var best=load('best',0);
   if(S.score>best){ best=S.score; save('best',best); }
   res.score=S.score; res.streak=S.streak;
@@ -761,13 +761,13 @@ var LEVELS=[
   {n:'بعيدة', d:'مسافة طويلة', par:1, shots:3, cue:{x:0.14,y:0.28}, balls:[{n:5,x:1.62,y:0.72}]},
   {n:'كرتين', d:'كورتين في ضربتين', par:2, shots:4, cue:{x:0.30,y:0.5}, balls:[{n:2,x:1.10,y:0.26},{n:4,x:1.55,y:0.66}]},
   {n:'عالية', d:'قريبة من الجنب', par:1, shots:3, cue:{x:0.55,y:0.55}, balls:[{n:6,x:1.30,y:0.11}]},
-  {n:'٣ كور', d:'تلاتة في تلاتة', par:3, shots:5, cue:{x:0.26,y:0.5}, balls:[{n:9,x:0.95,y:0.30},{n:10,x:1.30,y:0.72},{n:11,x:1.70,y:0.34}]},
+  {n:'3 كور', d:'تلاتة في تلاتة', par:3, shots:5, cue:{x:0.26,y:0.5}, balls:[{n:9,x:0.95,y:0.30},{n:10,x:1.30,y:0.72},{n:11,x:1.70,y:0.34}]},
   {n:'الثامنة', d:'ادخل الثامنة لوحدها', par:1, shots:3, cue:{x:0.32,y:0.5}, balls:[{n:8,x:1.20,y:0.5}]},
   {n:'ورا بعض', d:'كورتين في ضربتين', par:2, shots:4, cue:{x:0.28,y:0.5}, balls:[{n:12,x:0.86,y:0.62},{n:13,x:1.44,y:0.62}]},
   {n:'ضيّقة', d:'الكورة ملزوقة في الجنب', par:1, shots:3, cue:{x:0.60,y:0.50}, balls:[{n:14,x:1.02,y:0.965}]},
-  {n:'أربعة', d:'٤ كور في ٤ ضربات', par:4, shots:6, cue:{x:0.22,y:0.5}, balls:[{n:1,x:0.80,y:0.22},{n:2,x:1.00,y:0.78},{n:3,x:1.45,y:0.25},{n:4,x:1.70,y:0.70}]},
+  {n:'أربعة', d:'4 كور في 4 ضربات', par:4, shots:6, cue:{x:0.22,y:0.5}, balls:[{n:1,x:0.80,y:0.22},{n:2,x:1.00,y:0.78},{n:3,x:1.45,y:0.25},{n:4,x:1.70,y:0.70}]},
   {n:'خلف بعض', d:'كورتين ورا بعض', par:2, shots:4, cue:{x:0.24,y:0.5}, balls:[{n:5,x:0.90,y:0.42},{n:7,x:1.60,y:0.58}]},
-  {n:'الأخيرة', d:'٣ كور في ٣ ضربات', par:3, shots:5, cue:{x:0.18,y:0.5}, balls:[{n:10,x:0.75,y:0.35},{n:11,x:1.25,y:0.68},{n:15,x:1.78,y:0.42}]}
+  {n:'الأخيرة', d:'3 كور في 3 ضربات', par:3, shots:5, cue:{x:0.18,y:0.5}, balls:[{n:10,x:0.75,y:0.35},{n:11,x:1.25,y:0.68},{n:15,x:1.78,y:0.42}]}
 ];
 function loadLevel(i){
   var L=LEVELS[i]; if(!L) return;
@@ -803,7 +803,7 @@ function resolveChallenge(res){
       k:'خلصت المرحلة', h:'مرحلة '+ar(S.level+1),
       p:'دخلتهم في '+ar(S.lvUsed)+' ضربة — المسموح '+ar(L.shots),
       stars:st, kind:'good',
-      stats:[['ضربات مستخدمة',ar(S.lvUsed)],['المسموح',ar(L.shots)],['النجوم',ar(st)+'/٣'],['الوقت',(function(){var s=Math.round((performance.now()-S.stats.t0)/1000);return ar(Math.floor(s/60))+':'+ar(('0'+(s%60)).slice(-2));})()]]
+      stats:[['ضربات مستخدمة',ar(S.lvUsed)],['المسموح',ar(L.shots)],['النجوم',ar(st)+'/3'],['الوقت',(function(){var s=Math.round((performance.now()-S.stats.t0)/1000);return ar(Math.floor(s/60))+':'+ar(('0'+(s%60)).slice(-2));})()]]
     });
     res.win=true; res.stars=st;
     return;
@@ -1205,8 +1205,8 @@ function dot(g){
 function updateUI(){
   var solo=(S.mode==='challenge'||S.mode==='free');
   var pvp=(S.mode==='pvp');
-  $('pn0').textContent = S.mode==='challenge'?('مرحلة '+ar(S.level+1)):(pvp?'لاعب ١':'أنت');
-  $('pn1').textContent = pvp?'لاعب ٢':'الكمبيوتر';
+  $('pn0').textContent = S.mode==='challenge'?('مرحلة '+ar(S.level+1)):(pvp?'لاعب 1':'أنت');
+  $('pn1').textContent = pvp?'لاعب 2':'الكمبيوتر';
   $('chip1').style.display = solo?'none':'';
   $('chip0').classList.toggle('on', solo||S.turn===0);
   $('chip1').classList.toggle('on', !solo&&S.turn===1);
@@ -1214,7 +1214,7 @@ function updateUI(){
   $('grp1').innerHTML = solo?'':dot(S.groups[1]);
   if(S.mode==='free'){ $('plab').textContent='النقاط'; $('pval').textContent=ar(S.score); }
   else if(S.mode==='challenge'){ $('plab').textContent='ضربات'; $('pval').textContent=ar(Math.max(0,S.lvShots-S.lvUsed)); }
-  else { $('plab').textContent='الدور'; $('pval').textContent=(S.turn===0?'أنت':(pvp?'لاعب ٢':'الكمبيوتر')); }
+  else { $('plab').textContent='الدور'; $('pval').textContent=(S.turn===0?'أنت':(pvp?'لاعب 2':'الكمبيوتر')); }
   var h='اسحب للخلف وارمي';
   if(S.phase==='inhand') h='اسحب الكرة البيضا وحطها في مكان تاني';
   else if(S.phase==='ai') h='الكمبيوتر بيفكر…';
@@ -1271,8 +1271,8 @@ function startMatch(mode){
   S.score=0; S.streak=0; S.win=0; S.aim=null; S.drag=null; S.aiAim=null;
   newStats();
   rack(); S.phase='aim';
-  $('modeLabel').textContent = mode==='ai'?'٨ كرات':'لاعب ضد لاعب';
-  $('modeSub').textContent = mode==='ai'?['هاوي','محترف','أسطورة'][S.aiLevel]:'لاعب ١ ضد لاعب ٢';
+  $('modeLabel').textContent = mode==='ai'?'8 كرات':'لاعب ضد لاعب';
+  $('modeSub').textContent = mode==='ai'?['هاوي','محترف','أسطورة'][S.aiLevel]:'لاعب 1 ضد لاعب 2';
   hideScreens(); hideOver(); updateUI();
   musicStart();
 }
@@ -1389,7 +1389,7 @@ $('again').addEventListener('click',function(){
 $('tomenu').addEventListener('click',function(){
   hideOver(); S.phase='menu'; S.mode='menu'; rack();
   renderBest();
-  $('modeLabel').textContent='بلياردو'; $('modeSub').textContent='٨ كرات';
+  $('modeLabel').textContent='بلياردو'; $('modeSub').textContent='8 كرات';
   showScreen('menu'); updateUI(); musicStop();
 });
 $('rst').addEventListener('click',function(){
@@ -1556,7 +1556,7 @@ init();
 })();
 
 </script>
-<script data-build="109">
+<script data-build="110">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

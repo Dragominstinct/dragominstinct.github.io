@@ -122,8 +122,8 @@ body{
 <body>
 <div id="app">
   <header id="hdr">
-    <div class="badge" id="scoreBadge"><span>أنت</span><b id="hScore">٠</b><span>—</span><span>الخصم</span><b id="aScore">٠</b><span id="matchTo">ماتش لـ٥</span></div>
-    <div class="badge" id="pipBadge" title="عدد النقاط المتبقية"><span>نقاطك</span><b id="pipMe">١٦٧</b><span>· الخصم</span><b id="pipAi">١٦٧</b></div>
+    <div class="badge" id="scoreBadge"><span>أنت</span><b id="hScore">0</b><span>—</span><span>الخصم</span><b id="aScore">0</b><span id="matchTo">ماتش لـ5</span></div>
+    <div class="badge" id="pipBadge" title="عدد النقاط المتبقية"><span>نقاطك</span><b id="pipMe">167</b><span>· الخصم</span><b id="pipAi">167</b></div>
     <div class="spacer"></div>
     <button class="iconbtn" id="btnSound" title="الصوت">🔊</button>
     <button class="iconbtn" id="btnMenu" title="القائمة">☰</button>
@@ -131,7 +131,7 @@ body{
   <main id="stage"><canvas id="board"></canvas></main>
   <footer id="ftr">
     <button class="btn primary" id="btnRoll">ارمِ</button>
-    <button class="btn" id="btnDouble" title="اعرض مضاعفة" style="display:none">×٢</button>
+    <button class="btn" id="btnDouble" title="اعرض مضاعفة" style="display:none">×2</button>
     <button class="btn" id="btnHint" title="أفضل نقلة" aria-label="أفضل نقلة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .9 1.6l.1.6h5.2l.1-.6c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3z"/></svg></button>
     <div class="spacer"></div>
     <div id="status">دوس «ارمِ» عشان تبدأ</div>
@@ -145,7 +145,7 @@ body{
 <div class="ov show" id="ovStart">
   <div class="card">
     <h1>الطاولة</h1>
-    <p class="sub">لعبة الطاولة الكلاسيكية — ١٥ حجر لكل واحد، ونردك في إيدك.</p>
+    <p class="sub">لعبة الطاولة الكلاسيكية — 15 حجر لكل واحد، ونردك في إيدك.</p>
     <div class="row"><label>الخصم</label>
       <div class="seg" id="segLevel">
         <button data-v="1">مبتدئ</button><button data-v="2">متوسط</button>
@@ -154,8 +154,8 @@ body{
     </div>
     <div class="row"><label>الماتش</label>
       <div class="seg" id="segMatch">
-        <button data-v="1">لعبة</button><button data-v="3">٣</button>
-        <button data-v="5" class="on">٥</button><button data-v="7">٧</button>
+        <button data-v="1">لعبة</button><button data-v="3">3</button>
+        <button data-v="5" class="on">5</button><button data-v="7">7</button>
       </div>
     </div>
     <div class="row"><label>النرد المضاعف</label>
@@ -187,20 +187,20 @@ body{
       <button class="btn ghost big" id="btnRules" style="margin:0">إزاي نلعب؟</button>
     </div>
     <button class="btn ghost big" id="btnNewMatch">ماتش جديد</button>
-    <p class="sub" style="margin:6px 0 0;text-align:center;font-size:11px">الإصدار ١٫٠</p>
+    <p class="sub" style="margin:6px 0 0;text-align:center;font-size:11px">الإصدار 1٫0</p>
   </div>
 </div>
 <!-- ===== rules ===== -->
 <div class="ov" id="ovRules">
   <div class="card">
     <h2>قواعد الطاولة</h2>
-    <p>كل واحد عنده ١٥ حجر. الهدف تطلع أحجارك كلها برّه اللوح قبل خصمك.</p>
+    <p>كل واحد عنده 15 حجر. الهدف تطلع أحجارك كلها برّه اللوح قبل خصمك.</p>
     <p><b style="color:var(--gold)">الحركة:</b> بتحرك بالعدد اللي في النرد، والحجر بيمشي في اتجاه واحد بس — من عندك لحد بيتك (الربع اللي فيه أحجارك الستة).</p>
     <p><b style="color:var(--gold)">الضرب:</b> لو نزلت على خانة فيها حجر واحد لخصمك، الحجر بيتضرب ويروح على البار. وصاحب البار لازم ينزّله تاني قبل أي حركة، ولو الاتنين مقفولين عليه يخسر دوره.</p>
-    <p><b style="color:var(--gold)">الدبل:</b> لو النرد جه ٤-٤ بتلعب ٤ حركات بـ٤.</p>
+    <p><b style="color:var(--gold)">الدبل:</b> لو النرد جه 4-4 بتلعب 4 حركات بـ4.</p>
     <p><b style="color:var(--gold)">لازم تلعب الاتنين:</b> لو تقدر تلعب النردتين لازم تلعبهم. لو واحدة بس ينفع، لازم تلعب الأكبر.</p>
     <p><b style="color:var(--gold)">الطلوع:</b> لما كل أحجارك تبقى في بيتك تبدأ تطلّعها. النرد لازم يطابق الخانة، ولو مفيش حجر بالرقم ده ينفع تطلّع من أعلى خانة موجودة.</p>
-    <p><b style="color:var(--gold)">الحساب:</b> اللعبة = ١ نقطة، لو خصمك مطلّعش ولا حجر = ٢ (جومون)، ولو كان لسه في بيتك أو على البار = ٣ (باكجومون). النرد المضاعف بيضاعف كل ده.</p>
+    <p><b style="color:var(--gold)">الحساب:</b> اللعبة = 1 نقطة، لو خصمك مطلّعش ولا حجر = 2 (جومون)، ولو كان لسه في بيتك أو على البار = 3 (باكجومون). النرد المضاعف بيضاعف كل ده.</p>
     <button class="btn big" id="btnCloseRules">فهمت</button>
   </div>
 </div>
@@ -1097,7 +1097,7 @@ function aiPlay(){
    الواجهة، النرد المضاعف، الحفظ، اللمس
    ============================================================ */
 // ==== UI START ====
-function toAr(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+function toAr(v){ return String(v).replace(/[0-9]/g, function(d){ return '0123456789'[+d]; }); }
 var PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
 var prefs = { level: 3, matchTo: 5, cube: 1, sound: 1, music: 1, rotated: 0 };
 
@@ -1203,7 +1203,7 @@ function finishGame(res){
   vibrate(res.winner === 'w' ? [20,60,20,60,30] : [60]);
   save();
   document.getElementById('endTitle').textContent = res.winner === 'w' ? (matchDone ? 'كسبت الماتش! 🏆' : 'كسبت!') : (matchDone ? 'الخصم كسب الماتش' : 'الخصم كسب');
-  var sub = res.dropped ? 'بالمضاعفة' : (pts === 3 ? 'باكجومون — ×٣' : pts === 2 ? 'جومون — ×٢' : 'لعبة نظيفة');
+  var sub = res.dropped ? 'بالمضاعفة' : (pts === 3 ? 'باكجومون — ×3' : pts === 2 ? 'جومون — ×2' : 'لعبة نظيفة');
   if (G.crawford) sub += ' · اللعبة الجاية كراوفورد (من غير مضاعفة)';
   document.getElementById('endSub').textContent = sub;
   document.getElementById('endPts').textContent = toAr(pts);
@@ -1457,7 +1457,7 @@ function init(){
 document.addEventListener('DOMContentLoaded', init);
 // ==== UI END ====
 </script>
-<script data-build="109">
+<script data-build="110">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

@@ -443,7 +443,7 @@ button.ghost {
     <div class="brand">
       <span class="mark" id="brandMark"></span>
       <h1>الشطرنج</h1>
-      <p>حملة ضد الكمبيوتر — ١٢ خصم، من المبتدئ للفرعون</p>
+      <p>حملة ضد الكمبيوتر — 12 خصم، من المبتدئ للفرعون</p>
     </div>
 
     <div class="menu-card">
@@ -454,8 +454,8 @@ button.ghost {
 
       <div id="tab-campaign">
         <div class="progress-line">
-          <span>تقدمك <b id="progText">٠ / ١٢</b></span>
-          <span>تقييمك <b id="ratingText">١٢٠٠</b></span>
+          <span>تقدمك <b id="progText">0 / 12</b></span>
+          <span>تقييمك <b id="ratingText">1200</b></span>
         </div>
         <div id="opponents" class="opps"></div>
         <button id="resumeBtn" class="ghost hidden">استكمال اللعبة المحفوظة</button>
@@ -498,7 +498,7 @@ button.ghost {
           </span>
         </div>
         <div class="captured" id="capTop"></div>
-        <div class="clock hidden" id="clockTop">٠٠:٠٠</div>
+        <div class="clock hidden" id="clockTop">00:00</div>
       </div>
 
       <div class="stage">
@@ -520,7 +520,7 @@ button.ghost {
           </span>
         </div>
         <div class="captured" id="capBottom"></div>
-        <div class="clock hidden" id="clockBottom">٠٠:٠٠</div>
+        <div class="clock hidden" id="clockBottom">00:00</div>
       </div>
 
       <div class="ticker" id="ticker"></div>
@@ -1422,7 +1422,7 @@ button.ghost {
 (function () {
   'use strict';
   var E = window.ChessEngine;
-  var AR = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+  var AR = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
   function ar(n) { return String(n).replace(/\d/g, function (d) { return AR[+d]; }); }
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) {
@@ -1806,7 +1806,7 @@ button.ghost {
       }));
     });
     var times = $('times'); times.innerHTML = ''; times.className = 'chips c4';
-    [[0, 'بدون وقت'], [180, '٣ دقايق'], [300, '٥ دقايق'], [600, '١٠ دقايق']].forEach(function (t) {
+    [[0, 'بدون وقت'], [180, '3 دقايق'], [300, '5 دقايق'], [600, '10 دقايق']].forEach(function (t) {
       times.appendChild(chipButton(t[1], null, settings.quickTime === t[0], function () {
         settings.quickTime = t[0]; saveSettings(); buildQuickOptions();
       }));
@@ -2328,7 +2328,7 @@ button.ghost {
 
   var REASONS = {
     mate: 'كش مات', stalemate: 'تجميد — مفيش حركة قانونية', fifty: 'قاعدة الخمسين نقلة',
-    repetition: 'تكرار نفس الوضع ٣ مرات', material: 'مفيش قطع كفاية للمات', time: 'خلص الوقت'
+    repetition: 'تكرار نفس الوضع 3 مرات', material: 'مفيش قطع كفاية للمات', time: 'خلص الوقت'
   };
 
   function endGame(outcome, reason) {
@@ -2384,7 +2384,7 @@ button.ghost {
     var mm = Math.floor(s.elapsed / 60), ss = s.elapsed % 60;
     $('resStats').innerHTML =
       stat('حركاتك', ar(s.playerMoves)) +
-      stat('الوقت', ar(mm) + ':' + (ss < 10 ? '٠' : '') + ar(ss)) +
+      stat('الوقت', ar(mm) + ':' + (ss < 10 ? '0' : '') + ar(ss)) +
       stat('أكلات', ar(s.captures)) +
       stat('كشات', ar(s.checks)) +
       stat('أخطاء كبيرة', ar(s.blunders), s.blunders ? 'bad' : 'good') +
@@ -2421,7 +2421,7 @@ button.ghost {
   function fmtClock(sec) {
     sec = Math.max(0, Math.ceil(sec));
     var m = Math.floor(sec / 60), s = sec % 60;
-    return ar(m) + ':' + (s < 10 ? '٠' : '') + ar(s);
+    return ar(m) + ':' + (s < 10 ? '0' : '') + ar(s);
   }
   function updateClocks() {
     if (!G.timeControl) return;
@@ -2755,7 +2755,7 @@ button.ghost {
   window.ChessGame = { G: G, startGame: startGame, settings: settings, progress: progress };
 })();
 </script>
-<script data-build="109">
+<script data-build="110">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

@@ -201,7 +201,7 @@
       .hcBar i { position: absolute; top: 0; bottom: 0; right: 0; background: var(--ink); }
       @media (min-height: 880px) { .homecard { display: flex; } }
     </style>
-  <script data-build="109">
+  <script data-build="110">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -655,7 +655,7 @@
           { name: 'البداية',        map: 'empty',   wall: 'closed', speed: 'slow',   rivals: 0, obj: { type: 'foods', n: 6 },  s2: 120, s3: 200, tip: 'كل فاكهة بتطوّل الثعبان وبتزوّد النقاط.' },
           { name: 'الفواكه',        map: 'empty',   wall: 'closed', speed: 'slow',   rivals: 0, obj: { type: 'foods', n: 10 }, s2: 200, s3: 320, tip: 'الفاكهة ورا الفاكهة بسرعة = سلسلة ومضاعف.' },
           { name: 'المربعات',       map: 'quads',   wall: 'closed', speed: 'normal', rivals: 0, obj: { type: 'foods', n: 8 },  s2: 180, s3: 300, tip: 'لف حول المربعات بدل ما تخبط فيها.' },
-          { name: 'النجوم',         map: 'empty',   wall: 'closed', speed: 'normal', rivals: 0, obj: { type: 'stars', n: 3 },  s2: 250, s3: 400, tip: 'النجمة بتظهر كل خمس فواكه وبتدّي ٥٠ نقطة.' },
+          { name: 'النجوم',         map: 'empty',   wall: 'closed', speed: 'normal', rivals: 0, obj: { type: 'stars', n: 3 },  s2: 250, s3: 400, tip: 'النجمة بتظهر كل خمس فواكه وبتدّي 50 نقطة.' },
           { name: 'الصليب',         map: 'cross',   wall: 'closed', speed: 'normal', rivals: 0, obj: { type: 'foods', n: 10 }, s2: 220, s3: 360, tip: 'الصليب بيقسّم البورد أربع حتت، خد بالك من الزحمة.' },
           { name: 'الصمود',         map: 'empty',   wall: 'open',   speed: 'normal', rivals: 0, obj: { type: 'time', n: 60 },  s2: 250, s3: 420, tip: 'الحيطة مفتوحة: اللي بيخرج من جنب بيدخل من التاني.' },
 
@@ -664,11 +664,11 @@
           { name: 'مطاردة',         map: 'empty',   wall: 'open',   speed: 'normal', rivals: 1, obj: { type: 'kills', n: 2 },  s2: 300, s3: 480, tip: 'اقتل الخصم: سدّ عليه الطريق أو خلّيه يخبط في جسمك.' },
           { name: 'الأنفاق',        map: 'tunnels', wall: 'closed', speed: 'fast',   rivals: 1, obj: { type: 'foods', n: 12 }, s2: 300, s3: 500, tip: 'سرعة عالية وأنفاق ضيقة: خد الغرزة بدري.' },
           { name: 'تلاتة',          map: 'empty',   wall: 'closed', speed: 'fast',   rivals: 2, obj: { type: 'foods', n: 10 }, s2: 320, s3: 520, tip: 'خصمين في نفس الوقت. الدرع بيقطع نص الثعبان بدل الموت.' },
-          { name: 'حصار',           map: 'cross',   wall: 'open',   speed: 'fast',   rivals: 1, obj: { type: 'time', n: 75 },  s2: 340, s3: 560, tip: 'اصمد ٧٥ ثانية. الفخاخ X بتقتل على طول.' },
+          { name: 'حصار',           map: 'cross',   wall: 'open',   speed: 'fast',   rivals: 1, obj: { type: 'time', n: 75 },  s2: 340, s3: 560, tip: 'اصمد 75 ثانية. الفخاخ X بتقتل على طول.' },
 
           { name: 'متاهة سريعة',    map: 'maze',    wall: 'closed', speed: 'fast',   rivals: 1, obj: { type: 'foods', n: 14 }, s2: 380, s3: 600, tip: 'نفس المتاهة بسرعة أعلى. الطول بيبقى عدوّك.' },
-          { name: 'حرب',            map: 'empty',   wall: 'open',   speed: 'fast',   rivals: 2, obj: { type: 'kills', n: 3 },  s2: 420, s3: 680, tip: 'كل خصم بيموت بيديك ٤٠ نقطة، والخصوم بيتبدّلوا.' },
-          { name: 'الطول',          map: 'quads',   wall: 'closed', speed: 'fast',   rivals: 1, obj: { type: 'len', n: 18 },   s2: 380, s3: 620, tip: 'وصّل طولك ١٨ من غير ما تعضّ نفسك.' },
+          { name: 'حرب',            map: 'empty',   wall: 'open',   speed: 'fast',   rivals: 2, obj: { type: 'kills', n: 3 },  s2: 420, s3: 680, tip: 'كل خصم بيموت بيديك 40 نقطة، والخصوم بيتبدّلوا.' },
+          { name: 'الطول',          map: 'quads',   wall: 'closed', speed: 'fast',   rivals: 1, obj: { type: 'len', n: 18 },   s2: 380, s3: 620, tip: 'وصّل طولك 18 من غير ما تعضّ نفسك.' },
           { name: 'أنفاق ضيقة',     map: 'tunnels', wall: 'closed', speed: 'fast',   rivals: 2, obj: { type: 'foods', n: 12 }, s2: 400, s3: 660, tip: 'اتنين بيتخانقوا معاك على نفس الفاكهة.' },
           { name: 'صمود',           map: 'maze',    wall: 'open',   speed: 'fast',   rivals: 2, obj: { type: 'time', n: 90 },  s2: 450, s3: 720, tip: 'دقيقة ونص في متاهة مفتوحة بخصمين.' },
           { name: 'الحية الكبرى',   map: 'river',   wall: 'closed', speed: 'fast',   rivals: 3, obj: { type: 'score', n: 600 }, s2: 700, s3: 1000, tip: 'المرحلة الأخيرة: تلات خصوم على ضفاف النيل.' }
@@ -709,10 +709,10 @@
           if (o.type === 'len')   return 'وصّل طولك ' + ar(o.n);
           return 'التقط ' + ar(o.n) + ' نجمة';
         }
-        // every number is wrapped in an LTR isolate, so «٢١» can never be read as «١٢»
+        // every number is wrapped in an LTR isolate, so «21» can never be read as «12»
         var ISO_A = '\u2066', ISO_B = '\u2069';
         function arDigits(n) {
-          return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+          return String(n).replace(/[0-9]/g, function (d) { return '0123456789'[+d]; });
         }
         function ar(n) { return ISO_A + arDigits(n) + ISO_B; }
 
@@ -1102,7 +1102,7 @@
           var s = Math.max(0, Math.round(ms / 1000));
           var m = Math.floor(s / 60);
           s = s % 60;
-          return ISO_A + arDigits(m) + ':' + (s < 10 ? '٠' : '') + arDigits(s) + ISO_B;
+          return ISO_A + arDigits(m) + ':' + (s < 10 ? '0' : '') + arDigits(s) + ISO_B;
         }
 
         function hideSheet() {
@@ -1300,7 +1300,7 @@
           }, musicKey === 'on'));
           body.appendChild(row2);
 
-          body.appendChild(el('div', 'tips', 'سحب بإيدك أو الأسهم · كل ٦ فواكه = مستوى جديد'));
+          body.appendChild(el('div', 'tips', 'سحب بإيدك أو الأسهم · كل 6 فواكه = مستوى جديد'));
 
           var done = 0, unlockedN = 0;
           for (var si = 0; si < STAGE_COUNT; si++) { if (stageStars(si) >= 1) done++; if (stageUnlocked(si)) unlockedN++; }
@@ -1332,7 +1332,7 @@
 
         function renderClassic() {
           hideSheet();
-          sheetOpen('لعبة سريعة', 'كل ٦ فواكه = مستوى · النجمة نقاط · الفخ X');
+          sheetOpen('لعبة سريعة', 'كل 6 فواكه = مستوى · النجمة نقاط · الفخ X');
           var body = sheetBodyEl;
           body.appendChild(chipRow('السرعة', SPEED_ORDER, speedKey, function (v) { return SPEEDS[v].label; },
             function (v) { speedKey = v; writeChoice('nokia.snake.speed', v); renderClassic(); }));
