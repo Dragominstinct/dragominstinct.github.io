@@ -528,6 +528,115 @@ button.ghost {
   .act { font-size: 9.5px; }
   .gbar .name { font-size: 11.5px; }
 }
+
+/* ================= build 118 — الشكل الجديد ================= */
+#game { padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); gap: 3px; overflow: hidden; }
+.boardcol { gap: 2px; }
+.gbar { min-height: 26px; max-height: 34px; gap: 6px; padding: 0 1px; }
+.gbar .name { line-height: 1.15; }
+.gbar .sub { line-height: 1.15; margin-top: 1px; }
+.gbar .avatar { width: 22px; height: 22px; border-radius: 7px; padding: 2px; }
+.gbar .name { font-size: 11.5px; }
+.gbar .sub { font-size: 9.5px; }
+.captured { max-height: 22px; overflow: hidden; }
+.captured svg { width: 12px; height: 12px; }
+.clock { font-size: 12px; padding: 3px 7px; min-width: 50px; border-radius: 8px; }
+.stage { flex: 0 0 auto; padding: 0; margin: 4px 0 5px; }
+#board { box-shadow: 0 0 0 4px #6a4a2e, 0 0 0 5px rgba(0,0,0,.42), 0 8px 18px rgba(0,0,0,.42), inset 0 0 0 1px rgba(0,0,0,.3); }
+.evalbar { display: none; }
+#panel { gap: 4px; min-height: 0; overflow: hidden; }
+.status { font-size: 11.5px; min-height: 15px; line-height: 1.35; }
+.coachline { font-size: 10.5px; line-height: 1.4; flex: 0 0 auto; max-height: 2.9em; overflow: hidden; }
+.meta { display: flex; align-items: center; gap: 5px; min-height: 18px; font-size: 9.5px; color: var(--muted); }
+.meta .tag { padding: 2px 7px; border-radius: 8px; background: rgba(255,255,255,.06);
+  border: 1px solid var(--panel-line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62%; }
+.meta .ev { margin-inline-start: auto; direction: ltr; font-variant-numeric: tabular-nums;
+  font-weight: 700; font-size: 11px; color: #d6e4ee; }
+.meta .t-best { color: #a8e6bd; border-color: rgba(116,211,143,.45); background: rgba(116,211,143,.12); }
+.meta .t-good { color: #cfe8a8; }
+.meta .t-inacc { color: #f0cf83; border-color: rgba(226,183,87,.4); background: rgba(226,183,87,.1); }
+.meta .t-mistake { color: #f5b184; border-color: rgba(232,147,74,.45); background: rgba(232,147,74,.12); }
+.meta .t-blunder { color: #ffb1a6; border-color: rgba(226,89,74,.5); background: rgba(226,89,74,.14); }
+.evalgraph { position: relative; flex: 0 1 118px; height: 118px; min-height: 70px; border-radius: 12px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--panel-line); overflow: hidden; }
+.evalgraph canvas { width: 100%; height: 100%; display: block; }
+.evalgraph .egempty { position: absolute; inset: 0; display: grid; place-items: center;
+  font-size: 10px; color: var(--muted); letter-spacing: .3px; }
+.evalgraph.hasdata .egempty { display: none; }
+.moves { flex: 1 1 auto; min-height: 0; overflow-y: auto; background: none;
+  border: 0; border-radius: 0; padding: 0 1px; font-size: 11.5px; line-height: 1.65; }
+.moves .mrow { display: flex; gap: 6px; align-items: center; padding: 2px 5px; border-radius: 7px; }
+.moves .mrow:nth-child(odd) { background: rgba(255,255,255,.035); }
+.moves .mv { color: #d9e3ea; min-width: 58px; display: inline-flex; align-items: center; gap: 4px; }
+.moves .q { width: 6px; height: 6px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+.q-best { background: #63d68f; } .q-good { background: #9fd86a; }
+.q-inacc { background: #e8c15a; } .q-mistake { background: #e8934a; } .q-blunder { background: #e2594a; }
+.moves .empty { display: block; text-align: center; color: var(--muted); font-size: 10.5px; padding: 8px 0; }
+.mempty { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 12px; text-align: center; overflow: auto; }
+.mempty b { font-size: 12px; color: #e6edf2; font-weight: 700; }
+.mempty span { font-size: 10px; color: var(--muted); line-height: 1.6; max-width: 250px; }
+.mempty .tips { list-style: none; margin: 7px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px;
+  font-size: 10px; color: #8ea3b1; text-align: start; }
+.mempty .tips li::before { content: "•"; color: var(--gold); margin-inline-end: 6px; }
+.actions { gap: 4px; }
+.act { min-height: 42px; font-size: 9.5px; border-radius: 10px; gap: 1px; }
+.act .ico, .act .ico svg { width: 16px; height: 16px; }
+
+/* شاشة عريضة: العداد الرأسي يرجع، والمخطط أطول */
+@media (min-width: 700px) and (min-aspect-ratio: 11/10) {
+  #game { padding: 10px 12px; gap: 8px 14px; }
+  .evalbar { display: block; }
+  .gbar { min-height: 32px; }
+  .gbar .avatar { width: 28px; height: 28px; border-radius: 9px; }
+  .gbar .name { font-size: 12.5px; }
+  .gbar .sub { font-size: 10.5px; }
+  .clock { font-size: 13px; min-width: 58px; }
+  .status { font-size: 12.5px; min-height: 17px; }
+  .coachline { font-size: 11.5px; line-height: 1.5; }
+  .meta { font-size: 10.5px; min-height: 20px; }
+  .meta .ev { font-size: 12px; }
+  .evalgraph { flex: 0 1 200px; height: auto; max-height: 200px; min-height: 110px; }
+  .moves { font-size: 12px; line-height: 1.75; flex: 1 1 auto; }
+  .act { flex: 1 1 30%; min-height: 44px; font-size: 10px; }
+  .moves .mv { min-width: 54px; }
+  .act { min-height: 46px; font-size: 10.5px; }
+  .act .ico, .act .ico svg { width: 18px; height: 18px; }
+}
+@media (min-width: 1100px) and (min-aspect-ratio: 11/10) {
+  .act { flex: 1 1 0; font-size: 10.5px; }
+  .evalgraph { min-height: 140px; }
+  .moves { font-size: 13px; line-height: 1.85; }
+  .meta { font-size: 11.5px; }
+  .status { font-size: 13.5px; }
+}
+
+#resPgn { position: static; }
+.pgnbox { width: 100%; height: 156px; direction: ltr; text-align: left; resize: none;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #dfe8ef;
+  background: #0e151a; border: 1px solid rgba(255,255,255,.14); border-radius: 12px;
+  padding: 10px; margin: 0 0 10px; }
+
+/* موبايل عرضي قصير: أزرار 3 في الصف عشان مربع النقلات ياخد مساحة */
+@media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+  .actions { gap: 4px; }
+  .act { flex: 1 1 30%; min-height: 36px; font-size: 9px; padding: 3px 2px; }
+  .act .ico, .act .ico svg { width: 14px; height: 14px; }
+  .evalgraph { height: 70px; min-height: 60px; }
+  .moves { font-size: 10.5px; line-height: 1.55; }
+  .meta { font-size: 9px; min-height: 16px; }
+  .status { font-size: 10.5px; min-height: 14px; }
+  .gbar { min-height: 24px; max-height: 28px; }
+  .gbar .avatar { width: 20px; height: 20px; }
+  .mempty span, .mempty .tips { display: none; }
+  .mempty b { font-size: 11px; }
+}
+
+/* آخر حاجة: موبايل عرضي قصير — المخطط ثابت صغير والباقي للنقلات */
+@media (min-width: 700px) and (max-height: 520px) and (orientation: landscape) {
+  .evalgraph { flex: 0 0 66px; height: 66px; max-height: 66px; min-height: 56px; }
+  .moves { flex: 1 1 auto; min-height: 0; }
+  #panel { gap: 4px; }
+}
 </style>
 </head>
 <body>
@@ -624,6 +733,12 @@ button.ghost {
     <aside id="panel">
       <div class="status" id="status"></div>
       <div class="coachline" id="coachline"></div>
+      <div class="meta" id="metaRow">
+        <span class="tag" id="openingName">بداية المباراة</span>
+        <span class="tag" id="moveTag" style="display:none"></span>
+        <span class="ev" id="evalText">0.0</span>
+      </div>
+      <div class="evalgraph" id="evalGraph"><canvas id="evalCanvas"></canvas><span class="egempty">تحليل النقلات — المخطط يتحرك مع كل نقلة</span></div>
       <div class="moves" id="moves"></div>
       <div class="actions" id="actionsPanel"></div>
     </aside>
@@ -640,6 +755,7 @@ button.ghost {
         <button class="primary" id="resAgain">لعبة تانية</button>
         <button class="ghost" id="resMenu">القائمة</button>
       </div>
+      <button class="ghost" id="resPgn">انسخ المباراة (PGN)</button>
     </div>
   </div>
 
@@ -1536,49 +1652,49 @@ button.ghost {
   /* ---------------- أشكال القطع ---------------- */
   var SHAPES = {
     1: { // بيدق
-      body: '<circle cx="50" cy="29" r="10.5"/><ellipse cx="50" cy="45" rx="9.5" ry="3.2"/>' +
-        '<path d="M39 77 C40 62 44 52 50 46 C56 52 60 62 61 77 Z"/>' +
-        '<rect x="29" y="77" width="42" height="10" rx="4"/>',
-      detail: '<path d="M44 24 C46 21 50 20 53 22"/>'
+      body: '<circle cx="50" cy="30" r="11"/>' +
+        '<path d="M40 44 H60 L57 51 H43 Z"/>' +
+        '<path d="M43 51 C41 62 38 72 35 80 H65 C62 72 59 62 57 51 Z"/>' +
+        '<path d="M29 80 H71 C71 86 68 89 63 89 H37 C32 89 29 86 29 80 Z"/>',
+      detail: '<path d="M44 26 C46 22 50 20 54 21"/>'
     },
     2: { // حصان
-      body: '<path d="M36 80 L36 66 L31 55 L15 43 L24 32 L34 29 L39 14 L47 27 L55 30 L61 41 L63 56 L60 68 L62 80 Z"/>' +
-        '<rect x="28" y="77" width="44" height="10" rx="4"/>',
-      detail: '<circle cx="29" cy="38" r="2.2" fill="currentColor" stroke="none"/>' +
-        '<circle cx="44" cy="27" r="2.1" fill="currentColor" stroke="none"/>' +
-        '<path d="M55 34 L59 39 L56 43 L60 49 L58 53 L61 58" stroke-width="1.7" opacity=".55"/>'
+      body: '<path d="M38 86 L39 66 C39 58 36 53 31 50 L20 45 C16 43 16 37 20 35 L31 30 C35 27 37 22 39 16 L41 7 C42 4 47 4 48 7 L52 15 L60 20 L68 26 L60 32 L68 38 L61 44 L70 50 L70 62 C70 72 68 79 68 86 Z"/>' +
+        '<path d="M27 86 H73 C73 82 71 79 66 79 H34 C29 79 27 82 27 86 Z"/>',
+      detail: '<circle cx="33" cy="40" r="2.3" fill="currentColor" stroke="none"/>' +
+        '<path d="M21 43 L29 45" stroke-width="1.7"/>' +
+        '<path d="M56 22 L60 27 L56 30" stroke-width="1.5" opacity=".45"/>'
     },
     3: { // فيل
-      body: '<rect x="30" y="77" width="40" height="10" rx="4"/>' +
-        '<path d="M40 77 C42 68 45 61 50 56 C55 61 58 68 60 77 Z"/>' +
-        '<rect x="37" y="51" width="26" height="6" rx="3"/>' +
-        '<path d="M50 18 C58 24 62 33 61 42 C60 49 56 53 50 53 C44 53 40 49 39 42 C38 33 42 24 50 18 Z"/>' +
-        '<circle cx="50" cy="13.5" r="4"/>',
-      detail: '<path d="M50 26 L55 37" stroke-width="2.2"/><path d="M44 30 C45 26 47 24 50 23" stroke-width="1.5" opacity=".5"/>'
+      body: '<circle cx="50" cy="15" r="5"/>' +
+        '<path d="M50 20 C58 25 63 34 62 45 C61 53 56 58 50 58 C44 58 39 53 38 45 C37 34 42 25 50 20 Z"/>' +
+        '<path d="M37 58 H63 L60 64 H40 Z"/>' +
+        '<path d="M41 64 C39 72 37 78 35 84 H65 C63 78 61 72 59 64 Z"/>' +
+        '<path d="M28 84 H72 C72 89 69 91 64 91 H36 C31 91 28 89 28 84 Z"/>',
+      detail: '<path d="M50 29 L55 41" stroke-width="2.6"/>'
     },
     4: { // رخ
-      body: '<rect x="26" y="77" width="48" height="10" rx="4"/>' +
-        '<path d="M34 77 L37 44 H63 L66 77 Z"/>' +
-        '<rect x="34" y="40" width="32" height="5" rx="2"/>' +
-        '<path d="M33 40 V26 H41 V32 H45.5 V26 H54.5 V32 H59 V26 H67 V40 Z"/>',
-      detail: '<path d="M38 50 H62 M37 60 H63" stroke-width="1.5" opacity=".4"/>'
+      body: '<path d="M32 89 H68 C68 85 66 81 62 81 H38 C34 81 32 85 32 89 Z"/>' +
+        '<path d="M38 81 L40 50 H60 L62 81 Z"/>' +
+        '<path d="M34 43 H66 V50 H34 Z"/>' +
+        '<path d="M34 43 V21 H41 V28 H46.5 V21 H53.5 V28 H59 V21 H66 V43 Z"/>',
+      detail: '<path d="M42 57 H58 M41 68 H59" stroke-width="1.6" opacity=".4"/>'
     },
     5: { // وزير
-      body: '<rect x="26" y="77" width="48" height="10" rx="4"/>' +
-        '<path d="M33 77 C35 64 41 54 50 50 C59 54 65 64 67 77 Z"/>' +
-        '<rect x="30" y="45" width="40" height="7" rx="3"/>' +
-        '<path d="M30 45 L36 23 L43 38 L50 19 L57 38 L64 23 L70 45 Z"/>' +
-        '<circle cx="36" cy="23" r="3.4"/><circle cx="50" cy="19" r="3.6"/><circle cx="64" cy="23" r="3.4"/>',
-      detail: '<path d="M36 52 C41 61 44 69 45 76" stroke-width="1.5" opacity=".35"/>'
+      body: '<path d="M32 89 H68 C68 85 66 81 62 81 H38 C34 81 32 85 32 89 Z"/>' +
+        '<path d="M38 81 C39 66 42 56 50 49 C58 56 61 66 62 81 Z"/>' +
+        '<path d="M33 44 H67 L64 50 H36 Z"/>' +
+        '<path d="M34 44 L27 23 L39 33 L50 15 L61 33 L73 23 L66 44 Z"/>' +
+        '<circle cx="27" cy="20" r="3.6"/><circle cx="50" cy="12" r="4"/><circle cx="73" cy="20" r="3.6"/>',
+      detail: '<path d="M42 58 C44 66 45 73 46 79" stroke-width="1.6" opacity=".35"/>'
     },
     6: { // ملك
-      body: '<rect x="26" y="77" width="48" height="10" rx="4"/>' +
-        '<path d="M33 77 C35 64 41 54 50 50 C59 54 65 64 67 77 Z"/>' +
-        '<rect x="31" y="44" width="38" height="7" rx="3"/>' +
-        '<path d="M33 44 V33 H67 V44 Z"/>' +
-        '<rect x="46.5" y="12" width="7" height="22" rx="2.5"/>' +
-        '<rect x="39" y="18" width="22" height="7" rx="2.5"/>',
-      detail: '<path d="M37 52 C42 61 45 69 46 76" stroke-width="1.5" opacity=".35"/>'
+      body: '<path d="M32 89 H68 C68 85 66 81 62 81 H38 C34 81 32 85 32 89 Z"/>' +
+        '<path d="M38 81 C39 66 42 56 50 49 C58 56 61 66 62 81 Z"/>' +
+        '<path d="M33 42 H67 V49 H33 Z"/>' +
+        '<path d="M36 42 V29 H64 V42 Z"/>' +
+        '<path d="M46.5 8 H53.5 V16 H61 V23 H53.5 V31 H46.5 V23 H39 V16 H46.5 Z"/>',
+      detail: '<path d="M42 58 C44 66 45 73 46 79" stroke-width="1.6" opacity=".35"/>'
     }
   };
 
@@ -1867,7 +1983,7 @@ button.ghost {
     active: false, pos: null, frames: [], keys: {},
     playerColor: E.WHITE, orientation: E.WHITE, level: 3, style: 'balanced',
     opponent: null, mode: 'quick', timeControl: 0,
-    selected: -1, legal: [], lastMove: null, hint: null,
+    selected: -1, legal: [], lastMove: null, hint: null, redo: [],
     thinking: false, over: false, pendingPromo: null, dragging: null,
     clocks: { w: 0, b: 0 }, clockTimer: null, tickAt: 0,
     stats: null, evalCp: 0, preEval: null, coachPending: false, kbSq: -1
@@ -1965,6 +2081,7 @@ button.ghost {
     G.timeControl = opts.timeControl || 0;
     G.pos = E.newPosition();
     G.frames = [snapshot(null, null)];
+    G.redo = [];
     G.keys = {};
     G.keys[E.posKey(G.pos)] = 1;
     G.selected = -1; G.legal = []; G.lastMove = null; G.hint = null;
@@ -2000,7 +2117,8 @@ button.ghost {
       fen: E.toFen(G.pos), san: san || null,
       uci: move ? uci(move) : null,
       from: move ? move.from : -1, to: move ? move.to : -1,
-      clocks: { w: G.clocks.w, b: G.clocks.b }
+      clocks: { w: G.clocks.w, b: G.clocks.b },
+      cp: null, tag: null
     };
   }
 
@@ -2077,6 +2195,8 @@ button.ghost {
     renderMoves();
     updateStatus();
     updateEvalBar();
+    updateMeta();
+    drawGraph();
   }
 
   function renderBars() {
@@ -2123,18 +2243,164 @@ button.ghost {
     return out;
   }
 
+  /* ---------------- تحليل النقلات ---------------- */
+  var OPENINGS = [
+    { u: ['e2e4', 'c7c5'], n: 'الصقلية' },
+    { u: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1b5'], n: 'الإسبانية' },
+    { u: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4'], n: 'الإيطالية' },
+    { u: ['e2e4', 'e7e5', 'g1f3', 'b8c6', 'd2d4'], n: 'الإسكتلندية' },
+    { u: ['e2e4', 'e7e5', 'f2f4'], n: 'جامبيت الملك' },
+    { u: ['e2e4', 'e7e5', 'g1f3'], n: 'افتتاحية الحصان' },
+    { u: ['e2e4', 'e7e5', 'f1c4'], n: 'افتتاحية الفيل' },
+    { u: ['e2e4', 'e7e5'], n: 'اللعبة المفتوحة' },
+    { u: ['e2e4', 'e7e6'], n: 'الفرنسية' },
+    { u: ['e2e4', 'c7c6'], n: 'كارو-كان' },
+    { u: ['e2e4', 'd7d5'], n: 'الإسكندنافية' },
+    { u: ['e2e4', 'g8f6'], n: 'أليخين' },
+    { u: ['e2e4', 'd7d6'], n: 'بيتس-إنديان' },
+    { u: ['e2e4', 'b8c6'], n: 'النيمزوفيتش' },
+    { u: ['e2e4'], n: 'افتتاحية الملك' },
+    { u: ['d2d4', 'd7d5', 'c2c4', 'e7e6'], n: 'جامبيت الوزيرة المرفوض' },
+    { u: ['d2d4', 'd7d5', 'c2c4', 'd5c4'], n: 'جامبيت الوزيرة المقبول' },
+    { u: ['d2d4', 'd7d5', 'c2c4'], n: 'جامبيت الوزيرة' },
+    { u: ['d2d4', 'd7d5'], n: 'اللعبة المغلقة' },
+    { u: ['d2d4', 'g8f6', 'c2c4', 'g7g6'], n: 'الملكي الهندي' },
+    { u: ['d2d4', 'g8f6', 'c2c4', 'e7e6'], n: 'الهندي-الوزيري' },
+    { u: ['d2d4', 'g8f6'], n: 'دفاع الهندي' },
+    { u: ['d2d4', 'f7f5'], n: 'الهولندية' },
+    { u: ['d2d4'], n: 'افتتاحية الوزيرة' },
+    { u: ['c2c4'], n: 'الإنجليزية' },
+    { u: ['g1f3'], n: 'ريتي' },
+    { u: ['b2b3'], n: 'لارسن' },
+    { u: ['g2g3'], n: 'الهندي الملكي' },
+    { u: ['f2f4'], n: 'بيرد' },
+    { u: ['b1c3'], n: 'دانش' }
+  ];
+  function openingName() {
+    var u = G.frames.slice(1).map(function (f) { return f.uci; }).filter(Boolean);
+    if (!u.length) return null;
+    if (G.openingName) return G.openingName;
+    var best = null;
+    for (var i = 0; i < OPENINGS.length; i++) {
+      var o = OPENINGS[i];
+      if (o.u.length > u.length) continue;
+      var ok = true;
+      for (var k = 0; k < o.u.length; k++) if (o.u[k] !== u[k]) { ok = false; break; }
+      if (ok && (!best || o.u.length > best.u.length)) best = o;
+    }
+    if (best) G.openingName = best.n;
+    return G.openingName || null;
+  }
+
+  var TAG_AR = { best: 'ممتاز', good: 'تمام', inacc: 'غير دقيق', mistake: 'غير دقيق', blunder: 'خطأ كبير' };
+
+  function evalLabel(cp) {
+    if (cp == null) return '0.0';
+    var a = Math.abs(cp);
+    if (a >= 1500) return cp > 0 ? '+M' : '−M';
+    var v = (a / 100).toFixed(1);
+    return (cp > 0 ? '+' : cp < 0 ? '−' : '') + v;
+  }
+
+  function updateMeta() {
+    var op = openingName();
+    var el1 = $('openingName');
+    if (el1) el1.textContent = op || 'بداية المباراة';
+    var el2 = $('evalText');
+    if (el2) el2.textContent = evalLabel(G.evalCp);
+    var last = G.frames[G.frames.length - 1];
+    var tag = last && last.tag;
+    var el3 = $('moveTag');
+    if (el3) {
+      if (tag) { el3.textContent = TAG_AR[tag]; el3.className = 'tag t-' + tag; el3.style.display = ''; }
+      else { el3.textContent = ''; el3.className = 'tag'; el3.style.display = 'none'; }
+    }
+  }
+
+  function drawGraph() {
+    var cv = $('evalCanvas'), box = $('evalGraph');
+    if (!cv || !box) return;
+    var w = box.clientWidth, h = box.clientHeight;
+    if (!w || !h) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if ('direction' in ctx) ctx.direction = 'ltr';
+    ctx.clearRect(0, 0, w, h);
+    var mid = h / 2;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.06)';
+    for (var g = 1; g < 4; g++) {
+      var gy = h * g / 4;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(226,183,87,.4)';
+    ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+    ctx.fillStyle = 'rgba(154,172,184,.65)';
+    ctx.font = '9px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('+6', 4, 12);
+    ctx.fillText('0', 4, mid - 4);
+    ctx.fillText('-6', 4, h - 5);
+    var frames = G.frames || [];
+    var pts = frames.map(function (f) { return clamp(f.cp || 0, -600, 600); });
+    if (pts.length < 2) { box.classList.remove('hasdata'); return; }
+    box.classList.add('hasdata');
+    var n = pts.length;
+    var X = function (i) { return 4 + (w - 8) * (i / (n - 1)); };
+    var Y = function (v) { return mid - (v / 600) * (mid - 7); };
+    ctx.beginPath();
+    ctx.moveTo(X(0), mid);
+    for (var i = 0; i < n; i++) ctx.lineTo(X(i), Y(pts[i]));
+    ctx.lineTo(X(n - 1), mid);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'rgba(243,237,226,.30)');
+    grad.addColorStop(0.5, 'rgba(243,237,226,.05)');
+    grad.addColorStop(1, 'rgba(8,12,16,.34)');
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.beginPath();
+    for (var j = 0; j < n; j++) { if (j) ctx.lineTo(X(j), Y(pts[j])); else ctx.moveTo(X(j), Y(pts[j])); }
+    ctx.strokeStyle = '#e2b757'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(X(n - 1), Y(pts[n - 1]), 2.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffe9b8'; ctx.fill();
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffe9b8';
+    ctx.fillText(evalLabel(G.evalCp), w - 6, 14);
+  }
+
+  function qBadge(f) {
+    if (!f || !f.tag) return '';
+    return '<i class="q q-' + f.tag + '" title="' + TAG_AR[f.tag] + '"></i>';
+  }
+
   function renderMoves() {
     var box = $('moves');
     var frames = G.frames.slice(1);
-    if (!frames.length) { box.innerHTML = '<span class="empty">مفيش حركات لسه</span>'; }
+    if (!frames.length) {
+      box.innerHTML = '<div class="mempty">' +
+        '<b>الرقعة في انتظار أول نقلة</b>' +
+        '<span>جرّب e4 أو d4 — السيطرة على وسط الرقعة هي البداية الصح</span>' +
+        '<ul class="tips">' +
+        '<li>طوّر الحصان والفيل قبل الهجوم.</li>' +
+        '<li>أمّن ملكك بالتبييت من بدري.</li>' +
+        '</ul></div>';
+    }
     else {
       var html = '';
       for (var i = 0; i < frames.length; i += 2) {
-        var white = sanHTML(frames[i] && frames[i].san, E.WHITE);
-        var black = frames[i + 1] ? sanHTML(frames[i + 1].san, E.BLACK) : '';
+        var f1 = frames[i], f2 = frames[i + 1];
         html += '<div class="mrow"><span class="no">' + (i / 2 + 1) + '.</span>' +
-          '<span class="mv' + (i === frames.length - 1 ? ' cur' : '') + '">' + white + '</span>' +
-          '<span class="mv' + (i + 1 === frames.length - 1 ? ' cur' : '') + '">' + black + '</span></div>';
+          '<span class="mv' + (i === frames.length - 1 ? ' cur' : '') + '">' +
+          sanHTML(f1 && f1.san, E.WHITE) + qBadge(f1) + '</span>' +
+          '<span class="mv' + (i + 1 === frames.length - 1 ? ' cur' : '') + '">' +
+          (f2 ? sanHTML(f2.san, E.BLACK) + qBadge(f2) : '') + '</span></div>';
       }
       box.innerHTML = html;
       box.scrollTop = box.scrollHeight;
@@ -2162,31 +2428,27 @@ button.ghost {
   }
 
   /* ---------------- أدوات ---------------- */
+  var PANEL_MIN = 320;
+  function isWide() { return window.matchMedia('(min-width: 700px) and (min-aspect-ratio: 11/10)').matches; }
+  function isShortLandscape() { return window.matchMedia('(min-width: 700px) and (max-height: 520px) and (orientation: landscape)').matches; }
   function fitBoard() {
     var game = $('game'), stage = document.querySelector('.stage');
     if (!stage || game.classList.contains('hidden')) return;
-    var wide = window.matchMedia('(min-width: 700px) and (min-height: 521px) and (orientation: landscape)').matches;
-    var shortL = window.matchMedia('(min-width: 700px) and (max-height: 520px) and (orientation: landscape)').matches;
-    var h;
-    var used = ($('barTop').offsetHeight || 38) + ($('barBottom').offsetHeight || 38) + ($('ticker').offsetHeight || 15);
-    var w;
-    if (wide || shortL) {
-      var panelW = $('panel') ? $('panel').offsetWidth : 0;
-      var padH = wide ? 24 : 16;
-      w = game.clientWidth - panelW - (wide ? 16 : 10) - padH - 22;
-    } else {
-      w = stage.clientWidth - 16;
-    }
+    var wide = isWide(), shortL = isShortLandscape();
+    var bars = ($('barTop').offsetHeight || 28) + ($('barBottom').offsetHeight || 28) + 6;
+    var w, h;
     if (wide) {
-      h = game.clientHeight - ($('barTop').offsetHeight || 44) - ($('barBottom').offsetHeight || 44) - 32;
-    } else if (shortL) {
-      h = stage.clientHeight - 6;
+      var panelW = $('panel') ? $('panel').offsetWidth : 240;
+      w = game.clientWidth - panelW - 14 - 24 - 20;
+      h = shortL ? game.clientHeight - 16 : game.clientHeight - 20 - bars;
     } else {
-      h = game.clientHeight - used - 142;
+      w = game.clientWidth - 12;
+      h = game.clientHeight - bars - PANEL_MIN - 8;
     }
     var size = Math.floor(Math.min(w, h));
-    size = clamp(size, 200, (wide || shortL) ? 1040 : 820);
+    size = clamp(size, 180, 1100);
     document.documentElement.style.setProperty('--board', size + 'px');
+    drawGraph();
   }
 
   function applyTheme() {
@@ -2242,7 +2504,7 @@ button.ghost {
     return true;
   }
 
-  function playMove(move, who) {
+  function playMove(move, who, cp) {
     var san = E.san(G.pos, move);
     var wasCapture = !!G.pos.b[move.to] || move.flag === E.F_EP;
     var movingColor = G.pos.turn;
@@ -2254,6 +2516,10 @@ button.ghost {
     var key = E.posKey(G.pos);
     G.keys[key] = (G.keys[key] || 0) + 1;
     G.frames.push(snapshot(san, move));
+    G.redo = [];
+    G.evalCp = (cp == null) ? staticEvalWhite() : cp;
+    var curFrame = G.frames[G.frames.length - 1];
+    if (curFrame) curFrame.cp = G.evalCp;
 
     var givesCheck = E.inCheck(G.pos, G.pos.turn);
     if (who === 'player') {
@@ -2271,7 +2537,6 @@ button.ghost {
     else Sound.play('move');
     vibrate(wasCapture ? 28 : 10);
 
-    G.evalCp = staticEvalWhite();
     renderAll();
     saveGame();
 
@@ -2329,7 +2594,7 @@ button.ghost {
       var whiteScore = G.pos.turn === E.WHITE ? res.score : -res.score;
       G.evalCp = whiteScore;
       if (res.score > 20000) G.evalCp = G.pos.turn === E.WHITE ? 2000 : -2000;
-      playMove(res.move, 'engine');
+      playMove(res.move, 'engine', G.evalCp);
       updateEvalBar();
     }, 90);
   }
@@ -2365,26 +2630,36 @@ button.ghost {
     if (!(playedUci in map)) return;
     var loss = pre - map[playedUci];
     var playedBest = bestUci === playedUci;
-    var q;
-    if (loss >= 250 && !playedBest) {
-      G.stats.blunders++; q = 18;
-      line.className = 'coachline warn';
-      line.innerHTML = 'الحركة دي خسرت حاجة مهمة. كان فيه أحسن: ' + sanHTML(bestSan, G.playerColor);
-      Sound.play('bad');
-    } else if (loss >= 100 && !playedBest) {
-      G.stats.inacc++; q = 62;
-      line.className = 'coachline warn';
-      line.innerHTML = 'حركة مش أحسن حاجة — كان الأحسن ' + sanHTML(bestSan, G.playerColor);
-    } else if (loss <= 15 || playedBest) {
-      G.stats.best++; q = 100;
+    var tag, q;
+    if (playedBest || loss <= 12) {
+      tag = 'best'; q = 100; G.stats.best++;
       line.className = 'coachline good';
       line.textContent = 'حركة ممتازة';
-    } else {
-      q = 86;
+    } else if (loss < 60) {
+      tag = 'good'; q = 90;
       line.textContent = 'تمام — كمل.';
+    } else if (loss < 120) {
+      tag = 'inacc'; q = 72; G.stats.inacc++;
+      line.className = 'coachline warn';
+      line.innerHTML = 'حركة مش أحسن حاجة — كان الأحسن ' + sanHTML(bestSan, G.playerColor);
+    } else if (loss < 250) {
+      tag = 'mistake'; q = 52; G.stats.inacc++;
+      line.className = 'coachline warn';
+      line.innerHTML = 'كان فيه أحسن: ' + sanHTML(bestSan, G.playerColor);
+    } else {
+      tag = 'blunder'; q = 18; G.stats.blunders++;
+      line.className = 'coachline warn';
+      line.innerHTML = 'الحركة دي ضيّعت أفضلية — كان فيه أحسن: ' + sanHTML(bestSan, G.playerColor);
+      Sound.play('bad');
     }
+    var fr = G.frames[G.frames.length - 1];
+    var sWhite = G.playerColor === E.WHITE ? map[playedUci] : -map[playedUci];
+    if (fr) fr.tag = tag;
+    G.evalCp = clamp(sWhite, -1500, 1500);
+    if (fr) fr.cp = G.evalCp;
     G.stats.qualitySum += q;
     G.stats.qualityCount += 1;
+    updateMeta(); drawGraph();
   }
 
   function showHint() {
@@ -2405,13 +2680,32 @@ button.ghost {
 
   function undoMove() {
     if (G.thinking || G.over || G.frames.length <= 1) return;
-    var popped = 0;
     while (G.frames.length > 1) {
-      G.frames.pop(); popped++;
+      G.redo.push(G.frames.pop());
       var p = E.fromFen(G.frames[G.frames.length - 1].fen);
       if (p.turn === G.playerColor) break;
     }
-    var last = G.frames[G.frames.length - 1];
+    applyFrame(G.frames[G.frames.length - 1]);
+    G.stats.undos += 1;
+    Sound.play('ui');
+    renderAll(); updateClocks(); saveGame();
+    schedulePreEval();
+  }
+
+  function redoMove() {
+    if (G.thinking || G.over || !G.redo.length) return;
+    while (G.redo.length) {
+      var fr = G.redo.pop();
+      G.frames.push(fr);
+      if (E.fromFen(fr.fen).turn === G.playerColor) break;
+    }
+    applyFrame(G.frames[G.frames.length - 1]);
+    Sound.play('ui');
+    renderAll(); updateClocks(); saveGame();
+    checkEnd();
+  }
+
+  function applyFrame(last) {
     G.pos = E.fromFen(last.fen);
     G.lastMove = last.from >= 0 ? { from: last.from, to: last.to } : null;
     G.clocks = { w: last.clocks.w, b: last.clocks.b };
@@ -2421,13 +2715,76 @@ button.ghost {
       var k = E.posKey(E.fromFen(fr.fen));
       G.keys[k] = (G.keys[k] || 0) + 1;
     });
-    G.stats.undos += 1;
-    G.evalCp = staticEvalWhite();
-    Sound.play('ui');
-    renderAll(); updateClocks(); saveGame();
-    schedulePreEval();
+    G.evalCp = last.cp == null ? staticEvalWhite() : last.cp;
   }
 
+  /* ---------------- مشاركة المباراة ---------------- */
+  function pgnText() {
+    var latin = function (s) {
+      return String(s || '')
+        .replace(/ح/g, 'N').replace(/ف/g, 'B').replace(/ر/g, 'R').replace(/و/g, 'Q').replace(/م/g, 'K')
+        .replace(/×/g, 'x');
+    };
+    var d = new Date();
+    var pad = function (v) { return (v < 10 ? '0' : '') + v; };
+    var date = d.getFullYear() + '.' + pad(d.getMonth() + 1) + '.' + pad(d.getDate());
+    var res = '*';
+    if (G.over) {
+      if (G.overText === 'كسبت!') res = G.playerColor === E.WHITE ? '1-0' : '0-1';
+      else if (G.overText === 'خسرت') res = G.playerColor === E.WHITE ? '0-1' : '1-0';
+      else res = '1/2-1/2';
+    }
+    var head = '[Event "شطرنج دراجومنستنت"]\n[Site "Dragominstinct"]\n[Date "' + date + '"]\n' +
+      '[White "' + (G.playerColor === E.WHITE ? 'Hamo' : 'Computer') + '"]\n' +
+      '[Black "' + (G.playerColor === E.BLACK ? 'Hamo' : 'Computer') + '"]\n' +
+      '[Result "' + res + '"]\n\n';
+    var frames = G.frames.slice(1), body = '';
+    for (var i = 0; i < frames.length; i += 2) {
+      body += (i / 2 + 1) + '. ' + latin(frames[i] && frames[i].san) + ' ';
+      if (frames[i + 1]) body += latin(frames[i + 1].san) + ' ';
+    }
+    return head + body.trim() + (body.trim() ? ' ' : '') + res;
+  }
+
+  function copyPgn() {
+    var txt = pgnText();
+    var old = $('sheetPgn');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var sheet = el('div', 'sheet');
+    sheet.id = 'sheetPgn';
+    var card = el('div', 'card');
+    card.innerHTML = '<h2>مباراتك</h2><p>انسخ النص ده وحطه في أي برنامج شطرنج.</p>';
+    var ta = el('textarea', 'pgnbox');
+    ta.value = txt;
+    ta.readOnly = true;
+    card.appendChild(ta);
+    var row = el('div', 'row');
+    var copyBtn = el('button', 'primary');
+    copyBtn.type = 'button';
+    copyBtn.textContent = 'انسخ';
+    var closeBtn = el('button', 'ghost');
+    closeBtn.type = 'button';
+    closeBtn.textContent = 'قفل';
+    row.appendChild(copyBtn);
+    row.appendChild(closeBtn);
+    card.appendChild(row);
+    sheet.appendChild(card);
+    document.body.appendChild(sheet);
+    var done = function (ok) { toast(ok ? 'المباراة اتنسخت' : 'اختار النص وانسخه بنفسك'); };
+    copyBtn.addEventListener('click', function () {
+      Sound.play('ui');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { ta.select(); done(false); });
+      } else { ta.select(); done(false); }
+    });
+    closeBtn.addEventListener('click', function () {
+      Sound.play('ui');
+      if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
+    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { ta.select(); });
+    } else ta.select();
+  }
   /* ---------------- النهاية ---------------- */
   function checkEnd() {
     var key = E.posKey(G.pos);
@@ -2501,6 +2858,8 @@ button.ghost {
       stat('الوقت', ar(mm) + ':' + (ss < 10 ? '0' : '') + ar(ss)) +
       stat('أكلات', ar(s.captures)) +
       stat('كشات', ar(s.checks)) +
+      stat('أفضل حركات', ar(s.best), s.best ? 'good' : '') +
+      stat('تلميحات', ar(s.hints), '') +
       stat('أخطاء كبيرة', ar(s.blunders), s.blunders ? 'bad' : 'good') +
       stat('دقة اللعب', accuracy() == null ? '—' : ar(accuracy()) + '%',
         accuracy() == null ? '' : accuracy() >= 80 ? 'good' : accuracy() >= 60 ? '' : 'bad');
@@ -2575,6 +2934,7 @@ button.ghost {
     G.timeControl = d.timeControl || 0;
     G.opponent = d.opponentId != null ? OPPONENTS[d.opponentId] : null;
     G.frames = d.frames;
+    G.redo = [];
     G.stats = d.stats || { playerMoves: 0, captures: 0, checks: 0, blunders: 0, inacc: 0, hints: 0, undos: 0, startedAt: Date.now(), elapsed: 0, best: 0, qualitySum: 0, qualityCount: 0 };
     G.stats.startedAt = Date.now() - (G.stats.elapsed || 0) * 1000;
     var last = G.frames[G.frames.length - 1];
@@ -2587,7 +2947,7 @@ button.ghost {
       G.keys[k] = (G.keys[k] || 0) + 1;
     });
     G.over = false; G.selected = -1; G.legal = []; G.hint = null; G.thinking = false;
-    G.evalCp = staticEvalWhite();
+    G.evalCp = last.cp == null ? staticEvalWhite() : last.cp;
 
     $('menu').classList.add('hidden');
     $('game').classList.remove('hidden');
@@ -2608,7 +2968,8 @@ button.ghost {
     bulb: '<path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z"/>',
     refresh: '<path d="M20.5 11a8.5 8.5 0 1 0-2.4 6"/><path d="M20.5 4v7h-7"/>',
     gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 12H2M22 12h-2.2M5.6 5.6 7.2 7.2M16.8 16.8l1.6 1.6M18.4 5.6 16.8 7.2M7.2 16.8l-1.6 1.6"/>',
-    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 10v10.5h13V10"/>'
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 10v10.5h13V10"/>',
+    redo: '<path d="M15 14 20 9l-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'
   };
   function icon(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
@@ -2628,6 +2989,7 @@ button.ghost {
     if (!box) return;
     box.innerHTML = '';
     box.appendChild(actionButton('undo', 'تراجع', undoMove));
+    box.appendChild(actionButton('redo', 'إعادة', redoMove));
     box.appendChild(actionButton('bulb', 'تلميح', showHint));
     box.appendChild(actionButton('refresh', 'جديدة', function () {
       startGame({
@@ -2888,6 +3250,7 @@ button.ghost {
       });
     });
     $('resMenu').addEventListener('click', function () { Sound.play('ui'); $('sheetResult').classList.add('hidden'); goMenu(); });
+    $('resPgn').addEventListener('click', function () { Sound.play('ui'); copyPgn(); });
     $('promoCancel').addEventListener('click', function () {
       G.pendingPromo = null; $('sheetPromo').classList.add('hidden'); clearSelection();
     });
@@ -2931,7 +3294,7 @@ button.ghost {
   window.ChessGame = { G: G, startGame: startGame, settings: settings, progress: progress };
 })();
 </script>
-<script data-build="125">
+<script data-build="130">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
@@ -2940,5 +3303,5 @@ if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace
 <script>
 (function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
 </script>
-<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 125</div></body>
+<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 130</div></body>
 </html>
