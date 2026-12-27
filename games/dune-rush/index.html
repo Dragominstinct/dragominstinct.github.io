@@ -41,13 +41,13 @@
     display:flex;align-items:center;gap:6px;font-size:13px;line-height:1.2}
   .chip b{font-weight:700;color:var(--gold-2);font-variant-numeric:tabular-nums;letter-spacing:.4px}
   .chip .k{color:#c9b899;font-size:11px}
-  #topRight{position:absolute;top:8px;right:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:64%}
-  #topLeft{position:absolute;top:8px;left:10px;display:flex;gap:6px;align-items:center;pointer-events:auto;flex-wrap:wrap;max-width:46%}
+  #topRight{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:64%}
+  #topLeft{position:absolute;top:max(10px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));display:flex;gap:6px;align-items:center;pointer-events:auto;flex-wrap:wrap;max-width:46%}
   #topLeft .chip{font-size:12px;padding:4px 8px}
   .iconbtn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);background:var(--panel);
     color:var(--gold-2);display:grid;place-items:center;font-size:15px;pointer-events:auto}
   .iconbtn:active{transform:scale(.94)}
-  #speedo{position:absolute;left:12px;bottom:12px;text-align:left;pointer-events:none}
+  #speedo{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));text-align:left;pointer-events:none}
   #speedVal{font-size:38px;font-weight:800;letter-spacing:-1px;line-height:.95;
     color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
   #speedVal small{font-size:13px;font-weight:600;color:var(--gold-2);margin-inline-start:4px;letter-spacing:0}
@@ -56,7 +56,7 @@
   #nitroBar{height:100%;width:100%;background:linear-gradient(90deg,#37b6ff,#8ce9ff);transition:width .12s linear}
   #nitroWrap.low #nitroBar{background:linear-gradient(90deg,#ff7a3d,#ffd166)}
 
-  #controls{position:absolute;right:10px;bottom:10px;display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+  #controls{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
   .tbtn{border-radius:50%;border:1px solid var(--line);background:var(--panel);color:#fff;
     display:grid;place-items:center;font-weight:700;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     box-shadow:0 6px 18px rgba(0,0,0,.45);text-align:center;line-height:1.05}
@@ -281,7 +281,7 @@ Draco decoder — Apache License 2.0 — <a href="https://github.com/google/drac
   <div id="loading"><div style="text-align:center">بيتجهّز…<div class="bar"><i id="loadBar"></i></div></div></div>
 </div>
 <script type="module" src="./js/main.js"></script>
-<script data-build="106">
+<script data-build="107">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
