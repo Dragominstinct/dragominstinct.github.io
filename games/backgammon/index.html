@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1b16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>الطاولة — لعبة الطاولة</title>
+<style>
+:root{
+  --bg:#0b1512; --bg2:#12211c; --felt:#0f3b2e; --felt2:#0a2b21;
+  --wood:#3a2116; --wood2:#5a3320; --gold:#e8c26a; --gold2:#b8913c;
+  --cream:#f3e6c8; --red:#c0392b; --red2:#8e2318;
+  --ink:#f3e6c8; --dim:#9fb3a8; --ok:#3fbf7f; --bad:#e0574f;
+  --tap:44px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);}
+body{
+  font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,sans-serif;
+  color:var(--ink); user-select:none; -webkit-user-select:none; touch-action:manipulation;
+  background:radial-gradient(120% 90% at 50% 0%,#16302a 0%,#0b1512 55%,#070d0b 100%);
+}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0}
+/* ---------- header ---------- */
+#hdr{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:2px 8px;min-height:34px;
+  background:linear-gradient(180deg,rgba(20,42,35,.95),rgba(10,22,18,.85));border-bottom:1px solid rgba(232,194,106,.18)}
+.badge{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--dim);white-space:nowrap}
+.badge b{color:var(--gold);font-size:13px}
+#scoreBadge b{font-size:15px;letter-spacing:.5px}
+.spacer{flex:1 1 auto}
+.iconbtn{width:36px;height:36px;min-width:36px;border-radius:10px;border:1px solid rgba(232,194,106,.25);
+  background:rgba(232,194,106,.07);color:var(--gold);display:grid;place-items:center;font-size:16px;cursor:pointer;padding:0}
+.iconbtn:active{transform:scale(.94);background:rgba(232,194,106,.2)}
+#hdr .iconbtn{width:var(--tap);height:var(--tap);min-width:var(--tap);font-size:15px}
+/* ---------- board ---------- */
+#stage{flex:1 1 auto;position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:0}
+#board{display:block;width:100%;height:100%;touch-action:none}
+/* ---------- footer ---------- */
+#ftr{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:2px 8px 4px;
+  background:linear-gradient(0deg,rgba(20,42,35,.95),rgba(10,22,18,.7));border-top:1px solid rgba(232,194,106,.18)}
+.btn{min-height:var(--tap);min-width:var(--tap);padding:0 12px;border-radius:12px;border:1px solid rgba(232,194,106,.35);
+  background:linear-gradient(180deg,rgba(232,194,106,.16),rgba(232,194,106,.05));color:var(--gold);
+  font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;justify-content:center}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.primary{background:linear-gradient(180deg,#e8c26a,#b8913c);color:#20160a;border-color:#f0d79a;
+  box-shadow:0 4px 14px rgba(232,194,106,.25)}
+.btn.ghost{background:transparent;border-color:rgba(243,230,200,.18);color:var(--cream);opacity:.9}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn .k{font-size:11px;opacity:.7}
+#status{font-size:12px;color:var(--dim);flex:1 1 auto;text-align:center;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#status b{color:var(--gold)}
+/* ---------- dice ---------- */
+#dice{display:flex;gap:5px;align-items:center}
+.die{width:32px;height:32px;border-radius:8px;background:linear-gradient(160deg,#fdf6e4,#e7d9b8);
+  box-shadow:inset 0 -2px 4px rgba(0,0,0,.25),0 2px 6px rgba(0,0,0,.4);position:relative;flex:0 0 auto}
+.die.used{opacity:.28;filter:grayscale(.6)}
+.die.roll{animation:shake .12s infinite}
+#dice.rolling .die{animation:shake .1s infinite}
+@keyframes shake{0%{transform:rotate(-9deg) translateY(-2px)}50%{transform:rotate(9deg) translateY(1px)}100%{transform:rotate(-9deg) translateY(-2px)}}
+.die{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:3px}
+.die span{display:grid;place-items:center}
+.die span b{width:5px;height:5px;border-radius:50%;background:#20242a;box-shadow:inset 0 1px 1px rgba(255,255,255,.4);display:block}
+.die.big{width:38px;height:38px}.die.big span b{width:6px;height:6px}
+/* ---------- overlays ---------- */
+.ov{position:fixed;inset:0;display:none;place-items:center;padding:10px;z-index:40;
+  background:radial-gradient(120% 90% at 50% 10%,rgba(16,36,30,.92),rgba(4,9,8,.97));
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto}
+.ov.show{display:grid}
+.card{width:100%;max-width:430px;max-height:100%;overflow:auto;border-radius:18px;padding:16px;
+  background:linear-gradient(170deg,#173129,#0d1d18 60%,#0a1512);
+  border:1px solid rgba(232,194,106,.28);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)}
+.card h1{margin:0 0 2px;font-size:26px;letter-spacing:.5px;color:var(--gold);
+  text-shadow:0 2px 10px rgba(232,194,106,.25)}
+.card h2{margin:0 0 10px;font-size:17px;color:var(--gold)}
+.card p{margin:6px 0;font-size:13px;line-height:1.7;color:#cfe0d6}
+.sub{font-size:12px;color:var(--dim);margin:0 0 12px}
+.row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.row>label{font-size:13px;color:var(--cream);min-width:78px}
+.seg{display:flex;flex:1;gap:4px;background:rgba(0,0,0,.28);padding:4px;border-radius:12px}
+.seg button{flex:1;min-height:var(--tap);border-radius:9px;border:1px solid transparent;background:transparent;
+  color:var(--dim);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,rgba(232,194,106,.9),rgba(184,145,60,.9));color:#1a1206;
+  box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.big{width:100%;min-height:52px;font-size:16px;margin-top:10px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px dashed rgba(243,230,200,.12)}
+.kv span:last-child{color:var(--gold);font-weight:700}
+.tag{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;background:rgba(232,194,106,.14);color:var(--gold);margin-inline-start:6px}
+/* toast */
+#toast{position:fixed;left:50%;top:46px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;
+  background:rgba(8,18,15,.94);border:1px solid rgba(232,194,106,.4);color:var(--cream);
+  padding:9px 16px;border-radius:99px;font-size:13px;z-index:60;transition:.22s;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+/* cube bubble */
+#cube{position:fixed;z-index:30;display:none;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;
+  background:linear-gradient(180deg,#1d3a30,#12261f);border:1px solid rgba(232,194,106,.5);
+  box-shadow:0 10px 30px rgba(0,0,0,.6);font-size:13px}
+#cube.show{display:flex}
+#cube button{min-height:36px;padding:0 10px;font-size:12px}
+/* rotate hint for portrait on small screens */
+#rotate{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(4,9,8,.9);text-align:center;padding:24px}
+#rotate.show{display:grid}
+#rotate .ph{font-size:44px;margin-bottom:8px;animation:tilt 1.6s infinite}
+@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+@media (orientation:portrait){ #dice{display:none} #status{text-align:right} }
+@media (max-width:560px){ #pipBadge{display:none} #matchTo{display:none} #hdr{gap:4px} }
+@media (max-height:430px){
+  .ov{padding:4px} .card{padding:8px 12px}
+  #hdr{min-height:34px;padding:2px 6px} #ftr{padding:3px 6px 4px} .die{width:28px;height:28px}
+  .card{padding:10px 12px;border-radius:14px}
+  .card h1{font-size:19px} .card h2{font-size:15px;margin-bottom:2px}
+  .card p{font-size:12px;line-height:1.5;margin:4px 0} .sub{font-size:11px;margin-bottom:6px}
+  .kv{font-size:11.5px;padding:1px 0}
+  .row{margin:5px 0} .row>label{font-size:12px;min-width:66px}
+  .seg button{min-height:38px;font-size:12px}
+  .big{min-height:40px;font-size:14px;margin-top:4px}
+}
+@media (max-width:400px){ .card h1{font-size:22px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr">
+    <div class="badge" id="scoreBadge"><span>أنت</span><b id="hScore">٠</b><span>—</span><span>الخصم</span><b id="aScore">٠</b><span id="matchTo">ماتش لـ٥</span></div>
+    <div class="badge" id="pipBadge" title="عدد النقاط المتبقية"><span>نقاطك</span><b id="pipMe">١٦٧</b><span>· الخصم</span><b id="pipAi">١٦٧</b></div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btnSound" title="الصوت">🔊</button>
+    <button class="iconbtn" id="btnMenu" title="القائمة">☰</button>
+  </header>
+  <main id="stage"><canvas id="board"></canvas></main>
+  <footer id="ftr">
+    <button class="btn primary" id="btnRoll">ارمِ</button>
+    <button class="btn" id="btnDouble" title="اعرض مضاعفة" style="display:none">×٢</button>
+    <button class="btn" id="btnHint" title="أفضل نقلة" aria-label="أفضل نقلة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.5.4.8 1 .9 1.6l.1.6h5.2l.1-.6c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3z"/></svg></button>
+    <div class="spacer"></div>
+    <div id="status">دوس «ارمِ» عشان تبدأ</div>
+    <div id="dice"></div>
+  </footer>
+</div>
+<div id="toast"></div>
+<div id="cube"><span id="cubeTxt"></span><button class="btn" id="cubeTake">اقبل</button><button class="btn ghost" id="cubePass">ارفض</button></div>
+<div id="rotate"><div><div class="ph"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#e8c26a" stroke-width="1.6" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10.5 5.5h3"/></svg></div><div style="font-size:15px;color:#f3e6c8">لف الموبايل بالعرض<br><span style="font-size:12px;color:#9fb3a8">اللعبة مصممة بالعرض — تقدر تكمل بالطول بس التجربة أحلى بالعرض</span></div><button class="btn" id="rotateOk" style="margin-top:12px;min-height:44px">كمّل بالطول</button></div></div>
+<!-- ===== start screen ===== -->
+<div class="ov show" id="ovStart">
+  <div class="card">
+    <h1>الطاولة</h1>
+    <p class="sub">لعبة الطاولة الكلاسيكية — ١٥ حجر لكل واحد، ونردك في إيدك.</p>
+    <div class="row"><label>الخصم</label>
+      <div class="seg" id="segLevel">
+        <button data-v="1">مبتدئ</button><button data-v="2">متوسط</button>
+        <button data-v="3" class="on">صعب</button><button data-v="4">خبير</button>
+      </div>
+    </div>
+    <div class="row"><label>الماتش</label>
+      <div class="seg" id="segMatch">
+        <button data-v="1">لعبة</button><button data-v="3">٣</button>
+        <button data-v="5" class="on">٥</button><button data-v="7">٧</button>
+      </div>
+    </div>
+    <div class="row"><label>النرد المضاعف</label>
+      <div class="seg" id="segCube">
+        <button data-v="1" class="on">مفعّل</button><button data-v="0">مقفول</button>
+      </div>
+    </div>
+    <button class="btn primary big" id="btnStart">ابدأ اللعب</button>
+    <button class="btn ghost big" id="btnResume" style="display:none">كمّل اللعبة المحفوظة</button>
+    <p class="sub" style="margin-top:10px;text-align:center">تلمّس أي حجر عشان تشوف نقلاته · 💡 بيوريك أحسن نقلة</p>
+  </div>
+</div>
+<!-- ===== menu ===== -->
+<div class="ov" id="ovMenu">
+  <div class="card">
+    <h2>القائمة</h2>
+    <div class="kv"><span>المستوى</span><span id="mLevel">صعب</span></div>
+    <div class="kv"><span>النتيجة</span><span id="mScore">0 — 0</span></div>
+    <div class="kv"><span>النرد المضاعف</span><span id="mCube">×1 (الوسط)</span></div>
+
+    <div class="row" style="margin-top:12px"><label>المؤثرات</label>
+      <div class="seg" id="segSound"><button data-v="1" class="on">شغّال</button><button data-v="0">مقفول</button></div>
+    </div>
+    <div class="row"><label>الموسيقى</label>
+      <div class="seg" id="segMusic"><button data-v="1" class="on">شغّالة</button><button data-v="0">مقفولة</button></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="btn primary big" id="btnCloseMenu" style="margin:0">رجوع للعب</button>
+      <button class="btn ghost big" id="btnRules" style="margin:0">إزاي نلعب؟</button>
+    </div>
+    <button class="btn ghost big" id="btnNewMatch">ماتش جديد</button>
+    <p class="sub" style="margin:6px 0 0;text-align:center;font-size:11px">الإصدار ١٫٠</p>
+  </div>
+</div>
+<!-- ===== rules ===== -->
+<div class="ov" id="ovRules">
+  <div class="card">
+    <h2>قواعد الطاولة</h2>
+    <p>كل واحد عنده ١٥ حجر. الهدف تطلع أحجارك كلها برّه اللوح قبل خصمك.</p>
+    <p><b style="color:var(--gold)">الحركة:</b> بتحرك بالعدد اللي في النرد، والحجر بيمشي في اتجاه واحد بس — من عندك لحد بيتك (الربع اللي فيه أحجارك الستة).</p>
+    <p><b style="color:var(--gold)">الضرب:</b> لو نزلت على خانة فيها حجر واحد لخصمك، الحجر بيتضرب ويروح على البار. وصاحب البار لازم ينزّله تاني قبل أي حركة، ولو الاتنين مقفولين عليه يخسر دوره.</p>
+    <p><b style="color:var(--gold)">الدبل:</b> لو النرد جه ٤-٤ بتلعب ٤ حركات بـ٤.</p>
+    <p><b style="color:var(--gold)">لازم تلعب الاتنين:</b> لو تقدر تلعب النردتين لازم تلعبهم. لو واحدة بس ينفع، لازم تلعب الأكبر.</p>
+    <p><b style="color:var(--gold)">الطلوع:</b> لما كل أحجارك تبقى في بيتك تبدأ تطلّعها. النرد لازم يطابق الخانة، ولو مفيش حجر بالرقم ده ينفع تطلّع من أعلى خانة موجودة.</p>
+    <p><b style="color:var(--gold)">الحساب:</b> اللعبة = ١ نقطة، لو خصمك مطلّعش ولا حجر = ٢ (جومون)، ولو كان لسه في بيتك أو على البار = ٣ (باكجومون). النرد المضاعف بيضاعف كل ده.</p>
+    <button class="btn big" id="btnCloseRules">فهمت</button>
+  </div>
+</div>
+<!-- ===== end of game ===== -->
+<div class="ov" id="ovEnd">
+  <div class="card">
+    <h1 id="endTitle">كسبت!</h1>
+    <p class="sub" id="endSub">لعبة نظيفة</p>
+    <div class="kv"><span>نقاط اللعبة</span><span id="endPts">1</span></div>
+    <div class="kv"><span>النتيجة في الماتش</span><span id="endScore">1 — 0</span></div>
+    <div class="kv"><span>حركات لعبتها</span><span id="endMoves">0</span></div>
+    <div class="kv"><span>أحجار ضربتها</span><span id="endHits">0</span></div>
+    <div class="kv"><span>أحجار ضاعت منك</span><span id="endLost">0</span></div>
+    <div class="kv"><span>أحسن نرد</span><span id="endBest">—</span></div>
+    <button class="btn primary big" id="btnNext">اللعبة اللي بعدها</button>
+    <button class="btn ghost big" id="btnEndMenu">القائمة</button>
+  </div>
+</div>
+<script>
+/* ============================================================
+   الطاولة — backgammon engine
+   pts[i]  i = 0..23  →  point i+1.   + = white (you)   − = black (AI)
+   white runs 24→1 (index ↓) home = 0..5 ; black runs 1→24 (index ↑) home = 18..23
+   ============================================================ */
+// ==== ENGINE START ====
+var WHITE = 'w', BLACK = 'b';
+function signOf(p){ return p === WHITE ? 1 : -1; }
+function ownerOf(v){ return v > 0 ? WHITE : v < 0 ? BLACK : null; }
+function newGame(){
+  var pts = new Array(24).fill(0);
+  pts[23] = 2;  pts[12] = 5;  pts[7] = 3;  pts[5] = 5;
+  pts[0]  = -2; pts[11] = -5; pts[16] = -3; pts[18] = -5;
+  return { pts: pts, bar:{w:0,b:0}, off:{w:0,b:0} };
+}
+function cloneState(s){
+  return { pts: s.pts.slice(), bar:{w:s.bar.w,b:s.bar.b}, off:{w:s.off.w,b:s.off.b} };
+}
+function dirOf(p){ return p === WHITE ? -1 : 1; }
+function inHome(i,p){ return p === WHITE ? (i >= 0 && i <= 5) : (i >= 18 && i <= 23); }
+function distToOff(i,p){ return p === WHITE ? i + 1 : 24 - i; }
+function barEntry(d,p){ return p === WHITE ? 24 - d : d - 1; }
+function countAt(s,i,p){ var v = s.pts[i]; return ownerOf(v) === p ? Math.abs(v) : 0; }
+function allHome(s,p){
+  if (s.bar[p] > 0) return false;
+  var sg = signOf(p), total = 0;
+  for (var i = 0; i < 24; i++){
+    if (s.pts[i] * sg > 0){ if (!inHome(i,p)) return false; total += Math.abs(s.pts[i]); }
+  }
+  return total > 0;
+}
+function pipCount(s,p){
+  var sg = signOf(p), t = s.bar[p] * 25;
+  for (var i = 0; i < 24; i++) if (s.pts[i] * sg > 0) t += Math.abs(s.pts[i]) * distToOff(i,p);
+  return t;
+}
+function stateKey(s){ return s.pts.join(',') + '|' + s.bar.w + ',' + s.bar.b + '|' + s.off.w + ',' + s.off.b; }
+/* where can one checker of p at `from` go with die d?  index | 'off' | null */
+function singleDest(s, p, from, d){
+  var sg = signOf(p), dir = dirOf(p);
+  if (from === 'bar'){
+    if (s.bar[p] <= 0) return null;
+    var bt = barEntry(d,p);
+    if (bt < 0 || bt > 23) return null;
+    var bv = s.pts[bt];
+    if (bv * sg < 0 && Math.abs(bv) > 1) return null;
+    return bt;
+  }
+  if (s.bar[p] > 0) return null;
+  if (from < 0 || from > 23) return null;
+  if (s.pts[from] * sg <= 0) return null;
+  var to = from + dir * d;
+  if (to < 0 || to > 23){
+    if (!allHome(s,p)) return null;
+    var dist = distToOff(from,p);
+    if (d === dist) return 'off';
+    if (d > dist){
+      for (var i = 0; i < 24; i++){
+        if (s.pts[i] * sg > 0){
+          var dd = distToOff(i,p);
+          if (dd > dist && dd <= d) return null;
+        }
+      }
+      return 'off';
+    }
+    return null;
+  }
+  var v = s.pts[to];
+  if (v * sg < 0 && Math.abs(v) > 1) return null;
+  return to;
+}
+function applyOne(s, p, from, to){
+  var n = cloneState(s), sg = signOf(p);
+  if (from === 'bar') n.bar[p]--; else n.pts[from] -= sg;
+  if (to === 'off') n.off[p]++;
+  else {
+    if (n.pts[to] * sg < 0){ n.pts[to] = 0; n.bar[ownerOf(-sg)]++; }
+    n.pts[to] += sg;
+  }
+  return n;
+}
+function legalSingles(s, p, d){
+  var out = [];
+  if (s.bar[p] > 0){
+    var t = singleDest(s,p,'bar',d);
+    if (t !== null) out.push({from:'bar', to:t, die:d});
+    return out;
+  }
+  var sg = signOf(p);
+  for (var i = 0; i < 24; i++){
+    if (s.pts[i] * sg > 0){
+      var to = singleDest(s,p,i,d);
+      if (to !== null) out.push({from:i, to:to, die:d});
+    }
+  }
+  return out;
+}
+/* every distinct position reachable, honouring "use as many dice as possible;
+   if only one die can be used, use the larger one" */
+function allMoves(s0, p, dice){
+  var results = new Map(), seen = new Set();
+  var stack = [{ s: s0, moves: [], used: new Array(dice.length).fill(false) }];
+  var guard = 0;
+  while (stack.length && guard++ < 40000){
+    var node = stack.pop();
+    for (var di = 0; di < dice.length; di++){
+      if (node.used[di]) continue;
+      var singles = legalSingles(node.s, p, dice[di]);
+      for (var k = 0; k < singles.length; k++){
+        var mv = singles[k];
+        var ns = applyOne(node.s, p, mv.from, mv.to);
+        var used = node.used.slice(); used[di] = true;
+        var depth = used.filter(Boolean).length;
+        var sk = stateKey(ns);
+        var sig = sk + '#' + used.map(function(u){ return u ? 1 : 0; }).join('');
+        if (seen.has(sig)) continue;
+        seen.add(sig);
+        var nmoves = node.moves.concat([mv]);
+        stack.push({ s: ns, moves: nmoves, used: used });
+        var prev = results.get(sk);
+        if (!prev || prev.moves.length < nmoves.length) results.set(sk, { state: ns, moves: nmoves });
+      }
+    }
+  }
+  var list = [];
+  results.forEach(function(v){ list.push(v); });
+  if (!list.length) return [];
+  var maxUsed = 0;
+  for (var i = 0; i < list.length; i++) maxUsed = Math.max(maxUsed, list[i].moves.length);
+  list = list.filter(function(r){ return r.moves.length === maxUsed; });
+  if (maxUsed === 1 && dice[0] !== dice[1]){
+    var bigger = Math.max(dice[0], dice[1]);
+    var only = list.filter(function(r){ return r.moves[0].die === bigger; });
+    if (only.length) list = only;
+  }
+  return list;
+}
+function hasMoves(s,p,dice){ return allMoves(s,p,dice).length > 0; }
+function isRace(s){
+  if (s.bar.w > 0 || s.bar.b > 0) return false;
+  var wBack = -1, bBack = 24;
+  for (var i = 0; i < 24; i++){ if (s.pts[i] > 0) wBack = Math.max(wBack,i); if (s.pts[i] < 0) bBack = Math.min(bBack,i); }
+  return wBack < bBack;
+}
+function scoreKind(s, loser){
+  if (s.off[loser] > 0) return 1;
+  if (s.bar[loser] > 0) return 3;
+  var winner = loser === WHITE ? BLACK : WHITE, sg = signOf(loser);
+  for (var i = 0; i < 24; i++){
+    if (s.pts[i] * sg > 0 && inHome(i, winner)) return 3;
+  }
+  return 2;
+}
+function gameOver(s){
+  if (s.off.w >= 15) return { winner: WHITE, points: scoreKind(s, BLACK) };
+  if (s.off.b >= 15) return { winner: BLACK, points: scoreKind(s, WHITE) };
+  return null;
+}
+// ==== ENGINE END ====
+</script>
+<script>
+/* ============================================================
+   خصم الكمبيوتر — تقييم اللوح + بحث
+   ============================================================ */
+// ==== AI START ====
+var ALL_ROLLS = [];
+(function(){
+  for (var a = 1; a <= 6; a++) for (var b = a; b <= 6; b++) ALL_ROLLS.push(a === b ? [a,a,a,a] : [a,b]);
+})();
+var ROLL_W = {};
+(function(){
+  for (var a = 1; a <= 6; a++) for (var b = 1; b <= 6; b++){ var k = Math.min(a,b)+'-'+Math.max(a,b); ROLL_W[k] = (ROLL_W[k]||0) + 1; }
+})();
+
+function blotExposure(s, i, owner){
+  // how likely is this blot to be hit next roll (rough): opponent checkers behind it within 6 pips
+  var opp = owner === WHITE ? BLACK : WHITE, osg = signOf(opp);
+  var dist = distToOff(i, opp);           // opponent's distance from this point
+  var threats = 0, direct = 0;
+  for (var j = 0; j < 24; j++){
+    if (s.pts[j] * osg > 0){
+      var d = dist - distToOff(j, opp);
+      if (d >= 1 && d <= 6) { threats += Math.abs(s.pts[j]); direct++; }
+    }
+  }
+  if (s.bar[opp] > 0) threats += s.bar[opp] * 2;
+  var f = Math.min(1, threats / 8);
+  return { f: f, direct: direct };
+}
+
+function evalState(s, p){
+  var o = p === WHITE ? BLACK : WHITE;
+  var sg = signOf(p), osg = signOf(o);
+  var myPip = pipCount(s,p), opPip = pipCount(s,o);
+  var race = isRace(s);
+  var score = (opPip - myPip) * (race ? 1.45 : 1.0);
+  score += (s.off[p] - s.off[o]) * 20;
+  score += (s.bar[o] - s.bar[p]) * 24;
+
+  var myHomePts = 0, oppHomePts = 0, made = 0, myBlotPen = 0, oppBlotBonus = 0;
+  var stackPen = 0;
+  var blockRun = 0, bestRun = 0;
+  for (var i = 0; i < 24; i++){
+    var v = s.pts[i];
+    if (v * sg > 0){
+      var c = Math.abs(v);
+      if (c === 1){
+        var ex = blotExposure(s, i, p);
+        var base = inHome(i, o) ? 13 : (inHome(i, p) ? 6 : 9);
+        myBlotPen += base * (0.35 + 0.9 * ex.f);
+      }
+      if (c >= 2){
+        made++;
+        if (inHome(i,p)) myHomePts++; else if (inHome(i,o)) oppHomePts++;
+        if (c > 5) stackPen += (c - 5) * 3;
+      }
+      if (c >= 2 && !inHome(i,p)){ blockRun++; bestRun = Math.max(bestRun, blockRun); } else blockRun = 0;
+    } else if (v * osg > 0){
+      var co = Math.abs(v);
+      if (co === 1){
+        var ex2 = blotExposure(s, i, o);
+        var base2 = inHome(i, p) ? 13 : (inHome(i, o) ? 6 : 9);
+        oppBlotBonus += base2 * (0.35 + 0.9 * ex2.f);
+      }
+      blockRun = 0;
+    } else blockRun = 0;
+  }
+  score += myHomePts * 5 + oppHomePts * 7 + made * 2.5;
+  score -= myBlotPen;
+  score += oppBlotBonus;
+  score -= stackPen;
+  score += bestRun * bestRun * 1.2;
+  // bearing-off efficiency: wasted pips when all checkers home
+  if (allHome(s,p)){
+    var wasted = 0, occ = [];
+    for (var k = 0; k < 6; k++) if (countAt(s,k,p) > 0) occ.push(distToOff(k,p));
+    score += s.off[p] * 6;
+    if (occ.length){
+      var highest = Math.max.apply(null, occ);
+      wasted += (6 - highest) * 0.5;
+    }
+    score -= wasted;
+  }
+  return score;
+}
+
+function staticBest(s, p, dice){
+  var list = allMoves(s, p, dice);
+  if (!list.length) return null;
+  var best = null, bestScore = -1e9;
+  for (var i = 0; i < list.length; i++){
+    var sc = evalState(list[i].state, p);
+    if (sc > bestScore){ bestScore = sc; best = list[i]; }
+  }
+  best.score = bestScore;
+  return best;
+}
+
+function rankMoves(s, p, dice){
+  var list = allMoves(s, p, dice);
+  for (var i = 0; i < list.length; i++) list[i].score = evalState(list[i].state, p);
+  list.sort(function(a,b){ return b.score - a.score; });
+  return list;
+}
+
+/* one-ply: my move, then my opponent's best reply averaged over his 21 rolls */
+function deepBest(s, p, dice, width){
+  var cands = rankMoves(s, p, dice);
+  if (!cands.length) return null;
+  var o = p === WHITE ? BLACK : WHITE;
+  var n = Math.min(width || 6, cands.length);
+  var best = cands[0], bestVal = -1e9;
+  for (var i = 0; i < n; i++){
+    var c = cands[i];
+    var total = 0, wsum = 0;
+    for (var r = 0; r < ALL_ROLLS.length; r++){
+      var roll = ALL_ROLLS[r];
+      var w = ROLL_W[Math.min(roll[0],roll[1]) + '-' + Math.max(roll[0],roll[1])];
+      var replies = allMoves(c.state, o, roll);
+      var worst = 1e9;
+      if (!replies.length){ worst = evalState(c.state, p); }
+      else {
+        var lim = Math.min(replies.length, 40);
+        for (var j = 0; j < lim; j++){
+          var v = evalState(replies[j].state, p);
+          if (v < worst) worst = v;
+        }
+      }
+      total += worst * w; wsum += w;
+    }
+    var val = total / wsum;
+    if (val > bestVal){ bestVal = val; best = c; }
+  }
+  best.score = bestVal;
+  return best;
+}
+
+function aiChoose(s, p, dice, level){
+  var list = allMoves(s, p, dice);
+  if (!list.length) return null;
+  var r = Math.random();
+  if (level <= 1){                                  // مبتدئ — عشوائي
+    return list[Math.floor(Math.random() * list.length)];
+  }
+  var ranked = rankMoves(s, p, dice);
+  if (level === 2){                                 // متوسط
+    if (r < 0.55) return ranked[0];
+    var pool = ranked.slice(0, Math.min(4, ranked.length));
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (level === 3){                                 // صعب
+    if (r < 0.12 && ranked.length > 1) return ranked[1];
+    return ranked[0];
+  }
+  return deepBest(s, p, dice, 7);                   // خبير
+}
+// ==== AI END ====
+</script>
+<script>
+/* ============================================================
+   الرسم — لوح خشب حقيقي بإضاءة وظلال
+   ============================================================ */
+// ==== VIEW START ====
+var CV = null, CX = null, L = null, TEX = null;
+function pointCol(i){ return i >= 12 ? (i - 12) : (11 - i); }
+function pointTop(i){ return i >= 12; }
+function computeLayout(){
+  var W = CV.clientWidth, H = CV.clientHeight;
+  var maxAspect = 2.5;
+  var bw0 = W - 6, bh0 = bw0 / maxAspect;
+  if (bh0 > H - 6){ bh0 = H - 6; bw0 = Math.min(W - 6, bh0 * maxAspect); }
+  var bx = (W - bw0) / 2;
+  var by = (H - bh0) / 2;
+  var info = (H - bh0) > 130;                    // مساحة فوق اللوح للمعلومات
+  if (info) by = H - bh0 - 8;
+  var fr = Math.max(5, Math.min(bw0, bh0) * 0.034);
+  var tw = Math.max(22, bw0 * 0.072);
+  var felt = { x: bx + fr, y: by + fr, w: bw0 - fr * 2 - tw, h: bh0 - fr * 2 };
+  var bw = Math.max(9, felt.w * 0.044);
+  var pw = (felt.w - bw) / 12;
+  var ph = felt.h * 0.435;
+  var r = Math.max(5, Math.min(pw * 0.415, (ph - 6) / 5.6));
+  return { w: W, h: H, info: info, board: { x: bx, y: by, w: bw0, h: bh0 }, fr: fr, tw: tw, felt: felt,
+           bar: { x: felt.x + felt.w / 2 - bw / 2, w: bw },
+           pw: pw, ph: ph, r: r,
+           tray: { x: felt.x + felt.w + fr * 0.35, y: felt.y, w: tw - fr * 0.7, h: felt.h } };
+}
+function ptX(col){ return L.felt.x + col * L.pw + (col >= 6 ? L.bar.w : 0) + L.pw / 2; }
+function ptBaseY(top){ return top ? L.felt.y : L.felt.y + L.felt.h; }
+function stackY(top, k, n){
+  var gap = Math.min(L.r * 1.62, (L.ph - L.r) / Math.max(1, Math.min(n, 6) - 1 + 0.15));
+  if (n <= 1) gap = 0;
+  var d = L.r + k * gap;
+  if (d > L.ph - L.r * 0.35) d = L.ph - L.r * 0.35;
+  return top ? L.felt.y + d : L.felt.y + L.felt.h - d;
+}
+function checkerPos(i, k, n){
+  var top = pointTop(i);
+  return { x: ptX(pointCol(i)), y: stackY(top, k, n) };
+}
+function barPos(p, k, n){
+  var x = L.bar.x + L.bar.w / 2;
+  var y = p === 'w' ? L.felt.y + L.felt.h - L.r - k * (L.r * 1.5) : L.felt.y + L.r + k * (L.r * 1.5);
+  return { x: x, y: y };
+}
+function offPos(p, k){
+  var x = L.tray.x + L.tray.w / 2;
+  var y = p === 'w' ? L.tray.y + L.tray.h - 10 - k * 4.5 : L.tray.y + 10 + k * 4.5;
+  return { x: x, y: y };
+}
+function makeTextures(){
+  // felt grain
+  var c = document.createElement('canvas'); c.width = c.height = 128;
+  var g = c.getContext('2d'); var img = g.createImageData(128,128);
+  for (var i = 0; i < img.data.length; i += 4){
+    var v = 128 + (Math.random() * 46 - 23);
+    img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 26;
+  }
+  g.putImageData(img,0,0);
+  TEX = c;
+}
+function roundRect(g,x,y,w,h,r){
+  g.beginPath();
+  g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function drawChecker(g, x, y, r, color, alpha){
+  g.save(); g.globalAlpha = alpha === undefined ? 1 : alpha;
+  var wall = r * 0.20;                     // visible side of the disc = depth
+  // contact shadow
+  g.beginPath(); g.ellipse(x + r*0.06, y + wall + r*0.34, r*1.02, r*0.62, 0, 0, 6.3);
+  g.fillStyle = 'rgba(0,0,0,.42)'; g.filter = 'blur(1.5px)'; g.fill(); g.filter = 'none';
+  // side wall
+  var wallGrad = g.createLinearGradient(x, y, x, y + wall + r);
+  if (color === 'w'){ wallGrad.addColorStop(0,'#b6a179'); wallGrad.addColorStop(1,'#7d6a44'); }
+  else { wallGrad.addColorStop(0,'#7e1f16'); wallGrad.addColorStop(1,'#4a0f0a'); }
+  g.beginPath(); g.ellipse(x, y + wall, r, r*0.96, 0, 0, 6.3); g.fillStyle = wallGrad; g.fill();
+  // top face
+  var grad = g.createRadialGradient(x - r*0.34, y - r*0.42, r*0.1, x + r*0.1, y + r*0.2, r*1.15);
+  if (color === 'w'){ grad.addColorStop(0,'#fffdf6'); grad.addColorStop(.45,'#f0e2c2'); grad.addColorStop(.85,'#cbb68e'); grad.addColorStop(1,'#a58f68'); }
+  else { grad.addColorStop(0,'#f07a63'); grad.addColorStop(.45,'#c0392b'); grad.addColorStop(.85,'#93261c'); grad.addColorStop(1,'#6d1710'); }
+  g.beginPath(); g.ellipse(x, y, r, r*0.96, 0, 0, 6.3); g.fillStyle = grad; g.fill();
+  // rim bevel
+  g.lineWidth = Math.max(1, r*0.10);
+  g.strokeStyle = color === 'w' ? 'rgba(255,255,240,.55)' : 'rgba(255,170,150,.35)';
+  g.beginPath(); g.ellipse(x, y - r*0.04, r - g.lineWidth/2, r*0.96 - g.lineWidth/2, 0, Math.PI*0.85, Math.PI*1.85); g.stroke();
+  g.strokeStyle = color === 'w' ? 'rgba(90,70,40,.5)' : 'rgba(50,8,5,.55)';
+  g.beginPath(); g.ellipse(x, y + r*0.03, r - g.lineWidth/2, r*0.96 - g.lineWidth/2, 0, Math.PI*-0.15, Math.PI*0.85); g.stroke();
+  // inlay ring
+  g.beginPath(); g.ellipse(x, y, r*0.60, r*0.575, 0, 0, 6.3);
+  g.strokeStyle = color === 'w' ? 'rgba(150,125,80,.45)' : 'rgba(255,205,195,.28)';
+  g.lineWidth = Math.max(1, r*0.07); g.stroke();
+  // specular
+  g.beginPath(); g.ellipse(x - r*0.30, y - r*0.40, r*0.40, r*0.22, -0.55, 0, 6.3);
+  g.fillStyle = 'rgba(255,255,255,.30)'; g.fill();
+  g.beginPath(); g.ellipse(x + r*0.34, y + r*0.30, r*0.22, r*0.10, 0.5, 0, 6.3);
+  g.fillStyle = 'rgba(255,255,255,.10)'; g.fill();
+  g.restore();
+}
+function draw(){
+  if (!CV || !CX || !L) return;
+  var g = CX, w = L.w, h = L.h;
+  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  g.clearRect(0, 0, w, h);
+  var tg0 = g.createRadialGradient(w*0.5, h*0.35, 20, w*0.5, h*0.5, Math.max(w,h)*0.8);
+  tg0.addColorStop(0, '#1a3a30'); tg0.addColorStop(.6, '#0c1b16'); tg0.addColorStop(1, '#060d0b');
+  g.fillStyle = tg0; g.fillRect(0, 0, w, h);
+  var B = L.board;
+  // ---- wood frame ----
+  var wood = g.createLinearGradient(B.x, B.y, B.x + B.w, B.y + B.h);
+  wood.addColorStop(0, '#7a472a'); wood.addColorStop(.35, '#4f2c1a');
+  wood.addColorStop(.62, '#63381f'); wood.addColorStop(1, '#331a10');
+  roundRect(g, B.x + 0.5, B.y + 0.5, B.w - 1, B.h - 1, Math.min(B.w,B.h)*0.05); g.fillStyle = wood; g.fill();
+  g.save(); g.clip();
+  for (var i = 0; i < 26; i++){
+    g.beginPath();
+    var yy = B.y + (i / 26) * B.h + Math.sin(i * 1.7) * 4;
+    g.moveTo(B.x, yy); g.bezierCurveTo(B.x + B.w*0.3, yy + 3, B.x + B.w*0.7, yy - 3, B.x + B.w, yy + 1);
+    g.strokeStyle = i % 2 ? 'rgba(0,0,0,.10)' : 'rgba(255,220,180,.045)';
+    g.lineWidth = 1 + (i % 3); g.stroke();
+  }
+  g.restore();
+  roundRect(g, B.x + 0.5, B.y + 0.5, B.w - 1, B.h - 1, Math.min(B.w,B.h)*0.05);
+  g.strokeStyle = 'rgba(232,194,106,.55)'; g.lineWidth = 2; g.stroke();
+  // ---- felt ----
+  var f = L.felt;
+  var fg = g.createLinearGradient(f.x, f.y, f.x, f.y + f.h);
+  fg.addColorStop(0, '#14503c'); fg.addColorStop(.5, '#0e3b2c'); fg.addColorStop(1, '#0a2b20');
+  roundRect(g, f.x, f.y, f.w, f.h, 4); g.fillStyle = fg; g.fill();
+  g.save(); g.clip();
+  if (TEX){ var pat = g.createPattern(TEX, 'repeat'); g.fillStyle = pat; g.fillRect(f.x, f.y, f.w, f.h); }
+  var lg = g.createRadialGradient(f.x + f.w*0.5, f.y + f.h*0.12, 10, f.x + f.w*0.5, f.y + f.h*0.4, f.h*1.3);
+  lg.addColorStop(0, 'rgba(255,255,220,.13)'); lg.addColorStop(.55, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.5)');
+  g.fillStyle = lg; g.fillRect(f.x, f.y, f.w, f.h);
+  g.restore();
+  drawTableInfo(g);
+  drawPoints(g);
+  drawTray(g);
+  drawCheckers(g);
+  drawAnim(g);
+  drawSelection(g);
+}
+function drawDie(g, x, y, size, val, used){
+  var r = size * 0.16;
+  g.save();
+  g.globalAlpha = used ? 0.32 : 1;
+  roundRect(g, x - size/2, y - size/2 + size*0.06, size, size, size*0.18);
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fill();
+  var gr = g.createLinearGradient(x - size/2, y - size/2, x + size/2, y + size/2);
+  gr.addColorStop(0, '#fffdf2'); gr.addColorStop(.55, '#f0e3c4'); gr.addColorStop(1, '#d3c19a');
+  roundRect(g, x - size/2, y - size/2, size, size, size*0.18);
+  g.fillStyle = gr; g.fill();
+  g.strokeStyle = 'rgba(120,95,55,.45)'; g.lineWidth = 1; g.stroke();
+  var pts = { 1:[[1,1]], 2:[[0,0],[2,2]], 3:[[0,0],[1,1],[2,2]], 4:[[0,0],[2,0],[0,2],[2,2]],
+              5:[[0,0],[2,0],[1,1],[0,2],[2,2]], 6:[[0,0],[2,0],[1,0],[0,2],[2,2],[1,2]] }[val] || [];
+  var step = size * 0.27;
+  for (var i = 0; i < pts.length; i++){
+    var px = x + (pts[i][0] - 1) * step, py = y + (pts[i][1] - 1) * step;
+    g.beginPath(); g.arc(px, py, r, 0, 6.3);
+    g.fillStyle = '#242a30'; g.fill();
+    g.beginPath(); g.arc(px - r*0.25, py - r*0.3, r*0.4, 0, 6.3); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
+  }
+  g.restore();
+}
+function drawTableInfo(g){
+  if (!L.info) return;
+  var cx = L.w/2, top = L.board.y - 6, portrait = L.h > L.w;
+  g.save(); g.textAlign = 'center';
+  if (!portrait){
+    g.fillStyle = 'rgba(232,194,106,.16)';
+    g.font = 'bold ' + Math.round(Math.min(L.w*0.12, 54)) + 'px "Segoe UI",Tahoma,sans-serif';
+    g.fillText('الطاولة', cx, top*0.42);
+    g.font = 'bold ' + Math.round(Math.min(L.w*0.05, 20)) + 'px "Segoe UI",Tahoma,sans-serif';
+    g.fillStyle = 'rgba(243,230,200,.75)';
+    var who0 = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
+    g.fillText(who0, cx, top*0.42 + 26);
+    g.font = '13px "Segoe UI",Tahoma,sans-serif';
+    g.fillStyle = 'rgba(159,179,168,.9)';
+    g.fillText('نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v), cx, top*0.42 + 48);
+    g.restore(); return;
+  }
+  var H1 = top;                       // available height above the board
+  // turn
+  g.fillStyle = 'rgba(232,194,106,.62)';
+  g.font = 'bold 24px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('الطاولة', cx, H1*0.22);
+  var who = G.phase === 'over' ? (G.over && G.over.winner === 'w' ? 'كسبت 🏆' : 'الخصم كسب') : (G.turn === 'w' ? 'دورك' : 'دور الخصم');
+  g.fillStyle = G.turn === 'w' ? '#e8c26a' : '#9fb3a8';
+  g.font = 'bold 26px "Segoe UI",Tahoma,sans-serif';
+  g.fillText(who, cx, H1*0.40);
+  // dice
+  if (G.dice && G.dice.length){
+    var size = Math.min(62, L.w * 0.16), gap = size * 0.28;
+    var total = G.dice.length * size + (G.dice.length - 1) * gap;
+    for (var i = 0; i < G.dice.length; i++){
+      var dx = cx - total/2 + size/2 + i * (size + gap);
+      drawDie(g, dx, H1*0.58, size, G.dice[i], G.used[i]);
+    }
+  } else {
+    g.fillStyle = 'rgba(159,179,168,.6)'; g.font = '15px "Segoe UI",Tahoma,sans-serif';
+    g.fillText('ارمِ النرد عشان تبدأ دورك', cx, H1*0.58 + 6);
+  }
+  // score + pips
+  g.fillStyle = 'rgba(243,230,200,.85)'; g.font = 'bold 16px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b) + '   (ماتش لـ' + toAr(G.matchTo) + ')', cx, H1*0.76);
+  g.fillStyle = 'rgba(159,179,168,.9)'; g.font = '14px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('نقاطك ' + toAr(pipCount(G.s,'w')) + '  ·  الخصم ' + toAr(pipCount(G.s,'b')) + '  ·  النرد ×' + toAr(G.cube.v), cx, H1*0.76 + 24);
+  g.fillStyle = 'rgba(232,194,106,.55)'; g.font = '12px "Segoe UI",Tahoma,sans-serif';
+  g.fillText('لف الموبايل بالعرض — اللوح هيبقى أكبر وأوضح', cx, H1*0.76 + 46);
+  g.restore();
+}
+function drawPoints(g){
+  for (var i = 0; i < 24; i++){
+    var col = pointCol(i), top = pointTop(i);
+    var x = L.felt.x + col * L.pw + (col >= 6 ? L.bar.w : 0);
+    var cx = x + L.pw / 2, base = ptBaseY(top), apex = top ? L.felt.y + L.ph : L.felt.y + L.felt.h - L.ph;
+    var dark = ((i + (top?1:0)) % 2) === 0;
+    var grd = g.createLinearGradient(0, base, 0, apex);
+    if (dark){ grd.addColorStop(0,'#7d2a22'); grd.addColorStop(1,'#4a1712'); }
+    else { grd.addColorStop(0,'#e9d9b4'); grd.addColorStop(1,'#b9a179'); }
+    g.beginPath(); g.moveTo(x + 1.5, base); g.lineTo(x + L.pw - 1.5, base); g.lineTo(cx, apex); g.closePath();
+    g.fillStyle = grd; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.22)'; g.lineWidth = 1; g.stroke();
+    if (i === 0 || i === 5 || i === 6 || i === 11 || i === 12 || i === 17 || i === 18 || i === 23){
+      g.save(); g.fillStyle = 'rgba(232,194,106,.5)'; g.font = '9px system-ui'; g.textAlign = 'center';
+      g.fillText(toAr(i + 1), cx, top ? L.felt.y + L.ph + 11 : L.felt.y + L.felt.h - L.ph - 5);
+      g.restore();
+    }
+  }
+  // bar
+  var b = L.bar;
+  var bg = g.createLinearGradient(b.x, 0, b.x + b.w, 0);
+  bg.addColorStop(0, 'rgba(0,0,0,.45)'); bg.addColorStop(.5, 'rgba(90,50,32,.75)'); bg.addColorStop(1, 'rgba(0,0,0,.45)');
+  g.fillStyle = bg; g.fillRect(b.x, L.felt.y, b.w, L.felt.h);
+  g.strokeStyle = 'rgba(232,194,106,.35)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(b.x, L.felt.y); g.lineTo(b.x, L.felt.y + L.felt.h);
+  g.moveTo(b.x + b.w, L.felt.y); g.lineTo(b.x + b.w, L.felt.y + L.felt.h); g.stroke();
+}
+function drawTray(g){
+  var t = L.tray;
+  roundRect(g, t.x + 1, t.y, t.w - 2, t.h, 4);
+  var tg = g.createLinearGradient(t.x, 0, t.x + t.w, 0);
+  tg.addColorStop(0, '#2b160d'); tg.addColorStop(.5, '#3d2013'); tg.addColorStop(1, '#241209');
+  g.fillStyle = tg; g.fill();
+  g.strokeStyle = 'rgba(232,194,106,.25)'; g.lineWidth = 1; g.stroke();
+  // divider
+  g.beginPath(); g.moveTo(t.x + 3, t.y + t.h/2); g.lineTo(t.x + t.w - 3, t.y + t.h/2);
+  g.strokeStyle = 'rgba(232,194,106,.3)'; g.stroke();
+  // borne off checkers
+  ['w','b'].forEach(function(p){
+    var n = G.s.off[p];
+    for (var k = 0; k < Math.min(n, 15); k++){
+      var pos = offPos(p, k);
+      var r = Math.min(L.tray.w * 0.34, 7);
+      g.beginPath(); g.arc(pos.x, pos.y, r, 0, 6.3);
+      g.fillStyle = p === 'w' ? '#e8d6ac' : '#a8302a'; g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke();
+    }
+    g.save();
+    g.fillStyle = 'rgba(243,230,200,.75)'; g.font = 'bold 10px system-ui'; g.textAlign = 'center';
+    g.fillText(toAr(n), t.x + t.w/2, p === 'w' ? t.y + t.h - 2 : t.y + t.h/2 - 4);
+    g.restore();
+  });
+}
+function drawCheckers(g){
+  var s = G.s;
+  var sup = G.suppress;
+  for (var i = 0; i < 24; i++){
+    var v = s.pts[i]; if (!v) continue;
+    var color = v > 0 ? 'w' : 'b', n = Math.abs(v);
+    for (var k = 0; k < n; k++){
+      if (sup && sup.at === i && sup.color === color && k === n - 1) continue;
+      var p = checkerPos(i, k, n);
+      drawChecker(g, p.x, p.y, L.r, color);
+    }
+    if (n > 5){
+      var mid = checkerPos(i, Math.min(4, n - 1), n);
+      g.save(); g.font = 'bold ' + Math.round(L.r*0.95) + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = 'rgba(0,0,0,.55)'; g.fillText(toAr(n), mid.x + 1, mid.y + 1);
+      g.fillStyle = color === 'w' ? '#3a2c14' : '#ffe8e0'; g.fillText(toAr(n), mid.x, mid.y);
+      g.restore();
+    }
+  }
+  ['w','b'].forEach(function(p){
+    var n = s.bar[p];
+    for (var k = 0; k < n; k++){
+      if (sup && sup.at === 'bar' + p && sup.color === p && k === n - 1) continue;
+      var bp = barPos(p, k, n);
+      drawChecker(g, bp.x, bp.y, L.r * 0.95, p);
+    }
+  });
+}
+function drawSelection(g){
+  if (G.sel){
+    var i = G.sel.i;
+    var p = i === 'bar' ? barPos(G.turn, G.s.bar[G.turn] - 1, G.s.bar[G.turn]) : checkerPos(i, G.s.pts[i] > 0 ? Math.abs(G.s.pts[i]) - 1 : Math.abs(G.s.pts[i]) - 1, Math.abs(G.s.pts[i]));
+    g.save(); g.beginPath(); g.arc(p.x, p.y, L.r * 1.18, 0, 6.3);
+    g.strokeStyle = 'rgba(232,194,106,.95)'; g.lineWidth = 2.5; g.shadowColor = '#e8c26a'; g.shadowBlur = 10; g.stroke(); g.restore();
+  }
+  for (var t = 0; t < G.targets.length; t++){
+    var tg = G.targets[t];
+    var pos = tg.to === 'off' ? offPos(G.turn, G.s.off[G.turn]) : checkerPos(tg.to, countAt(G.s, tg.to, G.turn), countAt(G.s, tg.to, G.turn));
+    if (tg.to === 'off') pos = { x: L.tray.x + L.tray.w/2, y: G.turn === 'w' ? L.tray.y + L.tray.h - 12 : L.tray.y + 12 };
+    g.save();
+    g.beginPath(); g.arc(pos.x, pos.y, L.r * 0.92, 0, 6.3);
+    g.fillStyle = 'rgba(232,194,106,.20)'; g.fill();
+    g.strokeStyle = 'rgba(232,194,106,.95)'; g.lineWidth = 2; g.setLineDash([4,3]); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle = '#ffe9b8'; g.font = 'bold ' + Math.round(L.r*0.9) + 'px system-ui';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(tg.die), pos.x, pos.y);
+    g.restore();
+  }
+  if (G.hintMoves && G.hintMoves.length){
+    for (var q = 0; q < G.hintMoves.length; q++){
+      var hm = G.hintMoves[q];
+      if (hm.from === 'bar' || hm.to === 'off' || hm.to === undefined) continue;
+      var a = checkerPos(hm.from, Math.abs(G.s.pts[hm.from]) - 1, Math.abs(G.s.pts[hm.from]));
+      var b = checkerPos(hm.to, countAt(G.s, hm.to, G.turn), countAt(G.s, hm.to, G.turn));
+      g.save(); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
+      g.strokeStyle = 'rgba(120,220,255,.55)'; g.lineWidth = 3; g.setLineDash([6,4]); g.stroke(); g.restore();
+    }
+  }
+}
+function drawAnim(g){
+  for (var i = 0; i < G.anim.length; i++){
+    var a = G.anim[i];
+    var k = Math.min(1, (performance.now() - a.t0) / a.dur);
+    var e = 1 - Math.pow(1 - k, 3);
+    var x = a.x0 + (a.x1 - a.x0) * e, y = a.y0 + (a.y1 - a.y0) * e - Math.sin(e * Math.PI) * L.r * 1.1;
+    drawChecker(g, x, y, L.r, a.color, 1);
+  }
+}
+// ==== VIEW END ====
+</script>
+<script>
+/* ============================================================
+   اللعب: الأدوار، النرد، الكمبيوتر، الصوت
+   ============================================================ */
+// ==== FLOW START ====
+var G = {
+  s: newGame(), turn: 'w', dice: [], used: [], phase: 'roll',
+  sel: null, targets: [], hintMoves: null, anim: [], suppress: null,
+  level: 3, matchTo: 5, score: { w: 0, b: 0 }, cube: { v: 1, owner: null },
+  crawford: false, pendingDouble: null, busy: false, over: null,
+  stats: { moves: 0, hits: 0, lost: 0, best: '' }, started: false
+};
+var SAVE_KEY = 'tawla_save_v1', PREF_KEY = 'tawla_prefs_v1';
+
+/* ---------------- sound ---------------- */
+var AC = null, SFX_ON = true, MUSIC_ON = true, musicTimer = null, musicStep = 0;
+function ac(){
+  if (!AC){ try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ return null; } }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+function tone(freq, dur, type, vol, slideTo, delay){
+  if (!SFX_ON) return; var a = ac(); if (!a) return;
+  var t0 = a.currentTime + (delay || 0);
+  var o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), t0 + dur);
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol === undefined ? 0.16 : vol, t0 + 0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+}
+function noise(dur, vol, freq, delay){
+  if (!SFX_ON) return; var a = ac(); if (!a) return;
+  var t0 = a.currentTime + (delay || 0);
+  var len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+  for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i/len, 2.2);
+  var src = a.createBufferSource(); src.buffer = buf;
+  var f = a.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 1800; f.Q.value = 0.9;
+  var g = a.createGain(); g.gain.value = vol === undefined ? 0.22 : vol;
+  src.connect(f); f.connect(g); g.connect(a.destination); src.start(t0);
+}
+function sfx(name){
+  if (!SFX_ON) return;
+  switch(name){
+    case 'dice': noise(0.16, 0.16, 1500); noise(0.12, 0.12, 2600, 0.08); noise(0.1, 0.1, 900, 0.18); break;
+    case 'place': tone(680, 0.07, 'triangle', 0.1); noise(0.05, 0.1, 2400); break;
+    case 'hit': tone(150, 0.2, 'sine', 0.2, 70); noise(0.14, 0.2, 700); break;
+    case 'off': tone(1100, 0.14, 'sine', 0.12, 1500); break;
+    case 'bad': tone(180, 0.14, 'square', 0.08, 120); break;
+    case 'double': tone(520, 0.12, 'triangle', 0.14); tone(780, 0.14, 'triangle', 0.14, null, 0.12); break;
+    case 'win': [523,659,784,1047].forEach(function(f,i){ tone(f, 0.32, 'triangle', 0.15, null, i*0.13); }); break;
+    case 'lose': [392,330,262,196].forEach(function(f,i){ tone(f, 0.34, 'sine', 0.13, null, i*0.15); }); break;
+  }
+}
+/* موسيقى: مقام حجاز هادي على وتر مشدود */
+var SCALE = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33];
+function musicTick(){
+  if (!MUSIC_ON) return;
+  var a = ac(); if (!a) return;
+  var t0 = a.currentTime + 0.02;
+  musicStep++;
+  if (musicStep % 4 === 1){
+    var bass = [146.83, 146.83, 196.00, 174.61][Math.floor(musicStep/4) % 4];
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = 'sine'; o.frequency.value = bass;
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.07, t0 + 0.25);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.9);
+    o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 2);
+  }
+  if (Math.random() < 0.72){
+    var n = SCALE[Math.floor(Math.random() * SCALE.length)];
+    var o2 = a.createOscillator(), g2 = a.createGain(), f2 = a.createBiquadFilter();
+    o2.type = 'triangle'; o2.frequency.value = n;
+    f2.type = 'lowpass'; f2.frequency.value = 1800;
+    g2.gain.setValueAtTime(0, t0); g2.gain.linearRampToValueAtTime(0.045, t0 + 0.03);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.1);
+    o2.connect(f2); f2.connect(g2); g2.connect(a.destination); o2.start(t0); o2.stop(t0 + 1.2);
+  }
+}
+function startMusic(){
+  stopMusic();
+  if (!MUSIC_ON) return;
+  musicTimer = setInterval(musicTick, 1150);
+}
+function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
+
+/* ---------------- dice ---------------- */
+function rnd6(){
+  if (window.crypto && crypto.getRandomValues){
+    var a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 6);
+  }
+  return 1 + Math.floor(Math.random() * 6);
+}
+function rollValues(){ var a = rnd6(), b = rnd6(); return [a, b]; }
+function diceArray(a, b){ return a === b ? [a,a,a,a] : [a,b]; }
+
+/* ---------------- turn flow ---------------- */
+function humanTurnStart(){
+  G.phase = 'roll'; G.dice = []; G.used = []; G.sel = null; G.targets = []; G.hintMoves = null;
+  renderDice(); setStatus('دورك — ارمِ النرد'); syncUI();
+}
+function doRoll(who){
+  if (G.phase !== 'roll' || G.busy) return;
+  G.busy = true; G.phase = 'rolling'; G.sel = null; G.targets = []; G.hintMoves = null;
+  sfx('dice'); vibrate(12);
+  var el = document.getElementById('dice');
+  el.classList.add('rolling');
+  var faces = [], n = 0;
+  var iv = setInterval(function(){
+    faces = [rnd6(), rnd6()]; renderDice(faces); if (++n > 7){ clearInterval(iv); land(); }
+  }, 70);
+  function land(){
+    var v = rollValues();
+    G.dice = diceArray(v[0], v[1]);
+    G.used = G.dice.map(function(){ return false; });
+    var lbl = Math.max(v[0],v[1]) + '-' + Math.min(v[0],v[1]);
+    if (v[0] + v[1] >= (G.stats.bestSum || 0)){ G.stats.bestSum = v[0] + v[1]; G.stats.best = lbl; }
+    renderDice();
+    el.classList.remove('rolling');
+    G.busy = false;
+    var moves = allMoves(G.s, who, G.dice);
+    if (!moves.length){
+      G.phase = 'wait';
+      setStatus(who === 'w' ? 'مفيش نقلة بالنرد ده — الدور بيروح للخصم' : 'الخصم مالوش نقلات');
+      toast(who === 'w' ? 'النرد ده مسدود عليك 😕' : 'الخصم اتقفل');
+      setTimeout(function(){ endTurn(); }, 1100);
+      return;
+    }
+    if (who === 'w'){ G.phase = 'move'; setStatus('اختار حجر وانقله'); syncUI(); }
+    else { G.phase = 'ai'; aiPlay(); }
+  }
+}
+function computeTargets(from){
+  var out = [], s = G.s, p = G.turn;
+  for (var i = 0; i < G.dice.length; i++){
+    if (G.used[i]) continue;
+    var to = singleDest(s, p, from, G.dice[i]);
+    if (to !== null) out.push({ to: to, die: G.dice[i], di: i });
+  }
+  return out;
+}
+function playMove(mv, cb){
+  var s = G.s, p = G.turn;
+  var fromPos = mv.from === 'bar' ? barPos(p, s.bar[p]-1, s.bar[p]) : checkerPos(mv.from, Math.abs(s.pts[mv.from])-1, Math.abs(s.pts[mv.from]));
+  var toPos;
+  var willHit = false;
+  if (mv.to === 'off') toPos = { x: L.tray.x + L.tray.w/2, y: p === 'w' ? L.tray.y + L.tray.h - 12 : L.tray.y + 12 };
+  else {
+    willHit = s.pts[mv.to] * signOf(p) < 0;
+    var cnt = countAt(s, mv.to, p) + (willHit ? 0 : 1);
+    toPos = checkerPos(mv.to, cnt - 1, cnt);
+  }
+  G.suppress = mv.to === 'off' ? null : { at: mv.to, color: p };
+  G.anim.push({ x0: fromPos.x, y0: fromPos.y, x1: toPos.x, y1: toPos.y, color: p, t0: performance.now(), dur: 230 });
+  G.s = applyOne(s, p, mv.from, mv.to);
+  if (willHit){ G.stats.hits += (p === 'w' ? 1 : 0); if (p === 'b') G.stats.lost++; }
+  if (p === 'w') G.stats.moves++;
+  G.lastMove = { from: mv.from, to: mv.to };
+  setTimeout(function(){
+    G.suppress = null;
+    if (willHit){ sfx('hit'); vibrate([18, 30, 22]); } else if (mv.to === 'off'){ sfx('off'); vibrate(14); } else { sfx('place'); vibrate(8); }
+    G.anim = [];
+    draw();
+    if (cb) cb();
+  }, 240);
+  requestAnimationFrame(loopAnim);
+}
+function loopAnim(){
+  if (!G.anim.length) { draw(); return; }
+  draw(); requestAnimationFrame(loopAnim);
+}
+function endTurn(){
+  if (G.phase === 'over') return;
+  var over = gameOver(G.s);
+  if (over){ finishGame(over); return; }
+  G.turn = G.turn === 'w' ? 'b' : 'w';
+  G.dice = []; G.used = []; G.sel = null; G.targets = []; G.hintMoves = null; G.pendingDouble = null;
+  save();
+  if (G.turn === 'w'){ humanTurnStart(); }
+  else {
+    G.phase = 'ai'; renderDice(); setStatus('الخصم بيفكر…'); syncUI();
+    setTimeout(function(){ maybeAiDouble(); }, 420);
+  }
+}
+function maybeAiDouble(){
+  if (G.cube.v === 0 || G.crawford) return startAiRoll();
+  var need = G.matchTo - G.score.b;
+  if (G.cube.v * 2 > need) return startAiRoll();
+  if (G.cube.owner && G.cube.owner !== 'b') return startAiRoll();
+  var pWin = winProb(G.s, 'b');
+  if (pWin > 0.74){ offerDouble('b'); return; }
+  startAiRoll();
+}
+function startAiRoll(){
+  if (G.phase === 'over') return;
+  G.phase = 'roll';
+  setTimeout(function(){ if (G.turn === 'b' && G.phase === 'roll') doRoll('b'); }, 260);
+}
+function aiPlay(){
+  var mv = aiChoose(G.s, 'b', G.dice, G.level);
+  if (!mv){ endTurn(); return; }
+  var seq = mv.moves.slice();
+  var i = 0;
+  function step(){
+    if (i >= seq.length){ setTimeout(endTurn, 180); return; }
+    var m = seq[i++];
+    // mark a matching die used
+    for (var k = 0; k < G.dice.length; k++){ if (!G.used[k] && G.dice[k] === m.die){ G.used[k] = true; break; } }
+    renderDice();
+    playMove(m, function(){ setTimeout(step, 120); });
+  }
+  setStatus('الخصم بيلعب…');
+  step();
+}
+// ==== FLOW END ====
+</script>
+<script>
+/* ============================================================
+   الواجهة، النرد المضاعف، الحفظ، اللمس
+   ============================================================ */
+// ==== UI START ====
+function toAr(v){ return String(v).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+var PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+var prefs = { level: 3, matchTo: 5, cube: 1, sound: 1, music: 1, rotated: 0 };
+
+function renderDice(faces){
+  var el = document.getElementById('dice');
+  var vals = faces || G.dice;
+  var html = '';
+  for (var i = 0; i < vals.length; i++){
+    var v = vals[i];
+    var used = G.used && G.used[i];
+    html += '<div class="die' + (used ? ' used' : '') + '">';
+    for (var c = 0; c < 9; c++) html += '<span>' + (PIPS[v].indexOf(c) >= 0 ? '<b></b>' : '') + '</span>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+function setStatus(t){ document.getElementById('status').innerHTML = t; }
+var toastT = null;
+function toast(msg){
+  var el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(function(){ el.classList.remove('show'); }, 1900);
+}
+function vibrate(p){ if (navigator.vibrate && SFX_ON) { try { navigator.vibrate(p); } catch(e){} } }
+function syncUI(){
+  document.getElementById('hScore').textContent = toAr(G.score.w);
+  document.getElementById('aScore').textContent = toAr(G.score.b);
+  document.getElementById('matchTo').textContent = G.crawford ? 'ماتش لـ' + toAr(G.matchTo) + ' · كراوفورد' : 'ماتش لـ' + toAr(G.matchTo);
+  document.getElementById('pipMe').textContent = toAr(pipCount(G.s, 'w'));
+  document.getElementById('pipAi').textContent = toAr(pipCount(G.s, 'b'));
+  document.getElementById('btnRoll').disabled = !(G.phase === 'roll' && G.turn === 'w' && !G.busy);
+  document.getElementById('btnHint').disabled = !(G.phase === 'move' && G.turn === 'w');
+  var db = document.getElementById('btnDouble');
+  db.style.display = canDouble('w') ? 'flex' : 'none';
+}
+function winProb(s, p){
+  var d = evalState(s, p) - evalState(s, p === 'w' ? 'b' : 'w');
+  var v = 1 / (1 + Math.exp(-d / 34));
+  return Math.max(0.02, Math.min(0.98, v));
+}
+
+/* ---------------- match + cube ---------------- */
+function canDouble(p){
+  if (!prefs.cube) return false;
+  if (G.crawford) return false;
+  if (G.cube.v === 0) return false;
+  if (G.cube.owner && G.cube.owner !== p) return false;
+  if (G.matchTo - G.score[p] <= G.cube.v) return false;   // pointless
+  return G.phase === 'roll' && G.turn === p;
+}
+function offerDouble(by){
+  if (by === 'w'){
+    if (!canDouble('w')) { toast('مش وقت المضاعفة'); return; }
+    sfx('double'); G.phase = 'wait';
+    setStatus('عرضت المضاعفة على الخصم…'); syncUI();
+    setTimeout(aiAnswerDouble, 850);
+  } else {
+    G.pendingDouble = 'b';
+    var c = document.getElementById('cube');
+    document.getElementById('cubeTxt').textContent = 'الخصم عرض مضاعفة → النرد ×' + toAr(G.cube.v * 2);
+    c.classList.add('show');
+    sfx('double');
+  }
+}
+function aiAnswerDouble(){
+  var p = winProb(G.s, 'b');
+  if (p > 0.26){
+    G.cube.v *= 2; G.cube.owner = 'w';
+    toast('الخصم قبل المضاعفة — النرد بقى ×' + toAr(G.cube.v));
+    G.phase = 'roll'; setStatus('النرد ×' + toAr(G.cube.v) + ' — ارمِ'); syncUI();
+  } else {
+    toast('الخصم رفض المضاعفة');
+    finishGame({ winner: 'w', points: G.cube.v, dropped: true });
+  }
+}
+function cubeTake(){
+  document.getElementById('cube').classList.remove('show');
+  G.cube.v *= 2; G.cube.owner = 'b'; G.pendingDouble = null;
+  toast('قبلت — النرد ×' + toAr(G.cube.v) + ' (مع الخصم)');
+  startAiRoll();
+}
+function cubePass(){
+  document.getElementById('cube').classList.remove('show');
+  G.pendingDouble = null;
+  finishGame({ winner: 'b', points: G.cube.v, dropped: true });
+}
+function addPoints(winner, pts){
+  G.score[winner] += pts;
+  syncUI();
+  var done = G.score.w >= G.matchTo || G.score.b >= G.matchTo;
+  if (!done && G.matchTo > 1 && !G.crawford && (G.score.w === G.matchTo - 1 || G.score.b === G.matchTo - 1)) G.crawford = true;
+  else if (G.crawford) G.crawford = false;
+  return done;
+}
+function finishGame(res){
+  if (G.phase === 'over' && G.over) return;
+  G.phase = 'over';
+  G.over = res;
+  var pts = res.points;
+  var matchDone = addPoints(res.winner, pts);
+  G.stats.pts = pts;
+  sfx(res.winner === 'w' ? 'win' : 'lose');
+  vibrate(res.winner === 'w' ? [20,60,20,60,30] : [60]);
+  save();
+  document.getElementById('endTitle').textContent = res.winner === 'w' ? (matchDone ? 'كسبت الماتش! 🏆' : 'كسبت!') : (matchDone ? 'الخصم كسب الماتش' : 'الخصم كسب');
+  var sub = res.dropped ? 'بالمضاعفة' : (pts === 3 ? 'باكجومون — ×٣' : pts === 2 ? 'جومون — ×٢' : 'لعبة نظيفة');
+  if (G.crawford) sub += ' · اللعبة الجاية كراوفورد (من غير مضاعفة)';
+  document.getElementById('endSub').textContent = sub;
+  document.getElementById('endPts').textContent = toAr(pts);
+  document.getElementById('endScore').textContent = 'أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b);
+  document.getElementById('endMoves').textContent = toAr(G.stats.moves);
+  document.getElementById('endHits').textContent = toAr(G.stats.hits);
+  document.getElementById('endLost').textContent = toAr(G.stats.lost);
+  var br = G.stats.best || '';
+  if (br && br.indexOf('-') > 0){
+    var DP = ['','واحد','اتنين','تلاتة','أربعة','خمسة','ستة'];
+    var pr = br.split('-');
+    document.getElementById('endBest').textContent = (DP[+pr[0]] || toAr(pr[0])) + ' و' + (DP[+pr[1]] || toAr(pr[1]));
+  } else document.getElementById('endBest').textContent = '—';
+  document.getElementById('btnNext').textContent = matchDone ? 'ماتش جديد' : 'اللعبة اللي بعدها';
+  G.matchDone = matchDone;
+  setTimeout(function(){ document.getElementById('ovEnd').classList.add('show'); }, 700);
+  setTimeout(function(){
+    if (res.winner === 'w'){
+      for (var i = 0; i < 40; i++) (function(k){ setTimeout(function(){
+        var c = document.createElement('div');
+        c.style.cssText = 'position:fixed;z-index:50;width:7px;height:7px;border-radius:2px;pointer-events:none;' +
+          'background:' + ['#e8c26a','#f3e6c8','#3fbf7f','#c0392b'][k%4] + ';left:' + (Math.random()*100) + 'vw;top:-10px;' +
+          'transition:transform 1.6s linear,opacity 1.6s';
+        document.body.appendChild(c);
+        requestAnimationFrame(function(){ c.style.transform = 'translateY(' + (60 + Math.random()*40) + 'vh) rotate(' + (Math.random()*720) + 'deg)'; c.style.opacity = '0'; });
+        setTimeout(function(){ c.remove(); }, 1800);
+      }, k * 45); })(i);
+    }
+  }, 720);
+}
+
+/* ---------------- save / load ---------------- */
+function save(){
+  if (!G.started) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      s: G.s, turn: G.turn, dice: G.dice, used: G.used, phase: G.phase,
+      level: G.level, matchTo: G.matchTo, score: G.score, cube: G.cube,
+      crawford: G.crawford, stats: G.stats, over: G.over, started: G.started
+    }));
+  } catch(e){}
+}
+function loadSave(){
+  try {
+    var raw = localStorage.getItem(SAVE_KEY); if (!raw) return null;
+    var d = JSON.parse(raw);
+    if (!d || !d.s || !d.s.pts || d.s.pts.length !== 24) return null;
+    return d;
+  } catch(e){ return null; }
+}
+function applySave(d){
+  G.s = d.s; G.turn = d.turn || 'w'; G.dice = d.dice || []; G.used = d.used || [];
+  G.level = d.level || 3; G.matchTo = d.matchTo || 5; G.score = d.score || {w:0,b:0};
+  G.cube = d.cube || { v: 1, owner: null }; G.crawford = !!d.crawford;
+  G.stats = d.stats || { moves:0, hits:0, lost:0, best:'' };
+  G.started = true; G.over = d.over || null;
+  G.sel = null; G.targets = []; G.hintMoves = null; G.anim = [];
+  if (G.over){ G.phase = 'over'; }
+  else if (G.turn === 'w' && G.dice.length && G.dice.some(function(u,i){ return !G.used[i]; })){
+    G.phase = 'move'; setStatus('كمّل دورك'); renderDice(); syncUI(); draw(); return;
+  }
+  else if (G.turn === 'b'){ G.phase = 'ai'; renderDice(); syncUI(); draw(); setTimeout(function(){ maybeAiDouble(); }, 600); return; }
+  else { humanTurnStart(); }
+  renderDice(); syncUI(); draw();
+}
+function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch(e){} }
+function loadPrefs(){
+  try { var d = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (d) for (var k in d) prefs[k] = d[k]; } catch(e){}
+}
+
+/* ---------------- input ---------------- */
+function hitTest(px, py){
+  var f = L.felt, t = L.tray;
+  if (px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h) return { kind: 'off' };
+  if (px >= L.bar.x - 2 && px <= L.bar.x + L.bar.w + 2) return { kind: 'bar' };
+  if (px < f.x || px > f.x + f.w || py < f.y || py > f.y + f.h) return null;
+  var x = px - f.x - (px > L.bar.x ? L.bar.w : 0);
+  var col = Math.floor(x / L.pw);
+  if (col < 0) col = 0; if (col > 11) col = 11;
+  var top = py < f.y + f.h / 2;
+  var idx = top ? (12 + col) : (11 - col);
+  return { kind: 'point', i: idx };
+}
+function onTap(ev){
+  if (!G.started || G.phase === 'over' || G.busy) return;
+  var r = CV.getBoundingClientRect();
+  var px = (ev.clientX - r.left), py = (ev.clientY - r.top);
+  var hit = hitTest(px, py);
+  if (!hit) return;
+  if (G.phase !== 'move' || G.turn !== 'w') return;
+  var idx = hit.kind === 'point' ? hit.i : (hit.kind === 'bar' ? 'bar' : 'off');
+  // 1) a highlighted destination?
+  for (var i = 0; i < G.targets.length; i++){
+    var tg = G.targets[i];
+    if ((tg.to === idx) || (idx === 'off' && tg.to === 'off')){
+      var from = G.sel.i;
+      G.used[tg.di] = true;
+      G.sel = null; G.targets = []; G.hintMoves = null;
+      playMove({ from: from, to: tg.to, die: tg.die }, afterHumanMove);
+      return;
+    }
+  }
+  // 2) select own checker
+  if (hit.kind === 'bar' && G.s.bar.w > 0){ select('bar'); return; }
+  if (hit.kind === 'point'){
+    var v = G.s.pts[idx];
+    if (v > 0){ select(idx); return; }
+  }
+  G.sel = null; G.targets = []; draw();
+}
+function select(i){
+  G.sel = { i: i };
+  G.targets = computeTargets(i);
+  if (!G.targets.length){ sfx('bad'); toast('الحجر ده مفيش له نقلة بالنرد ده'); G.sel = null; }
+  draw();
+}
+function afterHumanMove(){
+  save();
+  var anyLeft = false;
+  for (var i = 0; i < G.dice.length; i++){
+    if (G.used[i]) continue;
+    if (legalSingles(G.s, 'w', G.dice[i]).length) { anyLeft = true; break; }
+  }
+  if (!anyLeft){ setTimeout(endTurn, 260); return; }
+  G.phase = 'move'; G.sel = null; G.targets = []; renderDice(); syncUI();
+  setStatus('كمّل باقي النرد'); draw();
+}
+function hint(){
+  if (G.phase !== 'move') return;
+  var dice = G.dice.filter(function(v, i){ return !G.used[i]; });
+  if (!dice.length) return;
+  var best = deepBest(G.s, 'w', dice, 6);
+  if (!best){ toast('مفيش نقلة'); return; }
+  G.hintMoves = best.moves;
+  sfx('place');
+  toast('أحسن نقلة: ' + best.moves.map(function(m){
+    return (m.from === 'bar' ? 'البار' : toAr(m.from + 1)) + '→' + (m.to === 'off' ? 'طلوع' : toAr(m.to + 1));
+  }).join(' · '));
+  draw();
+  setTimeout(function(){ G.hintMoves = null; draw(); }, 4200);
+}
+
+/* ---------------- sizing + init ---------------- */
+var view = { dpr: 1 };
+function resize(){
+  var stage = document.getElementById('stage');
+  var sw = stage.clientWidth, sh = stage.clientHeight;
+  var w = sw, h = sh;
+  var dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  view.dpr = dpr;
+  CV.style.width = Math.floor(w) + 'px';
+  CV.style.height = Math.floor(h) + 'px';
+  CV.width = Math.floor(w * dpr);
+  CV.height = Math.floor(h * dpr);
+  L = computeLayout();
+  draw();
+}
+function segSetup(id, get, set){
+  var box = document.getElementById(id);
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(box.children, function(c){ c.classList.remove('on'); });
+    b.classList.add('on'); set(parseInt(b.dataset.v, 10)); sfx('place');
+  });
+  var cur = get();
+  [].forEach.call(box.children, function(c){ c.classList.toggle('on', parseInt(c.dataset.v,10) === cur); });
+}
+function startMatch(){
+  G.s = newGame(); G.turn = 'w'; G.dice = []; G.used = []; G.phase = 'roll';
+  G.score = { w: 0, b: 0 }; G.cube = { v: 1, owner: null }; G.crawford = false;
+  G.stats = { moves:0, hits:0, lost:0, best:'' }; G.over = null; G.matchDone = false;
+  G.started = true; G.level = prefs.level; G.matchTo = prefs.matchTo;
+  document.getElementById('ovEnd').classList.remove('show');
+  document.getElementById('ovStart').classList.remove('show');
+  humanTurnStart(); resize(); save();
+  if (prefs.music) startMusic();
+}
+function nextGame(){
+  document.getElementById('ovEnd').classList.remove('show');
+  if (G.matchDone){ startMatch(); return; }
+  G.s = newGame(); G.turn = 'w'; G.dice = []; G.used = []; G.phase = 'roll'; G.over = null;
+  G.cube = { v: 1, owner: null };
+  G.stats = { moves:0, hits:0, lost:0, best:'' };
+  humanTurnStart(); resize(); save();
+}
+function openMenu(){
+  document.getElementById('mLevel').textContent = ['','مبتدئ','متوسط','صعب','خبير'][G.level];
+  document.getElementById('mScore').textContent = 'أنت ' + toAr(G.score.w) + ' — الخصم ' + toAr(G.score.b) + ' (ماتش لـ' + toAr(G.matchTo) + ')';
+  document.getElementById('mCube').textContent = '×' + toAr(G.cube.v) + ' ' + (G.cube.owner === 'w' ? '(معاك)' : G.cube.owner === 'b' ? '(مع الخصم)' : '(الوسط)');
+
+  document.getElementById('ovMenu').classList.add('show');
+}
+function init(){
+  loadPrefs();
+  SFX_ON = !!prefs.sound; MUSIC_ON = !!prefs.music;
+  CV = document.getElementById('board');
+  CX = CV.getContext('2d');
+  makeTextures();
+  segSetup('segLevel', function(){ return prefs.level; }, function(v){ prefs.level = v; G.level = v; savePrefs(); });
+  segSetup('segMatch', function(){ return prefs.matchTo; }, function(v){ prefs.matchTo = v; savePrefs(); });
+  segSetup('segCube', function(){ return prefs.cube; }, function(v){ prefs.cube = v; savePrefs(); });
+  segSetup('segSound', function(){ return prefs.sound; }, function(v){ prefs.sound = v; SFX_ON = !!v; savePrefs(); });
+  document.getElementById('btnStart').addEventListener('click', function(){ ac(); startMatch(); });
+  document.getElementById('btnResume').addEventListener('click', function(){
+    var d = loadSave(); if (!d) return;
+    document.getElementById('ovStart').classList.remove('show');
+    applySave(d); if (prefs.music) startMusic();
+  });
+  document.getElementById('btnRoll').addEventListener('click', function(){ doRoll('w'); });
+  document.getElementById('btnHint').addEventListener('click', hint);
+  document.getElementById('btnDouble').addEventListener('click', function(){ offerDouble('w'); });
+  segSetup('segMusic', function(){ return prefs.music; }, function(v){
+    prefs.music = v; MUSIC_ON = !!v; savePrefs();
+    if (v){ ac(); startMusic(); } else stopMusic();
+  });
+  document.getElementById('btnMenu').addEventListener('click', openMenu);
+  document.getElementById('btnCloseMenu').addEventListener('click', function(){ document.getElementById('ovMenu').classList.remove('show'); });
+  document.getElementById('btnRules').addEventListener('click', function(){ document.getElementById('ovRules').classList.add('show'); });
+  document.getElementById('btnCloseRules').addEventListener('click', function(){ document.getElementById('ovRules').classList.remove('show'); });
+  document.getElementById('btnNewMatch').addEventListener('click', function(){
+    document.getElementById('ovMenu').classList.remove('show'); startMatch();
+  });
+  document.getElementById('btnNext').addEventListener('click', nextGame);
+  document.getElementById('btnEndMenu').addEventListener('click', function(){
+    document.getElementById('ovEnd').classList.remove('show'); openMenu();
+  });
+  document.getElementById('cubeTake').addEventListener('click', cubeTake);
+  document.getElementById('cubePass').addEventListener('click', cubePass);
+  var sndBtn = document.getElementById('btnSound');
+  function paintSound(){ sndBtn.textContent = SFX_ON ? '🔊' : '🔇'; sndBtn.style.opacity = SFX_ON ? 1 : .5; }
+  paintSound();
+  sndBtn.addEventListener('click', function(){
+    SFX_ON = !SFX_ON; prefs.sound = SFX_ON ? 1 : 0; paintSound(); savePrefs();
+    if (SFX_ON){ ac(); sfx('place'); }
+  });
+  CV.addEventListener('pointerdown', function(e){ e.preventDefault(); onTap(e); }, { passive: false });
+  window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', function(){ setTimeout(resize, 250); });
+  var saved = loadSave();
+  if (saved){ document.getElementById('btnResume').style.display = 'flex'; }
+  resize();
+  // شاشة أول مرة
+  G.started = false; draw();
+  if (window.innerWidth < 520 && window.innerHeight > window.innerWidth && !prefs.rotated){
+    document.getElementById('rotate').classList.add('show');
+  }
+  document.getElementById('rotateOk').addEventListener('click', function(){
+    document.getElementById('rotate').classList.remove('show'); prefs.rotated = 1; savePrefs();
+  });
+}
+document.addEventListener('DOMContentLoaded', init);
+// ==== UI END ====
+</script>
+</body>
+</html>
