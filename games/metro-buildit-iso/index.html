@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="screen-orientation" content="landscape">
 <title>Metro BuildIt — خريطة METROPOLIS</title>
+<link rel="icon" href="../../icon-192.png">
 <link rel="stylesheet" href="./style.css">
-<script data-build="103">
+<script data-build="104">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -364,7 +365,7 @@
 .hardhat-btn .ic{width:26px;height:26px;stroke-width:1.6}
 .lvl-badge .ic{width:18px;height:18px}
 
-  /* ===== النسخة ٢: تنبيهات، تابات، تقارير ===== */
+  /* ===== النسخة 2: تنبيهات، تابات، تقارير ===== */
   .date-chip{display:flex;align-items:center;gap:5px}
   .date-chip .ic{width:13px;height:13px}
   .alert-chip{
@@ -508,15 +509,15 @@
       <div class="storage-row">
         <div class="storage-item">
           <span class="s-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-energy"/></svg></span>
-          <span class="s-nums"><span class="s-val" id="powerVal">٠</span><span class="s-sep">/</span><span class="s-cap" id="powerCap">٠</span></span>
+          <span class="s-nums"><span class="s-val" id="powerVal">0</span><span class="s-sep">/</span><span class="s-cap" id="powerCap">0</span></span>
         </div>
         <div class="storage-item">
           <span class="s-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-box"/></svg></span>
-          <span class="s-nums"><span class="s-val" id="storeVal">٠</span><span class="s-sep">/</span><span class="s-cap" id="storeCap">٠</span></span>
+          <span class="s-nums"><span class="s-val" id="storeVal">0</span><span class="s-sep">/</span><span class="s-cap" id="storeCap">0</span></span>
         </div>
         <div class="storage-item">
           <span class="s-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fuel"/></svg></span>
-          <span class="s-nums"><span class="s-val" id="waterVal">٠</span><span class="s-sep">/</span><span class="s-cap" id="waterCap">٠</span></span>
+          <span class="s-nums"><span class="s-val" id="waterVal">0</span><span class="s-sep">/</span><span class="s-cap" id="waterCap">0</span></span>
         </div>
       </div>
     </div>
@@ -541,9 +542,9 @@
     <!-- جانب يمين -->
     <div class="side-right">
       <button class="shop-bag" id="btnShop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-bag"/></svg><span class="red-dot"></span></button>
-      <div class="event-bubble" id="ev1"><span class="ev-ic pink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg></span><span>٣ي</span></div>
-      <div class="event-bubble" id="ev2"><span class="ev-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-snow"/></svg></span><span>١٦س</span></div>
-      <div class="event-bubble" id="ev3"><span class="ev-ic gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gift"/></svg></span><span>٩س</span></div>
+      <div class="event-bubble" id="ev1"><span class="ev-ic pink"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg></span><span>3ي</span></div>
+      <div class="event-bubble" id="ev2"><span class="ev-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-snow"/></svg></span><span>16س</span></div>
+      <div class="event-bubble" id="ev3"><span class="ev-ic gold"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-gift"/></svg></span><span>9س</span></div>
     </div>
 
     <!-- تحت شمال -->
@@ -563,7 +564,7 @@
         </div>
       </div>
       <div class="trophy-cluster">
-        <button class="trophy-btn metro-btn" id="btnMetro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-map"/></svg><span class="badge-num zero" id="metroBadge">٠</span></button>
+        <button class="trophy-btn metro-btn" id="btnMetro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-map"/></svg><span class="badge-num zero" id="metroBadge">0</span></button>
         <button class="trophy-btn" id="btnClub"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-globe"/></svg></button>
       </div>
     </div>
@@ -627,5 +628,8 @@
 { "imports": { "three": "./three.module.min.js" } }
 </script>
 <script type="module" src="./game.js"></script>
+<script>
+(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
+</script>
 </body>
 </html>

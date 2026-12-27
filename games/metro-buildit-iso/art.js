@@ -1299,6 +1299,21 @@ export function buildLampLayer(lamps, strength = 1) {
 /* ============================================================
    عربية
    ============================================================ */
+/* تفاصيل العربية (زجاج + كشافات) كجيمترى منفصل عشان تتعمل instancing */
+export function carDetailGeo() {
+  const b = new Builder();
+  b.box(0.085, 0.04, 0.09, C.glass, { y: 0.085, z: -0.01 });
+  if (GLOW) {
+    b.glowBox(0.11, 0.016, 0.03, 0xfff3c8, { y: 0.05, z: 0.085 });
+    b.glowBox(0.11, 0.014, 0.02, 0xff5a3c, { y: 0.05, z: -0.085 });
+  } else {
+    b.box(0.11, 0.014, 0.03, C.lit, { y: 0.05, z: 0.085 });
+    b.box(0.11, 0.014, 0.02, C.carRed, { y: 0.05, z: -0.085 });
+  }
+  const m = b.build(solidMat);
+  return { geo: m.geometry, mat: m.material };
+}
+
 export function carMesh(color) {
   const b = new Builder();
   b.box(0.1, 0.05, 0.19, color, { y: 0.045 });

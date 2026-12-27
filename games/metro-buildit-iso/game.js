@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PALETTE, multiCurveMesh, buildingMesh, buildEnvironment, carMesh, hash, setTheme, themeLights, themeSky, setLamp, themeGlow, lampLocal, buildLampLayer, setStyle } from './art.js';
+import { PALETTE, multiCurveMesh, buildingMesh, buildEnvironment, carMesh, carDetailGeo, hash, setTheme, themeLights, themeSky, setLamp, themeGlow, lampLocal, buildLampLayer, setStyle } from './art.js';
 
 /* الثيم من الرابط: ?theme=bright */
 setTheme(new URLSearchParams(location.search).get('theme') || 'warm');
@@ -290,7 +290,8 @@ document.addEventListener('visibilitychange', function () {
 /* ---------- عناصر الصفحة ---------- */
 const $ = (id) => document.getElementById(id);
 const AR_D = ['\u0660', '\u0661', '\u0662', '\u0663', '\u0664', '\u0665', '\u0666', '\u0667', '\u0668', '\u0669'];
-const AD = v => String(v).replace(/[0-9]/g, d => AR_D[+d]);
+/* قاعدة حمو: كل الأرقام لاتينية 0-9 (الأرقام العربية-الهندية بتطلع مربعات فاضية في خطوط كتير) */
+const AD = v => String(v);
 function adText(root) {
   if (!root) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -305,21 +306,21 @@ const el = {
 
 /* ---------- أهداف المدينة ---------- */
 const QUESTS = [
-  { id: 'house12', ar: 'وصّل المنازل السكنية لـ١٢', need: 12, of: 'res', reward: 300 },
-  { id: 'road14', ar: 'ارسم ١٤ بلاطة طرق', need: 14, of: 'road', reward: 220 },
-  { id: 'shop4', ar: 'افتح ٤ متاجر تجارية', need: 4, of: 'comm', reward: 280 },
-  { id: 'park4', ar: 'اعمل ٤ حدائق', need: 4, of: 'park', reward: 260 },
-  { id: 'happy75', ar: 'خلّي رضا السكان ٧٥٪', need: 75, of: 'happy', reward: 450 },
-  { id: 'pop600', ar: 'وصّل السكان لـ٦٠٠', need: 600, of: 'pop', reward: 520 },
-  { id: 'lvl3', ar: 'ارفع مستوى المدينة لـ٣', need: 3, of: 'level', reward: 600 },
+  { id: 'house12', ar: 'وصّل المنازل السكنية لـ12', need: 12, of: 'res', reward: 300 },
+  { id: 'road14', ar: 'ارسم 14 بلاطة طرق', need: 14, of: 'road', reward: 220 },
+  { id: 'shop4', ar: 'افتح 4 متاجر تجارية', need: 4, of: 'comm', reward: 280 },
+  { id: 'park4', ar: 'اعمل 4 حدائق', need: 4, of: 'park', reward: 260 },
+  { id: 'happy75', ar: 'خلّي رضا السكان 75٪', need: 75, of: 'happy', reward: 450 },
+  { id: 'pop600', ar: 'وصّل السكان لـ600', need: 600, of: 'pop', reward: 520 },
+  { id: 'lvl3', ar: 'ارفع مستوى المدينة لـ3', need: 3, of: 'level', reward: 600 },
   { id: 'power1', ar: 'ابنِ محطة كهرباء', need: 1, of: 'power', reward: 400 },
   { id: 'water1', ar: 'ابنِ برج مياه', need: 1, of: 'water', reward: 360 },
   { id: 'school1', ar: 'افتح أول مدرسة', need: 1, of: 'school', reward: 420 },
   { id: 'clinic1', ar: 'افتح مستشفى', need: 1, of: 'clinic', reward: 520 },
-  { id: 'jobs200', ar: 'وصّل الوظائف لـ٢٠٠', need: 200, of: 'jobs', reward: 500 },
-  { id: 'happy85', ar: 'رضا السكان ٨٥٪', need: 85, of: 'happy', reward: 700 },
-  { id: 'pop1500', ar: 'وصّل السكان لـ١٥٠٠', need: 1500, of: 'pop', reward: 900 },
-  { id: 'lvl5', ar: 'المدينة توصل مستوى ٥', need: 5, of: 'level', reward: 1200 }
+  { id: 'jobs200', ar: 'وصّل الوظائف لـ200', need: 200, of: 'jobs', reward: 500 },
+  { id: 'happy85', ar: 'رضا السكان 85٪', need: 85, of: 'happy', reward: 700 },
+  { id: 'pop1500', ar: 'وصّل السكان لـ1500', need: 1500, of: 'pop', reward: 900 },
+  { id: 'lvl5', ar: 'المدينة توصل مستوى 5', need: 5, of: 'level', reward: 1200 }
 ];
 function questValue(q) {
   if (q.of === 'happy') return Math.floor(state.happy);
@@ -490,8 +491,10 @@ const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 400);
 let viewSize = CONFIG.VIEW_START;
 
 /* إضاءة دافية على ورق */
-scene.add(new THREE.HemisphereLight(LIGHTS.hemiSky, LIGHTS.hemiGround, LIGHTS.hemi * DARK));
-scene.add(new THREE.AmbientLight(0xffffff, LIGHTS.ambient * DARK));
+const hemiLight = new THREE.HemisphereLight(LIGHTS.hemiSky, LIGHTS.hemiGround, LIGHTS.hemi * DARK);
+scene.add(hemiLight);
+const ambLight = new THREE.AmbientLight(0xffffff, LIGHTS.ambient * DARK);
+scene.add(ambLight);
 const sun = new THREE.DirectionalLight(LIGHTS.sunColor, LIGHTS.sun * DARK);
 sun.position.set(-16, 26, 14);
 sun.castShadow = true;
@@ -505,6 +508,38 @@ sun.shadow.camera.far = 110;
 sun.shadow.bias = -0.0009;
 sun.shadow.normalBias = 0.02;
 scene.add(sun);
+
+/* ---------- دورة ليل/نهار ---------- */
+const DAY = { t: 0.30, len: 210, f: 1, auto: true };
+const _dnSun = LIGHTS.sun * DARK, _dnHemi = LIGHTS.hemi * DARK, _dnAmb = LIGHTS.ambient * DARK;
+const _cSkyDay = new THREE.Color(themeSky());
+const _cSkyNight = new THREE.Color(0x0b1633);
+const _cSunDay = new THREE.Color(LIGHTS.sunColor);
+const _cSunWarm = new THREE.Color(0xff9a52);
+const _cMix = new THREE.Color();
+const _hourParam = parseFloat(new URLSearchParams(location.search).get('hour'));
+if (!isNaN(_hourParam)) { DAY.t = (((_hourParam % 24) + 24) % 24) / 24; DAY.auto = false; }
+
+function updateDayNight(dt) {
+  if (DAY.auto) DAY.t = (DAY.t + dt / DAY.len) % 1;
+  const ang = (DAY.t - 0.25) * Math.PI * 2;
+  const alt = Math.sin(ang);
+  const dayF = clamp(alt * 1.7 + 0.14, 0, 1);
+  const duskF = clamp(1 - Math.abs(alt) * 3.0, 0, 1);
+  DAY.f = dayF;
+  sun.position.set(Math.cos(ang) * 20, Math.max(4, alt * 30), 14 - Math.cos(ang) * 8);
+  sun.intensity = _dnSun * (0.07 + 0.93 * dayF);
+  _cMix.copy(_cSunWarm).lerp(_cSunDay, 1 - duskF * 0.75);
+  sun.color.copy(_cMix);
+  hemiLight.intensity = _dnHemi * (0.24 + 0.76 * dayF);
+  ambLight.intensity = _dnAmb * (0.32 + 0.68 * dayF);
+  _cMix.copy(_cSkyNight).lerp(_cSkyDay, dayF);
+  if (scene.background && scene.background.copy) scene.background.copy(_cMix);
+  if (scene.fog && scene.fog.color) scene.fog.color.copy(_cMix);
+  const night = 1 - dayF;
+  if (glowMesh && glowMesh.material && glowMesh.material.color) glowMesh.material.color.setScalar(0.34 + 1.06 * night);
+  if (lampMesh && lampMesh.material && lampMesh.material.color) lampMesh.material.color.setScalar(0.36 + 0.84 * night);
+}
 
 /* الأرض والبيئة: نجيلة، شط، بحر، طريق ساحلي، شجر */
 buildEnvironment(scene, GRID);
@@ -556,6 +591,8 @@ function buildWeather(kind) {
 }
 function updateWeather(dt) {
   if (!WEATHER.mesh) return;
+  if (WEATHER.mesh.visible !== PERF.q.weather) WEATHER.mesh.visible = PERF.q.weather;
+  if (!PERF.q.weather) return;
   const p = WEATHER.pos, n = p.length / 3;
   const sway = WEATHER.kind === 'autumn' || WEATHER.kind === 'winter' ? Math.sin(performance.now() / 900) * 0.4 : 0;
   for (let i = 0; i < n; i++) {
@@ -701,6 +738,30 @@ function refreshRoadsAround(gx, gz) {
 const cars = [];
 const CAR_COLORS = [0xd7523f, 0x3f7fa8, 0xf0e7d2, 0x4f9a5c, 0xe8b93f, 0x8b5a9e, 0x2f4a57];
 
+/* العربيات بـ InstancedMesh: كل العربيات في نداءين رسم بدل واحد لكل عربية */
+const CAR_MAX = 48;
+const CAR_BODY_GEO = new THREE.BoxGeometry(0.1, 0.05, 0.19);
+CAR_BODY_GEO.translate(0, 0.045, 0);
+const CAR_BODY_MAT = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.62, metalness: 0.08 });
+const carBodyIM = new THREE.InstancedMesh(CAR_BODY_GEO, CAR_BODY_MAT, CAR_MAX);
+carBodyIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+carBodyIM.castShadow = true;
+carBodyIM.count = 0;
+scene.add(carBodyIM);
+const _carDet = carDetailGeo();
+const carDetailIM = new THREE.InstancedMesh(_carDet.geo, _carDet.mat, CAR_MAX);
+carDetailIM.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+carDetailIM.castShadow = false;
+carDetailIM.count = 0;
+scene.add(carDetailIM);
+const _cm = new THREE.Matrix4();
+const _cq = new THREE.Quaternion();
+const _cp = new THREE.Vector3();
+const _cs = new THREE.Vector3(1, 1, 1);
+const _cy = new THREE.Vector3(0, 1, 0);
+const _ccol = new THREE.Color();
+for (let i = 0; i < CAR_MAX; i++) carBodyIM.setColorAt(i, _ccol.setHex(0xffffff));
+
 function spawnCar(gx, gz) {
   const dirs = [];
   if (isRoad(gx + 1, gz)) dirs.push([1, 0]);
@@ -709,13 +770,11 @@ function spawnCar(gx, gz) {
   if (isRoad(gx, gz - 1)) dirs.push([0, -1]);
   if (!dirs.length) return;
   const d = dirs[hash(gx, gz, 21) % dirs.length];
-  const mesh = carMesh(CAR_COLORS[hash(gx, gz, 22) % CAR_COLORS.length]);
-  scene.add(mesh);
   cars.push({
     gx, gz, dx: d[0], dz: d[1],
     prog: (hash(gx, gz, 24) % 100) / 100,
     speed: 0.5 + (hash(gx, gz, 23) % 30) / 100,
-    mesh,
+    color: CAR_COLORS[hash(gx, gz, 22) % CAR_COLORS.length],
   });
 }
 
@@ -771,7 +830,8 @@ function syncWalkers() {
     if (!isRoad(walkers[i].gx, walkers[i].gz)) walkers.splice(i, 1);
   }
   const roads = state.buildings.filter(function (b) { return b.type === 'road'; });
-  const want = Math.min(WALKER_MAX, Math.floor(roads.length / 2));
+  const want = Math.min(WALKER_MAX, Math.floor(roads.length / 2 * PERF.q.walkers));
+  while (walkers.length > want) walkers.pop();
   let guard = 0;
   while (walkers.length < want && roads.length && guard++ < roads.length * 2) {
     const b = roads[(guard * 7 + 3) % roads.length];
@@ -821,15 +881,12 @@ function updateWalkers(dt) {
 function syncTraffic() {
   for (let i = cars.length - 1; i >= 0; i--) {
     const c = cars[i];
-    if (!isRoad(c.gx, c.gz)) {
-      scene.remove(c.mesh);
-      c.mesh.geometry.dispose();
-      cars.splice(i, 1);
-    }
+    if (!isRoad(c.gx, c.gz)) cars.splice(i, 1);
   }
   syncWalkers();
   const roads = state.buildings.filter((b) => b.type === 'road');
-  const want = Math.min(34, Math.floor(roads.length / 3));
+  const want = Math.min(34, Math.floor(roads.length / 3 * PERF.q.cars));
+  while (cars.length > want) cars.pop();
   let guard = 0;
   while (cars.length < want && roads.length && guard++ < roads.length * 2) {
     const b = roads[(guard * 5 + 1) % roads.length];
@@ -839,8 +896,19 @@ function syncTraffic() {
 }
 
 function updateTraffic(dt) {
+  let ci = 0;
+  /* تباعد العربيات: مفيش عربيتين في نفس الخلية فوق بعض */
+  const occ = new Map();
   for (const c of cars) {
-    c.prog += c.speed * dt;
+    const k = c.gx + ',' + c.gz;
+    let e = occ.get(k);
+    if (!e) { e = { maxProg: -1, who: null }; occ.set(k, e); }
+    if (c.prog > e.maxProg) { e.maxProg = c.prog; e.who = c; }
+  }
+  for (const c of cars) {
+    const ahead = occ.get(c.gx + ',' + c.gz);
+    const blocked = ahead && ahead.who && ahead.who !== c && ahead.maxProg - c.prog < 0.3;
+    if (!blocked) c.prog += c.speed * dt;
     if (c.prog >= 1) {
       c.prog -= 1;
       const ahead = [c.dx, c.dz];
@@ -875,9 +943,21 @@ function updateTraffic(dt) {
       px = bx + rx * k;
       pz = bz + rz * k;
     }
-    c.mesh.position.set(px, 0.062, pz);
-    c.mesh.rotation.y = Math.atan2(c.dx, c.dz);
+    if (ci < CAR_MAX && !occludedCell(c.gx, c.gz)) {
+      _cp.set(px, 0.062, pz);
+      _cq.setFromAxisAngle(_cy, Math.atan2(c.dx, c.dz));
+      _cm.compose(_cp, _cq, _cs);
+      carBodyIM.setMatrixAt(ci, _cm);
+      carDetailIM.setMatrixAt(ci, _cm);
+      carBodyIM.setColorAt(ci, _ccol.setHex(c.color));
+      ci++;
+    }
   }
+  carBodyIM.count = ci;
+  carDetailIM.count = ci;
+  carBodyIM.instanceMatrix.needsUpdate = true;
+  carDetailIM.instanceMatrix.needsUpdate = true;
+  if (carBodyIM.instanceColor) carBodyIM.instanceColor.needsUpdate = true;
 }
 
 /* ---------- منحنى متعدد الخلايا (بروتوتايب، مش الافتراضي) ---------- */
@@ -949,6 +1029,8 @@ function finishPaint() {
   rebuildLamps();
   rebuildGlowLayer();
   rebuildCurves();
+  if (LOD.far) rebuildLod();
+  updateOcclusion();
   updateHUD();
   queueSave();
 }
@@ -1089,7 +1171,7 @@ function buildAt(gx, gz) {
     SND.up(); buzz(12);
     addXP(8);
     updateHUD();
-    const extra = b.type === 'power' ? ' · طاقة +٨' : b.type === 'water' ? ' · مياه +١٦' : '';
+    const extra = b.type === 'power' ? ' · طاقة +8' : b.type === 'water' ? ' · مياه +16' : '';
     toast(`المبنى بقى مستوى ${AD(b.lv)}${extra}`);
   }
   updateHUD();
@@ -1219,6 +1301,206 @@ let camAngle = Math.PI / 4;
 const target = new THREE.Vector3(0, 0, 0);
 const CAM_H = 34;
 const CAM_Y = 24;
+
+/* ---------- LOD: مع الزوم بره كل المدينة بتبقى صناديق في نداء رسم واحد ---------- */
+const LOD = { on: true, thresh: 19, far: false, mesh: null, roof: null, cap: 1400 };
+const LOD_COLORS = {
+  res: 0xc2a98d, comm: 0x9db6c9, ind: 0x9b9b8c, park: 0x4f7c3b, service: 0xa9b1b9,
+  power: 0x8b9096, water: 0x6f9fc0, school: 0xc9b98a, police: 0x8fa8c8, clinic: 0xbfd0d8, landmark: 0xd8c07a
+};
+const _lm = new THREE.Matrix4();
+const _lp = new THREE.Vector3();
+const _lq = new THREE.Quaternion();
+const _ls = new THREE.Vector3(1, 1, 1);
+const _lc = new THREE.Color();
+
+function buildLodMesh() {
+  if (LOD.mesh) return;
+  const bodyGeo = new THREE.BoxGeometry(1, 1, 1);
+  bodyGeo.translate(0, 0.5, 0);
+  const roofGeo = new THREE.BoxGeometry(1, 1, 1);
+  roofGeo.translate(0, 0.5, 0);
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  LOD.mesh = new THREE.InstancedMesh(bodyGeo, mat, LOD.cap);
+  LOD.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  LOD.mesh.castShadow = true;
+  LOD.mesh.receiveShadow = true;
+  LOD.mesh.count = 0;
+  LOD.mesh.visible = false;
+  LOD.mesh.frustumCulled = false;
+  scene.add(LOD.mesh);
+  LOD.roof = new THREE.InstancedMesh(roofGeo, new THREE.MeshLambertMaterial({ color: 0xffffff }), LOD.cap);
+  LOD.roof.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  LOD.roof.castShadow = true;
+  LOD.roof.receiveShadow = true;
+  LOD.roof.count = 0;
+  LOD.roof.visible = false;
+  LOD.roof.frustumCulled = false;
+  scene.add(LOD.roof);
+  for (let i = 0; i < LOD.cap; i++) {
+    LOD.mesh.setColorAt(i, _lc.setHex(0xffffff));
+    LOD.roof.setColorAt(i, _lc.setHex(0xffffff));
+  }
+}
+
+/* لون الحيطة ولون السقف من جيمترى المبنى نفسه: أكتر لون متكرر (مش متوسط) */
+function lodColors(b, h) {
+  if (b._lodCol) return b._lodCol;
+  const g = b.mesh.geometry;
+  const pos = g && g.attributes && g.attributes.position && g.attributes.position.array;
+  const col = g && g.attributes && g.attributes.color && g.attributes.color.array;
+  if (!pos || !col) { b._lodCol = { wall: 0xb8ab97, roof: 0x9a5a44 }; return b._lodCol; }
+  const hist = new Map();
+  const add = (v, w) => {
+    /* الشبابيك الغامقة كتير جدًا فبتاكل اللون — بنستبعد أي حاجة لمعانها واطي */
+    const lum = col[v * 3] * 0.299 + col[v * 3 + 1] * 0.587 + col[v * 3 + 2] * 0.114;
+    if (lum < 0.20) return;
+    const r = Math.round(col[v * 3] * 12), gg = Math.round(col[v * 3 + 1] * 12), bb = Math.round(col[v * 3 + 2] * 12);
+    const k = (r << 8) | (gg << 4) | bb;
+    let e = hist.get(k);
+    if (!e) { e = { n: 0, w: 0, r: 0, g: 0, b: 0 }; hist.set(k, e); }
+    e.n++; e.w += w; e.r += col[v * 3]; e.g += col[v * 3 + 1]; e.b += col[v * 3 + 2];
+  };
+  const nv = pos.length / 3;
+  const cut = h * 0.58;
+  const wallH = new Map();
+  for (let v = 0; v < nv; v++) {
+    const y = pos[v * 3 + 1];
+    if (y > cut) add(v, 1);
+    else if (y > h * 0.05 && y < h * 0.8) { add(v, 2); }
+  }
+  let bestWall = null, bestRoof = null;
+  hist.forEach(function (e) {
+    const c = new THREE.Color(e.r / e.n, e.g / e.n, e.b / e.n);
+    if (e.w === e.n) {
+      /* السقف: أكتر لون مشبع في الناحية العلوية (السطح القرميدي)، والرمادي بيتجاهل */
+      const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
+      const sat = mx > 0.02 ? (mx - mn) / mx : 0;
+      if (sat >= 0.18 && mx > 0.10) {
+        if (!bestRoof || e.n > bestRoof.n) bestRoof = { n: e.n, c: c, s: sat };
+      }
+    } else { if (!bestWall || e.n > bestWall.n) bestWall = { n: e.n, c: c }; }
+  });
+  if (!bestWall) {
+    let r = 0, g2 = 0, b2 = 0, n2 = 0;
+    for (let v = 0; v < nv; v++) { r += col[v * 3]; g2 += col[v * 3 + 1]; b2 += col[v * 3 + 2]; n2++; }
+    bestWall = { c: new THREE.Color(r / n2, g2 / n2, b2 / n2) };
+  }
+  let roof = bestRoof ? bestRoof.c : null;
+  const wall = bestWall.c.clone().multiplyScalar(1.12);
+  /* سقف رمادي أو مش موجود؟ القرميدي هو لون أسطح المدينة، فبنستخدمه */
+  if (!roof) roof = new THREE.Color(0xa8503c);
+  else {
+    const mx = Math.max(roof.r, roof.g, roof.b), mn = Math.min(roof.r, roof.g, roof.b);
+    if (mx < 0.02 || (mx - mn) / mx < 0.18) roof = new THREE.Color(0xa8503c);
+  }
+  b._lodCol = { wall: wall.getHex(), roof: roof.getHex() };
+  return b._lodCol;
+}
+
+function rebuildLod() {
+  buildLodMesh();
+  let i = 0;
+  for (const b of state.buildings) {
+    if (b.type === 'road' || !b.mesh || i >= LOD.cap) continue;
+    const g = b.mesh.geometry;
+    if (!g) continue;
+    if (!g.boundingBox) g.computeBoundingBox();
+    const bb = g.boundingBox;
+    const w = Math.max(0.45, bb.max.x - bb.min.x);
+    const d = Math.max(0.45, bb.max.z - bb.min.z);
+    const h = Math.max(0.35, bb.max.y);
+    const cc = lodColors(b, h);
+    _lp.set(b.mesh.position.x, 0, b.mesh.position.z);
+    /* الجسم: الحيطة بلونها، ويسيب وشاح علوي للسقف */
+    _ls.set(w, h * 0.56, d);
+    _lm.compose(_lp, _lq, _ls);
+    LOD.mesh.setMatrixAt(i, _lm);
+    LOD.mesh.setColorAt(i, _lc.setHex(cc.wall));
+    /* السقف: وشاح علوي واضح (٢٨٪ من الارتفاع) عشان اللون القرميدي يبان من بعيد */
+    _lp.y = h * 0.56;
+    _ls.set(w * 1.04, Math.max(0.20, h * 0.44), d * 1.04);
+    _lm.compose(_lp, _lq, _ls);
+    LOD.roof.setMatrixAt(i, _lm);
+    LOD.roof.setColorAt(i, _lc.setHex(cc.roof));
+    i++;
+  }
+  LOD.mesh.count = i;
+  LOD.roof.count = i;
+  LOD.mesh.instanceMatrix.needsUpdate = true;
+  LOD.roof.instanceMatrix.needsUpdate = true;
+  if (LOD.mesh.instanceColor) LOD.mesh.instanceColor.needsUpdate = true;
+  if (LOD.roof.instanceColor) LOD.roof.instanceColor.needsUpdate = true;
+}
+
+/* ---------- Occlusion culling: مبنى واقف ورا مبنى أطول منه ومش باين ---------- */
+const OCC = { on: true, culled: 0, cars: 0 };
+function heightOf(b) {
+  if (b._h !== undefined) return b._h;
+  const g = b.mesh && b.mesh.geometry;
+  if (g) { if (!g.boundingBox) g.computeBoundingBox(); b._h = g.boundingBox.max.y; }
+  else b._h = 0.5;
+  return b._h;
+}
+function restoreVis() {
+  for (const b of state.buildings) if (b.type !== 'road' && b.mesh && !b.mesh.visible) b.mesh.visible = true;
+}
+function updateOcclusion() {
+  /* لما LOD بعيد شغال هو اللي ماسك الظهور — متلمسوش */
+  if (LOD.far) { OCC.culled = 0; return; }
+  if (!OCC.on) { if (OCC.culled) { restoreVis(); OCC.culled = 0; } return; }
+  const ca = Math.cos(camAngle), sa = Math.sin(camAngle);
+  /* لازم نظرة قطرية عشان الحساب يبقى دقيق */
+  if (Math.abs(ca) < 0.55 || Math.abs(sa) < 0.55) { if (OCC.culled) { restoreVis(); OCC.culled = 0; } return; }
+  const sx = ca > 0 ? 1 : -1, sz = sa > 0 ? 1 : -1;
+  const hmap = OCC.hmap || (OCC.hmap = new Map());
+  hmap.clear();
+  for (const b of state.buildings) if (b.type !== 'road' && b.mesh) hmap.set(b.x + ',' + b.z, heightOf(b));
+  let culled = 0;
+  for (const b of state.buildings) {
+    if (b.type === 'road' || !b.mesh) continue;
+    const h = heightOf(b);
+    let hidden = false;
+    for (let i = 1; i <= 3 && !hidden; i++) {
+      const hh = hmap.get((b.x + i * sx) + ',' + (b.z + i * sz));
+      if (hh !== undefined && hh >= h + i * 0.95) hidden = true;
+    }
+    b.mesh.visible = !hidden;
+    if (hidden) culled++;
+  }
+  OCC.culled = culled;
+}
+function occludedCell(gx, gz) {
+  if (!OCC.on || LOD.far) return false;
+  const ca = Math.cos(camAngle), sa = Math.sin(camAngle);
+  if (Math.abs(ca) < 0.55 || Math.abs(sa) < 0.55) return false;
+  const sx = ca > 0 ? 1 : -1, sz = sa > 0 ? 1 : -1;
+  const hmap = OCC.hmap;
+  if (!hmap) return false;
+  for (let i = 1; i <= 2; i++) {
+    const hh = hmap.get((gx + i * sx) + ',' + (gz + i * sz));
+    if (hh !== undefined && hh >= 1.35) return true;
+  }
+  return false;
+}
+
+function updateLOD() {
+  if (!LOD.on) { if (LOD.far) setLodFar(false); return; }
+  const far = viewSize >= LOD.thresh;
+  if (far !== LOD.far) setLodFar(far);
+}
+
+function setLodFar(far) {
+  LOD.far = far;
+  buildLodMesh();
+  if (far) rebuildLod();
+  LOD.mesh.visible = far;
+  if (LOD.roof) LOD.roof.visible = far;
+  for (const b of state.buildings) {
+    if (b.type !== 'road' && b.mesh) b.mesh.visible = !far;
+  }
+  PERF.lod = far ? 'far' : 'near';
+}
 
 function applyFrustum(){
   const w = Math.max(1, appEl.clientWidth);
@@ -1396,8 +1678,142 @@ canvas.addEventListener('wheel', (e) => {
 
 /* ---------- الحلقة ---------- */
 let lastTime = performance.now();
+/* ---------- قياس الأداء: كل نظام لوحده بـ performance.now ---------- */
+const PERF = {
+  sys: { month: 0, traffic: 0, walkers: 0, trains: 0, weather: 0, anims: 0, daynight: 0, view: 0, render: 0 },
+  acc: { month: 0, traffic: 0, walkers: 0, trains: 0, weather: 0, anims: 0, daynight: 0, view: 0, render: 0 },
+  n: 0, avg: 0, worst: 0, cpu: 0, calls: 0, tris: 0,
+  hist: [], tier: 'high', drops: [], log: [], frames: 0, enabled: true,
+  q: { walkers: 1, cars: 1, weather: true },
+  boot: performance.now(), lowSince: 0, highSince: 0, cooldownUntil: 0,
+  WARMUP_MS: 3000, WARMUP_FRAMES: 60, LOW_MS: 2500, HIGH_MS: 10000,
+  LOW_LIMIT: 16.7, HIGH_LIMIT: 13.0, COOLDOWN_MS: 6000,
+  budget: { render: 9.0, shadows: 2.5, traffic: 0.6, walkers: 0.5, trains: 0.3, weather: 0.4, anims: 0.5, daynight: 0.15, view: 0.2, ui: 0.4, spare: 1.0 }
+};
+function perfTick() {
+  const t = {};
+  for (const k in PERF.acc) { t[k] = PERF.acc[k] / Math.max(1, PERF.n); PERF.acc[k] = 0; }
+  PERF.sys = t;
+  PERF.cpu = t.month + t.traffic + t.walkers + t.trains + t.weather + t.anims + t.daynight + t.view + t.render;
+  PERF.calls = renderer.info.render.calls;
+  PERF.tris = renderer.info.render.triangles;
+  PERF.hist.push({ cpu: +PERF.cpu.toFixed(2), calls: PERF.calls, tris: PERF.tris });
+  if (PERF.hist.length > 20) PERF.hist.shift();
+  PERF.n = 0;
+  perfDegrade(performance.now());
+}
+/* الميزانية اتملت؟ أقل حاجة تأثيرًا تنزل لوحدها — بعد تسخين وتأكيد، وبطلوع كمان */
+function perfDegrade(now) {
+  if (!PERF.enabled) return;
+  /* ١) فترة تسخين: أول ٣ ثواني أو أول ٦٠ فريم متتحسبش */
+  if (now - PERF.boot < PERF.WARMUP_MS || PERF.frames < PERF.WARMUP_FRAMES) return;
+  /* ٢) تهدئة بعد أي تغيير عشان مفيش وميض */
+  if (now < PERF.cooldownUntil) return;
+  const avg = PERF.avg;
+  if (avg > PERF.LOW_LIMIT) {
+    PERF.highSince = 0;
+    if (!PERF.lowSince) PERF.lowSince = now;
+    /* ٣) التنزيل بعد ٢.٥ ثانية متصلة واطي */
+    if (now - PERF.lowSince >= PERF.LOW_MS) { applyStep(-1, now); PERF.lowSince = now; }
+  } else if (avg < PERF.HIGH_LIMIT) {
+    PERF.lowSince = 0;
+    if (!PERF.highSince) PERF.highSince = now;
+    /* ٤) الطلوع بعد ١٠ ثواني متصلة مرتاح */
+    if (now - PERF.highSince >= PERF.HIGH_MS) { applyStep(1, now); PERF.highSince = now; }
+  } else {
+    PERF.lowSince = 0; PERF.highSince = 0;
+  }
+}
+
+/* سلّم بالترتيب: أول ما ينزل هو أول ما يطلع */
+const PERF_LADDER = ['tilt', 'particles', 'shadowSize', 'walkers', 'cars'];
+function applyStep(dir, now) {
+  if (dir < 0) {
+    const next = PERF_LADDER.find(function (k) { return PERF.drops.indexOf(k) < 0; });
+    if (!next) return;
+    PERF.drops.push(next);
+    setFeature(next, false);
+  } else {
+    if (!PERF.drops.length) return;
+    const back = PERF.drops.pop();
+    setFeature(back, true);
+  }
+  PERF.cooldownUntil = now + PERF.COOLDOWN_MS;
+  PERF.log.push({ at: Math.round(now - PERF.boot), dir: dir < 0 ? 'down' : 'up', avg: +PERF.avg.toFixed(1) });
+  if (PERF.log.length > 20) PERF.log.shift();
+}
+function setFeature(k, on) {
+  if (k === 'tilt') { if (typeof window.__setTilt === 'function') window.__setTilt(on); }
+  else if (k === 'particles') { PERF.q.weather = on; if (WEATHER.mesh) WEATHER.mesh.visible = on; }
+  else if (k === 'shadowSize') { renderer.shadowMap.enabled = on; scene.traverse(function (o) { if (o.material) o.material.needsUpdate = true; }); }
+  else if (k === 'walkers') { PERF.q.walkers = on ? 1 : 0.45; syncWalkers(); }
+  else if (k === 'cars') { PERF.q.cars = on ? 1 : 0.6; syncTraffic(); }
+}
 let monthTimer = 0;
 const FPS = { frames: 0, t0: performance.now(), fps: 0, worst: 999, samples: [] };
+/* ---------- Tilt-shift: نص الدقة، ٩ عينات، ويقفل لوحده لو الفريمات نزلت ---------- */
+const TILT = { on: true, strength: 0.9, rt: null, w: 0, h: 0, quad: null, quadCam: null, quadScene: null, cost: 0 };
+const _tiltParam = new URLSearchParams(location.search).get('tilt');
+if (_tiltParam === '0') TILT.on = false;
+
+function buildTilt() {
+  if (TILT.quad) return;
+  TILT.rt = new THREE.WebGLRenderTarget(2, 2, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+  TILT.quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  TILT.quadScene = new THREE.Scene();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: TILT.rt.texture }, uTexel: { value: new THREE.Vector2(1, 1) }, uStrength: { value: TILT.strength } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; uniform vec2 uTexel; uniform float uStrength; varying vec2 vUv;',
+      'void main(){',
+      '  float d = abs(vUv.y - 0.5) * 2.0;',
+      '  float b = smoothstep(0.30, 1.0, d) * uStrength;',
+      '  vec2 o = uTexel * b;',
+      '  vec4 c = texture2D(tDiffuse, vUv) * 0.28;',
+      '  c += texture2D(tDiffuse, vUv + vec2(0.0, o.y)) * 0.14;',
+      '  c += texture2D(tDiffuse, vUv - vec2(0.0, o.y)) * 0.14;',
+      '  c += texture2D(tDiffuse, vUv + vec2(o.x, 0.0)) * 0.12;',
+      '  c += texture2D(tDiffuse, vUv - vec2(o.x, 0.0)) * 0.12;',
+      '  c += texture2D(tDiffuse, vUv + vec2(o.x * 0.7, o.y * 0.7)) * 0.10;',
+      '  c += texture2D(tDiffuse, vUv - vec2(o.x * 0.7, o.y * 0.7)) * 0.10;',
+      '  c += texture2D(tDiffuse, vUv + vec2(o.x * 0.7, -o.y * 0.7)) * 0.05;',
+      '  c += texture2D(tDiffuse, vUv - vec2(o.x * 0.7, -o.y * 0.7)) * 0.05;',
+      '  c.rgb = mix(c.rgb * 12.92, 1.055 * pow(max(c.rgb, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c.rgb));',
+      '  gl_FragColor = c;',
+      '}'
+    ].join('\n'),
+    depthTest: false, depthWrite: false
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  quad.frustumCulled = false;
+  TILT.quadScene.add(quad);
+  TILT.quad = quad;
+  TILT.mat = mat;
+}
+
+function tiltResize() {
+  const c = renderer.domElement;
+  const w = Math.max(2, Math.floor(c.width * 0.75));
+  const h = Math.max(2, Math.floor(c.height * 0.75));
+  if (w === TILT.w && h === TILT.h) return;
+  TILT.w = w; TILT.h = h;
+  TILT.rt.setSize(w, h);
+  if (TILT.mat) TILT.mat.uniforms.uTexel.value.set(1 / w, 1 / h);
+}
+
+function renderFrame() {
+  if (!TILT.on) { renderer.render(scene, camera); return; }
+  buildTilt();
+  tiltResize();
+  renderer.setRenderTarget(TILT.rt);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  const _t = performance.now();
+  renderer.render(TILT.quadScene, TILT.quadCam);
+  TILT.cost = TILT.cost ? TILT.cost * 0.9 + (performance.now() - _t) * 0.1 : (performance.now() - _t);
+}
+
 function animate(now){
   requestAnimationFrame(animate);
   FPS.frames++;
@@ -1410,21 +1826,41 @@ function animate(now){
   const dt = Math.min(now - lastTime, 250);
   lastTime = now;
   if (!document.hidden) {
+    const _t0 = performance.now();
+    let _a = _t0;
     monthTimer += dt;
     if (monthTimer > CONFIG.MONTH_MS) {
       monthTimer = 0;
       onMonth();
     }
+    PERF.acc.month += performance.now() - _a; _a = performance.now();
     updateTraffic(dt / 1000);
+    PERF.acc.traffic += performance.now() - _a; _a = performance.now();
     updateWalkers(dt / 1000);
+    PERF.acc.walkers += performance.now() - _a; _a = performance.now();
     updateMetroTrains(dt / 1000);
+    PERF.acc.trains += performance.now() - _a; _a = performance.now();
     updateWeather(dt / 1000);
+    PERF.acc.weather += performance.now() - _a; _a = performance.now();
     stepAnims(dt);
+    PERF.acc.anims += performance.now() - _a; _a = performance.now();
+    updateDayNight(dt / 1000);
+    PERF.acc.daynight += performance.now() - _a; _a = performance.now();
     if (Math.abs(viewSize - viewTarget) > 0.02) {
       viewSize += (viewTarget - viewSize) * Math.min(1, dt / 140);
       applyFrustum();
     }
-    renderer.render(scene, camera);
+    updateLOD();
+    updateOcclusion();
+    PERF.acc.view += performance.now() - _a; _a = performance.now();
+    renderFrame();
+    PERF.acc.render += performance.now() - _a;
+    const _frame = performance.now() - _t0;
+    PERF.n++;
+    PERF.frames++;
+    PERF.avg = PERF.avg ? PERF.avg * 0.92 + _frame * 0.08 : _frame;
+    PERF.worst = Math.max(PERF.worst, _frame);
+    if (PERF.n >= 12) perfTick();
   }
 }
 
@@ -1509,7 +1945,7 @@ function stationComponents() {
 }
 
 /* قلب النظام: كل وظيفة في المدينة، السكان بيوصلوها إزاي؟
-   مشي (٤ بلاطات) = كاملة · مترو (محطة جنب الشغل وشبكة فيها محطة جنب البيوت) = ٩٠٪ · عربية = بتقل كل ما المدينة كبرت */
+   مشي (4 بلاطات) = كاملة · مترو (محطة جنب الشغل وشبكة فيها محطة جنب البيوت) = 90٪ · عربية = بتقل كل ما المدينة كبرت */
 function metroAccess(s) {
   const net = stationComponents();
   const homes = [], jobsB = [];
@@ -2161,7 +2597,7 @@ document.querySelectorAll('.cyber-btn').forEach(btn => {
       road:   ['تخطيط الطرق', 'اختار «طرق» من صينية البناء واسحب على الأرض لرسم طريق. أي مبنى جنبه طريق دخله كامل، واللي من غير طريق دخله ضعيف.'],
       chat:   ['المحادثة العامة', `أهلاً بك أيها العمدة! المدينة فيها ${formatNum(state.pop)} ساكن ورضاهم ${AD(Math.floor(state.happy))}٪.`],
       star:   ['التقييم والنجوم', `سكان المدينة راضون بنسبة ${AD(Math.floor(state.happy))}٪ · ${AD(cityAlerts().length)} تنبيه مفتوح`],
-      book:   ['دليل العمدة', '١) ارسم طرق. ٢) ابنِ سكني جنب الطريق. ٣) افتح تجاري وصناعي عشان الوظائف. ٤) راقب الكهرباء والمياه وابنِ محطة وبرج مياه قبل ما ينقصوا. ٥) الخدمات (مدارس، مستشفيات، شرطة) بترفع الرضا. ٦) المدينة مش بتكبر بالبيوت لوحدها: السكان محتاجين يوصلوا للوظايف. من غير مترو العربية بتوصل جزء بس، وكل ما تكبر النسبة بتقل — ابنِ محطات وامد خطوط بينها.'],
+      book:   ['دليل العمدة', '1) ارسم طرق. 2) ابنِ سكني جنب الطريق. 3) افتح تجاري وصناعي عشان الوظائف. 4) راقب الكهرباء والمياه وابنِ محطة وبرج مياه قبل ما ينقصوا. 5) الخدمات (مدارس، مستشفيات، شرطة) بترفع الرضا. 6) المدينة مش بتكبر بالبيوت لوحدها: السكان محتاجين يوصلوا للوظايف. من غير مترو العربية بتوصل جزء بس، وكل ما تكبر النسبة بتقل — ابنِ محطات وامد خطوط بينها.'],
       people: ['الأندية', 'لا توجد أندية نشطة. أنشئ ناديك وادعُ أصدقاءك.']
     };
     const [title, body] = map[k] || ['قائمة', ''];
@@ -2253,7 +2689,7 @@ function goalRows() {
     { k: 'سكان المدينة', v: state.pop, need: GOAL.pop, ar: AD(Math.floor(state.pop)) + ' / ' + AD(GOAL.pop), p: state.pop / GOAL.pop },
     { k: 'رضا السكان', v: state.happy, need: GOAL.happy, ar: AD(Math.floor(state.happy)) + '٪ / ' + AD(GOAL.happy) + '٪', p: state.happy / GOAL.happy },
     { k: 'سكان جنب مترو', v: s.metroShare, need: GOAL.share, ar: AD(Math.round(s.metroShare * 100)) + '٪ / ' + AD(GOAL.share * 100) + '٪', p: s.metroShare / GOAL.share },
-    { k: 'وظايف موصولة', v: s.jobs ? s.accessJobs / s.jobs : 0, need: 1, ar: AD(s.jobs ? Math.round(s.accessJobs / s.jobs * 100) : 0) + '٪ / ١٠٠٪', p: s.jobs ? s.accessJobs / s.jobs : 0 }
+    { k: 'وظايف موصولة', v: s.jobs ? s.accessJobs / s.jobs : 0, need: 1, ar: AD(s.jobs ? Math.round(s.accessJobs / s.jobs * 100) : 0) + '٪ / 100٪', p: s.jobs ? s.accessJobs / s.jobs : 0 }
   ];
 }
 function goalDone() { return goalRows().every(function (r) { return r.v >= r.need; }); }
@@ -2590,6 +3026,23 @@ function screenOf(gx, gz){
 }
 window.__snd = SND;
 window.__CONFIG = CONFIG;
+window.__perf = PERF;
+window.__perfTick = perfTick;
+window.__day = DAY;
+window.__lod = LOD;
+window.__setLod = function (on) { LOD.on = !!on; updateLOD(); };
+window.__rebuildLod = rebuildLod;
+window.__occ = OCC;
+window.__setOcc = function (on) { OCC.on = !!on; updateOcclusion(); };
+window.__setTilt = function (on) { TILT.on = !!on; };
+window.__tilt = TILT;
+window.__setWeather = function (on) { PERF.q.weather = !!on; if (WEATHER.mesh) WEATHER.mesh.visible = !!on; };
+window.__perfState = function () {
+  return { boot: Math.round(performance.now() - PERF.boot), frames: PERF.frames, avg: +PERF.avg.toFixed(1),
+    drops: PERF.drops.slice(), log: PERF.log.slice(), q: Object.assign({}, PERF.q),
+    sys: Object.fromEntries(Object.entries(PERF.sys).map(function (e) { return [e[0], +e[1].toFixed(2)]; })),
+    warm: (performance.now() - PERF.boot) < PERF.WARMUP_MS || PERF.frames < PERF.WARMUP_FRAMES };
+};
 window.__walkers = function () { return walkers.length; };
 window.__short = shortNum;
 window.__focus = function (gx, gz, v) { target.x = gx - HALF; target.z = gz - HALF; setView(v || 9); updateCamera(); };
