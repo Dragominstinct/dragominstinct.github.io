@@ -1,6 +1,6 @@
-// Service worker لهروب المترو: يخزّن اللعبة كاملة عشان تفتح أوفلاين،
-// والتنقّل بيتجاب من الشبكة الأول عشان أي نشر جديد يوصل للتطبيق المثبّت.
-const CACHE = 'metro-run-v1';
+// Service worker للعبة: تخزين كامل عشان تفتح أوفلاين، وتنقّل من الشبكة الأول
+// عشان أي نشر جديد يوصل للتطبيق المثبّت من أول فتحة.
+const CACHE = 'metro-run-v2';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
@@ -28,8 +28,7 @@ self.addEventListener('fetch', (e) => {
         if (res && res.ok) { const c = await caches.open(CACHE); c.put('./index.html', res.clone()); }
         return res;
       } catch (err) {
-        const hit = await caches.match('./index.html', { ignoreSearch: true });
-        return hit || new Response('offline', { status: 503 });
+        return (await caches.match('./index.html', { ignoreSearch: true })) || new Response('offline', { status: 503 });
       }
     })());
     return;

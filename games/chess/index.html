@@ -434,12 +434,6 @@ button.ghost {
   .gbar .name { font-size: 11.5px; }
 }
 </style>
-<script data-build="108">
-(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
-fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
-if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
-</script>
 </head>
 <body>
 <div id="app">
@@ -2760,6 +2754,15 @@ if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace
 
   window.ChessGame = { G: G, startGame: startGame, settings: settings, progress: progress };
 })();
+</script>
+<script data-build="109">
+(function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
+fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
+if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+<script>
+(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
 </script>
 </body>
 </html>
