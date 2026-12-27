@@ -36,7 +36,7 @@
   .round:active{transform:translateY(-50%) translate(2px,2px);box-shadow:0 0 0 #4a3b28}
   .round.dim{opacity:.35;box-shadow:none}
   /* ---- stage ---- */
-  #stage{position:relative;flex:1 1 auto;display:flex;flex-direction:column;padding:12px 14px 16px;gap:10px}
+  #stage{position:relative;flex:1 1 auto;display:flex;flex-direction:column;padding:8px 10px 10px;gap:8px;min-height:0}
   #hudRow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#6b5636}
   #hudRow.hide{visibility:hidden}
   #lives{display:flex;gap:5px}
@@ -49,17 +49,18 @@
   #timeBar{height:100%;width:100%;background:linear-gradient(90deg,#7d9450,#c65d3b);transition:width .2s linear}
   #scoreBox{font-size:19px;font-weight:700;color:#3f3324;letter-spacing:.04em}
   /* ---- board ---- */
-  #boardWrap{width:min(94vw,64vh);aspect-ratio:1/1;align-self:center;margin:auto;position:relative;border-radius:20px;
+  #boardWrap{width:100%;max-width:none;flex:1 1 auto;min-height:0;margin:0;position:relative;border-radius:20px;
+    grid-template-rows:repeat(3,1fr);
     background:#fdf9ef;
     border:2px solid #cdbb96;
     box-shadow:inset 0 0 0 8px #fffdf6, inset 0 0 0 9px #e2d4b6, 0 8px 22px -14px rgba(70,50,20,.5);
-    padding:16px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px}
-  .hole{position:relative;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+    padding:12px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:9px}
+  .hole{position:relative;aspect-ratio:1/1;align-self:center;justify-self:center;width:100%;border-radius:50%;display:grid;place-items:center;cursor:pointer;
     background:radial-gradient(circle at 50% 42%,#efe4cb,#e3d5b6 70%,#d9c9a6);
     box-shadow:inset 0 4px 10px rgba(110,85,45,.22),inset 0 -3px 0 rgba(255,255,255,.7);
     overflow:hidden}
   .hole:active{background:radial-gradient(circle at 50% 42%,#e9dcc0,#dccdab 70%,#cfbe98)}
-  .hole .critter{width:64%;height:64%;border-radius:50%;position:relative;
+  .hole .critter{width:min(78%,92px);aspect-ratio:1/1;height:auto;border-radius:50%;position:relative;
     background:radial-gradient(circle at 38% 32%,#a7bd6d,#7d9450 62%,#5c7134);
     box-shadow:0 4px 10px rgba(60,80,30,.35),inset 0 -3px 0 rgba(0,0,0,.15);
     animation:pop .16s ease-out}
@@ -68,7 +69,7 @@
   .hole .critter:before{left:26%} .hole .critter:after{right:26%}
   .hole .critter i{position:absolute;left:50%;top:58%;transform:translateX(-50%);width:26%;height:12%;
     border-radius:0 0 40% 40%;border-bottom:2.5px solid #2c2418}
-  .hole .bomb{width:62%;height:62%;border-radius:50%;position:relative;
+  .hole .bomb{width:min(74%,86px);aspect-ratio:1/1;height:auto;border-radius:50%;position:relative;
     background:radial-gradient(circle at 36% 30%,#d9836a,#c65d3b 60%,#8e3a21);
     box-shadow:0 4px 10px rgba(120,50,20,.4),inset 0 -3px 0 rgba(0,0,0,.18);
     animation:pop .16s ease-out}
@@ -107,6 +108,21 @@
     border:2px solid #4a3b28;border-radius:14px;padding:12px 26px;cursor:pointer}
   .ghost:active{background:#f0e6cf}
   @media (max-height:560px){h1{font-size:30px}.sub{font-size:12px}.play{padding:10px 38px;font-size:20px}}
+
+  /* v2: أنواع حشرات + موجات */
+  .hole .critter.gold{outline:2px solid rgba(255,246,220,.95);outline-offset:1px;background:radial-gradient(circle at 38% 32%,#f7dc8a,#d9a441 62%,#a97a1f);
+    box-shadow:0 4px 12px rgba(160,110,20,.45),inset 0 -3px 0 rgba(0,0,0,.15)}
+  .hole .critter.clock{background:radial-gradient(circle at 38% 32%,#a8dcc8,#5fae92 62%,#3d7a66);
+    box-shadow:0 4px 10px rgba(30,90,70,.35),inset 0 -3px 0 rgba(0,0,0,.15)}
+  .hole .critter.clock i{border:0;width:34%;height:34%;top:33%;border-radius:50%;
+    border:2.5px solid #1e3b32;border-top-color:transparent;transform:translateX(-50%) rotate(45deg)}
+  #waveChip{align-self:center;font-size:11px;font-weight:700;color:#8a6b3c;letter-spacing:.12em;background:#fffaf0;
+    border:1.5px solid #cdbb96;border-radius:999px;padding:3px 9px;opacity:0;transition:opacity .2s}
+  #waveChip.on{opacity:1}
+  #waveBanner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .22s;z-index:4}
+  #waveBanner.on{opacity:1}
+  #waveBanner span{background:#7d9450;color:#fffdf5;font-size:18px;font-weight:700;padding:10px 22px;border-radius:14px;
+    box-shadow:0 8px 20px rgba(60,80,30,.35);letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -124,12 +140,14 @@
       <div id="scoreBox">0</div>
     </div>
     <div id="comboLine"></div>
+    <div id="waveChip">الموجة ١</div>
+    <div id="waveBanner"><span id="waveBannerTxt"></span></div>
     <div id="boardWrap"></div>
 
     <section class="screen" id="startScreen">
       <div class="kicker">حـديـقـة سـريـعـة</div>
       <h1>لَمْحَة</h1>
-      <p class="sub">دوس على الحشرة قبل ما تختفي. خلي بالك من القنبلة الحمرا، لو دوست عليها تخسر قلب.</p>
+      <p class="sub">دوس على الحشرة قبل ما تختفي. الحشرة الدهبية بنقط أكتر، والخضرا الفاتحة بتزيد الوقت. خلي بالك من القنبلة الحمرا، لو دوست عليها تخسر قلب. كل موجة بتجيب حشرات أسرع.</p>
       <div class="modes" id="modes">
         <button class="mode" data-mode="slow" aria-pressed="false">بطيء</button>
         <button class="mode" data-mode="mid" aria-pressed="true">عادي</button>
@@ -164,7 +182,7 @@
   var BEST_KEY='lamha.best';
   var MODES={slow:{name:'بطيء',ttl:1300,label:'بطيء'},mid:{name:'عادي',ttl:1050,label:'عادي'},fast:{name:'سريع',ttl:950,label:'سريع'}};
   var mode='mid', st=null, raf=0, last=0;
-  var HOLES=9, holes=[], holeEls=[];
+  var COLS=3, ROWS=5, HOLES=COLS*ROWS, holes=[], holeEls=[];
 
   /* ---------- audio ---------- */
   var AC=null;
@@ -186,6 +204,9 @@
   }
   function sHit(n){ tone(520+Math.min(n,10)*40, 900+Math.min(n,10)*50, 0.09,'sine',0.08); }
   function sDry(){ tone(180,140,0.07,'triangle',0.05); }
+  function sGold(){ tone(900,1500,0.16,'triangle',0.1); }
+  function sClock(){ tone(520,880,0.18,'sine',0.09); }
+  function sWave(){ tone(480,960,0.22,'triangle',0.1); }
   function sBomb(){ tone(240,50,0.35,'sawtooth',0.12); }
   function sMiss(){ tone(300,120,0.16,'triangle',0.07); }
   function sEnd(){ tone(420,120,0.5,'sine',0.1); }
@@ -202,7 +223,8 @@
 
   function newGame(){
     st={ running:true, over:false, score:0, lives:3, combo:0, hits:0, time:60,
-         target:null, nextSpawn:0.25, t:0 };
+         target:null, nextSpawn:0.25, t:0, wave:1, waveHits:0, waveGoal:6, waveT:0 };
+    paintWave();
     scoreBox.textContent='0';
     document.getElementById('comboLine').textContent='';
     document.getElementById('barSub').textContent=MODES[mode].name;
@@ -224,7 +246,7 @@
     var s=Math.round(st.score), b=best();
     if(s>b){ b=s; setBest(s); }
     document.getElementById('endScore').textContent=s;
-    document.getElementById('endBest').textContent='أفضل نتيجة: '+b;
+    document.getElementById('endBest').textContent='أفضل نتيجة: '+b+' · وصلت للموجة '+ard(st.wave);
     document.getElementById('endScreen').querySelector('.kicker').textContent = st.lives<=0 ? 'خسرت القلوب' : 'انتهى الوقت';
     endScreen.classList.remove('hide');
     document.getElementById('hudRow').classList.add('hide');
@@ -242,15 +264,45 @@
     var idx, tries=0;
     do{ idx=Math.floor(Math.random()*HOLES); tries++; }
     while(st.target && idx===st.target.hole && tries<8);
-    var bombChance = st.hits>6 ? 0.26 : (st.hits>2 ? 0.15 : 0.06);
-    var kind = Math.random()<bombChance ? 'bomb':'bug';
-    /* the target never gets faster than 82% of its base time: pressure comes from
-       more targets per minute, not from a shorter look */
-    var mult = Math.max(0.82, 1 - st.hits*0.008);
+    var bombChance = Math.min(0.34, 0.06 + st.wave*0.035 + st.hits*0.002);
+    var goldChance = 0.10 + Math.min(0.06, st.wave*0.01);
+    var clockChance = st.time<45 ? 0.07 : 0.02;
+    var r=Math.random(), kind='bug';
+    if(r<bombChance) kind='bomb';
+    else if(r<bombChance+goldChance) kind='gold';
+    else if(r<bombChance+goldChance+clockChance) kind='clock';
+    /* كل موجة بتقصّر وقت الظهور، والحد الأدنى ٤٢٠ مللي */
+    var mult = Math.max(0.42, 0.86 - (st.wave-1)*0.07 - st.hits*0.004);
     var ttl = MODES[mode].ttl*mult*(0.94+Math.random()*0.12);
+    if(kind==='gold') ttl*=0.75;
+    if(kind==='clock') ttl*=1.1;
     var el=holeEls[idx];
-    el.innerHTML='<div class="'+(kind==='bomb'?'bomb':'critter')+'">'+(kind==='bug'?'<i></i>':'')+'</div>';
+    var cls = kind==='bomb'?'bomb':(kind==='gold'?'critter gold':(kind==='clock'?'critter clock':'critter'));
+    el.innerHTML='<div class="'+cls+'">'+(kind==='bug'?'<i></i>':'')+'</div>';
     st.target={hole:idx, kind:kind, left:ttl/1000, total:ttl/1000};
+  }
+
+  var ARD='٠١٢٣٤٥٦٧٨٩';
+  function ard(n){ return String(n).replace(/[0-9]/g,function(d){return ARD[+d];}); }
+  function paintWave(){
+    var el=document.getElementById('waveChip');
+    if(!el) return;
+    el.textContent='الموجة '+ard(st.wave)+' · '+ard(st.waveHits)+' من '+ard(st.waveGoal);
+    el.classList.add('on');
+  }
+  function waveBanner(txt){
+    var b=document.getElementById('waveBanner'), t=document.getElementById('waveBannerTxt');
+    t.textContent=txt; b.classList.add('on');
+    setTimeout(function(){ b.classList.remove('on'); },900);
+  }
+  function nextWave(){
+    st.wave++; st.waveHits=0; st.waveGoal=Math.min(20, 6+st.wave*2);
+    var bonus=40*st.wave;
+    st.score+=bonus; scoreBox.textContent=st.score;
+    st.time=Math.min(60, st.time+3);
+    waveBanner('الموجة '+ard(st.wave)+' · +'+ard(bonus));
+    sWave();
+    paintWave();
   }
 
   function popScore(x,y,txt,color){
@@ -265,15 +317,21 @@
     if(!st||!st.running) return;
     var el=holeEls[i];
     if(st.target && st.target.hole===i){
-      if(st.target.kind==='bug'){
+      if(st.target.kind!=='bomb'){
         st.combo++; st.hits++;
-        var pts=10+Math.min(10,st.combo)*2;
+        var kind=st.target.kind;
+        var base=10+Math.min(10,st.combo)*2;
+        var pts = kind==='gold' ? base*3 : base;
+        if(kind==='clock'){ st.time=Math.min(60, st.time+3); sClock(); }
+        if(kind==='gold') sGold();
         st.score+=pts;
         scoreBox.textContent=st.score;
-        document.getElementById('comboLine').textContent = st.combo>=2 ? ('متتالية × '+st.combo) : '';
+        document.getElementById('comboLine').textContent = (kind==='gold'?'حشرة دهبية! ':'') + (st.combo>=2 ? ('متتالية × '+st.combo) : '');
         var r=board.getBoundingClientRect(), hr=el.getBoundingClientRect();
-        popScore(hr.left-r.left+hr.width/2, hr.top-r.top+hr.height/2, '+'+pts, '#5c7134');
-        sHit(st.combo);
+        popScore(hr.left-r.left+hr.width/2, hr.top-r.top+hr.height/2, '+'+pts, kind==='gold'?'#a97a1f':'#5c7134');
+        if(kind==='bug') sHit(st.combo);
+        st.waveHits++; paintWave();
+        if(st.waveHits>=st.waveGoal) nextWave();
         el.classList.add('hit'); setTimeout(function(){ el.classList.remove('hit'); },240);
       } else {
         st.lives--; st.combo=0; document.getElementById('comboLine').textContent=''; sBomb();
@@ -345,6 +403,7 @@
     endScreen.classList.add('hide'); startScreen.classList.remove('hide');
     barTitle.textContent='لَمْحَة'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
     document.getElementById('hudRow').classList.add('hide');
+    document.getElementById('waveChip').classList.remove('on');
     for(var j=0;j<HOLES;j++) holeEls[j].innerHTML='';
   });
   btnBack.addEventListener('click',function(){
@@ -353,6 +412,7 @@
       startScreen.classList.remove('hide'); endScreen.classList.add('hide');
       barTitle.textContent='لَمْحَة'; document.getElementById('barSub').textContent=''; showStartBest(); btnRestart.classList.add('dim');
       document.getElementById('hudRow').classList.add('hide');
+      document.getElementById('waveChip').classList.remove('on');
       for(var j=0;j<HOLES;j++) holeEls[j].innerHTML='';
       return;
     }
@@ -366,11 +426,23 @@
   window.__g2={start:newGame,state:function(){return st;},holes:holeEls};
 })();
 </script>
-<script data-build="80">
+<script data-build="81">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
 if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+<script data-digits="ar">
+(function(){var A='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+function conv(v){return v.replace(/[0-9]/g,function(d){return A[+d]})}
+function walk(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];while(n=w.nextNode())list.push(n);
+for(var i=0;i<list.length;i++){var t=list[i];if(!/[0-9]/.test(t.nodeValue))continue;var p=t.parentElement;
+if(!p)continue;if(/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.tagName))continue;
+var nv=conv(t.nodeValue);if(nv!==t.nodeValue)t.nodeValue=nv}}
+var pend=0;function run(){if(pend)return;pend=1;setTimeout(function(){pend=0;walk()},50)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+})();
 </script>
 </body>
 </html>

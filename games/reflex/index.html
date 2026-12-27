@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0B0B0B">
 <title>سرعة</title>
 <style>
-  :root{ --ink:#0B0B0B; --paper:#F3F1E7; --lime:#C6FF3D; --red:#FF4D3D; }
+  :root{ --ink:#0B0B0B; --paper:#F3F1E7; --lime:#C6FF3D; --red:#FF4D3D; --gold:#D9A441; }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0}
   body{
@@ -21,10 +21,10 @@
     display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:15px}
   .bar a:active,.bar button:active{background:var(--lime);color:var(--ink)}
   .bar .mode{font-size:11px;letter-spacing:.3em;font-weight:900}
-  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 14px}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px}
   .screen{display:none;flex-direction:column;flex:1;min-height:0;align-items:center;justify-content:center}
   .screen.on{display:flex}
-  #game{justify-content:center;gap:14px;padding-top:0}
+  #game{justify-content:flex-start;gap:10px;padding-top:0}
   .kicker{font-size:10px;letter-spacing:.6em;color:var(--lime);font-weight:900;margin-bottom:10px}
   h1{font-size:64px;line-height:.9;margin:0 0 14px;font-weight:900;letter-spacing:-.02em}
   h1 em{font-style:normal;background:var(--lime);color:var(--ink);padding:0 10px;display:inline-block;transform:rotate(-1.5deg)}
@@ -40,12 +40,12 @@
   .play:active{background:var(--paper);border-color:var(--paper)}
   .best{margin-top:16px;font-size:12px;letter-spacing:.16em;color:#8d8a7e;font-weight:700}
   .best b{color:var(--lime)}
-  .top{display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:430px}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:none}
   .num{font-size:56px;line-height:.85;font-weight:900;letter-spacing:-.03em}
   .num small{font-size:12px;letter-spacing:.2em;display:block;color:#8d8a7e;font-weight:700;margin-bottom:6px}
-  .tbar{width:100%;max-width:430px;height:10px;border:3px solid var(--paper);margin:12px 0 14px;position:relative}
+  .tbar{width:100%;max-width:none;height:12px;border:3px solid var(--paper);margin:12px 0 14px;position:relative}
   .tfill{position:absolute;inset:0;background:var(--lime);transform-origin:right center;transition:transform .1s linear}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:430px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:8px;width:100%;max-width:none;flex:1 1 auto;min-height:0;aspect-ratio:3/5;align-self:center}
   .cell{aspect-ratio:1/1;border:3px solid var(--paper);background:var(--ink);cursor:pointer;transition:background .06s, transform .06s}
   .cell.lit{background:var(--lime);border-color:var(--lime);box-shadow:0 0 34px rgba(198,255,61,.55)}
   .cell.hit{background:var(--paper)}
@@ -61,6 +61,22 @@
   .card p{margin:0 0 18px;font-size:13px;color:#b9b6a8;line-height:1.85}
   .card button{width:100%;padding:14px;border:3px solid var(--lime);background:var(--lime);color:var(--ink);font-family:inherit;font-size:16px;font-weight:900;cursor:pointer;margin-bottom:8px;letter-spacing:.1em}
   .card button.ghost{background:transparent;color:var(--paper);border-color:var(--paper)}
+
+  /* v2: هدف بنافذة وقت، كومبو، وهدف ذهبي */
+  .cell{position:relative;overflow:hidden}
+  .cell .win{position:absolute;left:0;bottom:0;height:7px;width:0%;background:var(--paper);opacity:.85}
+  .cell.gold{background:var(--gold);border-color:var(--gold);box-shadow:0 0 34px rgba(217,164,65,.6)}
+  .cell.gold .win{background:var(--ink);opacity:.5}
+  .combo{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:none;height:24px;font-size:12px;font-weight:900;letter-spacing:.12em}
+  .combo .c{color:var(--gold);opacity:0;transition:opacity .15s}
+  .combo .c.on{opacity:1}
+  .combo .m{color:#8d8a7e}
+  .modes{flex-wrap:wrap;max-width:340px}
+  .modes button{flex:1 1 50%;border-inline-start:0;border-top:3px solid var(--paper)}
+  .modes button:nth-child(-n+2){border-top:0}
+  .modes button:nth-child(even){border-inline-start:3px solid var(--paper)}
+  .grid.warm{box-shadow:0 0 0 3px rgba(217,164,65,.0);animation:none}
+  .hint{font-size:11px;color:#8d8a7e;letter-spacing:.06em;margin-top:10px;text-align:center;max-width:340px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -75,11 +91,12 @@
     <section class="screen on" id="menu">
       <div class="kicker">دوس بسرعة</div>
       <h1>سـ<em>رعة</em></h1>
-      <p class="sub">مربع واحد بينوّر في كل مرة. دوس عليه بسرعة قبل الوقت ما يخلص. أي دوسة غلط بتخصم منك.</p>
+      <p class="sub">مربع بينوّر وبيبدأ وقتّه ينزل. دوس عليه قبل ما ينطفي. ورا بعض من غير غلطة = مضاعف نقاط، والمربع الدهبي بيساوي ٣.</p>
       <div class="modes" id="modes">
         <button data-m="0"><span>٢٠ ثانية</span><small>هدف ١٢</small></button>
         <button data-m="1" class="sel"><span>٣٠ ثانية</span><small>هدف ٢٠</small></button>
         <button data-m="2"><span>٤٥ ثانية</span><small>هدف ٣٢</small></button>
+        <button data-m="3"><span>زوجي · ٣٠ ثانية</span><small>هدف ١٨ زوج</small></button>
       </div>
       <button class="play" id="play">العب</button>
       <div class="best">أعلى نتيجة <b id="best">0</b></div>
@@ -91,6 +108,7 @@
         <div class="num" style="text-align:left"><small>الهدف</small><span id="target">20</span></div>
       </div>
       <div class="tbar"><div class="tfill" id="tfill"></div></div>
+      <div class="combo"><span class="c" id="combo">×٢ متتالية</span><span class="m" id="acc">دقة ١٠٠٪</span></div>
       <div class="grid" id="grid"></div>
     </section>
   </main>
@@ -107,123 +125,193 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=80"></script>
+<script src="../shared/core.js?v=81"></script>
 <script>
 (function(){
-  var MODES=[{secs:20,target:12,name:'٢٠ ثانية'},{secs:30,target:20,name:'٣٠ ثانية'},{secs:45,target:32,name:'٤٥ ثانية'}];
+  var MODES=[
+    {secs:20,target:12,name:'٢٠ ثانية',pairs:false},
+    {secs:30,target:20,name:'٣٠ ثانية',pairs:false},
+    {secs:45,target:32,name:'٤٥ ثانية',pairs:false},
+    {secs:30,target:18,name:'زوجي',pairs:true}
+  ];
   var modeIdx=1, best=GC.load('speed.best',0);
-  var score=0, hits=0, misses=0, lit=-1, running=false, endAt=0, raf=null, lastTick=0;
+  var score=0, hits=0, misses=0, combo=0, maxCombo=0, goodTaps=0, taps=0;
+  var lit=[], kind={}, deadline={}, running=false, endAt=0, raf=null, lastTick=0, spawnCount=0;
   var $=function(id){return document.getElementById(id)};
   var gridEl=$('grid'), overEl=$('over'), flashEl=$('flash');
 
-  function showBest(){ $('best').textContent=best; }
+  function bestKey(i){ return i===1?'speed.best':'speed.best.'+i; }
+  function bestFor(i){ return i===1?best:GC.load(bestKey(i),0); }
+  function showBest(){ $('best').textContent=bestFor(modeIdx); }
   function setMode(i){
     modeIdx=i;
     var bs=$('modes').children;
     for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
     $('modeLabel').textContent='سرعة · '+MODES[i].name;
     $('target').textContent=MODES[i].target;
+    showBest();
+    GC.beep({f:800,dur:0.04,type:'square',gain:0.09});
   }
-
+  var ROWS=5, COLS=3, CELLS=ROWS*COLS;
   function build(){
     gridEl.innerHTML='';
-    for(var i=0;i<9;i++){
+    for(var i=0;i<CELLS;i++){
       var d=document.createElement('div');
       d.className='cell'; d.dataset.i=i;
+      var w=document.createElement('span'); w.className='win'; w.style.width='0%';
+      d.appendChild(w);
       gridEl.appendChild(d);
     }
   }
-
   function cell(i){ return gridEl.children[i]; }
-
-  function newTarget(){
-    var n;
-    do { n=Math.floor(Math.random()*9); } while(n===lit && Math.random()<0.85);
-    if(lit>=0) cell(lit).classList.remove('lit');
-    lit=n;
-    cell(lit).classList.add('lit');
+  function clearLit(){
+    for(var i=0;i<lit.length;i++){ var c=cell(lit[i]); c.className='cell'; c.firstChild.style.width='0%'; }
+    lit=[]; kind={}; deadline={};
   }
-
+  function windowMs(){
+    var base=Math.max(650,1600-hits*45);
+    return MODES[modeIdx].pairs?Math.round(base*1.3):base;
+  }
+  function newTargets(){
+    clearLit();
+    lastSpawn=performance.now();
+    spawnCount++;
+    var n=MODES[modeIdx].pairs?2:1;
+    var used=[];
+    for(var k=0;k<n;k++){
+      var idx,tries=0;
+      do{ idx=Math.floor(Math.random()*CELLS); tries++; }while(used.indexOf(idx)>=0&&tries<20);
+      used.push(idx);
+      var gold=(!MODES[modeIdx].pairs && spawnCount%6===0 && k===0);
+      lit.push(idx); kind[idx]=gold?'gold':'normal';
+      var ms=windowMs()*(gold?0.75:1);
+      deadline[idx]=performance.now()+ms;
+      var c=cell(idx);
+      c.className='cell lit'+(gold?' gold':'');
+      c.firstChild.style.width='100%';
+    }
+  }
+  function comboMult(){ return combo>=6?3:(combo>=3?2:1); }
+  function paintCombo(){
+    var el=$('combo');
+    if(combo>=2){ el.textContent='×'+comboMult()+' متتالية'; el.classList.add('on'); }
+    else { el.textContent=''; el.classList.remove('on'); }
+    var acc=taps?Math.round(goodTaps/taps*100):100;
+    $('acc').textContent='دقة '+acc+'٪';
+  }
   function start(){
-    score=0; hits=0; misses=0; lit=-1; running=true;
+    score=0; hits=0; misses=0; combo=0; maxCombo=0; goodTaps=0; taps=0; spawnCount=0;
+    running=true;
     $('score').textContent='0';
     $('target').textContent=MODES[modeIdx].target;
-    build();
-    newTarget();
-    endAt=0;   /* the clock starts on the first hit, so a beginner is not robbed while orienting */
-    lastTick=MODES[modeIdx].secs;
+    paintCombo();
+    build(); clearLit();
+    endAt=0; lastTick=MODES[modeIdx].secs;
+    $('tfill').style.transform='scaleX(1)';
+    newTargets();
     if(raf) cancelAnimationFrame(raf);
     loop();
   }
-
   function loop(){
     if(!running) return;
-    if(!endAt){ $('tfill').style.transform='scaleX(1)'; raf=requestAnimationFrame(loop); return; }
-    var left=Math.max(0,endAt-performance.now());
-    var frac=left/(MODES[modeIdx].secs*1000);
-    $('tfill').style.transform='scaleX('+frac+')';
-    var s=Math.ceil(left/1000);
-    if(s<=5 && s!==lastTick && s>0){ GC.beep({f:1200,dur:0.04,type:'square',gain:0.08}); }
-    lastTick=s;
-    if(left<=0){ finish(); return; }
+    var now=performance.now();
+    if(endAt){
+      var left=Math.max(0,endAt-now);
+      $('tfill').style.transform='scaleX('+(left/(MODES[modeIdx].secs*1000))+')';
+      var s=Math.ceil(left/1000);
+      if(s<=5&&s!==lastTick&&s>0){ GC.beep({f:1200,dur:0.04,type:'square',gain:0.08}); }
+      lastTick=s;
+      if(left<=0){ finish(); return; }
+    }
+    /* نافذة كل هدف */
+    for(var i=0;i<lit.length;i++){
+      var idx=lit[i], c=cell(idx);
+      var total=deadline[idx]-lastSpawn;
+      var rem=(deadline[idx]-now)/total;
+      if(rem<0) rem=0;
+      if(c.firstChild) c.firstChild.style.width=(rem*100).toFixed(0)+'%';
+      if(rem<=0){ expire(); return; }
+    }
     raf=requestAnimationFrame(loop);
   }
-
+  var lastSpawn=0;
+  function expire(){
+    misses++; combo=0;
+    score=Math.max(0,score-1);
+    $('score').textContent=score; paintCombo();
+    flashEl.classList.add('on');
+    GC.beep({f:200,f2:120,dur:0.12,type:'triangle',gain:0.1});
+    setTimeout(function(){ flashEl.classList.remove('on'); },140);
+    newTargets(); lastSpawn=performance.now();
+  }
   gridEl.addEventListener('pointerdown',function(e){
     var c=e.target.closest('.cell');
     if(!c||!running) return;
     var i=+c.dataset.i;
-    if(i===lit){
+    var at=lit.indexOf(i);
+    taps++;
+    if(at>=0){
       if(!endAt){ endAt=performance.now()+MODES[modeIdx].secs*1000; lastTick=MODES[modeIdx].secs; }
-      hits++; score++;
-      c.classList.remove('lit'); c.classList.add('hit');
-      var f=520+Math.min(700,score*18);
+      goodTaps++;
+      var mult=comboMult();
+      var gold=kind[i]==='gold';
+      score+=mult*(gold?3:1);
+      $('score').textContent=score;
+      c.classList.remove('lit','gold'); c.classList.add('hit'); c.firstChild.style.width='0%';
+      var f=520+Math.min(700,hits*18);
       GC.beep({f:f,f2:f*1.35,dur:0.055,type:'square',gain:0.13});
+      if(gold) GC.beep({f:1320,dur:0.12,type:'triangle',gain:0.1,at:0.05});
+      if(navigator.vibrate) try{navigator.vibrate(8);}catch(_){}
       setTimeout(function(){ c.classList.remove('hit'); },110);
-      $('score').textContent=score;
-      lit=-1;
-      newTarget();
+      lit.splice(at,1);
+      delete kind[i];
+      if(lit.length===0){
+        hits++; combo++; if(combo>maxCombo) maxCombo=combo;
+        paintCombo();
+        if(MODES[modeIdx].pairs){ score+=2; $('score').textContent=score; }
+        newTargets(); lastSpawn=performance.now();
+      } else { paintCombo(); }
     } else {
-      misses++;
+      misses++; combo=0;
       score=Math.max(0,score-1);
-      $('score').textContent=score;
+      $('score').textContent=score; paintCombo();
       c.classList.add('bad');
       flashEl.classList.add('on');
       GC.beep({f:150,f2:90,dur:0.13,type:'square',gain:0.14});
       setTimeout(function(){ c.classList.remove('bad'); flashEl.classList.remove('on'); },160);
     }
   });
-
   function finish(){
     running=false;
     if(raf) cancelAnimationFrame(raf);
-    if(lit>=0){ cell(lit).classList.remove('lit'); lit=-1; }
+    clearLit();
     $('tfill').style.transform='scaleX(0)';
     var target=MODES[modeIdx].target;
-    if(score>best){ best=score; GC.save('speed.best',best); }
+    var b=bestFor(modeIdx);
+    var isBest=false;
+    if(score>b){ isBest=true; if(modeIdx===1){best=score;} GC.save(bestKey(modeIdx),score); }
     showBest();
+    var acc=taps?Math.round(goodTaps/taps*100):100;
     if(score>=target){
       GC.beep({f:659,dur:0.09,type:'square',gain:0.16});
       GC.beep({f:880,dur:0.09,type:'square',gain:0.16,at:0.08});
       GC.beep({f:1174,dur:0.22,type:'square',gain:0.14,at:0.16});
       $('ovK').textContent='عدّيت الهدف';
       $('ovT').textContent=score+' نقطة';
-      $('ovP').textContent='الهدف كان '+target+'. غلطات '+misses+'. أعلى نتيجة '+best+'.';
+      $('ovP').textContent='الهدف كان '+target+'. دقة '+acc+'٪ · أطول متتالية '+maxCombo+'.'+(isBest?' رقم قياسي جديد.':' أعلى نتيجة '+bestFor(modeIdx)+'.');
       $('again').textContent='العب تاني';
     } else {
       GC.beep({f:300,f2:100,dur:0.45,type:'square',gain:0.14});
       $('ovK').textContent='الوقت خلص';
       $('ovT').textContent=score+' من '+target;
-      $('ovP').textContent='ناقصك '+(target-score)+' نقطة. غلطات '+misses+' خصمت منك.';
+      $('ovP').textContent='ناقصك '+(target-score)+' نقطة. دقة '+acc+'٪ · أطول متتالية '+maxCombo+'.';
       $('again').textContent='جرّب تاني';
     }
     overEl.classList.remove('hide');
   }
-
   $('modes').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     setMode(+b.getAttribute('data-m'));
-    GC.beep({f:800,dur:0.04,type:'square',gain:0.09});
   });
   $('play').addEventListener('click',function(){
     $('menu').classList.remove('on'); $('game').classList.add('on');
@@ -234,20 +322,32 @@
   $('tomenu').addEventListener('click',function(){
     running=false; if(raf) cancelAnimationFrame(raf);
     overEl.classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on');
+    showBest();
   });
   $('rst').addEventListener('click',function(){
     if($('game').classList.contains('on')) start();
     GC.beep({f:300,dur:0.06,type:'square',gain:0.09});
   });
-
   setMode(1); showBest(); build();
 })();
 </script>
-<script data-build="80">
+<script data-build="81">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
 if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+<script data-digits="ar">
+(function(){var A='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+function conv(v){return v.replace(/[0-9]/g,function(d){return A[+d]})}
+function walk(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];while(n=w.nextNode())list.push(n);
+for(var i=0;i<list.length;i++){var t=list[i];if(!/[0-9]/.test(t.nodeValue))continue;var p=t.parentElement;
+if(!p)continue;if(/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.tagName))continue;
+var nv=conv(t.nodeValue);if(nv!==t.nodeValue)t.nodeValue=nv}}
+var pend=0;function run(){if(pend)return;pend=1;setTimeout(function(){pend=0;walk()},50)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+})();
 </script>
 </body>
 </html>

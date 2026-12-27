@@ -27,16 +27,16 @@
   .bar a,.bar button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(107,75,87,.28);background:rgba(255,255,255,.6);
     color:var(--plum);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;font-size:15px}
   .bar .mode{font-size:13px;color:#8a6b76;letter-spacing:.02em}
-  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px 16px}
+  .stage{flex:1;min-height:0;display:flex;flex-direction:column;padding:10px 12px 12px}
   .screen{display:none;flex-direction:column;flex:1;min-height:0;align-items:center;justify-content:center}
   .screen.on{display:flex}
-  #game{justify-content:center;gap:14px;padding:2px 0 0}
+  #game{justify-content:flex-start;gap:10px;padding:0}
   .kicker{font-size:10px;letter-spacing:.5em;color:var(--rose);margin-bottom:2px}
   h1{font-size:46px;margin:0 0 6px;font-weight:400;color:var(--plum);letter-spacing:.01em}
   .sub{font-size:14.5px;line-height:1.95;text-align:center;color:#8a6b76;margin:0 0 20px;max-width:330px}
   .orn{font-size:16px;color:var(--gold);letter-spacing:.6em;margin-bottom:18px}
-  .modes{display:flex;gap:9px;width:100%;max-width:340px;margin-bottom:16px}
-  .modes button{flex:1;padding:11px 2px;border-radius:999px;border:1px solid rgba(107,75,87,.25);background:rgba(255,255,255,.55);
+  .modes{display:flex;flex-wrap:wrap;gap:9px;width:100%;max-width:340px;margin-bottom:16px}
+  .modes button{flex:1 1 calc(50% - 9px);padding:11px 2px;border-radius:999px;border:1px solid rgba(107,75,87,.25);background:rgba(255,255,255,.55);
     color:#8a6b76;font-family:inherit;font-size:13.5px;cursor:pointer}
   .modes button small{display:block;font-size:9.5px;opacity:.6;margin-top:2px}
   .modes button.sel{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 6px 16px rgba(232,160,160,.4)}
@@ -46,10 +46,10 @@
   .best{margin-top:16px;font-size:12.5px;color:#9b7d87}
   .best b{color:var(--plum)}
 
-  .hud{display:flex;justify-content:space-between;width:100%;max-width:430px;font-size:12.5px;color:#9b7d87}
+  .hud{display:flex;justify-content:space-between;width:100%;max-width:none;font-size:12.5px;color:#9b7d87}
   .hud b{display:block;font-size:20px;color:var(--plum);font-weight:400}
-  .grid{display:grid;gap:8px;width:100%;max-width:430px}
-  .card{position:relative;aspect-ratio:1/1;cursor:pointer;perspective:600px}
+  .grid{display:grid;gap:8px;width:100%;max-width:none;flex:1 1 auto;min-height:0}
+  .card{position:relative;height:100%;min-height:0;cursor:pointer;perspective:600px}
   .inner{position:absolute;inset:0;transition:transform .34s cubic-bezier(.4,.2,.2,1);transform-style:preserve-3d}
   .card.flip .inner{transform:rotateY(180deg)}
   .face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden}
@@ -70,6 +70,20 @@
   .card2 p{margin:0 0 18px;font-size:13.5px;color:#8a6b76;line-height:1.9}
   .card2 button{width:100%;padding:13px;border-radius:999px;border:0;background:var(--plum);color:#FBF1E6;font-family:inherit;font-size:15px;cursor:pointer;margin-bottom:8px}
   .card2 button.ghost{background:transparent;border:1px solid rgba(107,75,87,.25);color:var(--plum)}
+
+  /* v2: لمحة أول الجولة، تلميح، كومبو، وطور ضد الوقت */
+  .hudrow{display:flex;justify-content:space-between;align-items:flex-end;width:100%;max-width:none;gap:8px}
+  .hud b{font-variant-numeric:tabular-nums}
+  .tbar{width:100%;max-width:none;height:10px;border-radius:8px;background:rgba(107,75,87,.13);overflow:hidden;margin-top:8px}
+  .tfill{height:100%;width:100%;border-radius:8px;background:linear-gradient(90deg,var(--sage),var(--rose));transition:width .25s linear}
+  .hintbtn{min-width:44px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(107,75,87,.3);
+    background:rgba(255,255,255,.7);color:var(--plum);font-family:inherit;font-size:13px;cursor:pointer}
+  .hintbtn:disabled{opacity:.35}
+  .combopill{font-size:12px;color:#fff;background:var(--gold);border-radius:999px;padding:3px 10px;opacity:0;transition:opacity .2s}
+  .combopill.on{opacity:1}
+  .stars{font-size:30px;letter-spacing:.2em;color:var(--gold);margin:2px 0 6px}
+  .stars .off{color:rgba(107,75,87,.18)}
+  .peeknote{font-size:12px;color:#9b7d87;height:16px}
 </style>
 </head>
 <body>
@@ -84,21 +98,28 @@
     <section class="screen on" id="menu">
       <div class="kicker">اقلب وافتكر</div>
       <h1>الذاكرة</h1>
-      <p class="sub">اقلب كرتين في كل دور. لو الرمزين اتطابقوا يفضلوا مكشوفين. افتكر مكان كل رمز قبل ما الوقت يخلص.</p>
+      <p class="sub">اقلب كرتين في كل دور. أول الجولة الكروت بتلمع لك لحظة قبل ما تتغطى. متتالية من غير غلطة بتزود النقاط، وفي «ضد الوقت» كل زوج بيزوّد الثواني.</p>
       <div class="orn">✦ ✦ ✦</div>
       <div class="modes" id="modes">
         <button data-m="0"><span>٤ في ٤</span><small>٨ أزواج</small></button>
         <button data-m="1" class="sel"><span>٤ في ٥</span><small>١٠ أزواج</small></button>
         <button data-m="2"><span>٤ في ٦</span><small>١٢ زوج</small></button>
+        <button data-m="3"><span>ضد الوقت</span><small>كل زوج بيزيد الوقت</small></button>
       </div>
       <button class="play" id="play">العب</button>
       <div class="best">أحسن نتيجة <b id="best">0</b></div>
     </section>
 
     <section class="screen" id="game">
-      <div class="hud">
-        <div>الوقت<b id="time">--</b></div>
-        <div style="text-align:left">أزواج<b id="pairs">0/10</b></div>
+      <div class="hudrow">
+        <div class="hud">الوقت<b id="time">--</b></div>
+        <div class="hud" style="text-align:center"><span class="combopill" id="combo">×2</span></div>
+        <div class="hud" style="text-align:left">أزواج<b id="pairs">٠ من ١٠</b></div>
+      </div>
+      <div class="tbar"><div class="tfill" id="tfill"></div></div>
+      <div class="hudrow" style="margin:6px 0 2px">
+        <div class="peeknote" id="peeknote"></div>
+        <button class="hintbtn" id="hint">تلميح · ٢</button>
       </div>
       <div class="grid" id="grid"></div>
     </section>
@@ -108,6 +129,7 @@
 <div class="over hide" id="over">
   <div class="card2">
     <div class="k" id="ovK">النتيجة</div>
+    <div class="stars" id="ovStars"></div>
     <h2 id="ovT">—</h2>
     <p id="ovP">—</p>
     <button id="again">العب تاني</button>
@@ -115,10 +137,15 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=80"></script>
+<script src="../shared/core.js?v=81"></script>
 <script>
 (function(){
-  var MODES=[{cols:4,rows:4,time:80,name:'٤ في ٤'},{cols:4,rows:5,time:110,name:'٤ في ٥'},{cols:4,rows:6,time:140,name:'٤ في ٦'}];
+  var MODES=[
+    {cols:4,rows:4,time:80,name:'٤ في ٤',peek:1800,par:900},
+    {cols:4,rows:5,time:110,name:'٤ في ٥',peek:1600,par:1400},
+    {cols:4,rows:6,time:140,name:'٤ في ٦',peek:1500,par:1900},
+    {cols:4,rows:5,time:20,name:'ضد الوقت',peek:1400,par:1400,rush:true}
+  ];
   var SYMS=[
     {g:'★',c:'#D9A94E'},{g:'♥',c:'#E8747C'},{g:'☾',c:'#8E8FC4'},{g:'✹',c:'#E2A93B'},
     {g:'✿',c:'#D97FA8'},{g:'✦',c:'#7FA8C9'},{g:'❂',c:'#9FB8CC'},{g:'✚',c:'#C9A227'},
@@ -127,33 +154,45 @@
   var modeIdx=1, best=GC.load('mem.best',0);
   var cards=[], first=null, second=null, lock=false, pairsFound=0, totalPairs=0;
   var timeLeft=0, tick=null, mistakes=0, started=false, score=0;
-
+  var combo=0, maxCombo=0, hintsLeft=2, peeking=false;
   var $=function(id){return document.getElementById(id)};
   var gridEl=$('grid'), overEl=$('over');
 
-  function showBest(){ $('best').textContent=best; }
+  function bestKey(i){ return i===1?'mem.best':'mem.best.'+i; }
+  function bestFor(i){ return i===1?best:GC.load(bestKey(i),0); }
+  function showBest(){ $('best').textContent=bestFor(modeIdx); }
   function setMode(i){
     modeIdx=i;
     var bs=$('modes').children;
     for(var k=0;k<bs.length;k++) bs[k].className=(k===i?'sel':'');
     $('modeLabel').textContent='الذاكرة · '+MODES[i].name;
+    showBest();
   }
-
-  function shuffle(a){
-    for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
-    return a;
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  function paintCombo(){
+    var el=$('combo');
+    if(combo>=2){ el.textContent='×'+combo+' متتالية'; el.classList.add('on'); }
+    else el.classList.remove('on');
   }
-
+  function paintTime(){
+    var m=MODES[modeIdx], cap=Math.max(m.time,timeLeft);
+    $('tfill').style.width=Math.max(0,Math.min(100,timeLeft/cap*100))+'%';
+    $('time').textContent=Math.max(0,timeLeft);
+  }
   function newGame(){
     var m=MODES[modeIdx];
     var n=(m.cols*m.rows)/2;
     totalPairs=n; pairsFound=0; mistakes=0; first=null; second=null; lock=false; started=false; score=0;
+    combo=0; maxCombo=0; hintsLeft=2; peeking=true;
+    $('hint').disabled=false; $('hint').textContent='تلميح · ٢';
+    paintCombo();
     var pool=shuffle(SYMS.slice()).slice(0,n);
     var deck=[];
     pool.forEach(function(s,i){ deck.push({id:i,sym:s}); deck.push({id:i,sym:s}); });
     shuffle(deck);
     cards=deck;
     gridEl.style.gridTemplateColumns='repeat('+m.cols+',1fr)';
+    gridEl.style.gridTemplateRows='repeat('+m.rows+',1fr)';
     gridEl.innerHTML='';
     deck.forEach(function(c,i){
       var d=document.createElement('div');
@@ -162,28 +201,36 @@
       gridEl.appendChild(d);
     });
     timeLeft=m.time;
-    $('time').textContent=timeLeft;
-    $('pairs').textContent='0/'+totalPairs;
+    paintTime();
+    $('pairs').textContent='٠ من '+totalPairs;
     overEl.classList.add('hide');
+    $('ovStars').innerHTML='';
     if(tick) clearInterval(tick);
     tick=setInterval(function(){
-      if(!started) return;
+      if(!started||peeking) return;
       timeLeft--;
-      $('time').textContent=Math.max(0,timeLeft);
+      paintTime();
       if(timeLeft<=10&&timeLeft>0) GC.beep({f:880,dur:0.05,type:'sine',gain:0.07});
       if(timeLeft<=0){ clearInterval(tick); lose(); }
     },1000);
+    /* لمحة أول الجولة */
+    $('peeknote').textContent='بص كويس…';
+    var els=[].slice.call(gridEl.children);
+    setTimeout(function(){
+      els.forEach(function(e){ e.classList.add('flip'); });
+      GC.beep({f:520,f2:760,dur:0.2,type:'sine',gain:0.1});
+      setTimeout(function(){
+        els.forEach(function(e){ e.classList.remove('flip'); });
+        peeking=false; $('peeknote').textContent='';
+        GC.beep({f:420,f2:300,dur:0.14,type:'sine',gain:0.09});
+      }, m.peek);
+    },320);
   }
-
   var pending=-1;
-  function flushPending(){
-    if(pending<0) return;
-    var i=pending; pending=-1;
-    flipCard(i);
-  }
+  function flushPending(){ if(pending<0) return; var i=pending; pending=-1; flipCard(i); }
   gridEl.addEventListener('pointerdown',function(e){
     var card=e.target.closest('.card');
-    if(!card||overEl.classList.contains('hide')===false) return;
+    if(!card||overEl.classList.contains('hide')===false||peeking) return;
     var i=+card.dataset.i;
     if(lock){ pending=i; return; }
     flipCard(i);
@@ -202,16 +249,22 @@
     if(a===b){
       setTimeout(function(){
         first.el.classList.add('matched'); second.el.classList.add('matched');
-        pairsFound++;
-        $('pairs').textContent=pairsFound+'/'+totalPairs;
+        pairsFound++; combo++; if(combo>maxCombo) maxCombo=combo;
+        paintCombo();
+        var bonus=(combo-1)*15;
+        score+=100+bonus;
+        if(MODES[modeIdx].rush){ timeLeft+=4; paintTime(); }
+        $('pairs').textContent=pairsFound+' من '+totalPairs;
         GC.beep({f:784,dur:0.09,type:'sine',gain:0.16});
         GC.beep({f:1046,dur:0.13,type:'sine',gain:0.14,at:0.08});
+        if(combo>=3) GC.beep({f:1318,dur:0.14,type:'triangle',gain:0.1,at:0.16});
+        if(navigator.vibrate) try{navigator.vibrate(10);}catch(_){}
         first=null; second=null; lock=false;
         if(pairsFound===totalPairs){ win(); return; }
         flushPending();
       },340);
     } else {
-      mistakes++;
+      mistakes++; combo=0; paintCombo();
       setTimeout(function(){
         first.el.classList.add('miss'); second.el.classList.add('miss');
         GC.beep({f:300,f2:200,dur:0.12,type:'sine',gain:0.1});
@@ -223,33 +276,63 @@
       },340);
     }
   }
-
+  $('hint').addEventListener('click',function(){
+    if(hintsLeft<=0||peeking||lock) return;
+    var m=MODES[modeIdx];
+    if(!started) return;
+    hintsLeft--;
+    $('hint').textContent='تلميح · '+(hintsLeft===1?'١':'٠');
+    if(hintsLeft===0) $('hint').disabled=true;
+    score=Math.max(0,score-60);
+    peeking=true;
+    $('peeknote').textContent='تلميح…';
+    var els=[].slice.call(gridEl.children).filter(function(e){return !e.classList.contains('matched')});
+    els.forEach(function(e){ e.classList.add('flip'); });
+    GC.beep({f:600,f2:900,dur:0.16,type:'triangle',gain:0.1});
+    setTimeout(function(){
+      els.forEach(function(e){ e.classList.remove('flip'); });
+      peeking=false; $('peeknote').textContent='';
+    },900);
+  });
+  function stars(score,par){
+    if(score>=par) return 3;
+    if(score>=par*0.65) return 2;
+    if(score>0) return 1;
+    return 0;
+  }
+  function paintStars(n){
+    var out='';
+    for(var i=0;i<3;i++) out+= (i<n?'<span>★</span>':'<span class="off">★</span>');
+    $('ovStars').innerHTML=out;
+  }
   function win(){
     clearInterval(tick);
-    score = totalPairs*100 + Math.max(0,timeLeft)*6 - mistakes*15;
+    var m=MODES[modeIdx];
+    score += Math.max(0,timeLeft)*6 - mistakes*15;
     if(score<0) score=0;
-    if(score>best){ best=score; GC.save('mem.best',best); }
+    var b=bestFor(modeIdx), nb=false;
+    if(score>b){ nb=true; if(modeIdx===1) best=score; GC.save(bestKey(modeIdx),score); }
     showBest();
+    paintStars(stars(score,m.par));
     GC.beep({f:523,dur:0.1,type:'sine',gain:0.18});
     GC.beep({f:659,dur:0.1,type:'sine',gain:0.18,at:0.09});
     GC.beep({f:784,dur:0.1,type:'sine',gain:0.18,at:0.18});
     GC.beep({f:1046,dur:0.28,type:'sine',gain:0.16,at:0.27});
     $('ovK').textContent='خلصت';
     $('ovT').textContent='كل الأزواج ✦';
-    $('ovP').textContent='النتيجة '+score+' · غلطات '+mistakes+' · فاضل '+Math.max(0,timeLeft)+' ثانية.';
+    $('ovP').textContent='النتيجة '+score+(nb?' · رقم قياسي جديد':'')+' · غلطات '+mistakes+' · أطول متتالية '+maxCombo+' · فاضل '+Math.max(0,timeLeft)+' ثانية.';
     $('again').textContent='العب تاني';
     overEl.classList.remove('hide');
   }
-
   function lose(){
     GC.beep({f:340,f2:110,dur:0.5,type:'sine',gain:0.16});
+    paintStars(0);
     $('ovK').textContent='الوقت خلص';
     $('ovT').textContent='لسه فاضل أزواج';
-    $('ovP').textContent='لقيت '+pairsFound+' من '+totalPairs+' زوج. جرّب تحفظ الأماكن أسرع.';
+    $('ovP').textContent='لقيت '+pairsFound+' من '+totalPairs+' زوج · أطول متتالية '+maxCombo+'. جرّب تحفظ الأماكن أسرع.';
     $('again').textContent='جرّب تاني';
     overEl.classList.remove('hide');
   }
-
   $('modes').addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
     setMode(+b.getAttribute('data-m'));
@@ -262,22 +345,32 @@
   });
   $('again').addEventListener('click',function(){ newGame(); });
   $('tomenu').addEventListener('click',function(){
-    if(tick) clearInterval(tick);
+    if(tick) clearInterval(tick); peeking=false;
     overEl.classList.add('hide'); $('game').classList.remove('on'); $('menu').classList.add('on'); showBest();
   });
   $('rst').addEventListener('click',function(){
     if($('game').classList.contains('on')) newGame();
     GC.beep({f:300,dur:0.06,type:'square',gain:0.08});
   });
-
   setMode(1); showBest();
 })();
-</script>
-<script data-build="80">
+</script><script data-build="81">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
 if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
+</script>
+<script data-digits="ar">
+(function(){var A='\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669';
+function conv(v){return v.replace(/[0-9]/g,function(d){return A[+d]})}
+function walk(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n,list=[];while(n=w.nextNode())list.push(n);
+for(var i=0;i<list.length;i++){var t=list[i];if(!/[0-9]/.test(t.nodeValue))continue;var p=t.parentElement;
+if(!p)continue;if(/^(SCRIPT|STYLE|TEXTAREA|INPUT|OPTION)$/.test(p.tagName))continue;
+var nv=conv(t.nodeValue);if(nv!==t.nodeValue)t.nodeValue=nv}}
+var pend=0;function run(){if(pend)return;pend=1;setTimeout(function(){pend=0;walk()},50)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+try{new MutationObserver(run).observe(document.documentElement,{childList:true,subtree:true,characterData:true})}catch(e){}
+})();
 </script>
 </body>
 </html>
