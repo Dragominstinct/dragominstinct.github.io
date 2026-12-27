@@ -1,5 +1,5 @@
 <!doctype html><html><head>
-<link rel="icon" href="data:,"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-build="89">
+<link rel="icon" href="data:,"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-build="90">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -12,42 +12,42 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 button,input,select{font:inherit;color:inherit}
-button{background:#1a2d42;border:1px solid #3a526b;border-radius:9px;padding:8px 11px;font-size:12px;cursor:pointer;min-height:36px}
+button{background:linear-gradient(180deg,#1d3350,#152538);border:1px solid #3a526b;border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer;min-height:44px}
 button:active{filter:brightness(1.25)}button:disabled{opacity:.38;cursor:not-allowed}
-button.primary{border-color:#927847;color:#f1d79d;background:#2a2417}button.danger{border-color:#8a4a45;color:#f0a8a2;background:#2a1a1a}button.good{border-color:#3f7f66;color:#a9e0c6;background:#142a22}button.small{padding:5px 9px;min-height:30px;font-size:11px}
+button.primary{border-color:#927847;color:#f1d79d;background:#2a2417}button.danger{border-color:#8a4a45;color:#f0a8a2;background:#2a1a1a}button.good{border-color:#3f7f66;color:#a9e0c6;background:#142a22}button.small{padding:5px 9px;min-height:44px;font-size:11px}
 select,input[type=number],input[type=text]{background:#0b1827;border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;font-size:13px;user-select:text;-webkit-user-select:text}
 #app{height:100%;display:flex;flex-direction:column}
-header{flex:none;height:48px;background:#0c1725;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:6px;z-index:50}
+header{flex:none;height:48px;background:linear-gradient(180deg,#102033,#0a1420);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 8px;gap:6px;z-index:50}
 .brand{font-weight:900;letter-spacing:1.2px;color:var(--gold);font-size:13px;line-height:1.15;white-space:nowrap}
 @media(max-width:430px){.brand{font-size:11px;letter-spacing:.5px}.brand small{font-size:7px;letter-spacing:.2px}}
 @media(max-width:360px){.brand{font-size:10px;letter-spacing:.3px}}.brand small{display:block;font-size:8px;color:var(--muted);letter-spacing:.5px;font-weight:400}
 #clock{font-size:12px;color:var(--cyan);text-align:center;min-width:92px;line-height:1.3}#clock small{display:block;color:var(--muted);font-size:10px}
 .hbtns{display:flex;gap:5px}.hbtns button{min-width:38px;padding:6px 8px;font-size:14px}
-#resbar{flex:none;display:flex;flex-wrap:wrap;gap:3px;padding:4px 5px;background:#0a1624;border-bottom:1px solid #1d2f42;scrollbar-width:none}#resbar::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;min-width:0;text-align:center;background:#13263a;border:1px solid #263c52;border-radius:9px;padding:2px 4px;font-size:10.5px;white-space:nowrap;cursor:pointer;line-height:1.25}.chip b{font-size:11.5px;white-space:nowrap;unicode-bidi:isolate;direction:ltr;display:inline-block}.chip small{font-size:9px;white-space:nowrap;unicode-bidi:isolate}.chip .ic{width:11px;height:11px;vertical-align:-1.5px}.chip small{display:block;font-size:9px}
+#resbar{flex:none;display:flex;flex-wrap:wrap;gap:3px;padding:4px 5px;background:linear-gradient(180deg,#0c1a29,#08121d);border-bottom:1px solid #1d2f42;scrollbar-width:none}#resbar::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-width:0;text-align:center;background:linear-gradient(180deg,#17304a,#0f2032);border:1px solid #294560;border-radius:9px;padding:2px 4px;font-size:10.5px;white-space:nowrap;cursor:pointer;line-height:1.25;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 3px rgba(0,0,0,.3)}.chip b{font-size:11.5px;white-space:nowrap;unicode-bidi:isolate;direction:ltr;display:inline-block;letter-spacing:.7px;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}.chip small{font-size:9px;white-space:nowrap;unicode-bidi:isolate}.chip .ic{width:11px;height:11px;vertical-align:-1.5px}.chip small{display:block;font-size:9px}
 .pos{color:var(--green)}.neg{color:var(--red)}
 #mapwrap{position:relative;flex:1;min-height:0}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #banner{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:20;background:#2a2417ee;border:1px solid #927847;color:#f1d79d;border-radius:10px;padding:8px 12px;font-size:12px;display:none;align-items:center;gap:10px;max-width:92%}
-#zoom{position:absolute;left:8px;top:8px;z-index:15;display:flex;flex-direction:column;gap:5px}#zoom button{width:38px;height:38px;font-size:18px;padding:0;background:#0d1b2bd9}
-#goal{position:absolute;right:8px;top:8px;z-index:15;background:#0d1b2bd9;border:1px solid #31485f;border-radius:9px;padding:5px 9px;font-size:11px;line-height:1.5;text-align:center}#goal b{color:var(--gold);unicode-bidi:isolate}
+#zoom{position:absolute;left:8px;top:8px;z-index:15;display:flex;flex-direction:column;gap:5px}#zoom button{width:44px;height:44px;font-size:18px;padding:0;background:linear-gradient(180deg,#132639f0,#0b1726f0);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#goal{position:absolute;right:8px;top:8px;z-index:15;background:linear-gradient(180deg,#122536f7,#0b1726f7);border:1px solid #3d5b78;border-radius:10px;padding:5px 9px;font-size:11px;line-height:1.5;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06)}#goal b{color:var(--gold);unicode-bidi:isolate}
 #toast{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94%;pointer-events:none}
 .tmsg{background:#14263af2;border:1px solid #3b536c;border-radius:10px;padding:7px 12px;font-size:12px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.45);animation:toastIn .18s ease both}
 .tmsg.out{opacity:0;transform:translateY(-8px);transition:opacity .22s,transform .22s}
-#hint{position:absolute;left:8px;right:8px;bottom:10px;z-index:16;display:none;align-items:center;gap:8px;background:#0d1b2bf7;border:1px solid #45637f;border-radius:11px;padding:7px 10px;font-size:11.5px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.55)}
-#hint.on{display:flex}#hint b{color:var(--gold)}#hint button{flex:none;min-height:30px;padding:5px 10px;font-size:11px;border-color:#927847;color:#f1d79d;background:#2a2417}
+#hint{position:absolute;left:8px;right:8px;bottom:10px;z-index:16;display:none;align-items:center;gap:8px;background:linear-gradient(180deg,#122536fa,#0b1726fa);border:1px solid #45637f;border-radius:11px;padding:7px 10px;font-size:11.5px;line-height:1.45;box-shadow:0 10px 26px rgba(0,0,0,.55)}
+#hint.on{display:flex}#hint b{color:var(--gold)}#hint button{flex:none;min-height:44px;padding:5px 12px;font-size:11px;border-color:#927847;color:#f1d79d;background:#2a2417}
 #hint .hi{flex:1;min-width:0}
-#sheet{flex:none;background:var(--panel);border-top:1px solid #3a526b;display:flex;flex-direction:column;height:47%;max-height:64%;transition:height .18s;z-index:40}
+#sheet{flex:none;background:linear-gradient(180deg,#0f1f31,#0a1522);border-top:1px solid #3a526b;display:flex;flex-direction:column;height:47%;max-height:64%;transition:height .18s;z-index:40}
 #sheet.min{height:44px}
-#tabs{flex:none;display:flex;align-items:stretch;background:#0a1624;border-bottom:1px solid #1d2f42}
-#tabs button{flex:1;border:0;border-radius:0;background:transparent;font-size:12px;padding:8px 4px;border-bottom:2px solid transparent;min-height:42px}
+#tabs{flex:none;display:flex;align-items:stretch;background:linear-gradient(180deg,#0c1a29,#091320);border-bottom:1px solid #1d2f42;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#tabs button{flex:1;border:0;border-radius:0;background:transparent;font-size:12px;padding:8px 2px;border-bottom:2px solid transparent;min-height:46px}
 #tabs button.on{color:var(--gold);border-bottom-color:var(--gold)}
 #tabs #fold{flex:none;width:44px;font-size:15px}
 #body{flex:1;overflow-y:auto;padding:10px 10px 16px;scroll-padding-top:12px;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}
 h2,h3,p{margin:0}h2{font-size:16px;color:var(--gold)}h3{font-size:12px;color:var(--cyan);margin:12px 0 6px}
 .muted{color:var(--muted);font-size:11px;line-height:1.6}.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.card{background:#102033;border:1px solid #243a50;border-radius:10px;padding:8px 10px;margin:6px 0}.card strong{color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.stat{background:#13263a;border:1px solid #263c52;border-radius:8px;padding:5px;text-align:center;font-size:11px}.stat b{display:block;font-size:14px;unicode-bidi:isolate}
+.card{background:linear-gradient(180deg,#132641,#0e1c2c);border:1px solid #29415a;border-radius:11px;padding:8px 10px;margin:6px 0;box-shadow:0 3px 10px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.045)}.card strong{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}.stat{background:linear-gradient(180deg,#17304a,#102234);border:1px solid #2b4762;border-radius:9px;padding:5px;text-align:center;font-size:11px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}.stat b{display:block;font-size:14px;unicode-bidi:isolate;letter-spacing:.9px;font-variant-numeric:tabular-nums}
 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:10px;margin-inline-start:6px;border:1px solid}
 .b-war{color:#f0a8a2;border-color:#8a4a45}.b-ally{color:#9cc8f5;border-color:#3d6a9c}.b-me{color:#a9e0c6;border-color:#3f7f66}.b-neu{color:#9fb0c2;border-color:#43566b}
@@ -91,7 +91,7 @@ button:active{transform:scale(.955)}
 @keyframes chipPulse{0%{transform:scale(1)}35%{transform:scale(1.055)}100%{transform:scale(1)}}
 #toast{animation:toastIn .2s ease both}
 @keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(-9px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
-#sheet{position:relative;border-radius:16px 16px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.42)}
+#sheet{position:relative;border-radius:16px 16px 0 0;box-shadow:0 -14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)}
 #sheet::before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:3px;background:#2f4761;opacity:.75;pointer-events:none}
 #sheet.min::before{display:none}
 #tabs button{transition:color .16s, border-color .16s, background .16s}
@@ -107,7 +107,7 @@ button.danger{background:linear-gradient(180deg,#331d1c,#241413)}
 .ov{background:rgba(4,12,22,.58);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
 .ov.on{animation:ovIn .2s ease both}
 @keyframes ovIn{from{opacity:0}to{opacity:1}}
-.box{animation:boxIn .24s cubic-bezier(.2,.9,.3,1.15) both;box-shadow:0 26px 64px rgba(0,0,0,.62)}
+.box{animation:boxIn .24s cubic-bezier(.2,.9,.3,1.15) both;box-shadow:0 26px 64px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.07)}
 @keyframes boxIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
 .nb{animation:nbPulse 2.4s ease-in-out infinite}
 @keyframes nbPulse{0%,100%{box-shadow:0 0 0 0 rgba(196,72,72,.5)}50%{box-shadow:0 0 0 4px rgba(196,72,72,0)}}
@@ -115,6 +115,33 @@ button.danger{background:linear-gradient(180deg,#331d1c,#241413)}
 #banner{animation:toastIn .2s ease both}
 .lg{transition:background .2s}
 .lg:hover{background:rgba(101,201,213,.05)}
+@keyframes bodyIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#body.anim{animation:bodyIn .18s ease both}
+/* ==== شاشة النهاية ==== */
+.stats{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}
+.stats td{padding:4px 2px;border-bottom:1px dashed #1d3045;color:#c4d2df}
+.stats td:first-child{color:var(--muted)}
+.stats td:last-child{text-align:left;color:var(--gold);font-weight:700}
+.endEmblem{width:64px;height:64px;margin:2px auto 8px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900}
+.endEmblem.win{background:radial-gradient(circle at 35% 30%,#3c3a1d,#241f10);border:2px solid #927847;color:#f1d79d;box-shadow:0 0 24px rgba(217,182,107,.35)}
+.endEmblem.lose{background:radial-gradient(circle at 35% 30%,#3a1d1c,#241413);border:2px solid #8a4a45;color:#f0a8a2}
+/* ==== هيئة الأركان ==== */
+.grow{display:flex;gap:9px;align-items:center;min-width:0}
+.gav{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;background:linear-gradient(160deg,#22415c,#0e1f30);border:1px solid #3d6a8a;color:var(--gold);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 3px 8px rgba(0,0,0,.35)}
+.gav .ic{width:23px;height:23px;stroke-width:1.6}
+.gav.wound{border-color:#8a4a45;color:#f0a8a2}
+.gname{font-size:13px;color:var(--gold);font-weight:700;line-height:1.3}
+.gstars{color:var(--gold);font-size:10px;letter-spacing:1px;unicode-bidi:isolate}
+.gchips{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}
+.tchip{font-size:10px;border:1px solid #3f7f66;color:#a9e0c6;border-radius:6px;padding:1px 6px;background:rgba(63,127,102,.10)}
+.tchip.gold{border-color:#927847;color:#f1d79d;background:rgba(146,120,71,.12)}
+.gpost{font-size:11px;color:var(--muted);margin-top:3px}
+.gxp{height:5px;border-radius:3px;background:#1c2f43;overflow:hidden;margin:5px 0 2px}
+.gxp i{display:block;height:100%;background:linear-gradient(90deg,#c98f3f,#d9b66b)}
+.stanceRow{display:flex;gap:4px;margin-top:6px}
+.stanceRow button{flex:1;font-size:11px;min-height:44px;padding:4px 2px}
+.stanceRow button.on{border-color:var(--gold);color:var(--gold);background:#2a2417}
+.fmark{position:absolute;pointer-events:none}
 
 </style>
 <svg id="icsprite" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true"><symbol id="ic-money" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4v9.2M9.6 10h3.1a2 2 0 0 1 0 4H9.6"/></symbol><symbol id="ic-energy" viewBox="0 0 24 24"><path d="M13 2.6 5.6 13.4H11l-1 8 8-10.9h-5.4z"/></symbol><symbol id="ic-metal" viewBox="0 0 24 24"><path d="M12 3 4.6 7.5v9L12 21l7.4-4.5v-9z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="ic-food" viewBox="0 0 24 24"><path d="M12 21V9.5"/><path d="M12 12.5c-3 0-5-1.6-5-4.2 3 0 5 1.6 5 4.2zM12 9.4c3 0 5-1.6 5-4.2-3 0-5 1.6-5 4.2z"/></symbol><symbol id="ic-fuel" viewBox="0 0 24 24"><path d="M12 3.4s5.8 6.2 5.8 9.8a5.8 5.8 0 0 1-11.6 0C6.2 9.6 12 3.4 12 3.4z"/></symbol><symbol id="ic-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.6 20c0-3.4 2.4-6 5.4-6s5.4 2.6 5.4 6"/><circle cx="17" cy="9.2" r="2.3"/><path d="M15.2 14.3c2.7-.2 5.2 2 5.2 5.1"/></symbol><symbol id="ic-factory" viewBox="0 0 24 24"><path d="M3 20V10.2l5 3v-3l5 3V7l5 3v10z"/><path d="M3 20h18"/></symbol><symbol id="ic-power" viewBox="0 0 24 24"><path d="M6 20 12 4l6 16"/><path d="M8.6 14h6.8"/></symbol><symbol id="ic-farm" viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M12 19.5v-6.2"/><path d="M12 13.3c-3 0-4.6-1.5-4.6-3.8 2.9 0 4.6 1.3 4.6 3.8zM12 13.3c3 0 4.6-1.5 4.6-3.8-2.9 0-4.6 1.3-4.6 3.8z"/></symbol><symbol id="ic-refinery" viewBox="0 0 24 24"><path d="M5 20V9h8v11"/><path d="M13 13h6v7"/><path d="M3 20h18"/><path d="M9 9V5.5h2"/></symbol><symbol id="ic-lab" viewBox="0 0 24 24"><path d="M9 3.2h6"/><path d="M10 3.2v5.9l-4.6 9a2 2 0 0 0 1.8 2.9h9.6a2 2 0 0 0 1.8-2.9L14 9.1V3.2"/></symbol><symbol id="ic-barracks" viewBox="0 0 24 24"><path d="M12 3.2 4.6 6.1v6c0 4.4 3.2 7.5 7.4 8.8 4.2-1.3 7.4-4.4 7.4-8.8v-6z"/></symbol><symbol id="ic-airfield" viewBox="0 0 24 24"><path d="M12 3.4 13.4 9 21 12v2.1l-7.6-1.3-.4 5 2.3 1.7V21L12 20l-3.3 1v-1.5l2.3-1.7-.4-5L3 14.1V12l7.6-3z"/></symbol><symbol id="ic-port" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v12"/><path d="M6.4 11h11.2"/><path d="M4 13.6c0 4 3.6 6.6 8 6.6s8-2.6 8-6.6"/></symbol><symbol id="ic-airdef" viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M12 20V9.4"/><path d="M6 9.6a8.4 8.4 0 0 1 12 0"/><path d="M8.6 12.8a4.8 4.8 0 0 1 6.8 0"/></symbol><symbol id="ic-helmet" viewBox="0 0 24 24"><path d="M4 16.4a8 8 0 0 1 16 0"/><path d="M3 16.4h18"/><path d="M12 8.4v8"/></symbol><symbol id="ic-mech" viewBox="0 0 24 24"><path d="M3 16V9h11l3 4h4v3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></symbol><symbol id="ic-tank" viewBox="0 0 24 24"><rect x="4" y="13" width="14" height="4.6" rx="1.6"/><path d="M9 13v-3h5"/><path d="M14 10h6"/><circle cx="8" cy="19.4" r="1.6"/><circle cx="15" cy="19.4" r="1.6"/></symbol><symbol id="ic-arty" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.2v3.4M12 17.4v3.4M3.2 12h3.4M17.4 12h3.4M6.4 6.4l2.4 2.4M17.6 6.4l-2.4 2.4M6.4 17.6l2.4-2.4M17.6 17.6l-2.4-2.4"/></symbol><symbol id="ic-heli" viewBox="0 0 24 24"><path d="M3.5 5.6h17"/><path d="M12 5.6v4"/><path d="M7 14.4a5 5 0 0 1 10 0v2H7z"/><path d="M10 19h4"/></symbol><symbol id="ic-jet" viewBox="0 0 24 24"><path d="M12 3.4 13.6 9l7.4 2.9v2l-7.4-1.2-.4 4.8 2.2 1.7v1.4L12 20l-3.4 1v-1.4l2.2-1.7-.4-4.8L3 14v-2L10.4 9z"/></symbol><symbol id="ic-bomber" viewBox="0 0 24 24"><path d="M12 4 13.4 9.6 21 12v1.9l-7.6-.9-.5 4.6 2.6 1.9v1.3L12 20.2l-3.5.6v-1.3l2.6-1.9-.5-4.6L3 13.9V12l7.6-2.4z"/></symbol><symbol id="ic-destroyer" viewBox="0 0 24 24"><path d="M3 15.4h18l-3 4H6z"/><path d="M12 15.4V6.2"/><path d="M8.2 9.2h7.6"/></symbol><symbol id="ic-sub" viewBox="0 0 24 24"><ellipse cx="12" cy="14.4" rx="8" ry="4"/><path d="M12 10.4V6.2h3"/></symbol><symbol id="ic-crane" viewBox="0 0 24 24"><path d="M4 20.5h16"/><path d="M8 20.5V6h9"/><path d="M8 6 4.4 9.2"/><path d="M17 6v5"/><rect x="15.4" y="11" width="3.2" height="3.2"/></symbol><symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3.2M12 17.8V21M3 12h3.2M17.8 12H21M5.7 5.7l2.3 2.3M16 16l2.3 2.3M18.3 5.7 16 8M8 16l-2.3 2.3"/></symbol><symbol id="ic-rocket" viewBox="0 0 24 24"><path d="M13.6 3.4c3.2 1 6 3.8 7 7l-7.8 7.8-5-5z"/><circle cx="15.4" cy="8.6" r="1.6"/><path d="M7.8 13.2 3.4 14.4l2.4-4.4"/></symbol><symbol id="ic-swords" viewBox="0 0 24 24"><path d="M4.4 19.6 19.6 4.4M14 4.4h5.6V10"/><path d="M4.4 4.4 19.6 19.6M4.4 10V4.4H10"/></symbol><symbol id="ic-dove" viewBox="0 0 24 24"><path d="M20.4 5c0 7.8-5.8 11.8-11.8 11.8H4.2c1.9-1 3-2.9 3-4.9 2.9 0 4.9-1.9 5.9-3.9 1.9 1 3.9 0 7.3-3z"/></symbol><symbol id="ic-ally" viewBox="0 0 24 24"><path d="M8.6 12.4 12 9l3.4 3.4-3.4 3.4z"/><path d="M3.2 10.6 8.6 5.2M20.8 10.6 15.4 5.2"/><path d="M3.2 15.4 8.6 20.8M20.8 15.4 15.4 20.8"/></symbol><symbol id="ic-spy" viewBox="0 0 24 24"><path d="M2.4 12S6 6.2 12 6.2 21.6 12 21.6 12 18 17.8 12 17.8 2.4 12 2.4 12z"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="ic-gift" viewBox="0 0 24 24"><rect x="4" y="9.2" width="16" height="11" rx="2"/><path d="M4 13.4h16M12 9.2v11"/><path d="M8.6 9.2a2.4 2.4 0 1 1 3.4-2.2 2.4 2.4 0 1 1 3.4 2.2"/></symbol><symbol id="ic-market" viewBox="0 0 24 24"><path d="M12 4v16M6 20.4h12"/><path d="M5 8.4h14"/><path d="M5 8.4 2.4 14.2h5.2zM19 8.4l-2.6 5.8h5.2z"/></symbol><symbol id="ic-news" viewBox="0 0 24 24"><rect x="4" y="4.4" width="16" height="15.2" rx="2"/><path d="M7.4 9h9.2M7.4 13h9.2M7.4 16.6h5.6"/></symbol><symbol id="ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2.4v3.2M12 18.4v3.2M2.4 12h3.2M18.4 12h3.2"/></symbol><symbol id="ic-star" viewBox="0 0 24 24"><path d="m12 3.4 2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.8l6.1-.8z"/></symbol><symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 19.4V5.2M6 11.2 12 5.2l6 6"/></symbol><symbol id="ic-search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="6.4"/><path d="M15.4 15.4 20.8 20.8"/></symbol><symbol id="ic-save" viewBox="0 0 24 24"><path d="M5 4.4h11l3.2 3.2v12H5z"/><path d="M8.4 4.4v5h7v-5"/><rect x="8" y="13" width="8" height="6.2"/></symbol><symbol id="ic-folder" viewBox="0 0 24 24"><path d="M3.2 7h6l2 2h9.6v10.6H3.2z"/></symbol><symbol id="ic-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20.4 4.4v4.2h-4.2"/></symbol><symbol id="ic-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M8.6 10.2h.01M15.4 10.2h.01"/><path d="M8.2 14.4c1.1 1.3 2.4 1.9 3.8 1.9s2.7-.6 3.8-1.9"/></symbol><symbol id="ic-fog" viewBox="0 0 24 24"><path d="M4 9h9.6M6.4 13h12M4 17h9.6"/></symbol><symbol id="ic-question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.6 2.3c-.7.4-1.1 1-1.1 1.8v.4"/><path d="M12 17.2h.01"/></symbol><symbol id="ic-hourglass" viewBox="0 0 24 24"><path d="M7 3.4h10M7 20.6h10"/><path d="M8 3.4c0 4 4 5.2 4 8.6s-4 4.6-4 8.6"/><path d="M16 3.4c0 4-4 5.2-4 8.6s4 4.6 4 8.6"/></symbol><symbol id="ic-city" viewBox="0 0 24 24"><path d="M4 20.4V9l4 3 4-6 4 6 4-3v11.4z"/><path d="M4 20.4h16"/></symbol><symbol id="ic-trophy" viewBox="0 0 24 24"><path d="M8 4.2h8v5a4 4 0 0 1-8 0z"/><path d="M8 5.4H5v2a3 3 0 0 0 3 3M16 5.4h3v2a3 3 0 0 1-3 3"/><path d="M12 13.2v3.6M9.2 20.4h5.6"/></symbol><symbol id="ic-skull" viewBox="0 0 24 24"><path d="M12 3.4a7 7 0 0 0-7 7v3l2 2v3h10v-3l2-2v-3a7 7 0 0 0-7-7z"/><circle cx="9.6" cy="11" r="1.2"/><circle cx="14.4" cy="11" r="1.2"/></symbol><symbol id="ic-map" viewBox="0 0 24 24"><path d="M9 4.4 3.4 6.6v13L9 17.4l6 2.2 5.6-2.2v-13L15 6.6z"/><path d="M9 4.4v13M15 6.6v13"/></symbol><symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3.2 4.6 6.1v6c0 4.4 3.2 7.5 7.4 8.8 4.2-1.3 7.4-4.4 7.4-8.8v-6z"/></symbol><symbol id="ic-flame" viewBox="0 0 24 24"><path d="M12 21c3.4 0 6-2.4 6-5.6 0-4.4-6-12-6-12s-6 7.6-6 12C6 18.6 8.6 21 12 21z"/></symbol></svg>
@@ -136,7 +163,7 @@ button.danger{background:linear-gradient(180deg,#331d1c,#241413)}
  </div>
  <section id="sheet">
   <div id="tabs">
-   <button data-tab="country" class="on">المدينة</button><button data-tab="armies">الجيوش</button><button data-tab="tech">البحث</button><button data-tab="world">العالم</button><button data-tab="log">السجل</button><button id="fold" title="طي/فتح">▾</button>
+   <button data-tab="country" class="on">المدينة</button><button data-tab="armies">الجيوش</button><button data-tab="cmd">القيادة</button><button data-tab="tech">البحث</button><button data-tab="world">العالم</button><button data-tab="log">السجل</button><button id="fold" title="طي/فتح">▾</button>
   </div>
   <div id="body"></div>
  </section>
@@ -363,7 +390,7 @@ const CITIES = [], CITY = {}, CITIES_BY = {};
 const Engine = (function () {
   'use strict';
 
-  const VER = 6;
+  const VER = 7;
   const RES = ['money', 'energy', 'metal', 'food', 'fuel'];
   const RN = { money: 'المال', energy: 'الطاقة', metal: 'المعادن', food: 'الغذاء', fuel: 'الوقود' };
   const START = { money: 3500, energy: 600, metal: 500, food: 800, fuel: 500 };
@@ -450,6 +477,49 @@ const Engine = (function () {
     calm:    { ar: 'اهدّئ مدينة محتلة',    need: 1,  money: 300, mp: 400 }
   };
 
+  // ---------- القادة (هيئة الأركان) ----------
+  const GEN_MAX = 6;
+  const GEN_RANKS = ['ملازم', 'نقيب', 'رائد', 'عقيد', 'لواء'];
+  const GEN_XP = [0, 70, 190, 380, 640];            // الخبرة المطلوبة للوصول لكل رتبة
+  const GEN_SPEC = {
+    inf:   { ar: 'مشاة',   icon: 'ic-helmet',    types: ['inf', 'mech'],            ab: 'rally' },
+    armor: { ar: 'مدرعات', icon: 'ic-tank',      types: ['tank'],                   ab: 'breach' },
+    arty:  { ar: 'مدفعية', icon: 'ic-arty',      types: ['arty'],                   ab: 'barrage' },
+    air:   { ar: 'طيران',  icon: 'ic-jet',       types: ['heli', 'jet', 'bomber'],  ab: 'strike' },
+    naval: { ar: 'بحرية',  icon: 'ic-destroyer', types: ['destroyer', 'sub'],       ab: 'blockade' },
+    logi:  { ar: 'إمداد',  icon: 'ic-mech',      types: [],                         ab: 'supply' }
+  };
+  const GEN_TRAITS = {
+    fierce:    { ar: 'مقدام', d: 'هجوم +10%',           atk: 0.10 },
+    steady:    { ar: 'ثابت',  d: 'دفاع +10%',           def: 0.10 },
+    swift:     { ar: 'سريع',  d: 'سرعة الجيش +15%',     spd: 0.15 },
+    logistic:  { ar: 'منظّم', d: 'إجهاد المسير −35%',   cond: 0.35 },
+    inspiring: { ar: 'مُلهم', d: 'معنويات مدينته +8',   mor: 8 },
+    ruthless:  { ar: 'حاسم',  d: 'خسائر الفوز −12%',    win: 0.12 },
+    engineer:  { ar: 'مهندس', d: 'دفاع مدينته +8%',     cityDef: 0.08 },
+    tactician: { ar: 'مناور', d: 'هجوم ودفاع +6%',      atk: 0.06, def: 0.06 },
+    drill:     { ar: 'مدرّب', d: 'خبرة +15%',           xp: 0.15 },
+    siege:     { ar: 'محاصر', d: 'هجوم على المدن +10%', atk: 0.10 }
+  };
+  const GEN_FIRST = ['خالد', 'طارق', 'سيف', 'عمر', 'زياد', 'حمزة', 'ياسر', 'مروان', 'أنس', 'بلال', 'كريم', 'فارس', 'نادر', 'شريف', 'عادل', 'رامي', 'سامي', 'منصور', 'جابر', 'محسن', 'عصام', 'كمال', 'داوود', 'إياد', 'أركان', 'حاتم', 'راشد', 'ثامر', 'فهد', 'ماجد', 'سعد', 'وليد', 'نبيل', 'جمال', 'أمين', 'بشير', 'غسان', 'هيثم', 'توفيق', 'صلاح', 'منتصر', 'ضياء'];
+  const GEN_LAST = ['الأنصاري', 'الشرقاوي', 'المصري', 'الحلبي', 'القحطاني', 'البغدادي', 'الجبوري', 'الدمشقي', 'الفارسي', 'التونسي', 'الجزائري', 'الليبي', 'السوداني', 'الهاشمي', 'المقدسي', 'الأردني', 'الظفيري', 'العماني', 'الخليلي', 'اليمني', 'التركي', 'الأذرعي', 'القوقازي', 'الكردي', 'الزيداني', 'العنزي', 'الشمري', 'الدوسري', 'العتيبي', 'الحربي', 'الغامدي', 'الصالح', 'الخوري', 'الرشيد', 'الرفاعي', 'الجندي', 'الفقيه', 'الأيوبي', 'الفاتح', 'السعدي'];
+  const GEN_NAMES = []; for (const f of GEN_FIRST) for (const l of GEN_LAST) GEN_NAMES.push(f + ' ' + l);
+  const GEN_ABIL = {
+    rally:    { ar: 'حشد معنوي',  icon: 'ic-people',    cd: 24, d: 'معنويات مدينة قريبة +12 واضطرابها −10' },
+    breach:   { ar: 'اختراق',     icon: 'ic-shield',    cd: 24, d: 'دفاع مدينة عدو قريبة −15% لمدة 12 ساعة' },
+    barrage:  { ar: 'قصف تمهيدي', icon: 'ic-arty',      cd: 24, d: 'يدمّر 12% من حامية مدينة عدو قريبة' },
+    strike:   { ar: 'غارة جوية',  icon: 'ic-jet',       cd: 24, d: 'يدمّر 15% من الحامية و−10% دفاع 12 ساعة' },
+    blockade: { ar: 'حصار بحري',  icon: 'ic-sub',       cd: 24, d: 'دخل مدينة ساحلية −25% لمدة 24 ساعة' },
+    supply:   { ar: 'إمداد عاجل', icon: 'ic-fuel',      cd: 24, d: 'جيشه: الحالة 100% ووقود إضافي' }
+  };
+  // أوضاع الجيش: الزحف لا يعترض، الاعتراض يفتح معركة ميدانية، الدفاع يزيد الصلابة
+  const STANCE = {
+    march: { ar: 'زحف',     d: 'يمشي على وجهته ولا يعترض جيوش العدو', r: 0 },
+    hunt:  { ar: 'اعتراض',  d: 'يعترض جيوش العدو القريبة (+8% هجوم ميداني)', r: 1, atk: 0.08 },
+    hold:  { ar: 'دفاع',    d: 'يدافع ولا يطارد (+12% دفاع ميداني)', r: 0, def: 0.12 }
+  };
+  const FIELD_R = { ground: 560, air: 820, naval: 620, mixed: 560 };
+  const GEN_GRACE = 6;   // ساعات حظر بين معركتين لنفس الجيش
   // ---------- أحداث عالمية ----------
   const EVENTS = {
     oil:     { ar: 'أزمة وقود عالمية', desc: 'سعر الوقود ×1.7 وإنتاجه −40%', dur: 24 },
@@ -495,7 +565,8 @@ const Engine = (function () {
 
   function log(G, msg, kind) {
     const arr = kind === 'war' ? G.news : G.log;
-    arr.unshift({ h: G.hour, m: msg, k: kind || 'info' });
+    const txt = String(msg).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+    arr.unshift({ h: G.hour, m: txt, k: kind || 'info' });
     if (arr.length > LOG_MAX) arr.length = LOG_MAX;
   }
   // رسالة تظهر في أخبار العالم، وفي سجل اللاعب لو كان طرفًا
@@ -545,22 +616,23 @@ const Engine = (function () {
   const techOf = (G, e) => G.emp[e].tech || { eco: 0, atk: 0, def: 0, spd: 0 };
   const defMult = (G, cid) => {
     const c = G.c[cid];
-    return 1.25 * (1 + 0.12 * Math.min(2, c.b.barracks || 0)) * (1 + 0.1 * Math.min(2, c.b.airdef || 0)) * (1 + 0.03 * (c.lvl - 1)) * (1 + 0.1 * techOf(G, c.owner).def);
+    return 1.25 * (1 + 0.12 * Math.min(2, c.b.barracks || 0)) * (1 + 0.1 * Math.min(2, c.b.airdef || 0)) * (1 + 0.03 * (c.lvl - 1)) * (1 + 0.1 * techOf(G, c.owner).def) * (1 - (G.defBreak && G.defBreak[cid] && G.defBreak[cid].until > G.hour ? G.defBreak[cid].v : 0));
   };
   const defMultAir = (G, cid) => {
     const c = G.c[cid];
     return (1 + 0.2 * Math.min(2, c.b.airdef || 0)) * (1 + 0.03 * (c.lvl - 1)) * (1 + 0.1 * techOf(G, c.owner).def);
   };
   // قوة الهجوم: opp = وحدات المدافع (لحساب التضاد)، cond = حالة الجيش %
-  function attackOf(G, e, units, opp, cond) {
+  function attackOf(G, e, units, opp, cond, ex) {
     const oc = opp && totalUnits(opp) ? domCls(classPow(G, null, opp, 'def')) : null;
-    return sumPow(G, e, units, 'atk', oc) * (1 + 0.1 * techOf(G, e).atk) * (1 + (mobOn(G, e) ? MOB.atk : 0)) * ((cond == null ? 100 : cond) / 100);
+    return sumPow(G, e, units, 'atk', oc) * (1 + 0.1 * techOf(G, e).atk) * (1 + (mobOn(G, e) ? MOB.atk : 0)) * ((cond == null ? 100 : cond) / 100) * (1 + (ex || 0));
   }
   // قوة دفاع مدينة: att = جيش المهاجم (للتضاد ولاختيار مضاعف الطيران)
-  function defenseOf(G, cid, att, dom) {
+  function defenseOf(G, cid, att, dom, ex) {
     const c = G.c[cid];
     const oc = att && totalUnits(att) ? domCls(classPow(G, null, att, 'atk')) : null;
-    return sumPow(G, c.owner, c.units, 'def', oc) * (dom === 'air' ? defMultAir(G, cid) : defMult(G, cid));
+    const gov = genCityBonus(G, cid).def;
+    return sumPow(G, c.owner, c.units, 'def', oc) * (dom === 'air' ? defMultAir(G, cid) : defMult(G, cid)) * (1 + gov) * (1 + (ex || 0));
   }
   function estimate(G, e, units, cid) {
     const T = G.c[cid], dom = domainOf(units);
@@ -700,11 +772,264 @@ const Engine = (function () {
       m.p += n;
       if (m.p >= MTYPES[t].need) {
         m.done = true; G.emp[e].res.money += MTYPES[t].money; G.emp[e].mp += MTYPES[t].mp;
-        log(G, 'أنجزت مهمة «' + MTYPES[t].ar + '»: +' + MTYPES[t].money + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg> و+' + MTYPES[t].mp + ' قوى عاملة.', 'good');
+        log(G, 'أنجزت مهمة «' + MTYPES[t].ar + '»: +' + MTYPES[t].money + ' فلوس و+' + MTYPES[t].mp + ' قوى عاملة.', 'good');
       }
     }
   }
 
+  // ---------- القادة: تجنيد وتعيين وبونصات ----------
+  const gensOf = (G, e) => (G.gens || []).filter(g => g.owner === e);
+  const genById = (G, id) => (G.gens || []).find(g => g.id === id) || null;
+  const genRankName = g => (GEN_RANKS[Math.max(0, Math.min(4, g.rank - 1))] || GEN_RANKS[0]) + ' ' + g.name;
+  const genAlive = g => g && g.status !== 'dead';
+  function genAt(G, e, k, id) {
+    return (G.gens || []).find(g => g.owner === e && g.status === 'ok' && g.post && g.post.k === k && g.post.id === id) || null;
+  }
+  const genFree = (G, e) => gensOf(G, e).filter(g => g.status === 'ok' && !g.post);
+  const genCap = g => 25 + 15 * (g ? g.rank : 1);
+  function genTraitsBonus(g) {
+    const b = { atk: 0, def: 0, spd: 0, cond: 0, mor: 0, win: 0, cityDef: 0, xp: 0 };
+    if (!g) return b;
+    for (const t of g.traits || []) { const T = GEN_TRAITS[t]; if (!T) continue; for (const k in b) if (T[k]) b[k] += T[k]; }
+    return b;
+  }
+  // بونص القائد على جيش: يتضاعف تأثيره لو الجيش في حدود قدرته القيادية
+  function genArmyBonus(G, a) {
+    const none = { atk: 0, def: 0, spd: 0, cond: 0, win: 0, xp: 0, fit: 0, g: null, matched: false };
+    if (!a || !a.gen) return none;
+    const g = genById(G, a.gen);
+    if (!g || g.status !== 'ok') return none;
+    const b = genTraitsBonus(g), n = totalUnits(a.units), fit = Math.min(1, genCap(g) / Math.max(1, n));
+    const sp = GEN_SPEC[g.spec] || GEN_SPEC.inf;
+    const matched = sp.types.some(t => (a.units[t] || 0) > 0);
+    const specAtk = matched ? 0.05 * g.rank : 0;
+    return { atk: (b.atk + specAtk) * fit, def: b.def * fit, spd: b.spd, cond: b.cond, win: b.win * fit, xp: b.xp, fit, g, matched };
+  }
+  // بونص الحاكم العسكري على مدينته
+  function genCityBonus(G, cid) {
+    const c = G.c[cid]; if (!c) return { def: 0, mor: 0, un: 0, g: null };
+    const g = genAt(G, c.owner, 'city', cid);
+    if (!g) return { def: 0, mor: 0, un: 0, g: null };
+    const b = genTraitsBonus(g);
+    return { def: 0.05 * g.rank + b.cityDef + b.def * 0.5, mor: b.mor + g.rank, un: Math.min(0.6, 0.12 * g.rank), g };
+  }
+  function newGen(G, e, rank) {
+    if (!G.gens) G.gens = [];
+    if (!G.genNext) G.genNext = 1;
+    const used = new Set(G.gens.map(g => g.name));
+    let name = '', tries = 0;
+    do { name = GEN_FIRST[Math.floor(rnd(G) * GEN_FIRST.length)] + ' ' + GEN_LAST[Math.floor(rnd(G) * GEN_LAST.length)]; tries++; }
+    while (used.has(name) && tries < 200);
+    if (used.has(name)) name = name + ' ' + G.genNext;
+    const specs = Object.keys(GEN_SPEC);
+    const spec = specs[Math.floor(rnd(G) * specs.length)];
+    const tp = Object.keys(GEN_TRAITS);
+    const t1 = tp[Math.floor(rnd(G) * tp.length)];
+    let t2 = tp[Math.floor(rnd(G) * tp.length)];
+    if (t2 === t1) t2 = tp[(tp.indexOf(t1) + 3) % tp.length];
+    const g = {
+      id: G.genNext++, owner: e, name, spec, rank: rank || 1, xp: 0, traits: [t1, t2],
+      post: null, status: 'ok', until: 0, abil: 0, wins: 0, battles: 0
+    };
+    G.gens.push(g);
+    return g;
+  }
+  function genCost(G, e) { return 1600 + 1100 * gensOf(G, e).filter(g => g.status !== 'dead').length; }
+  function recruitGen(G, e) {
+    const n = gensOf(G, e).filter(g => g.status !== 'dead').length;
+    if (n >= GEN_MAX) fail('وصلت للحد الأقصى من القادة (' + GEN_MAX + ').');
+    const cost = genCost(G, e);
+    if (G.emp[e].res.money < cost) fail('الخزانة غير كافية (' + cost + ').');
+    G.emp[e].res.money -= cost;
+    const g = newGen(G, e, 1);
+    log(G, 'انضم للخدمة ' + genRankName(g) + ' (' + GEN_SPEC[g.spec].ar + ') في هيئة الأركان.', 'good');
+    return g;
+  }
+  function detachGen(G, g) {
+    if (!g || !g.post) return;
+    if (g.post.k === 'army') { const a = G.armies.find(x => x.id === g.post.id); if (a && a.gen === g.id) a.gen = null; }
+    g.post = null;
+  }
+  // القائد بيرجع حاكم عسكري للمدينة اللي جيشه دخلها، أو للاحتياط
+  function parkGen(G, army, cid) {
+    if (!army || !army.gen) return;
+    const g = genById(G, army.gen);
+    army.gen = null;
+    if (!g) return;
+    g.post = (cid && G.c[cid] && G.c[cid].owner === g.owner) ? { k: 'city', id: cid } : null;
+  }
+  // شبكة أمان: أي قائد مربوط بجيش مش موجود يرجع للاحتياط
+  function sweepGens(G) {
+    for (const g of (G.gens || [])) {
+      if (!g.post || g.post.k !== 'army') continue;
+      if (!G.armies.some(a => a.id === g.post.id)) g.post = null;
+    }
+  }
+  function assignGen(G, e, gid, k, id) {
+    const g = genById(G, gid);
+    if (!g || g.owner !== e) fail('القائد مش موجود.');
+    if (g.status === 'wound') fail('القائد مصاب ويرجع بعد ' + Math.max(0, g.until - G.hour) + ' ساعة.');
+    if (g.status !== 'ok') fail('القائد غير متاح.');
+    if (k === 'army') {
+      const a = G.armies.find(x => x.id === id);
+      if (!a || a.owner !== e) fail('الجيش مش موجود.');
+      if (a.recon) fail('جيش استطلاع مينفعش ياخد قائد.');
+      const other = (G.gens || []).find(x => x.owner === e && x.id !== g.id && x.post && x.post.k === 'army' && x.post.id === id);
+      if (other) other.post = null;
+      detachGen(G, g);
+      g.post = { k: 'army', id }; a.gen = g.id;
+      const rem = Math.max(1, a.arrive - G.hour);
+      const sp0 = armySpeed(a.units, G, e, 0), sp1 = armySpeed(a.units, G, e, genArmyBonus(G, a).spd);
+      if (sp1 > sp0) a.arrive = G.hour + Math.max(1, Math.ceil(rem * sp0 / sp1));
+      log(G, 'القائد ' + genRankName(g) + ' قاد الجيش المتجه إلى ' + CM[a.to].ar + '.', 'good');
+    } else {
+      const c = G.c[id];
+      if (!c || c.owner !== e) fail('المدينة مش بتاعتك.');
+      const other = genAt(G, e, 'city', id);
+      if (other && other.id !== g.id) other.post = null;
+      detachGen(G, g);
+      g.post = { k: 'city', id };
+      log(G, 'القائد ' + genRankName(g) + ' بقى الحاكم العسكري لـ' + CM[id].ar + '.', 'good');
+    }
+    return g;
+  }
+  function recallGen(G, e, gid) {
+    const g = genById(G, gid);
+    if (!g || g.owner !== e) fail('القائد مش موجود.');
+    if (!g.post) fail('القائد في الاحتياط بالفعل.');
+    detachGen(G, g);
+    log(G, 'سحبت ' + genRankName(g) + ' للاحتياط.', 'info');
+  }
+  function genXP(G, g, n) {
+    if (!g || g.status === 'dead' || !(n > 0)) return;
+    const b = genTraitsBonus(g);
+    g.xp = Math.round((g.xp || 0) + n * (1 + b.xp));
+    while (g.rank < 5 && g.xp >= GEN_XP[g.rank]) {
+      g.rank++;
+      if (g.rank === 3 || g.rank === 5) {
+        const pool = Object.keys(GEN_TRAITS).filter(t => !(g.traits || []).includes(t));
+        if (pool.length) g.traits.push(pool[Math.floor(rnd(G) * pool.length)]);
+      }
+      logBoth(G, 'ترقية: ' + g.name + ' بقى ' + GEN_RANKS[g.rank - 1] + ' (' + GEN_SPEC[g.spec].ar + ').', g.owner === G.me, 'good');
+    }
+  }
+  function woundGen(G, g, hrs, why) {
+    if (!g || g.status === 'dead') return;
+    detachGen(G, g);
+    g.status = 'wound'; g.until = G.hour + Math.max(4, Math.round(hrs || 12));
+    logBoth(G, 'القائد ' + genRankName(g) + ' اتجرح' + (why ? ' ' + why : '') + ' وبرّه الخدمة ' + Math.round(g.until - G.hour) + ' ساعة.', g.owner === G.me, 'bad');
+  }
+  function killGen(G, g, why) {
+    if (!g || g.status === 'dead') return;
+    detachGen(G, g);
+    g.status = 'dead'; g.until = 0;
+    logBoth(G, 'استُشهد ' + genRankName(g) + (why ? ' ' + why : '') + '.', g.owner === G.me, 'bad');
+  }
+  function genPos(G, g) {
+    if (!g || !g.post) return null;
+    if (g.post.k === 'army') {
+      const a = G.armies.find(x => x.id === g.post.id);
+      if (!a) return null;
+      const p = armyLL(G, a, 0);
+      return { lon: p[0], lat: p[1], army: a };
+    }
+    const c = CM[g.post.id];
+    return c ? { lon: c.lon, lat: c.lat, cid: g.post.id } : null;
+  }
+  function nearEnemyCity(G, e, pos, maxKm, coastal) {
+    let best = null, bd = maxKm;
+    for (const id of CIDS) {
+      const o = G.c[id].owner;
+      if (o === e || allied(G, e, o) || !G.emp[o].alive) continue;
+      if (coastal && !CM[id].coast) continue;
+      const d = distLL(CM[id].lat, CM[id].lon, pos.lat, pos.lon);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  }
+  function nearestOwnCity(G, e, pos) {
+    let best = null, bd = 1e9;
+    for (const id of owned(G, e)) {
+      const d = distLL(CM[id].lat, CM[id].lon, pos.lat, pos.lon);
+      if (d < bd) { bd = d; best = id; }
+    }
+    return best;
+  }
+  function hitGarrison(G, cid, frac) {
+    const c = G.c[cid]; let lost = 0;
+    for (const t of UT) { const k = Math.floor((c.units[t] || 0) * frac); if (k > 0) { c.units[t] -= k; lost += k; } }
+    return lost;
+  }
+  function useGenAbility(G, e, gid) {
+    const g = genById(G, gid);
+    if (!g || g.owner !== e) fail('القائد مش موجود.');
+    if (g.status === 'wound') fail('القائد مصاب — المهارة بعد رجوعه.');
+    if (g.status !== 'ok') fail('القائد غير متاح.');
+    if (!g.post) fail('عيّن القائد على جيش أو مدينة الأول.');
+    if ((g.abil || 0) > G.hour) fail('المهارة جاهزة بعد ' + (g.abil - G.hour) + ' ساعة.');
+    const pos = genPos(G, g);
+    if (!pos) fail('القائد مش على الخريطة.');
+    const ab = GEN_ABIL[GEN_SPEC[g.spec].ab];
+    const kind = GEN_SPEC[g.spec].ab;
+    let txt = '';
+    if (kind === 'rally') {
+      const cid = pos.cid || nearestOwnCity(G, e, pos);
+      if (!cid) fail('مفيش مدينة قريبة.');
+      const c = G.c[cid];
+      c.morale = Math.min(100, moraleOf(c) + 12);
+      c.un = Math.max(0, (c.un || 0) - 10);
+      txt = 'حشد معنوي في ' + CM[cid].ar + ': المعنويات ' + Math.round(c.morale) + '% والاضطراب ' + Math.round(c.un) + '%.';
+    } else if (kind === 'supply') {
+      const a = pos.army;
+      if (!a) fail('المهارة دي للجيش في الميدان — عيّن القائد على جيش.');
+      a.cond0 = 100; a.cond = 100;
+      G.emp[e].res.fuel += 120;
+      txt = 'إمداد عاجل: حالة الجيش 100% و+120 وقود.';
+    } else {
+      const maxKm = kind === 'strike' ? 3200 : kind === 'blockade' ? 3000 : 2500;
+      const cid = nearEnemyCity(G, e, pos, maxKm, kind === 'blockade');
+      if (!cid) fail('مفيش مدينة عدو في المدى (' + maxKm + ' كم).');
+      if (kind === 'breach') {
+        G.defBreak = G.defBreak || {};
+        G.defBreak[cid] = { v: 0.15, until: G.hour + 12 };
+        txt = 'اختراق: دفاع ' + CM[cid].ar + ' −15% لمدة 12 ساعة.';
+      } else if (kind === 'barrage') {
+        const lost = hitGarrison(G, cid, 0.12);
+        txt = 'قصف تمهيدي على ' + CM[cid].ar + ': ' + lost + ' وحدة من الحامية اتدمّرت.';
+      } else if (kind === 'strike') {
+        const lost = hitGarrison(G, cid, 0.15);
+        G.defBreak = G.defBreak || {};
+        G.defBreak[cid] = { v: 0.10, until: G.hour + 12 };
+        txt = 'غارة جوية على ' + CM[cid].ar + ': ' + lost + ' وحدة و−10% دفاع 12 ساعة.';
+      } else {
+        G.disrupt[cid] = G.hour + 24;
+        txt = 'حصار بحري على ' + CM[cid].ar + ': دخله −25% لمدة 24 ساعة.';
+      }
+      if (!atWar(G, e, G.c[cid].owner)) declareWar(G, e, G.c[cid].owner);
+    }
+    g.abil = G.hour + ab.cd;
+    log(G, ab.ar + ' — ' + txt, 'good');
+    return txt;
+  }
+  // مطاردة: تحويل أقرب جيش من نفس النوع لوجهة جيش العدو
+  function pursue(G, e, aid) {
+    const t = G.armies.find(x => x.id === aid);
+    if (!t) fail('جيش العدو مش موجود.');
+    let best = null, bd = 1e9;
+    for (const a of G.armies) {
+      if (a.owner !== e || a.recon || a.ret || a.dom !== t.dom) continue;
+      const d = dist(a.from, t.to);
+      if (d <= RANGE[a.dom] && d < bd) { bd = d; best = a; }
+    }
+    if (!best) fail('مفيش جيش من نفس النوع في مدى الوصول لوجهة العدو.');
+    if (best.to === t.to) fail('أقرب جيش ليك متجه لنفس الوجهة بالفعل.');
+    const info = travelInfo(best.units, best.from, t.to, G, e, genArmyBonus(G, best).spd);
+    if (G.emp[e].res.fuel < info.fuel) fail('الوقود غير كافٍ للمطاردة (محتاج ' + info.fuel + ').');
+    G.emp[e].res.fuel -= info.fuel;
+    best.to = t.to; best.depart = G.hour; best.arrive = G.hour + info.hours; best.ret = false; best.km = info.km; best.cond0 = 100; best.stance = 'hunt';
+    log(G, 'جيشك غيّر وجهته لمطاردة العدو نحو ' + CM[t.to].ar + ' (وضع اعتراض).', 'info');
+    return best;
+  }
   // ---------- بدء اللعبة ----------
   function newGame(opts) {
     const me = opts.me;
@@ -715,7 +1040,7 @@ const Engine = (function () {
       emp: {}, c: {}, armies: [], wars: [], allies: [], rel: {}, log: [], news: [], nextArmy: 1, over: null, target: 0, totalVP: 0,
       inbox: [], treaties: [], reports: [], battles: [], imq: [], pts: [], nextId: 1,
       mkt: {}, reveal: {}, revealEmp: {}, disrupt: {}, cool: {}, warH: {}, allyH: {}, opt: { fog: true, lanes: false }, missions: null,
-      ev: [], mob: { until: 0, cool: 0 }
+      ev: [], mob: { until: 0, cool: 0 }, gens: [], genNext: 1, defBreak: {}, fb: []
     };
     for (const r in MARKET) G.mkt[r] = { pi: 1, h: [1] };
     for (const id of IDS) {
@@ -753,6 +1078,15 @@ const Engine = (function () {
     for (let i = 0; i < IDS.length; i++) for (let j = i + 1; j < IDS.length; j++) G.rel[pairKey(IDS[i], IDS[j])] = Math.round(25 + rnd(G) * 35);
     G.totalVP = CIDS.reduce((s, id) => s + G.c[id].lvl, 0);
     G.target = Math.ceil(G.totalVP * WIN_SHARE);
+    // قادة لكل دولة: اللاعب قائد برتبة رائد، والذكاء الاصطناعي حسب قوته
+    for (const id of IDS) {
+      if (!G.emp[id].alive) continue;
+      const n = id === me ? 1 : (meta[id].str >= 6 ? 2 : 1);
+      for (let k = 0; k < n; k++) {
+        const g = newGen(G, id, id === me ? 2 : (meta[id].str >= 7 ? 3 : 2));
+        g.post = { k: 'city', id: CITIES_BY[id][0] };
+      }
+    }
     const cap = G.c[me + '0'];
     cap.units.tank = 3; cap.b.barracks = 1;
     genMissions(G);
@@ -788,6 +1122,22 @@ const Engine = (function () {
       }
       G.v = 6;
     }
+    if (G.v === 6) {
+      // v7: قادة + معارك ميدانية + أوضاع جيش
+      G.gens = []; G.genNext = 1; G.defBreak = {}; G.fb = [];
+      for (const id of IDS) {
+        const E0 = G.emp[id]; if (!E0 || !E0.alive) continue;
+        const cs = CITIES_BY[id].filter(cid => G.c[cid] && G.c[cid].owner === id);
+        const home = cs.find(cid => CM[cid].capital) || cs[0] || CITIES_BY[id][0];
+        const n = id === G.me ? 1 : (meta[id].str >= 6 ? 2 : 1);
+        for (let k = 0; k < n; k++) {
+          const g = newGen(G, id, id === G.me ? 2 : (meta[id].str >= 7 ? 3 : 2));
+          g.post = { k: 'city', id: home };
+        }
+      }
+      for (const a of G.armies) if (!a.stance) a.stance = 'march';
+      G.v = 7;
+    }
     return G;
   }
   function validate(G) {
@@ -799,6 +1149,8 @@ const Engine = (function () {
       for (const k of ['rel', 'mkt', 'reveal', 'revealEmp', 'disrupt', 'cool', 'warH', 'allyH', 'opt']) if (!G[k] || typeof G[k] !== 'object') return false;
       if (!G.missions || !Array.isArray(G.missions.list)) return false;
       if (!Array.isArray(G.ev) || !G.mob || typeof G.mob.until !== 'number') return false;
+      if (!Array.isArray(G.gens) || !G.defBreak || typeof G.defBreak !== 'object') return false;
+      for (const g of G.gens) { if (!g || !G.emp[g.owner] || typeof g.rank !== 'number' || !g.name || !Array.isArray(g.traits)) return false; }
       for (const id of CIDS) if (typeof G.c[id].un !== 'number') return false;
       for (const r in MARKET) if (!G.mkt[r] || typeof G.mkt[r].pi !== 'number') return false;
       return typeof G.hour === 'number' && typeof G.rs === 'number';
@@ -931,12 +1283,12 @@ const Engine = (function () {
     else { c.units[x.t] += x.n; if (mine) log(G, 'جاهز: ' + x.n + ' ' + UNITS[x.t].name + ' في ' + CM[cid].ar + '.', 'good'); }
   }
 
-  function armySpeed(units, G, e) {
+  function armySpeed(units, G, e, ex) {
     let s = Infinity; for (const t of UT) if (units[t] > 0) s = Math.min(s, UNITS[t].speed);
-    return s * (G && e ? 1 + 0.15 * techOf(G, e).spd : 1);
+    return s * (G && e ? 1 + 0.15 * techOf(G, e).spd : 1) * (1 + (ex || 0));
   }
   function fuelNeeded(units, d) { let f = 0; for (const t of UT) if (units[t] > 0 && UNITS[t].fuel) f += units[t] * UNITS[t].fuel * d / 1000; return Math.ceil(f); }
-  function travelInfo(units, from, to, G, e) { const d = dist(from, to), sp = armySpeed(units, G, e); return { km: Math.round(d), hours: Math.max(1, Math.ceil(d / sp)), fuel: fuelNeeded(units, d) }; }
+  function travelInfo(units, from, to, G, e, ex) { const d = dist(from, to), sp = armySpeed(units, G, e, ex); return { km: Math.round(d), hours: Math.max(1, Math.ceil(d / sp)), fuel: fuelNeeded(units, d) }; }
   // قواعد المجال والمدى — تُفحص قبل دفع أي شيء
   function checkRoute(G, from, to, dom) {
     const km = dist(from, to);
@@ -994,7 +1346,9 @@ const Engine = (function () {
     for (const t of UT) { const k = Math.floor(+units[t] || 0); if (k < 0 || k > a.units[t]) fail('عدد ' + UNITS[t].name + ' أكبر من المتاح.'); u[t] = k; n += k; }
     if (n < 1 || n >= totalUnits(a.units)) fail('اختار جزء من الجيش (مش الكل ومش صفر).');
     for (const t of UT) a.units[t] -= u[t];
-    const b = { ...clone(a), id: G.nextArmy++, units: u }; G.armies.push(b);
+    const b = { ...clone(a), id: G.nextArmy++, units: u };
+    b.gen = null;   // القائد بيفضل مع الجيش الأصلي
+    G.armies.push(b);
     return b;
   }
   function mergeArmies(G, e, ids) {
@@ -1002,7 +1356,15 @@ const Engine = (function () {
     if (l.length < 2) fail('اختار جيشين على الأقل.');
     const f = l[0];
     for (const a of l) if (a.owner !== e || a.recon || a.dom !== f.dom || a.from !== f.from || a.to !== f.to || !!a.ret !== !!f.ret) fail('الدمج لازم يكون لجيوش من نفس النوع والانطلاق والهدف.');
-    for (const a of l.slice(1)) { for (const t of UT) f.units[t] += a.units[t]; f.arrive = Math.max(f.arrive, a.arrive); f.cond0 = Math.min(f.cond0, a.cond0); }
+    for (const a of l.slice(1)) {
+      for (const t of UT) f.units[t] += a.units[t];
+      f.arrive = Math.max(f.arrive, a.arrive); f.cond0 = Math.min(f.cond0, a.cond0);
+      if (a.gen) {
+        if (!f.gen) { f.gen = a.gen; const g = genById(G, a.gen); if (g) g.post = { k: 'army', id: f.id }; }
+        else { const g = genById(G, a.gen); if (g) g.post = null; }
+        a.gen = null;
+      }
+    }
     G.armies = G.armies.filter(x => x === f || !l.includes(x));
   }
   function recall(G, e, id) {
@@ -1157,11 +1519,12 @@ const Engine = (function () {
     const aN = totalUnits(army.units), dN = totalUnits(T.units);
     let base = defenseOf(G, army.to, army.units, dom);
     let dPower = base + Math.min(allySupport(G, O, A), base * 1.5);
-    const aPower = attackOf(G, A, army.units, T.units, army.cond == null ? 100 : army.cond) * (0.85 + rnd(G) * 0.3);
+    const gb = genArmyBonus(G, army);
+    const aPower = attackOf(G, A, army.units, T.units, army.cond == null ? 100 : army.cond, gb.atk + (armyStance(army).atk || 0)) * (0.85 + rnd(G) * 0.3);
     dPower *= 0.85 + rnd(G) * 0.3;
     const aWin = aPower > dPower;
     const ratio = aWin ? dPower / Math.max(1, aPower) : aPower / Math.max(1, dPower);
-    const loserLoss = 0.95, winnerLoss = Math.min(0.85, 0.15 + ratio * 0.7);
+    const loserLoss = 0.95, winnerLoss = Math.min(0.85, 0.15 + ratio * 0.7) * (aWin ? (1 - gb.win) : 1);
     const frac = (u, f) => { for (const t of UT) { const k = u[t] * f; u[t] = Math.max(0, u[t] - Math.floor(k) - (rnd(G) < k - Math.floor(k) ? 1 : 0)); } };
     const me = G.me, involved = A === me || O === me;
     let aLoss, dLoss;
@@ -1172,7 +1535,7 @@ const Engine = (function () {
       const survivors = clone(army.units);
       conquer(G, army.to, A, O);
       if (dom === 'air') { T.units = emptyUnits(); T.units.inf = 1; if (totalUnits(survivors)) sendBack(G, army, survivors); }
-      else T.units = survivors;
+      else { T.units = survivors; parkGen(G, army, army.to); }
       if (involved) log(G, (A === me ? 'انتصرت واستوليت على ' : meta[A].ar + ' احتلت ') + nm + '! (خسائرك ' + (A === me ? aLoss : dLoss) + ' وحدة، خسائر الخصم ' + (A === me ? dLoss : aLoss) + ')', A === me ? 'good' : 'bad');
       else log(G, meta[A].ar + ' احتلت ' + nm + ' من ' + meta[O].ar + '.', 'war');
       if (A === me) { missionEvent(G, me, 'capture', 1); missionEvent(G, me, 'battle', 1); }
@@ -1184,15 +1547,46 @@ const Engine = (function () {
       else log(G, nm + ' صدّت هجوم ' + meta[A].ar + '.', 'war');
       if (O === me) missionEvent(G, me, 'battle', 1);
       if (dom === 'air' && totalUnits(army.units)) sendBack(G, army, clone(army.units));
+      else if (army.gen) {
+        const g = genById(G, army.gen);
+        const home = nearestOwnCity(G, A, { lon: CM[army.to].lon, lat: CM[army.to].lat });
+        if (g && home) { parkGen(G, army, home); }
+      }
     }
     G.emp[A].cas += aLoss; G.emp[O].cas += dLoss;
     G.battles.unshift({ h: G.hour, A, O, cid: army.to, aN, aLoss, dN, dLoss, win: aWin, dom });
     if (G.battles.length > 80) G.battles.length = 80;
+    // ---- أثر المعركة على القادة ----
+    const gA = gb.g;
+    if (gA) {
+      gA.battles = (gA.battles || 0) + 1;
+      if (aWin) gA.wins = (gA.wins || 0) + 1;
+      genXP(G, gA, aWin ? 24 + Math.min(24, Math.round(dN * 0.8)) : 10);
+      const lost = aN ? aLoss / Math.max(1, aN) : 0;
+      const r = rnd(G);
+      if (!aWin && lost > 0.55) {
+        if (r < 0.10) { killGen(G, gA, 'في معركة ' + nm); army.gen = null; }
+        else if (r < 0.45) { woundGen(G, gA, 12 + Math.floor(rnd(G) * 24), 'في معركة ' + nm); army.gen = null; }
+      } else if (aWin && r < 0.05) { woundGen(G, gA, 8, 'في معركة ' + nm); army.gen = null; }
+    }
+    const gD = (G.gens || []).find(x => x.owner === O && x.status === 'ok' && x.post && x.post.k === 'city' && x.post.id === army.to);
+    if (gD) {
+      if (aWin) {
+        const r = rnd(G);
+        if (r < 0.15) killGen(G, gD, 'وهو يدافع عن ' + nm);
+        else if (r < 0.55) woundGen(G, gD, 24, 'وهو يدافع عن ' + nm);
+        else gD.post = null;
+      } else {
+        gD.battles = (gD.battles || 0) + 1; gD.wins = (gD.wins || 0) + 1; genXP(G, gD, 12);
+      }
+    }
   }
   // الطيران الناجي يرجع لمدينة الانطلاق
   function sendBack(G, army, units) {
     const info = travelInfo(units, army.to, army.from, G, army.owner);
-    G.armies.push({ id: G.nextArmy++, owner: army.owner, from: army.to, to: army.from, units, depart: G.hour, arrive: G.hour + info.hours, dom: 'air', cond0: army.cond == null ? 100 : army.cond, km: info.km, ret: true });
+    const na = { id: G.nextArmy++, owner: army.owner, from: army.to, to: army.from, units, depart: G.hour, arrive: G.hour + info.hours, dom: 'air', cond0: army.cond == null ? 100 : army.cond, km: info.km, ret: true, stance: 'hold' };
+    if (army.gen) { const g = genById(G, army.gen); na.gen = army.gen; if (g) g.post = { k: 'army', id: na.id }; army.gen = null; }
+    G.armies.push(na);
   }
   function conquer(G, cid, newOwner, oldOwner) {
     const c = G.c[cid];
@@ -1211,7 +1605,7 @@ const Engine = (function () {
     const A = army.owner, mine = owned(G, A);
     let home = G.c[army.from].owner === A ? army.from : mine[0];
     if (army.dom === 'air' && !(home && G.c[home].b.airfield > 0)) { const af = mine.find(id => G.c[id].b.airfield > 0); if (af) home = af; }
-    if (home) mergeInto(G, home, army.units);
+    if (home) { mergeInto(G, home, army.units); parkGen(G, army, home); }
     if (A === G.me) log(G, 'رجع الجيش المتجه إلى ' + CM[army.to].ar + ': ' + why, 'info');
   }
   function landArmy(G, army) {
@@ -1230,18 +1624,103 @@ const Engine = (function () {
       const mine = owned(G, A);
       let home = G.c[army.to].owner === A ? army.to : null;
       if (!home) home = mine.find(id => G.c[id].b.airfield > 0) || mine[0];
-      if (home) mergeInto(G, home, army.units);
+      if (home) { mergeInto(G, home, army.units); parkGen(G, army, home); }
       return;
     }
     if (T.owner === A) {
       if (army.dom === 'air' && !(T.b.airfield > 0)) { bounce(G, army, 'لا توجد قاعدة جوية هناك لاستقبال الطيران.'); return; }
-      mergeInto(G, army.to, army.units); return;
+      mergeInto(G, army.to, army.units); parkGen(G, army, army.to); return;
     }
     if (allied(G, A, T.owner)) { bounce(G, army, 'المدينة أصبحت تابعة لحليف.'); return; }
     if (!atWar(G, A, T.owner)) { bounce(G, army, 'لم تعد في حرب مع ' + meta[T.owner].ar + ' (تغيّر الوضع الدبلوماسي).'); return; }
     resolveBattle(G, army);
   }
 
+  // ---------- المعارك الميدانية: الجيوش بتعترض بعضها في الطريق ----------
+  function fieldPos(G, a) { const p = armyLL(G, a, 0); return { lon: p[0], lat: p[1] }; }
+  function armyStance(a) { return STANCE[a.stance] || STANCE.march; }
+  function fieldDefenseOf(G, e, units, opp, ex, st) {
+    const oc = opp && totalUnits(opp) ? domCls(classPow(G, null, opp, 'atk')) : null;
+    return sumPow(G, e, units, 'def', oc) * (1 + 0.1 * techOf(G, e).def) * (1 + (ex || 0)) * (1 + (st || 0));
+  }
+  function nearestCityTo(G, lon, lat) {
+    let best = CIDS[0], bd = 1e18;
+    for (const id of CIDS) { const d = (CM[id].lon - lon) ** 2 + (CM[id].lat - lat) ** 2; if (d < bd) { bd = d; best = id; } }
+    return best;
+  }
+  function resolveField(G, att, def) {
+    const A = att.owner, D = def.owner;
+    const gA = genArmyBonus(G, att), gD = genArmyBonus(G, def);
+    const stA = armyStance(att), stD = armyStance(def);
+    const pA = fieldPos(G, att), pD = fieldPos(G, def);
+    const aN = totalUnits(att.units), dN = totalUnits(def.units);
+    const aPow = attackOf(G, A, att.units, def.units, att.cond == null ? 100 : att.cond, gA.atk + (stA.atk || 0)) * (0.85 + rnd(G) * 0.3);
+    const dPow = fieldDefenseOf(G, D, def.units, att.units, gD.def, stD.def) * (0.85 + rnd(G) * 0.3);
+    const aWin = aPow > dPow;
+    const ratio = aWin ? dPow / Math.max(1, aPow) : aPow / Math.max(1, dPow);
+    const winLoss = Math.min(0.72, 0.16 + ratio * 0.5) * (1 - (aWin ? gA.win : gD.win));
+    const loseLoss = Math.min(0.92, 0.55 + (1 - ratio) * 0.3);
+    const frac = (u, f) => { for (const t of UT) { const k = u[t] * f; u[t] = Math.max(0, u[t] - Math.floor(k) - (rnd(G) < k - Math.floor(k) ? 1 : 0)); } };
+    const win = aWin ? att : def, lose = aWin ? def : att;
+    frac(win.units, winLoss); frac(lose.units, loseLoss);
+    const me = G.me, place = CM[nearestCityTo(G, pA.lon, pA.lat)].ar;
+    const aLoss = aN - totalUnits(att.units), dLoss = dN - totalUnits(def.units);
+    G.emp[A].cas += aLoss; G.emp[D].cas += dLoss;
+    const genCas = (army, gb, lostFrac, isWinner) => {
+      const g = gb.g; if (!g) return;
+      g.battles = (g.battles || 0) + 1;
+      if (isWinner) g.wins = (g.wins || 0) + 1;
+      genXP(G, g, isWinner ? 18 + Math.min(14, Math.round((isWinner ? dN : aN) * 0.5)) : 9);
+      const r = rnd(G);
+      if (!isWinner && lostFrac > 0.5) {
+        if (r < 0.10) { killGen(G, g, 'في معركة ميدانية قرب ' + place); army.gen = null; }
+        else if (r < 0.42) { woundGen(G, g, 10 + Math.floor(rnd(G) * 20), 'في معركة ميدانية قرب ' + place); army.gen = null; }
+      } else if (isWinner && r < 0.05) { woundGen(G, g, 6, 'في معركة ميدانية قرب ' + place); army.gen = null; }
+    };
+    genCas(att, gA, aN ? aLoss / aN : 0, aWin);
+    genCas(def, gD, dN ? dLoss / dN : 0, !aWin);
+    const involved = A === me || D === me;
+    logBoth(G, 'معركة ميدانية قرب ' + place + ': ' + meta[A].ar + ' ضد ' + meta[D].ar + ' — ' + meta[aWin ? A : D].ar + ' انتصرت. الخسائر ' + aLoss + ' مقابل ' + dLoss + ' وحدة.', involved, 'war');
+    if (involved) log(G, 'معركة ميدانية قرب ' + place + ' — ' + (aWin ? (A === me ? 'جيشك انتصر' : 'جيشك انهزم') : (D === me ? 'جيشك انتصر' : 'جيشك انهزم')) + '.', (aWin ? A : D) === me ? 'good' : 'bad');
+    const lN = totalUnits(lose.units);
+    if (lN === 0) {
+      G.armies = G.armies.filter(x => x !== lose);
+      if (lose.owner === me) log(G, 'جيشك اتدمّر بالكامل قرب ' + place + '.', 'bad');
+    } else {
+      const back = (G.c[lose.from] && G.c[lose.from].owner === lose.owner) ? lose.from : nearestOwnCity(G, lose.owner, pD);
+      if (!back) { G.armies = G.armies.filter(x => x !== lose); }
+      else {
+        const start = nearestCityTo(G, pD.lon, pD.lat);
+        const info = travelInfo(lose.units, start, back, G, lose.owner, 0);
+        lose.ret = true; lose.stance = 'hold'; lose.from = start; lose.to = back;
+        lose.depart = G.hour; lose.arrive = G.hour + Math.max(2, Math.ceil(info.hours * 0.85)); lose.km = info.km;
+      }
+    }
+    win.eng = G.hour + GEN_GRACE;
+    win.cond0 = Math.max(25, (win.cond0 == null ? 100 : win.cond0) - 8);
+    G.battles.unshift({ h: G.hour, A, O: D, cid: null, field: true, place, aN, aLoss, dN, dLoss, win: aWin, dom: att.dom });
+    if (G.battles.length > 80) G.battles.length = 80;
+    if (!G.fb) G.fb = [];
+    G.fb.push({ lon: pA.lon, lat: pA.lat, until: G.hour + 4 });
+    if (G.fb.length > 30) G.fb.shift();
+  }
+  function fieldPhase(G) {
+    if (!G.armies || G.armies.length < 2) return;
+    const list = G.armies.filter(a => !a.recon);
+    for (const a of list) {
+      if (!G.armies.includes(a) || a.ret || (a.eng || 0) > G.hour || (a.stance || 'march') !== 'hunt') continue;
+      let best = null, bd = 1e9;
+      for (const b of list) {
+        if (b === a || b.owner === a.owner || !G.armies.includes(b) || (b.eng || 0) > G.hour) continue;
+        if (!atWar(G, a.owner, b.owner)) continue;
+        const pa = fieldPos(G, a), pb = fieldPos(G, b);
+        const d = distLL(pa.lat, pa.lon, pb.lat, pb.lon);
+        const R = Math.max(FIELD_R[a.dom] || 560, FIELD_R[b.dom] || 560);
+        if (d <= R && d < bd) { bd = d; best = b; }
+      }
+      if (best) resolveField(G, a, best);
+    }
+  }
   // ---------- الساعة ----------
   function hourTick(G) {
     if (G.over) return;
@@ -1254,6 +1733,12 @@ const Engine = (function () {
       return false;
     });
     if (G.hour >= 24 && G.hour % 6 === 0 && evList(G).length < EV_MAX && rnd(G) < 0.5) fireEvent(G);
+    // القادة المصابون يرجعون للخدمة
+    for (const g of (G.gens || [])) {
+      if (g.status === 'wound' && g.until <= G.hour) { g.status = 'ok'; g.until = 0; logBoth(G, 'القائد ' + genRankName(g) + ' رجع للخدمة.', g.owner === G.me, 'good'); }
+    }
+    const govOf = {};
+    for (const g of (G.gens || [])) if (g.status === 'ok' && g.post && g.post.k === 'city') govOf[g.post.id] = g;
     for (const e of IDS) {
       const E = G.emp[e]; if (!E.alive) continue;
       const inc = incomeOf(G, e);
@@ -1270,6 +1755,7 @@ const Engine = (function () {
           const gar = totalUnits(c.units);
           let d = gar >= 5 ? -1.6 : gar >= 3 ? -0.5 : 1.2;
           if (d > 0 && evOn(G, 'turmoil')) d *= 1.6;
+          if (govOf[id] && d > 0) d *= (1 - genCityBonus(G, id).un);
           if ((c.b.barracks || 0) > 0) d -= 0.3;
           c.un = Math.max(0, Math.min(100, (c.un || 0) + d));
           if (c.un >= UN_REVOLT) { revolt(G, id); continue; }
@@ -1278,6 +1764,7 @@ const Engine = (function () {
         if (c.un > 50) m -= 0.35;
         if (m < 75) m = Math.min(75, m + (c.rec ? 1 : 0.5));
         if (c.b.farm > 0 && m < 100) m = Math.min(100, m + 1);
+        if (govOf[id] && m < 100) m = Math.min(100, m + 0.35);
         if (inc.food < 0) m -= 1;
         c.morale = Math.max(40, Math.min(100, m));
         if (c.rec && c.morale >= 75) c.rec = false;
@@ -1305,6 +1792,7 @@ const Engine = (function () {
     G.armies = G.armies.filter(a => a.arrive > G.hour);
     arriving.sort((a, b) => a.id - b.id);
     for (const a of arriving) landArmy(G, a);
+    fieldPhase(G);
     if (G.hour % 12 === 0) for (const k of Object.keys(G.rel)) {
       if (G.allies.includes(k)) G.rel[k] = Math.min(100, G.rel[k] + 2);
       else if (!G.wars.includes(k)) G.rel[k] += G.rel[k] < 40 ? 0.7 : (G.rel[k] > 55 ? -0.4 : 0);
@@ -1317,6 +1805,7 @@ const Engine = (function () {
     for (const k of Object.keys(G.reveal)) if (G.reveal[k] <= G.hour) delete G.reveal[k];
     for (const k of Object.keys(G.disrupt)) if (G.disrupt[k] <= G.hour) delete G.disrupt[k];
     if (G.hour % 24 === 0) genMissions(G);
+    sweepGens(G);
     reap(G);
     aiTurn(G);
     checkEnd(G);
@@ -1463,7 +1952,16 @@ const Engine = (function () {
       if (sc > ps) { ps = sc; pick = id; }
     }
     if (!pick) return false;
-    try { send(G, e, from, army, pick, { free: true }); return true; } catch (_) { return false; }
+    try {
+      send(G, e, from, army, pick, { free: true });
+      const mv = G.armies[G.armies.length - 1];
+      if (mv) {
+        mv.stance = (E.aggr > 0.72 && atWar(G, e, G.c[pick].owner)) ? 'hunt' : 'march';
+        const g = genAt(G, e, 'city', from);
+        if (g && totalUnits(army) >= 6) { g.post = { k: 'army', id: mv.id }; mv.gen = g.id; }
+      }
+      return true;
+    } catch (_) { return false; }
   }
   function aiWar(G, e) {
     const mobile = G.armies.filter(a => a.owner === e).length;
@@ -1511,7 +2009,10 @@ const Engine = (function () {
     owned, atWar, allied, relOf, unitPower, attackOf, defenseOf, estimate, domainOf, defMult, defMultAir, totalUnits, slotsOf, usedSlots, dist, distLL, travelInfo, incomeOf,
     costFor, upgradeCost, upgradeTime, techCost, techTime, laneCost, laneTime, techOf, canPay, score, vpOf, worldVP, empireStrength, empireAlive, emptyUnits, pairKey, armySpeed, armyVis, invalidate,
     mpCap, mpRegen, moraleOf, labsOf, isVisible, armyVisible, knownEmp, visInfo, armyLL, armyEnds, allyCount, clone,
-    EVENTS, MOB, UN_REVOLT, evOn, evList, mobOn, unrestOf, calmCity, mobilize, fireEvent
+    EVENTS, MOB, UN_REVOLT, evOn, evList, mobOn, unrestOf, calmCity, mobilize, fireEvent,
+    GEN_SPEC, GEN_TRAITS, GEN_ABIL, GEN_RANKS, GEN_XP, GEN_MAX, STANCE, FIELD_R, genAlive,
+    gensOf, genById, genRankName, genAt, genFree, genCap, genArmyBonus, genCityBonus, genCost, genTraitsBonus,
+    recruitGen, assignGen, recallGen, useGenAbility, genPos, pursue, nearestOwnCity, armyStance, fieldPhase, resolveField
   };
 })();
 
@@ -1556,10 +2057,35 @@ const Engine = (function () {
   window.__OWN_LABELS = true;                 // نلغي تسميات اللعبة ونرسم تسمياتنا
   const LABEL_BUDGET = 70, LABEL_PAD = 3;
   let placed = [];
-  function safeRect() { return { x0: 6, y0: 96, x1: W - 6, y1: H - 6 }; }
+  function safeRect() {
+    const hintOn = document.getElementById('hint') && document.getElementById('hint').classList.contains('on');
+    return { x0: 8, y0: 96, x1: W - 8, y1: H - (hintOn ? 74 : 12) };
+  }
   function overlaps(b) {
     for (const p of placed) if (!(b.x1 < p.x0 || b.x0 > p.x1 || b.y1 < p.y0 || b.y0 > p.y1)) return true;
     return false;
+  }
+  // نقطة داخل حدود الدولة (مش مركز المستطيل) — عشان التسمية متطلعش في البحر
+  function interiorPoint(c) {
+    if (c._lbl) return c._lbl;
+    let best = null, ba = -1;
+    for (const r of c.rings) {
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (const pt of r) { if (pt[0] < x0) x0 = pt[0]; if (pt[0] > x1) x1 = pt[0]; if (pt[1] < y0) y0 = pt[1]; if (pt[1] > y1) y1 = pt[1]; }
+      const a = (x1 - x0) * (y1 - y0);
+      if (a > ba) { ba = a; best = { r, x0, y0, x1, y1 }; }
+    }
+    if (!best) { c._lbl = c.cap || [0, 0]; return c._lbl; }
+    const cx = (best.x0 + best.x1) / 2, cy = (best.y0 + best.y1) / 2;
+    let pick = null, pd = 1e18;
+    for (let i = 1; i < 9; i++) for (let j = 1; j < 9; j++) {
+      const x = best.x0 + (best.x1 - best.x0) * i / 9, y = best.y0 + (best.y1 - best.y0) * j / 9;
+      if (!pip(x, y, best.r)) continue;
+      const d = Math.hypot(x - cx, y - cy);
+      if (d < pd) { pd = d; pick = [x, y]; }
+    }
+    c._lbl = pick || [cx, cy];
+    return c._lbl;
   }
   function place(text, cx, cy, font, color, prio, stroke) {
     if (placed.length >= LABEL_BUDGET) return false;
@@ -1582,6 +2108,7 @@ const Engine = (function () {
   }
   function drawLabels(K) {
     placed = [];
+    REALS.cityPts = [];
     const R = safeRect();
     // 1) المدن أولًا: أعلى أولوية
     if (K >= 5 && typeof CITIES !== 'undefined' && G) {
@@ -1593,7 +2120,9 @@ const Engine = (function () {
         const x = px(city.lon), y = py(city.lat);
         if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
         const txt = city.ar + ' (' + AD(cs.lvl) + ')' + (city.capital ? ' · العاصمة' : '');
-        if (place(txt, x, y + 14, 'bold 11px system-ui,Tahoma,sans-serif', mine ? '#f6e3b0' : '#e8eff6', 1, true))
+        if (!REALS.cityPts) REALS.cityPts = [];
+        REALS.cityPts.push([x, y]);
+        if (place(txt, x, y + (K >= 8.5 ? 26 + cs.lvl * 1.6 : 14), 'bold 11px system-ui,Tahoma,sans-serif', mine ? '#f6e3b0' : '#e8eff6', 1, true))
           cityBoxes.push(city.ar);
       }
       REALS.cityNames = cityBoxes;
@@ -1608,6 +2137,7 @@ const Engine = (function () {
           const x = px(p.x), y = py(p.y);
           if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
           if (REALS.cityNames && REALS.cityNames.some(cn => sameName(cn, p.ar))) continue;
+          if (REALS.cityPts && REALS.cityPts.some(q => Math.abs(q[0] - x) < 46 && Math.abs(q[1] - y) < 26)) continue;
           place(p.ar, x, y, '11px system-ui,Tahoma,sans-serif', '#cfe0f0', 2, true);
         }
       }
@@ -1618,8 +2148,8 @@ const Engine = (function () {
         const g = geo[id]; if (!g) continue;
         if (g.all[2] < lonAt(0) || g.all[0] > lonAt(W) || g.all[3] < latAt(H) || g.all[1] > latAt(0)) continue;
         const c = E.meta[id];
-        const cx = (g.all[0] + g.all[2]) / 2, cy = (g.all[1] + g.all[3]) / 2;
-        const x = px(cx), y = py(cy);
+        const ip = interiorPoint(c);
+        const x = px(ip[0]), y = py(ip[1]);
         if (x < R.x0 || x > R.x1 || y < R.y0 || y > R.y1) continue;
         const spanPx = (g.all[2] - g.all[0]) * K;
         if (spanPx < 34) continue;                          // أصغر من أن تُقرأ
@@ -1770,14 +2300,21 @@ const Engine = (function () {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     const list = []; let n;
     while ((n = w.nextNode())) if (/[0-9]/.test(n.nodeValue)) list.push(n);
-    for (const t of list) t.nodeValue = AD(t.nodeValue);
+    for (const t of list) {
+      let v = AD(t.nodeValue);
+      // «٣٣٢ / ٣٧» تتقلب في RTL: نكتبها «٣٣٢ من ٣٧» بدل الشرطة
+      v = v.replace(/([\u0660-\u0669\d][\u0660-\u0669\d,.]*)\s*\/\s*([\u0660-\u0669\d][\u0660-\u0669\d,.]*)/g, '$1 من $2');
+      // «٨٠%» بتتقلب في RTL: نكتبها بالكلام بدل علامة النسبة
+      v = v.replace(/([\u0660-\u0669\d][\u0660-\u0669\d,.]*)\s*%/g, '$1 بالميه');
+      t.nodeValue = v;
+    }
   }
   const toast = (m, ms) => {
     const wrap = $('toast'); if (!wrap) return;
     const d = document.createElement('div');
     d.className = 'tmsg'; d.textContent = AD(m);
     wrap.appendChild(d);
-    while (wrap.children.length > 3) wrap.removeChild(wrap.firstChild);
+    while (wrap.children.length > 2) wrap.removeChild(wrap.firstChild);
     setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 240); }, ms || 2600);
   };
   const tryDo = fn => { try { fn(); return true; } catch (e) { if (e instanceof E.GameError) { toast(e.message, 3400); return false; } throw e; } };
@@ -1837,11 +2374,116 @@ const Engine = (function () {
       battleLose() { seq([349, 262, 196], 0.12, 'sine', 0.042); },
       win() { seq([587, 622, 740, 784, 880, 1046], 0.11, 'triangle', 0.048); },
       lose() { seq([330, 294, 247, 196], 0.17, 'sine', 0.048); },
-      ping() { tone(1318, 0, 0.08, 'sine', 0.028); }
+      ping() { tone(1318, 0, 0.08, 'sine', 0.028); },
+      ctx() { return ctx(); },
+      march() { noise(0, 0.06, 0.022, 900); noise(0.075, 0.055, 0.017, 800); noise(0.15, 0.08, 0.02, 700); tone(98, 0.02, 0.14, 'sine', 0.03); },
+      cannon() { noise(0, 0.55, 0.085, 380); tone(56, 0, 0.5, 'sine', 0.07, 38); },
+      clash() { noise(0, 0.2, 0.05, 5200); tone(1180, 0, 0.16, 'square', 0.02, 880); tone(760, 0.02, 0.22, 'triangle', 0.017, 620); },
+      fanfare() { seq([392, 523.25, 659.25, 783.99], 0.09, 'triangle', 0.045); },
+      radio() { tone(1180, 0, 0.05, 'square', 0.018); tone(1620, 0.09, 0.05, 'square', 0.016); tone(980, 0.18, 0.06, 'square', 0.014); },
+      horn() { tone(146.83, 0, 0.95, 'sawtooth', 0.032, 220); tone(220, 0.08, 0.85, 'triangle', 0.02); }
     };
   })();
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } };
-  document.addEventListener('pointerdown', () => SND.unlock(), { once: true });
+
+  /* ---------- موسيقى Global Command: مارش حربي متولّد بالكود (طبول + نحاس + بوق) ---------- */
+  const MUSIC = (function () {
+    const TEMPO = 92, SPB = 60 / TEMPO / 4;
+    const F = { D1: 36.71, A1: 55, Bb1: 58.27, C2: 65.41, D2: 73.42, F2: 87.31, A2: 110, D3: 146.83, F3: 174.61, A3: 220, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, D5: 587.33, F5: 698.46 };
+    // مارش من 4 جُمل: i – i – VI – VII
+    const ROOT = [F.D2, F.D2, F.Bb1, F.C2];
+    const CHORD = [[F.D3, F.A3, F.D4], [F.D3, F.F3, F.A3], [F.Bb3, F.D4, F.F4], [F.C4, F.E4, F.G4]];
+    const HORN = [
+      [[0, F.D4, 0.5], [3, F.F4, 0.4], [6, F.A4, 0.55], [10, F.D5, 0.7]],
+      [],
+      [[0, F.Bb3, 0.5], [4, F.D4, 0.45], [8, F.F4, 0.7]],
+      [[0, F.C4, 0.5], [4, F.E4, 0.45], [8, F.G4, 0.8]]
+    ];
+    let ac = null, master = null, timer = null, step = 0, next = 0, level = 1, on = true, running = false;
+    function init() {
+      if (ac) return ac;
+      try { ac = SND.ctx(); } catch (e) { ac = null; }
+      if (!ac) return null;
+      master = ac.createGain(); master.gain.value = 0.0001; master.connect(ac.destination);
+      return ac;
+    }
+    function tone(f, t, dur, type, vol, to, dest) {
+      const o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter();
+      o.type = type || 'triangle'; o.frequency.setValueAtTime(f, t);
+      if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur);
+      lp.type = 'lowpass'; lp.frequency.value = type === 'sawtooth' ? 900 : 2600;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.09, dur * 0.35));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(lp); lp.connect(g); g.connect(dest || master);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+    function drum(f, t, dur, vol, to) {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(to || f * 0.55, t + dur);
+      g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+    }
+    function hiss(t, dur, vol, hz, type) {
+      const n = Math.max(1, Math.floor(ac.sampleRate * dur)), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.2);
+      const src = ac.createBufferSource(); src.buffer = buf;
+      const f = ac.createBiquadFilter(); f.type = type || 'bandpass'; f.frequency.value = hz || 1800; f.Q.value = 0.9;
+      const g = ac.createGain(); g.gain.value = vol;
+      src.connect(f); f.connect(g); g.connect(master); src.start(t);
+    }
+    function playStep(st, t) {
+      const bar = Math.floor(st / 16) % 4, k = st % 16;
+      // طبول الحرب
+      if (k === 0 || k === 8) { drum(ROOT[bar] * 1.5, t, 0.42, 0.10); hiss(t, 0.07, 0.02, 320, 'lowpass'); }
+      if (level >= 2 && (k === 6 || k === 14)) drum(ROOT[bar] * 1.2, t, 0.28, 0.07);
+      if (k === 4 || k === 12) hiss(t, 0.10, level >= 2 ? 0.05 : 0.035, 2100);
+      if (level >= 2 && (k === 7 || k === 15)) hiss(t, 0.07, 0.03, 2400);
+      // درون النحاس
+      if (k === 0) {
+        for (const f of CHORD[bar]) tone(f, t, 2.1, 'sawtooth', 0.011);
+        tone(ROOT[bar], t, 2.4, 'triangle', 0.05);
+      }
+      // البوق
+      const mot = HORN[bar];
+      for (const [pos, f, dur] of mot) if (pos === k && (level >= 2 || bar % 2 === 0)) {
+        tone(f, t, dur, 'triangle', 0.042);
+        tone(f * 2, t, dur * 0.9, 'sine', 0.012);
+      }
+      // صنجة كل 4 جُمل
+      if (level >= 2 && bar === 3 && k === 12) hiss(t, 0.9, 0.035, 6200, 'highpass');
+    }
+    function tick() {
+      if (!ac || !running) return;
+      if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { } }
+      while (next < ac.currentTime + 0.7) { playStep(step, next); next += SPB; step = (step + 1) % 64; }
+    }
+    function setLevel(n) {
+      level = n >= 2 ? 2 : 1;
+      if (master && ac) {
+        const v = on ? (level >= 2 ? 0.15 : 0.10) : 0.0001;
+        try { master.gain.cancelScheduledValues(ac.currentTime); master.gain.linearRampToValueAtTime(v, ac.currentTime + 1.6); } catch (e) { master.gain.value = v; }
+      }
+    }
+    return {
+      start() {
+        if (running) return; if (!init()) return;
+        running = true; next = ac.currentTime + 0.12; step = 0;
+        setLevel(level);
+        if (timer) clearInterval(timer);
+        timer = setInterval(tick, 110);
+        tick();
+      },
+      stop() { running = false; if (timer) { clearInterval(timer); timer = null; } if (master && ac) { try { master.gain.linearRampToValueAtTime(0.0001, ac.currentTime + 0.6); } catch (e) { } } },
+      setLevel,
+      toggle(v) { on = v == null ? !on : !!v; setLevel(level); return on; },
+      get on() { return on; },
+      get running() { return running; }
+    };
+  })();
+
+  document.addEventListener('pointerdown', () => { SND.unlock(); if (SND.on) MUSIC.start(); }, { once: true });
 
   /* ---------- الرسم ---------- */
   function resize() {
@@ -1863,12 +2505,14 @@ const Engine = (function () {
   const lonAt = x => view.cx + (x - W / 2) / view.k;
   const latAt = y => view.cy - (y - H / 2) / view.k;
   function fitWorld() { view.k = minK(); view.cx = 10; view.cy = 22; clampView(); }
+  const cam = { on: false, k: 3, cx: 15, cy: 22 };
+  function flyTo(k, cx, cy) { cam.on = true; cam.k = Math.max(minK(), Math.min(60, k)); cam.cx = cx; cam.cy = cy; dirty = true; }
   function focus(id, k) {
     const g = geo[id].all;
     const kk = Math.min(W / Math.max(4, g[2] - g[0]) * 0.8, H / Math.max(4, g[3] - g[1]) * 0.8, k || 9);
-    view.k = Math.max(kk, minK()); view.cx = (g[0] + g[2]) / 2; view.cy = (g[1] + g[3]) / 2; clampView(); dirty = true;
+    flyTo(Math.max(kk, minK()), (g[0] + g[2]) / 2, (g[1] + g[3]) / 2);
   }
-  function focusCity(id, k) { const c = CITY[id]; view.k = Math.max(minK(), k || 9); view.cx = c.lon; view.cy = c.lat; clampView(); dirty = true; }
+  function focusCity(id, k) { const c = CITY[id]; flyTo(k || 9, c.lon, c.lat); }
   function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
   function relKind(owner) { return owner === G.me ? 'me' : E.allied(G, G.me, owner) ? 'ally' : E.atWar(G, G.me, owner) ? 'war' : 'neu'; }
   const KIND = { me: [150, 48], ally: [212, 58], war: [2, 58], neu: [214, 16] };
@@ -1912,28 +2556,171 @@ const Engine = (function () {
       ctx.fillStyle = 'rgba(217,182,107,' + (0.30 + 0.45 * pl).toFixed(3) + ')'; ctx.fill();
     }
   }
+
+  /* ---------- تضاريس حقيقية الشكل: مناخ + تضريس + عمق البحر (توليد مرة واحدة) ---------- */
+  const TER = { cv: null, w: 1400, h: 800, ready: false };
+  function terNoise() {
+    const N = 64, grid = new Float32Array(N * N);
+    let seed = 1337;
+    const rndN = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < N * N; i++) grid[i] = rndN();
+    const at = (x, y) => grid[((y % N) + N) % N * N + (((x % N) + N) % N)];
+    return function (x, y) {
+      const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+      const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+      const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1);
+      return (a * (1 - u) + b * u) * (1 - v) + (c * (1 - u) + d * u) * v;
+    };
+  }
+  function buildTerrain() {
+    const w = TER.w, h = TER.h;
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const c2 = cv.getContext('2d', { willReadFrequently: true });
+    const X = lon => (lon + 180) / 360 * w, Y = lat => (90 - lat) / 180 * h;
+    c2.fillStyle = '#fff';
+    for (const c of WORLD) for (const r of c.rings) {
+      c2.beginPath(); c2.moveTo(X(r[0][0]), Y(r[0][1]));
+      for (let i = 1; i < r.length; i++) c2.lineTo(X(r[i][0]), Y(r[i][1]));
+      c2.closePath(); c2.fill();
+    }
+    const mask = c2.getImageData(0, 0, w, h).data;
+    // مسافة داخلية عن الساحل عبر تمويه القناع
+    const bl = document.createElement('canvas'); bl.width = w; bl.height = h;
+    const b2 = bl.getContext('2d', { willReadFrequently: true });
+    b2.filter = 'blur(7px)'; b2.drawImage(cv, 0, 0); b2.filter = 'none';
+    const bd = b2.getImageData(0, 0, w, h).data;
+    const nz = terNoise(), nz2 = terNoise();
+    // خريطة ارتفاع تقريبية
+    const H2 = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const land = mask[i * 4 + 3] / 255, inner = bd[i * 4 + 3] / 255;
+        H2[i] = land * (inner * 0.55 + nz(x / 26, y / 26) * 0.3 + nz2(x / 90, y / 90) * 0.35);
+      }
+    }
+    const img = c2.createImageData(w, h), d = img.data;
+    for (let y = 0; y < h; y++) {
+      const lat = 90 - (y + 0.5) / h * 180, alat = Math.abs(lat);
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x, o = i * 4;
+        const land = mask[o + 3] / 255, inner = bd[o + 3] / 255;
+        const n = nz(x / 12, y / 12) * 0.55 + nz2(x / 45, y / 45) * 0.45;
+        let r, g, b;
+        if (land < 0.35) {
+          // بحر: عمق حسب القرب من الساحل
+          const deep = Math.min(1, Math.max(0, 1 - inner * 2.4));
+          r = 24 - 15 * deep; g = 54 - 33 * deep; b = 76 - 44 * deep;
+          r += n * 7; g += n * 9; b += n * 11;
+        } else {
+          // مناخ حسب خط العرض + تمويه للتدرّج
+          let cr, cg, cb;
+          if (alat > 66) { cr = 176; cg = 182; cb = 188; }
+          else if (alat > 55) { cr = 66; cg = 82; cb = 64; }
+          else if (alat > 42) { cr = 78; cg = 96; cb = 56; }
+          else if (alat > 33) { cr = 112; cg = 104; cb = 66; }
+          else if (alat > 23) { cr = 148; cg = 128; cb = 84; }
+          else if (alat > 14) { cr = 128; cg = 112; cb = 68; }
+          else { cr = 56; cg = 82; cb = 50; }
+          const var2 = (n - 0.5) * 34;
+          r = cr + var2; g = cg + var2 * 0.9; b = cb + var2 * 0.7;
+          // تضريس: فرق الارتفاع
+          const hx = H2[i + (x < w - 1 ? 1 : 0)] - H2[i - (x > 0 ? 1 : 0)];
+          const hy = H2[i + (y < h - 1 ? w : 0)] - H2[i - (y > 0 ? w : 0)];
+          const shade = Math.max(0.62, Math.min(1.45, 1 + (hx * 26 + hy * 20)));
+          r *= shade; g *= shade; b *= shade;
+          // قمم عالية = صخر
+          if (inner > 0.55 && n > 0.66) { r = r * 0.8 + 120 * 0.2; g = g * 0.8 + 118 * 0.2; b = b * 0.8 + 112 * 0.2; }
+        }
+        d[o] = Math.max(0, Math.min(255, r)); d[o + 1] = Math.max(0, Math.min(255, g)); d[o + 2] = Math.max(0, Math.min(255, b)); d[o + 3] = 255;
+      }
+    }
+    c2.putImageData(img, 0, 0);
+    TER.cv = cv; TER.ready = true;
+  }
+  // مبانٍ مجسّمة (isometric) للمدن على التقريب
+  function block3d(x, y, w, hgt, top, side, sideD) {
+    const w2 = w * 0.5, h2 = w * 0.27;
+    ctx.beginPath(); ctx.moveTo(x, y - h2); ctx.lineTo(x + w2, y); ctx.lineTo(x, y + h2); ctx.lineTo(x - w2, y); ctx.closePath();
+    ctx.fillStyle = top; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - w2, y); ctx.lineTo(x, y + h2); ctx.lineTo(x, y + h2 + hgt); ctx.lineTo(x - w2, y + hgt); ctx.closePath();
+    ctx.fillStyle = side; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x + w2, y); ctx.lineTo(x, y + h2); ctx.lineTo(x, y + h2 + hgt); ctx.lineTo(x + w2, y + hgt); ctx.closePath();
+    ctx.fillStyle = sideD; ctx.fill();
+  }
+  function cityBlock(x, y, lvl, mine, hostile, zs) {
+    const s2 = (2.9 + lvl * 0.85) * (zs || 1);
+    const pal = mine
+      ? ['#f4dcaa', '#c19a55', '#8e6d38']
+      : hostile ? ['#f2c6be', '#ab6a62', '#7d4843'] : ['#e3ebf2', '#9aa9b7', '#6d7d8c'];
+    ctx.beginPath(); ctx.ellipse(x + s2 * 0.45, y + s2 * 0.72, s2 * 1.18, s2 * 0.55, 0, 0, 7);
+    ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+    block3d(x, y - s2 * 0.12, s2 * 1.35, s2 * (0.5 + lvl * 0.13), pal[0], pal[1], pal[2]);
+    if (lvl >= 3) {
+      block3d(x - s2 * 0.92, y + s2 * 0.24, s2 * 0.8, s2 * (0.3 + lvl * 0.08), pal[0], pal[1], pal[2]);
+      block3d(x + s2 * 0.9, y + s2 * 0.26, s2 * 0.72, s2 * (0.26 + lvl * 0.07), pal[0], pal[1], pal[2]);
+    }
+  }
+  function shadeHex(hex, f) {
+    const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * (1 + f))));
+    g = Math.max(0, Math.min(255, Math.round(g * (1 + f))));
+    b = Math.max(0, Math.min(255, Math.round(b * (1 + f))));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+  }
+  // عمود وحدات مجسّم: ٣ عربات بظل
+  function armyModel(x, y, col, big, zs) {
+    const z = (big ? 1.25 : 1) * (zs || 1);
+    const s2 = 4.6 * z;
+    ctx.beginPath(); ctx.ellipse(x + s2 * 0.45, y + s2 * 0.95, s2 * 1.75, s2 * 0.72, 0, 0, 7);
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+    const top = col, side = shadeHex(col, -0.34), sideD = shadeHex(col, -0.55);
+    block3d(x - s2 * 1.0, y + s2 * 0.34, s2 * 0.95, s2 * 0.5, top, side, sideD);
+    block3d(x + s2 * 1.0, y + s2 * 0.4, s2 * 0.85, s2 * 0.45, top, side, sideD);
+    block3d(x, y - s2 * 0.16, s2 * 1.1, s2 * 0.8, top, side, sideD);
+  }
+  let badgeBoxes = [];
+  function bbOverlap(a, b) { return !(a.x1 < b.x0 || a.x0 > b.x1 || a.y1 < b.y0 || a.y0 > b.y1); }
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2036'); g.addColorStop(1, '#081827');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (TER.ready) {
+      const x0 = px(-180), x1 = px(180), y0 = py(90), y1 = py(-90);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(TER.cv, x0, y0, x1 - x0, y1 - y0);
+      const sun = ctx.createLinearGradient(0, 0, W * 0.9, H);
+      sun.addColorStop(0, 'rgba(255,238,196,.13)');
+      sun.addColorStop(0.42, 'rgba(255,255,255,0)');
+      sun.addColorStop(1, 'rgba(2,16,32,.34)');
+      ctx.fillStyle = sun; ctx.fillRect(0, 0, W, H);
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b2036'); g.addColorStop(1, '#081827');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
     ctx.strokeStyle = 'rgba(120,160,200,.08)'; ctx.lineWidth = 1; ctx.beginPath();
     for (let lo = -180; lo <= 180; lo += 30) { ctx.moveTo(px(lo), 0); ctx.lineTo(px(lo), H); }
     for (let la = -60; la <= 80; la += 20) { ctx.moveTo(0, py(la)); ctx.lineTo(W, py(la)); }
     ctx.stroke();
     if (!G) { drawWorldPreview(); return; }
+    badgeBoxes = [];
     const lo0 = lonAt(0), lo1 = lonAt(W), la1 = latAt(0), la0 = latAt(H), K = view.k;
+    const govMap = {};
+    for (const g of (G.gens || [])) if (g.status === 'ok' && g.post && g.post.k === 'city') govMap[g.post.id] = g;
     for (const id of drawOrder) {
       const gg = geo[id].all; if (gg[2] < lo0 || gg[0] > lo1 || gg[3] < la0 || gg[1] > la1) continue;
       const c = E.meta[id];
       countryPath(c); ctx.save(); ctx.clip();
       CITIES_BY[id].forEach((cid, i) => {
         const ow = G.c[cid].owner;
-        cellPath(cells[cid]); ctx.fillStyle = fillOf(ow, i); ctx.fill();
-        ctx.lineWidth = 1; ctx.strokeStyle = lineOf(ow, i); ctx.stroke();
+        cellPath(cells[cid]);
+        ctx.globalAlpha = 0.46; ctx.fillStyle = fillOf(ow, i); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.lineWidth = 1; ctx.strokeStyle = lineOf(ow, i); ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 1;
       });
       if (sel && CITY[sel].cid === id) { cellPath(cells[sel]); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fill(); }
       ctx.restore();
+      countryPath(c); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(96,164,206,.13)'; ctx.stroke();
       countryPath(c); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(6,12,20,.95)'; ctx.stroke();
+      countryPath(c); ctx.lineWidth = 0.9; ctx.strokeStyle = 'rgba(186,226,255,.30)'; ctx.stroke();
     }
     ensureRegions();
     drawProvinceLines(K);
@@ -1956,8 +2743,23 @@ const Engine = (function () {
         const cs = G.c[city.id], owner = cs.owner, mine = owner === G.me, rk = relKind(owner), r = 2.5 + cs.lvl * 0.55;
         const vis = E.isVisible(G, city.id);
         if (sel === city.id || incoming.has(city.id)) { ctx.beginPath(); ctx.arc(x, y, Math.max(8, kmPx(40 + 10 * cs.lvl)), 0, 7); ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); }
-        ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = mine ? '#f0d18c' : 'rgba(255,255,255,.9)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#0a1520'; ctx.stroke();
+        if (K >= 8.5) {
+          cityBlock(x, y, cs.lvl, mine, rk === 'war', Math.min(1.85, Math.max(0.95, K / 10)));
+        } else {
+          ctx.beginPath(); ctx.ellipse(x + 1.2, y + 2, r * 1.02, r * 0.8, 0, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fill();
+          const mg = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.1, x, y, r * 1.05);
+          if (mine) { mg.addColorStop(0, '#f7e4bb'); mg.addColorStop(0.5, '#d8b573'); mg.addColorStop(1, '#8d6a30'); }
+          else { mg.addColorStop(0, '#e8eef4'); mg.addColorStop(0.55, '#c3ced8'); mg.addColorStop(1, '#6f8090'); }
+          ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = mg; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = 'rgba(8,18,28,.9)'; ctx.stroke();
+        }
         if (city.capital) { ctx.beginPath(); ctx.arc(x, y, r + 3, 0, 7); ctx.lineWidth = 1.5; ctx.strokeStyle = '#f0d18c'; ctx.stroke(); }
+        const gv = govMap[city.id];
+        if (gv && (mine || vis) && K >= 4.5) {
+          const gx = x - r - 6, gy = y - r - 6, gold = gv.owner === G.me || E.allied(G, G.me, gv.owner);
+          ctx.beginPath(); ctx.moveTo(gx, gy - 4); ctx.lineTo(gx + 3.2, gy); ctx.lineTo(gx, gy + 4); ctx.lineTo(gx - 3.2, gy); ctx.closePath();
+          ctx.fillStyle = gold ? '#f0d18c' : '#e17b72'; ctx.fill();
+          ctx.lineWidth = 1; ctx.strokeStyle = '#08121c'; ctx.stroke();
+        }
         if (sel === city.id) {
           ctx.beginPath(); ctx.arc(x, y, r + 6, 0, 7); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
           if (running && !paused) {
@@ -1971,8 +2773,15 @@ const Engine = (function () {
         }
         const n = E.totalUnits(cs.units);
         if (K >= 8.5 || sel === city.id) {
-          if (!vis) { if (K >= 11) tag('؟', x + r + 1, y - r - 15, BADGE[rk]); }
-          else if (n > 0) tag(fmt(n), x + r + 1, y - r - 15, BADGE[rk]);
+          const ty = K >= 8.5 ? y - 26 - cs.lvl * 1.6 : y - r - 15;
+          const badgeTxt = !vis ? '؟' : (n > 0 ? fmt(n) : '');
+          const badgePri = (sel === city.id ? 0 : mine ? 1 : city.capital ? 2 : cs.lvl >= 5 ? 3 : 4);
+          if (badgeTxt && (vis || K >= 11) && badgeBoxes.length < 22) {
+            ctx.font = 'bold 10px system-ui';
+            const bw = ctx.measureText(AD(badgeTxt)).width + 11;
+            const bb = { x0: x + r + 1 - 2, y0: ty - 2, x1: x + r + 1 + bw, y1: ty + 17 };
+            if (!badgeBoxes.some(b => bbOverlap(b, bb))) { bb.p = badgePri; badgeBoxes.push(bb); tag(badgeTxt, x + r + 1, ty, BADGE[rk]); }
+          }
         }
         if (vis && K >= 8) {
           const bl = E.BT.map(t => [t, cs.b[t]]).filter(p => p[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -2007,10 +2816,33 @@ const Engine = (function () {
       ctx.beginPath(); ctx.moveTo(px(A.lon), py(A.lat)); ctx.lineTo(px(B.lon), py(B.lat)); ctx.stroke();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       const x = px(p[0]), y = py(p[1]);
-      ctx.beginPath(); ctx.arc(x, y, mine || hostile ? 8 : 6, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#08121c'; ctx.stroke();
-      ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(AD(E.totalUnits(a.units)), x, y + 0.5);
+      if (K >= 7.5) {
+        armyModel(x, y, col, mine || hostile, Math.min(1.8, Math.max(0.95, K / 10)));
+        tag(AD(E.totalUnits(a.units)), x + 7, y - 22, mine ? '#1f6f4f' : hostile ? '#a53c35' : '#46586a');
+      } else {
+        ctx.beginPath(); ctx.ellipse(x + 1.5, y + 3, (mine || hostile ? 8 : 6) * 1.1, (mine || hostile ? 8 : 6) * 0.75, 0, 0, 7); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fill();
+        const ag = ctx.createRadialGradient(x - 2, y - 3, 1, x, y, mine || hostile ? 9 : 7);
+        ag.addColorStop(0, '#ffffff'); ag.addColorStop(0.35, col); ag.addColorStop(1, col);
+        ctx.beginPath(); ctx.arc(x, y, mine || hostile ? 8 : 6, 0, 7); ctx.fillStyle = ag; ctx.fill(); ctx.lineWidth = 1.3; ctx.strokeStyle = '#08121c'; ctx.stroke();
+        ctx.font = 'bold 10px system-ui'; ctx.fillStyle = '#08121c'; ctx.fillText(AD(E.totalUnits(a.units)), x, y + 0.5);
+      }
+      if (a.gen && E.genById(G, a.gen)) {
+        const gold = a.owner === G.me || E.allied(G, G.me, a.owner);
+        ctx.beginPath(); ctx.moveTo(x + 7, y - 11); ctx.lineTo(x + 16, y - 8); ctx.lineTo(x + 7, y - 5); ctx.closePath();
+        ctx.fillStyle = gold ? '#f0d18c' : '#e17b72'; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x + 7, y - 12); ctx.lineTo(x + 7, y - 2); ctx.lineWidth = 1.4; ctx.strokeStyle = '#08121c'; ctx.stroke();
+      }
+    }
+    if (G.fb) for (const f of G.fb) if (f.until > G.hour) {
+      const fx = px(f.lon), fy = py(f.lat), age = (performance.now() % 1400) / 1400;
+      ctx.beginPath(); ctx.arc(fx, fy, 6 + age * 16, 0, 7);
+      ctx.globalAlpha = 0.75 * (1 - age); ctx.lineWidth = 2.4; ctx.strokeStyle = '#ff8a72'; ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(fx, fy, 3, 0, 7); ctx.fillStyle = '#ff8a72'; ctx.fill();
     }
     if (targetMode) { ctx.fillStyle = 'rgba(217,182,107,.06)'; ctx.fillRect(0, 0, W, H); }
+    const vg = ctx.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.35, W / 2, H * 0.5, Math.max(W, H) * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.42)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     if (!REALS.disabled) drawLabels(K);   // التسميات آخر شيء: فوق كل الرموز والجيوش
   }
 
@@ -2095,6 +2927,7 @@ const Engine = (function () {
       let info = null;
       if (!tryDo(() => { info = E.send(G, me(), from, units, to); })) return;
       toast('الجيش اتحرّك: ' + info.km + ' كم · يوصل بعد ' + info.hours + ' ساعة');
+      SND.march();
       sel = to; tab = 'armies'; autosave(); renderAll(); dirty = true;
     };
     if (owner !== me() && !E.atWar(G, me(), owner)) ask('الهجوم على ' + nm(to) + ' (' + E.meta[owner].ar + ') معناه إعلان الحرب. متأكد؟', go); else go();
@@ -2313,6 +3146,7 @@ const Engine = (function () {
     const sv = !!store.get(SAVE_KEY);
     openModal('<h2>القائمة</h2><div class="btns"><button id="mSave" class="good"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-save"/></svg> حفظ الآن</button><button id="mLoad" ' + (sv ? '' : 'disabled') + '><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-folder"/></svg> تحميل الحفظ</button><button id="mNew" class="danger"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-refresh"/></svg> حملة جديدة</button></div>' +
       '<h3>الشاشات</h3><div class="btns"><button id="mCmd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-star"/></svg> القيادة</button><button id="mProf"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg> البروفايل</button><button id="mNews"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-news"/></svg> الجريدة</button><button id="mIntel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-spy"/></svg> الاستخبارات</button><button id="mMiss"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-target"/></svg> المهمات</button><button id="mMp"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-people"/></svg> القوى العاملة</button><button id="mMkt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-market"/></svg> السوق</button></div>' +
+      '<h3>الصوت</h3><div class="seg" id="mMus"><button data-m="1" class="' + (MUSIC.on ? 'on' : '') + '">الموسيقى</button><button data-m="0" class="' + (SND.on ? 'on' : '') + '">المؤثرات</button></div>' +
       '<h3>الخريطة</h3><div class="seg" id="mOpt"><button data-o="fog" class="' + (G.opt.fog ? 'on' : '') + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-fog"/></svg> ضباب الحرب</button><button data-o="lanes" class="' + (G.opt.lanes ? 'on' : '') + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-sub"/></svg> الممرات البحرية</button></div>' +
       '<h3>الصعوبة (قوة اقتصاد الذكاء الاصطناعي)</h3><div class="seg" id="mDiff">' + Object.entries(E.DIFF).map(([k, d]) => '<button data-d="' + k + '" class="' + (G.diff === k ? 'on' : '') + '">' + d.name + '</button>').join('') + '</div>' +
       (noStore ? '<div class="tip"><b>تنبيه:</b> المتصفح مش بيسمح بالحفظ (وضع خاص؟). التقدم هيضيع لو قفلت الصفحة.</div>' : '') +
@@ -2329,6 +3163,11 @@ const Engine = (function () {
       box.querySelector('#mMiss').onclick = () => { closeModal(); openMissions(); };
       box.querySelector('#mMp').onclick = () => { closeModal(); openManpower(); };
       box.querySelector('#mMkt').onclick = () => { closeModal(); openMarket(); };
+      box.querySelector('#mMus').onclick = e => {
+        const b = e.target.closest('[data-m]'); if (!b) return;
+        if (b.dataset.m === '1') { const v = MUSIC.toggle(); if (v && SND.on) MUSIC.start(); b.classList.toggle('on', v); }
+        else { SND.toggle(); paintSnd(); if (SND.on) MUSIC.start(); else MUSIC.stop(); box.querySelectorAll('#mMus [data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === '1' ? MUSIC.on : SND.on)); }
+      };
       box.querySelector('#mOpt').onclick = e => { const b = e.target.closest('[data-o]'); if (!b) return; G.opt[b.dataset.o] = !G.opt[b.dataset.o]; E.invalidate(G); b.classList.toggle('on', G.opt[b.dataset.o]); renderAll(); dirty = true; };
       box.querySelector('#mDiff').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; G.diff = b.dataset.d; box.querySelectorAll('#mDiff button').forEach(x => x.classList.toggle('on', x === b)); toast('الصعوبة: ' + E.DIFF[G.diff].name); };
     });
@@ -2342,6 +3181,8 @@ const Engine = (function () {
       '<div class="tip"><b>الدبلوماسية:</b> تبويب «العالم» فيه العلاقات والاتفاقيات والرسائل (عروض هدنة وتحالف) وإدارة التحالف. القائمة ☰ فيها الجريدة والاستخبارات والمهمات.</div>' +
       '<div class="tip"><b>المدن المحتلة:</b> كل مدينة بتاخدها من دولة تانية بتبقى فيها <b>اضطراب</b>. حامية 5 وحدات أو أكتر بتنزّله بسرعة، و3–4 بتنزّله ببطء، وأقل من 3 بيخلّيه يزيد. عند 85% المدينة <b>تثور وترجع لأهلها</b>. تقدر كمان تعمل «تهدئة» بالفلوس من صفحة المدينة.</div>' +
       '<div class="tip"><b>أحداث العالم:</b> كل يومين تقريبًا بيحصل حدث (أزمة وقود، حصاد وفير، ركود، وباء…) بيفضل 24 ساعة وبيلوّن الدخل والأسعار. بتشوفه في شريط الموارد فوق وفي شاشة «القيادة» جوه تبويب «العالم».</div>' +
+      '<div class="tip"><b>هيئة الأركان (تبويب «القيادة»):</b> جنّد قادة وعيّنهم على جيش أو مدينة. القائد على جيش بيدّيه بونص هجوم وسرعة (أقوى لو الجيش فيه وحدات من تخصصه)، وبيكسب خبرة من المعارك ويترقّى، وممكن يتجرح أو يستشهد. القائد في مدينة = حاكم عسكري: دفاع أعلى، معنويات أحسن، واضطراب أقل. لكل قائد <b>مهارة</b> واحدة كل 24 ساعة.</div>' +
+      '<div class="tip"><b>المعارك الميدانية:</b> الجيش اللي وضعه <b>«اعتراض»</b> بيهجم على جيوش العدو اللي تعدّي قريبة منه (560 كم بري). «زحف» يمشي على وجهته، «دفاع» بيستقبل الضرب بصلابة. تقدر من تبويب الجيوش تدوس <b>🎯 اعتراض</b> على جيش عدو وتحوّل أقرب جيش ليك لمطاردته.</div>' +
       '<div class="tip"><b>التعبئة العامة:</b> من شاشة «القيادة» تقدر تعلن تعبئة: هجوم +15% ودخل +10% لمدة 24 ساعة مقابل ' + fmt(E.MOB.cost) + '، وبعدها انتظار ' + E.MOB.cool + ' ساعة.</div>' +
       '<div class="btns"><button class="primary" id="hwOk">تمام</button></div>', box => { box.querySelector('#hwOk').onclick = closeModal; });
   }
@@ -2388,6 +3229,14 @@ const Engine = (function () {
       h += '<div class="grid"><div class="stat"><b>' + c.lvl + '</b>VP</div><div class="stat"><b>' + E.totalUnits(c.units) + '</b>حامية</div><div class="stat"><b>' + fmt(E0.mp) + '</b>قوى عاملة</div><div class="stat"><b>' + Math.round(E.moraleOf(c)) + '%</b>معنويات</div></div>';
       h += unitGrid(c.units);
       h += '<div class="muted">الدفاع ≈ <b>' + fmt(E.defenseOf(G, sel)) + '</b> · الهجوم ≈ ' + fmt(E.attackOf(G, me(), c.units)) + ' · دخل المدينة <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg>' + cityIncome(sel).toFixed(1) + '/س</div>';
+      const gov = E.genAt(G, me(), 'city', sel), gcb = E.genCityBonus(G, sel);
+      if (gov) {
+        const ab = E.GEN_ABIL[E.GEN_SPEC[gov.spec].ab], cd = Math.max(0, (gov.abil || 0) - G.hour);
+        h += '<div class="card" style="border-color:#4f7f66"><div class="row"><div class="grow"><div class="gav"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + E.GEN_SPEC[gov.spec].icon + '"/></svg></div><div><div class="gname">' + esc(E.genRankName(gov)) + '</div><div class="muted">حاكم عسكري · دفاع +' + Math.round(gcb.def * 100) + '%</div></div></div><span class="gstars">' + '★'.repeat(gov.rank) + '</span></div>' +
+          '<div class="btns"><button class="small primary" data-act="genab" data-id="' + gov.id + '" ' + (cd ? 'disabled' : '') + '>' + ab.ar + (cd ? ' (' + cd + 'س)' : '') + '</button><button class="small" data-act="genrecall" data-id="' + gov.id + '">سحب</button></div></div>';
+      } else {
+        h += '<div class="btns"><button class="small" data-act="genpost" data-id="0" data-k="city" data-t="' + sel + '">تعيين حاكم عسكري</button></div>';
+      }
       const un = Math.round(E.unrestOf(G, sel));
       if (un > 0) {
         const gar = E.totalUnits(c.units), okGar = gar >= 5, canCalm = (c.cool || 0) <= G.hour, price = 250 + 60 * c.lvl;
@@ -2447,14 +3296,24 @@ const Engine = (function () {
   }
 
   function armyCard(a) {
-    const mineA = a.owner === me(), n = E.totalUnits(a.units), sp = E.armySpeed(a.units, G, a.owner), vis = E.armyVis(a);
+    const mineA = a.owner === me(), n = E.totalUnits(a.units);
+    const gb = E.genArmyBonus(G, a), g = gb.g;
+    const sp = E.armySpeed(a.units, G, a.owner, gb.spd), vis = E.armyVis(a);
     const dur = Math.max(1, a.arrive - a.depart), t = Math.max(0, Math.min(1, (G.hour - a.depart) / dur));
     const cond = Math.max(1, Math.round((a.cond0 == null ? 100 : a.cond0) - (a.km || 0) * t / 100));
     const title = a.recon ? '📡 استطلاع جوي' : (a.ret ? '↩ ' : '') + esc(nm(a.from)) + ' ← ' + esc(nm(a.to));
-    return '<div class="card"' + (mineA ? '' : ' style="border-color:#8a4a45"') + '><div class="row"><strong>' + (msel && mineA && !a.recon ? '<input type="checkbox" data-act="msel" data-id="' + a.id + '" ' + (mset.has(a.id) ? 'checked' : '') + '> ' : '') + title + (mineA ? '' : ' · ' + esc(E.meta[a.owner].ar)) + '</strong><span class="muted">باقي ' + Math.max(0, a.arrive - G.hour) + ' س</span></div>' +
+    const st = a.stance || 'march';
+    let h = '<div class="card"' + (mineA ? '' : ' style="border-color:#8a4a45"') + '><div class="row"><strong>' + (msel && mineA && !a.recon ? '<input type="checkbox" data-act="msel" data-id="' + a.id + '" ' + (mset.has(a.id) ? 'checked' : '') + '> ' : '') + title + (mineA ? '' : ' · ' + esc(E.meta[a.owner].ar)) + '</strong><span class="muted">باقي ' + Math.max(0, a.arrive - G.hour) + ' س</span></div>' +
       '<div class="muted">' + E.UT.filter(u => a.units[u]).map(u => E.UNITS[u].icon + a.units[u]).join(' ') + '</div>' +
-      '<div class="muted">القوة ' + n + '/200 · السرعة ' + Math.round(sp) + ' كم/س · الرؤية ' + vis + ' كم · الحالة ' + cond + '% · هجوم ≈ ' + fmt(E.attackOf(G, a.owner, a.units, a.recon ? null : G.c[a.to].units, cond)) + '</div>' +
-      (mineA && !a.recon ? '<div class="btns"><button class="small" data-act="split" data-id="' + a.id + '">✂ تقسيم</button>' + (a.ret ? '' : '<button class="small" data-act="recall" data-id="' + a.id + '">↩ استدعاء</button>') + '</div>' : '') + '</div>';
+      '<div class="muted">القوة ' + n + '/200 · السرعة ' + Math.round(sp) + ' كم/س · الحالة ' + cond + '% · هجوم ≈ ' + fmt(E.attackOf(G, a.owner, a.units, a.recon ? null : G.c[a.to].units, cond, gb.atk)) + (g ? ' · وضع ' + E.STANCE[st].ar : '') + '</div>';
+    if (g) h += '<div class="gchips"><span class="tchip gold">' + (E.GEN_SPEC[g.spec].icon ? '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + E.GEN_SPEC[g.spec].icon + '"/></svg> ' : '') + esc(E.genRankName(g)) + '</span><span class="tchip">هجوم +' + Math.round(gb.atk * 100) + '%</span>' + (gb.spd ? '<span class="tchip">سرعة +' + Math.round(gb.spd * 100) + '%</span>' : '') + '</div>';
+    if (mineA && !a.recon) {
+      h += '<div class="stanceRow">' + Object.keys(E.STANCE).map(k => '<button data-act="stance" data-id="' + a.id + '" data-s="' + k + '" class="' + (st === k ? 'on' : '') + '">' + E.STANCE[k].ar + '</button>').join('') + '</div>';
+      h += '<div class="btns"><button class="small" data-act="split" data-id="' + a.id + '">✂ تقسيم</button>' + (a.ret ? '' : '<button class="small" data-act="recall" data-id="' + a.id + '">↩ استدعاء</button>') + (g ? '<button class="small" data-act="genrecall" data-id="' + g.id + '">سحب القائد</button>' : '<button class="small primary" data-act="genpost" data-id="0" data-k="army" data-t="' + a.id + '">تعيين قائد</button>') + '</div>';
+    } else if (!a.recon && !a.ret) {
+      h += '<div class="btns"><button class="small primary" data-act="pursue" data-id="' + a.id + '">🎯 اعتراض</button></div>';
+    }
+    return h + '</div>';
   }
   function panelArmies() {
     const mineArmies = G.armies.filter(a => a.owner === me()), threats = G.armies.filter(a => a.owner !== me() && G.c[a.to].owner === me() && E.armyVisible(G, a));
@@ -2467,6 +3326,92 @@ const Engine = (function () {
       return '<div class="card"><div class="row"><strong data-act="sel" data-id="' + id + '" style="cursor:pointer">' + esc(nm(id)) + '</strong><span class="muted">' + n + '/200</span></div><div class="muted">' + E.UT.filter(t => u[t]).map(t => E.UNITS[t].icon + u[t]).join(' ') + '</div><div class="muted">الحالة 100% · الرؤية ' + vis + ' كم</div><div class="btns"><button class="small danger" data-act="send" data-id="' + id + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-swords"/></svg> هجوم</button><button class="small good" data-act="send" data-id="' + id + '">➜ تحريك</button>' + (air && G.c[id].b.airfield > 0 ? '<button class="small" data-act="send" data-id="' + id + '">📡 استطلاع</button>' : '') + '</div></div>';
     }).join('');
     return h;
+  }
+
+  function genStars(n) { return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n)); }
+  function genAvatar(g, cls) {
+    return '<div class="gav ' + (cls || '') + '"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#' + E.GEN_SPEC[g.spec].icon + '"/></svg></div>';
+  }
+  function genPostText(g) {
+    if (!g.post) return 'في الاحتياط — جاهز للتعيين';
+    if (g.post.k === 'city') return 'حاكم عسكري — ' + esc(nm(g.post.id));
+    const a = G.armies.find(x => x.id === g.post.id);
+    return a ? 'قائد جيش — ' + esc(nm(a.from)) + ' ← ' + esc(nm(a.to)) : 'في الاحتياط — جاهز للتعيين';
+  }
+  function panelCmd() {
+    const mine = E.gensOf(G, me()).filter(g => g.status !== 'dead');
+    const wound = mine.filter(g => g.status === 'wound');
+    const free = mine.filter(g => g.status === 'ok' && !g.post);
+    const battles = mine.reduce((a, g) => a + (g.battles || 0), 0), wins = mine.reduce((a, g) => a + (g.wins || 0), 0);
+    const dead = E.gensOf(G, me()).filter(g => g.status === 'dead').length;
+    const cost = E.genCost(G, me());
+    let h = '<div class="row"><h2>هيئة الأركان</h2><button class="small primary" data-act="genrecruit" ' + (mine.length >= E.GEN_MAX || G.emp[me()].res.money < cost ? 'disabled' : '') + '>تجنيد ' + fmt(cost) + ' <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-money"/></svg></button></div>';
+    h += '<div class="grid"><div class="stat"><b>' + mine.length + '/' + E.GEN_MAX + '</b>قادة</div><div class="stat"><b>' + battles + '</b>معارك</div><div class="stat"><b>' + wins + '</b>انتصارات</div><div class="stat"><b>' + dead + '</b>شهداء</div></div>';
+    const best = mine.slice().sort((a, b) => b.rank - a.rank || (b.xp || 0) - (a.xp || 0))[0];
+    const brief = [];
+    if (free.length) brief.push('عندك ' + free.length + ' قائد في الاحتياط — عيّنه على جيش أو مدينة.');
+    if (wound.length) brief.push('مصاب: ' + wound.map(g => E.genRankName(g) + ' (' + Math.max(0, g.until - G.hour) + 'س)').join(' · '));
+    const ready = mine.find(g => g.rank < 5 && (g.xp || 0) >= E.GEN_XP[g.rank] * 0.8);
+    if (ready) brief.push(E.genRankName(ready) + ' قريب من الترقية (' + Math.round(ready.xp) + '/' + E.GEN_XP[ready.rank] + ').');
+    if (best) brief.push('أقوى قادةك: ' + E.genRankName(best) + ' — ' + E.GEN_SPEC[best.spec].ar + '.');
+    if (!brief.length) brief.push('عيّن قادة على جيوشك: بونص هجوم وسرعة، ومهارة تفتح لك ضربة قبل المعركة.');
+    h += '<div class="tip">' + brief.slice(0, 3).map(x => '• ' + x).join('<br>') + '</div>';
+    h += '<h3>القادة</h3>';
+    if (!mine.length) h += '<div class="muted">مفيش قادة. جنّد أول قائد.</div>';
+    for (const g of mine) {
+      const ab = E.GEN_ABIL[E.GEN_SPEC[g.spec].ab], cd = Math.max(0, (g.abil || 0) - G.hour);
+      const need = g.rank >= 5 ? 0 : E.GEN_XP[g.rank];
+      const pct = g.rank >= 5 ? 100 : Math.min(100, Math.round((g.xp || 0) / Math.max(1, need) * 100));
+      const woundNow = g.status === 'wound';
+      h += '<div class="card"' + (woundNow ? ' style="border-color:#8a4a45"' : '') + '><div class="row"><div class="grow">' + genAvatar(g, woundNow ? 'wound' : '') + '<div><div class="gname">' + esc(E.genRankName(g)) + '</div><div class="muted">' + E.GEN_SPEC[g.spec].ar + ' · ' + (g.battles || 0) + ' معركة · ' + (g.wins || 0) + ' انتصار</div></div></div><span class="gstars">' + genStars(g.rank) + '</span></div>';
+      h += '<div class="gchips">' + (g.traits || []).map(t => '<span class="tchip" title="' + esc(E.GEN_TRAITS[t].d) + '">' + esc(E.GEN_TRAITS[t].ar) + '</span>').join('') + '<span class="tchip gold">قيادة ' + E.genCap(g) + ' وحدة</span></div>';
+      h += '<div class="gxp"><i style="width:' + pct + '%"></i></div><div class="muted">' + (g.rank >= 5 ? 'أعلى رتبة' : 'خبرة ' + Math.round(g.xp || 0) + ' / ' + need) + ' · ' + genPostText(g) + (woundNow ? ' · يرجع بعد ' + Math.max(0, g.until - G.hour) + ' س' : '') + '</div>';
+      if (!woundNow) {
+        h += '<div class="btns"><button class="small primary" data-act="genab" data-id="' + g.id + '" ' + (cd || !g.post ? 'disabled' : '') + '>' + ab.ar + (cd ? ' (' + cd + 'س)' : '') + '</button><button class="small" data-act="genpost" data-id="' + g.id + '">' + (g.post ? 'تغيير الموقع' : 'تعيين') + '</button>' + (g.post ? '<button class="small danger" data-act="genrecall" data-id="' + g.id + '">سحب</button>' : '') + '</div>';
+        h += '<div class="muted" style="margin-top:4px">المهارة: ' + ab.d + '</div>';
+      }
+      h += '</div>';
+    }
+    const foes = (G.gens || []).filter(g => g.owner !== me() && g.status === 'ok' && g.post && E.atWar(G, me(), g.owner) && E.knownEmp(G, g.owner));
+    if (foes.length) {
+      h += '<h3>قادة العدو المعروفون</h3>';
+      for (const g of foes.slice(0, 6)) {
+        h += '<div class="card"><div class="row"><div class="grow">' + genAvatar(g) + '<div><div class="gname">' + esc(E.genRankName(g)) + '</div><div class="muted">' + esc(E.meta[g.owner].ar) + ' · ' + E.GEN_SPEC[g.spec].ar + ' · ' + (g.post.k === 'city' ? esc(nm(g.post.id)) : 'في الميدان') + '</div></div></div><span class="gstars">' + genStars(g.rank) + '</span></div></div>';
+      }
+    }
+    h += '<div class="tip">القادة بيرفعوا قوة الجيش اللي بيقودوه (هجوم +5% لكل رتبة لو الجيش فيه وحدات من تخصصه) وسرعة المسير لو عندهم «سريع»، ودفاع المدينة لو حاكم عسكري. الجيش اللي عليه قائد بياخد خبرة من كل معركة، والقائد بيتجرح أو بيستشهد لو الجيش انكسر.</div>';
+    return h;
+  }
+  function openGenPost(gid, k, tid) {
+    const all = E.gensOf(G, me()).filter(g => g.status === 'ok');
+    const free = all.filter(g => !g.post);
+    const usable = gid ? all.filter(g => g.id === gid) : (free.length ? free : all);
+    const one = gid ? E.genById(G, gid) : null;
+    let h = '<h2>' + (one ? 'تعيين ' + esc(E.genRankName(one)) : 'تعيين قائد') + '</h2>';
+    if (!usable.length) {
+      h += '<p class="muted">مفيش قادة متاحين (كلهم مصابين أو استُشهدوا). جنّد قائد جديد من شاشة القيادة.</p><div class="btns"><button class="primary" id="gpCmd">شاشة القيادة</button><button id="gpNo">إغلاق</button></div>';
+      openModal(h, box => { box.querySelector('#gpCmd').onclick = () => { closeModal(); tab = 'cmd'; if (sheetMin) setMin(false); renderSheet(); }; box.querySelector('#gpNo').onclick = closeModal; });
+      return;
+    }
+    h += '<p class="muted">القائد على جيش = بونص قتال وسرعة ومهارة في الميدان. القائد في مدينة = حاكم عسكري (دفاع + معنويات + اضطراب أقل).</p>';
+    if (!one) h += '<div class="stepper"><label>القائد</label><select id="gpWho">' + usable.map(g => '<option value="' + g.id + '">' + esc(E.genRankName(g)) + ' — ' + E.GEN_SPEC[g.spec].ar + (g.post ? ' (' + (g.post.k === 'city' ? 'حاكم ' + nm(g.post.id) : 'على جيش') + ')' : '') + '</option>').join('') + '</select></div>';
+    const armies = G.armies.filter(a => a.owner === me() && !a.recon);
+    h += '<h3>الجيوش في الميدان</h3>';
+    h += armies.length ? armies.map(a => '<div class="card"><div class="row"><strong>' + esc(nm(a.from)) + ' ← ' + esc(nm(a.to)) + '</strong><button class="small primary" data-army="' + a.id + '">قيادة</button></div><div class="muted">' + E.totalUnits(a.units) + ' وحدة · يوصل بعد ' + Math.max(0, a.arrive - G.hour) + ' س</div></div>').join('') : '<div class="muted">مفيش جيوش متحركة.</div>';
+    const cities = E.owned(G, me()).slice().sort((a, b) => G.c[b].lvl - G.c[a].lvl).slice(0, 14);
+    h += '<h3>مدنك (أعلى مستوى)</h3><div class="stepper"><label>المدينة</label><select id="gpCity">' + cities.map(id => '<option value="' + id + '">' + esc(nm(id)) + ' (' + G.c[id].lvl + ')</option>').join('') + '</select></div>';
+    h += '<div class="btns"><button class="primary" id="gpCityGo">حاكم عسكري</button><button id="gpNo">إلغاء</button></div>';
+    openModal(h, box => {
+      const who = () => one ? one.id : +box.querySelector('#gpWho').value;
+      box.querySelectorAll('[data-army]').forEach(b => b.onclick = () => {
+        if (tryDo(() => E.assignGen(G, me(), who(), 'army', +b.dataset.army))) { closeModal(); toast('القائد قاد الجيش.'); SND.done(); renderAll(); dirty = true; }
+      });
+      box.querySelector('#gpCityGo').onclick = () => {
+        const cid = box.querySelector('#gpCity').value;
+        if (tryDo(() => E.assignGen(G, me(), who(), 'city', cid))) { closeModal(); toast('القائد بقى حاكم عسكري.'); SND.done(); renderAll(); }
+      };
+      box.querySelector('#gpNo').onclick = closeModal;
+    });
   }
 
   function panelTech() {
@@ -2563,7 +3508,10 @@ const Engine = (function () {
     for (const id of my) {
       const c = G.c[id], free = E.slotsOf(G, id) - E.usedSlots(c);
       if (free <= 0 || c.q.length) continue;
-      const list = Object.keys(E.BUILD).filter(k => !E.BUILD[k].coastal || CITY[id].coast).sort((a, b) => (E.BUILD[a].cost.money || 0) - (E.BUILD[b].cost.money || 0));
+      const list = Object.keys(E.BUILD)
+        .filter(k => (!E.BUILD[k].coastal || CITY[id].coast) && !(c.b[k] > 0))
+        .sort((a, b) => (E.BUILD[a].cost.money || 0) - (E.BUILD[b].cost.money || 0));
+      if (!list.length) continue;
       for (const k of list) {
         const need = E.costFor(G, me(), k);
         if (E.canPay(G, me(), need)) return { t: 'خانة فاضية في <b>' + esc(nm(id)) + '</b> — ابنِ ' + E.BUILD[k].name + ' بـ' + fmt(need.money || 0), go: goCity(id, 'build', E.BUILD[k].cat) };
@@ -2603,7 +3551,7 @@ const Engine = (function () {
     const day = Math.floor(G.hour / 24) + 1, hh = String(G.hour % 24).padStart(2, '0'), mm = String(Math.floor(acc * 60)).padStart(2, '0');
     $('clock').innerHTML = 'اليوم ' + day + '<small>' + hh + ':' + mm + '</small>';
     const vp = E.vpOf(G, me()), gpct = Math.min(100, Math.round(vp / Math.max(1, G.target) * 100));
-    $('goal').innerHTML = 'نصر <b>' + vp + '</b> / ' + G.target + '<div class="gbar"><i style="width:' + gpct + '%"></i></div><span class="muted">مهام ' + (G.missions ? G.missions.list.filter(m => m.done).length + '/' + G.missions.list.length : '—') + ' · عالمي ' + E.worldVP(G) + ' · ' + E.owned(G, me()).length + ' مدينة · حلفاء ' + G.allies.filter(k => k.split('|').includes(me())).length + ' · حروب ' + G.wars.filter(k => k.split('|').includes(me())).length + '</span>';
+    $('goal').innerHTML = 'نصر <b>' + vp + '</b> من ' + G.target + '<div class="gbar"><i style="width:' + gpct + '%"></i></div><span class="muted">مهام ' + (G.missions ? G.missions.list.filter(m => m.done).length + '/' + G.missions.list.length : '—') + ' · نقاط العالم ' + E.worldVP(G) + ' · ' + E.owned(G, me()).length + ' مدينة · حلفاء ' + G.allies.filter(k => k.split('|').includes(me())).length + ' · حروب ' + G.wars.filter(k => k.split('|').includes(me())).length + '</span>';
     flashChips(R);
     adText($('resbar')); adText($('goal')); adText($('clock'));
   }
@@ -2622,12 +3570,13 @@ const Engine = (function () {
   let wantScroll = null;
   function renderSheet() {
     if (!G) return;
+    if (renderSheet.lastTab !== tab) { renderSheet.lastTab = tab; $('body').classList.remove('anim'); void $('body').offsetWidth; $('body').classList.add('anim'); }
     document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
     const unread = G.inbox.filter(m => !m.read).length, wb = document.querySelector('#tabs [data-tab="world"]');
     const wl = 'العالم' + (unread ? '<span class="nb">' + unread + '</span>' : ''); if (wb._h !== wl) { wb._h = wl; wb.innerHTML = wl; }
     if (sheetMin) return;
     if (tab === 'world' && wsub === 'inbox') G.inbox.forEach(m => { m.read = true; });
-    setHTML($('body'), tab === 'country' ? panelCity() : tab === 'armies' ? panelArmies() : tab === 'tech' ? panelTech() : tab === 'world' ? panelWorld() : panelLog());
+    setHTML($('body'), tab === 'country' ? panelCity() : tab === 'armies' ? panelArmies() : tab === 'cmd' ? panelCmd() : tab === 'tech' ? panelTech() : tab === 'world' ? panelWorld() : panelLog());
     if (wantScroll) {
       const tgt = $(wantScroll);
       if (tgt) { const bb = $('body').getBoundingClientRect(), tb = tgt.getBoundingClientRect(); $('body').scrollTop = $('body').scrollTop + (tb.top - bb.top) - 46; }
@@ -2639,7 +3588,7 @@ const Engine = (function () {
 
   function setMin(v) { sheetMin = v; $('sheet').classList.toggle('min', v); $('fold').textContent = v ? '▴' : '▾'; setTimeout(resize, 220); renderSheet(); }
   $('fold').onclick = () => setMin(!sheetMin);
-  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; if (sheetMin) setMin(false); renderSheet(); });
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; tab = b.dataset.tab; if (sheetMin) setMin(false); $('body').scrollTop = 0; renderSheet(); });
   $('goal').addEventListener('click', () => { if (G) { SND.tap(); openMissions(); } });
   $('resbar').addEventListener('click', e => { if (!G) return; if (e.target.closest('[data-act="mp"]')) openManpower(); else if (e.target.closest('[data-act="market"]')) openMarket(); else if (e.target.closest('[data-act="cmd"]')) { tab = 'world'; wsub = 'cmd'; if (sheetMin) setMin(false); renderSheet(); } });
   $('body').addEventListener('input', e => {
@@ -2680,6 +3629,13 @@ const Engine = (function () {
     if (a === 'msmode') { msel = !msel; mset.clear(); renderSheet(); return; }
     if (a === 'msel') { const id = +b.dataset.id; if (mset.has(id)) mset.delete(id); else mset.add(id); renderSheet(); return; }
     if (a === 'merge') { if (tryDo(() => E.mergeArmies(G, me(), [...mset]))) { toast('تم دمج الجيوش.'); SND.done(); mset.clear(); msel = false; renderAll(); dirty = true; } return; }
+    if (a === 'cmdtab') { tab = 'cmd'; if (sheetMin) setMin(false); renderSheet(); return; }
+    if (a === 'genpost') { openGenPost(+b.dataset.id || 0, b.dataset.k, b.dataset.t); return; }
+    if (a === 'genrecall') { if (tryDo(() => E.recallGen(G, me(), +b.dataset.id))) { toast('القائد رجع للاحتياط.'); SND.tap(); renderAll(); } return; }
+    if (a === 'genab') { const t = tryDo(() => E.useGenAbility(G, me(), +b.dataset.id)); if (t) { toast(t, 3600); SND.battleWin(); buzz(12); renderAll(); dirty = true; } return; }
+    if (a === 'genrecruit') { if (tryDo(() => { const g = E.recruitGen(G, me()); toast('انضم ' + E.genRankName(g) + ' لهيئة الأركان.'); })) { SND.done(); buzz(10); renderAll(); } return; }
+    if (a === 'stance') { const ar = G.armies.find(x => x.id === +b.dataset.id); if (ar && ar.owner === me()) { ar.stance = b.dataset.s; toast('وضع الجيش: ' + E.STANCE[ar.stance].ar); SND.tap(); renderAll(); dirty = true; } return; }
+    if (a === 'pursue') { if (tryDo(() => { const ar = E.pursue(G, me(), +b.dataset.id); toast('جيشك اتحوّل لاعتراض العدو نحو ' + nm(ar.to) + '.', 3400); })) { SND.war(); renderAll(); dirty = true; } return; }
   });
 
   /* ---------- الوقت ---------- */
@@ -2698,25 +3654,42 @@ const Engine = (function () {
       else if (Math.floor(acc * 60) !== frame.m) { frame.m = Math.floor(acc * 60); renderRes(); }
       dirty = true;
     }
+    if (cam.on) {
+      const dk = cam.k - view.k, dx = cam.cx - view.cx, dy = cam.cy - view.cy;
+      if (Math.abs(dk) < 0.02 && Math.abs(dx) < 0.03 && Math.abs(dy) < 0.03) { view.k = cam.k; view.cx = cam.cx; view.cy = cam.cy; cam.on = false; clampView(); }
+      else { view.k += dk * 0.24; view.cx += dx * 0.24; view.cy += dy * 0.24; clampView(); }
+      dirty = true;
+    }
     if (!G && now - (frame.pv || 0) > 120) { frame.pv = now; dirty = true; }
     if (dirty) { dirty = false; draw(); }
     requestAnimationFrame(frame);
   }
   let seenLog = 0, seenBattle = null;
+  function atWarNow() {
+    if (!G) return false;
+    const me = G.me;
+    if (G.wars.some(k => k.split('|').includes(me))) return true;
+    return G.armies.some(a => a.owner !== me && G.c[a.to].owner === me);
+  }
   function battleFlash() {
     const b = G.battles && G.battles[0];
     if (!b || b === seenBattle || b.h !== G.hour) { if (b) seenBattle = b; return; }
     seenBattle = b;
     const won = b.win;
-    toast((won ? 'انتصار في ' : 'خسارة في ') + nm(b.cid) + ' — خسرنا ' + (b.aLoss || 0) + ' وأعداؤنا ' + (b.dLoss || 0) + ' وحدة.', 4200);
-    if (won) { SND.battleWin(); buzz([12, 40, 12]); } else { SND.battleLose(); buzz(30); }
+    const where = b.field ? ('معركة ميدانية قرب ' + b.place) : nm(b.cid);
+    toast((won ? 'انتصار في ' : 'خسارة في ') + where + ' — خسرنا ' + (b.aLoss || 0) + ' وأعداؤنا ' + (b.dLoss || 0) + ' وحدة.', 4200);
+    if (b.field) { SND.clash(); buzz([10, 30, 10]); } else { SND.cannon(); buzz([14, 40, 14]); }
+    if (won) { SND.battleWin(); } else { SND.battleLose(); }
   }
   function onHours() {
     renderRes(); renderSheet();
+    if (G && MUSIC.running) MUSIC.setLevel(atWarNow() ? 2 : 1);
     const fresh = G.log.filter(x => x.h > seenLog && (x.k === 'bad' || x.k === 'good'));
     if (fresh.length) {
       const x = fresh[0]; toast(x.m, 3200);
-      if (x.k === 'bad') { SND.bad(); buzz(16); } else { SND.done(); buzz(9); }
+      if (/ترقية:/.test(x.m)) SND.fanfare();
+      else if (/استُشهد/.test(x.m)) SND.horn();
+      else if (x.k === 'bad') { SND.bad(); buzz(16); } else { SND.done(); buzz(9); }
     }
     if (G.hour % 24 === 0 && onHours.lastDay !== G.hour) { onHours.lastDay = G.hour; SND.coin(); }
     const unread = G.inbox.filter(m => !m.read).length; if (unread > seenInbox) toast('وصلك عرض جديد في «العالم ← الرسائل».', 3200); seenInbox = unread;
@@ -2762,7 +3735,7 @@ const Engine = (function () {
     const opts = WORLD.slice().sort((a, b) => a.ar.localeCompare(b.ar, 'ar')).map(c => '<option value="' + c.id + '">' + esc(c.ar) + ' — ' + '★'.repeat(Math.ceil(c.str / 2)) + '</option>').join('');
     const box = $('startBox');
     box.innerHTML = '<h1>GLOBAL COMMAND</h1><div class="muted" style="text-align:center">لعبة استراتيجية عالمية · تلعب بدون إنترنت</div>' +
-      '<div class="tip" style="text-align:center">جديد: <b>أحداث عالمية</b> بتغيّر الأسعار والدخل · <b>اضطراب وثورات</b> في المدن المحتلة · <b>تعبئة عامة</b> من شاشة القيادة</div>' +
+      '<div class="tip" style="text-align:center">جديد: <b>هيئة الأركان</b> — قادة بأسماء ورتب ومهارات · <b>معارك ميدانية</b> بين الجيوش في الطريق · أوضاع جيش (زحف/اعتراض/دفاع)</div>' +
       (sv ? '<div class="btns"><button class="good" id="stCont" style="flex:1">▶ متابعة الحملة (' + esc(E.meta[sv.me] ? E.meta[sv.me].ar : '') + ' · يوم ' + (Math.floor(sv.hour / 24) + 1) + ')</button></div>' : '') +
       '<h3>دولتك</h3><select id="stCountry" style="width:100%">' + opts + '</select><div class="tip" id="stInfo"></div>' +
       '<h3>الصعوبة</h3><div class="seg" id="stDiff">' + Object.entries(E.DIFF).map(([k, d]) => '<button data-d="' + k + '" class="' + (startDiff === k ? 'on' : '') + '">' + d.name + '</button>').join('') + '</div>' +
@@ -2794,6 +3767,7 @@ const Engine = (function () {
       const cap = E.owned(G, me()).find(id => CITY[id].capital) || E.owned(G, me())[0];
       if (cap) { sel = cap; tab = 'country'; csub = 'build'; wantScroll = 'bsec'; focusCity(cap, 7); renderAll(); }
       running = true; updatePlayBtn();
+      if (SND.on) { MUSIC.start(); MUSIC.setLevel(atWarNow() ? 2 : 1); }
       toast('الحملة بدأت والوقت شغال. ابنِ أول منشأة في ' + (cap ? nm(cap) : 'مدينتك') + '.', 4200);
     } else {
       toast('تم تحميل الحملة. اضغط ▶ للمتابعة.', 3600);
@@ -2804,10 +3778,29 @@ const Engine = (function () {
     running = false; updatePlayBtn(); save(false);
     const win = G.over === 'win';
     const days = Math.floor(G.hour / 24) + 1, vpEnd = E.vpOf(G, me());
+    const mineB = (G.battles || []).filter(b => b.A === me() || b.O === me());
+    const fw = mineB.filter(b => (b.A === me()) === !!b.win).length;
+    const field = mineB.filter(b => b.field).length;
+    const gens = E.gensOf(G, me());
+    const best = gens.filter(g => g.status !== 'dead').sort((a, b) => (b.wins || 0) - (a.wins || 0) || b.rank - a.rank)[0];
+    const dead = gens.filter(g => g.status === 'dead').length;
+    const peak = G.emp[me()].peak || E.owned(G, me()).length;
+    const res = G.emp[me()].res;
+    const rows = [
+      ['نقاط النصر', vpEnd + ' / ' + G.target],
+      ['المدن في الذروة', peak],
+      ['المعارك', mineB.length + ' (' + fw + ' انتصار)'],
+      ['معارك ميدانية', field],
+      ['خسائرك', fmt(G.emp[me()].cas || 0) + ' وحدة'],
+      ['أفضل قائد', best ? E.genRankName(best) + ' — ' + (best.wins || 0) + ' انتصار' : '—'],
+      ['قادة استُشهدوا', dead],
+      ['الخزانة النهائية', fmt(res.money)]
+    ];
     $('endBox').innerHTML = '<div class="endEmblem ' + (win ? 'win' : 'lose') + '">' + (win ? '★' : '✕') + '</div>' +
       '<h1>' + (win ? 'انتصار' : 'هزيمة') + '</h1><p style="text-align:center;margin:6px 0 10px">' + (win ? 'وصلت ' + vpEnd + ' نقطة نصر في ' + days + ' يوم. أنت الجنرال الأعظم!' : 'سقطت إمبراطوريتك بعد ' + days + ' يوم.') + '</p>' +
-      '<div class="grid"><div class="stat"><b>' + vpEnd + '</b>نصر</div><div class="stat"><b>' + days + '</b>يوم</div><div class="stat"><b>' + E.owned(G, me()).length + '</b>مدينة</div><div class="stat"><b>' + Math.round(E.empireStrength(G, me()) / 10) + '</b>قوة</div></div>' +
-      '<div class="btns"><button class="primary" id="enNew" style="flex:1;min-height:46px">حملة جديدة</button></div>';
+      '<div class="grid"><div class="stat"><b>' + vpEnd + '</b>نصر</div><div class="stat"><b>' + days + '</b>يوم</div><div class="stat"><b>' + E.owned(G, me()).length + '</b>مدينة</div><div class="stat"><b>' + fmt(Math.round(E.empireStrength(G, me()))) + '</b>قوة</div></div>' +
+      '<h3>سجل الحملة</h3><table class="stats">' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>' +
+      '<div class="btns"><button class="primary" id="enNew" style="flex:1;min-height:48px">حملة جديدة</button></div>';
     $('end').classList.add('on'); adText($('endBox')); $('enNew').onclick = () => { SND.tap(); store.del(SAVE_KEY); showStart(); };
     if (win) SND.win(); else SND.lose();
     buzz(win ? [16, 50, 16] : 40);
@@ -2815,12 +3808,14 @@ const Engine = (function () {
 
   window.addEventListener('resize', resize);
   new ResizeObserver(resize).observe($('mapwrap'));
-  resize(); fitWorld(); requestAnimationFrame(frame); showStart();
+  resize(); fitWorld();
+  try { buildTerrain(); } catch (e) { TER.ready = false; }
+  requestAnimationFrame(frame); showStart();
   function paintSnd() { $('bSnd').classList.toggle('off', !SND.on); }
   $('bSnd').onclick = () => { SND.toggle(); paintSnd(); };
   paintSnd();
 
-  window.__GC = { get G() { return G; }, Engine: E, view, hit, select(id) { sel = id; tab = 'country'; renderAll(); }, openSend, openMarket, openMenu, tickHours(n) { for (let i = 0; i < n; i++) E.hourTick(G); onHours(); }, loadSaved, render: renderAll, get sel() { return sel; }, setRunning(v) { running = v; updatePlayBtn(); } };
+  window.__GC = { get G() { return G; }, Engine: E, view, hit, SND, MUSIC, get atWar() { return atWarNow(); }, openGenPost, select(id) { sel = id; tab = 'country'; renderAll(); }, openSend, openMarket, openMenu, tickHours(n) { for (let i = 0; i < n; i++) E.hourTick(G); onHours(); }, loadSaved, render: renderAll, get sel() { return sel; }, setRunning(v) { running = v; updatePlayBtn(); } };
 })();
 
 </script>
