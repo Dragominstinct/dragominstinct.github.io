@@ -15,6 +15,10 @@
         --dim: #9ba57f;
         --body1: #38412f;     /* the phone's shell */
         --body2: #14180f;
+        --inkA14: rgba(38,48,26,.14);
+        --inkA16: rgba(38,48,26,.16);
+        --inkA18: rgba(38,48,26,.18);
+        --inkA45: rgba(38,48,26,.45);
       }
       * { box-sizing: border-box; }
       html, body {
@@ -104,6 +108,8 @@
         touch-action: pan-y;
       }
       #sheetBody.home { justify-content: space-between; }
+      /* a result screen sits in the middle of the glass, not stuck under the title */
+      #sheetBody.end { justify-content: center; }
       #sheet.show { animation: sheetIn .18s ease-out; }
       @keyframes sheetIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       #sheetFoot { flex: 0 0 auto; padding: 7px 10px 10px; display: flex; flex-direction: column; gap: 7px;
@@ -120,7 +126,7 @@
         touch-action: manipulation; cursor: pointer;
       }
       .big.main {
-        box-shadow: inset 0 -6px 0 rgba(38,48,26,.16), inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--ink);
+        box-shadow: inset 0 -6px 0 var(--inkA16), inset 0 0 0 3px var(--bg), inset 0 0 0 4px var(--ink);
       }
       .big:active { transform: translateY(2px); }
       .big[disabled] { color: var(--dim); border-color: var(--dim); box-shadow: none; cursor: default; }
@@ -152,7 +158,7 @@
         font-family: inherit; font-weight: 700; line-height: 1;
         -webkit-appearance: none; appearance: none;
         touch-action: manipulation; cursor: pointer;
-        box-shadow: inset 0 -4px 0 rgba(38,48,26,.14);
+        box-shadow: inset 0 -4px 0 var(--inkA14);
       }
       .stage:active { transform: translateY(1px); }
       .stage .num { font-size: 23px; letter-spacing: 0; line-height: 1.05;
@@ -160,8 +166,8 @@
       .stage.locked .num { opacity: .5; }
       .stage .st { font-size: 11px; letter-spacing: 1px; direction: ltr; }
       .stage.locked { color: var(--dim); border-color: var(--dim); box-shadow: none; }
-      .stage.done { box-shadow: inset 0 0 0 3px var(--ink), inset 0 -4px 0 rgba(38,48,26,.14); }
-      .stage.cur { box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 2px var(--ink), inset 0 -4px 0 rgba(38,48,26,.14); }
+      .stage.done { box-shadow: inset 0 0 0 3px var(--ink), inset 0 -4px 0 var(--inkA14); }
+      .stage.cur { box-shadow: inset 0 0 0 3px var(--ink), 0 0 0 2px var(--ink), inset 0 -4px 0 var(--inkA14); }
 
       .line { text-align: center; font-weight: 700; line-height: 1.4; margin: 5px 0; }
       .line.small { font-size: 12px; opacity: .82; margin: 1px 0 2px; }
@@ -181,7 +187,7 @@
       #hud.show { display: block; }
       #hud .obj { font-size: 13px; }
       #hud .bar { display: block; width: 100%; height: 5px; margin: 4px auto 0;
-                  background: rgba(38,48,26,.18); border: 1px solid rgba(38,48,26,.45); }
+                  background: var(--inkA18); border: 1px solid var(--inkA45); }
       #hud .bar i { display: block; height: 100%; background: var(--ink); }
       #toast {
         position: absolute; display: none; text-align: center; font-weight: 700;
@@ -216,6 +222,33 @@
       .hcBar { width: 100%; height: 8px; border: 1px solid var(--ink); position: relative; }
       .hcBar i { position: absolute; top: 0; bottom: 0; right: 0; background: var(--ink); }
       @media (min-height: 700px) { .homecard { display: flex; } }
+      /* on a wide screen the card takes the room the menu leaves, instead of leaving a hole */
+      html.wide #sheetBody.home .homecard { flex: 1 1 auto; }
+
+      /* ---- the skins gallery: a real little screen on every card ---- */
+      #sheetBody.themes { padding: 4px 9px 8px; }
+      .themegrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+                   grid-auto-rows: minmax(0, 1fr); flex: 1 1 auto; min-height: 0; }
+      html.wide .themegrid { grid-template-columns: repeat(3, 1fr); }
+      .themecard {
+        display: flex; flex-direction: column; gap: 3px; padding: 5px;
+        min-width: 0; min-height: 0; overflow: hidden;
+        background: var(--bg); color: var(--ink);
+        border: 2px solid var(--ink); border-radius: 0;
+        font-family: inherit; font-weight: 700; line-height: 1.1; text-align: center;
+        -webkit-appearance: none; appearance: none;
+        touch-action: manipulation; cursor: pointer;
+      }
+      .themecard:active { transform: translateY(1px); }
+      .themecard.on { box-shadow: inset 0 0 0 3px var(--ink); }
+      .themecard .prevbox { position: relative; flex: 1 1 auto; min-height: 30px; overflow: hidden;
+                            border: 1px solid var(--ink); }
+      .themecard .prev { display: block; width: 100%; height: 100%; }
+      .themecard .tn { font-size: 14px; }
+      .themecard .ts { font-size: 10.5px; opacity: .72; }
+      .themecard.on .tn::after { content: ' ✓'; }
+      html.wide .themecard .tn { font-size: 16px; }
+      html.wide .themecard .ts { font-size: 12px; }
     </style>
   <script data-build="119">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
@@ -253,16 +286,45 @@
         // ---- the screen ---------------------------------------------------------------
         var COLS = 20, ROWS = 30;
 
-        // ---- themes: one LCD, four lights. each is a pair: the glass and the ink ----
+        // ---- skins: six lights on one LCD. each is a whole palette, not a tint ----
         var THEMES = {
-          nokia: { label: 'نوكيا', bg: '#c8d2a4', ink: '#26301a', need: 0 },
-          sand:  { label: 'رمل',  bg: '#e8d7a6', ink: '#4a3312', need: 8 },
-          nile:  { label: 'نيل',  bg: '#a9cfc4', ink: '#0f322d', need: 20 },
-          night: { label: 'ليل',  bg: '#1b2418', ink: '#bfe08d', need: 36 }
+          nokia: {
+            label: 'نوكيا', sub: '٣٣١٠ الأخضر',
+            bg: '#c8d2a4', ink: '#26301a', snake: '#26301a', food: '#26301a', gridA: 0.13,
+            shell: ['#4b5541', '#2c3326', '#171c12'], page: ['#3b4433', '#141810']
+          },
+          gameboy: {
+            label: 'جيم بوي', sub: 'رمادي مائل للأخضر',
+            bg: '#a8bb84', ink: '#1d2a12', snake: '#2b4a1c', food: '#7a2b2b', gridA: 0.12,
+            shell: ['#c9c6bb', '#8f8d84', '#4a4944'], page: ['#b9b6ab', '#4a4944']
+          },
+          night: {
+            label: 'ليل', sub: 'نيون على أسود',
+            bg: '#0b1220', ink: '#5ef0d6', snake: '#5ef0d6', food: '#ff5bd0', gridA: 0.17,
+            shell: ['#1b2740', '#101827', '#070b13'], page: ['#111a2b', '#05070c']
+          },
+          egypt: {
+            label: 'مصري', sub: 'رمل وتركواز وذهبي',
+            bg: '#f0dfb4', ink: '#5a3a12', snake: '#0e7c72', food: '#c9962a', gridA: 0.14,
+            shell: ['#8a6a33', '#4a3418', '#241a0c'], page: ['#6d5330', '#241a0c']
+          },
+          paper: {
+            label: 'ورقي', sub: 'دفتر أبيض وأسود',
+            bg: '#f7f6f0', ink: '#23282f', snake: '#2b3f8f', food: '#c0392b', gridA: 0.20,
+            gridColor: '#9fb6d6',
+            shell: ['#b9c0c8', '#7b838c', '#3c4249'], page: ['#9aa2ab', '#3c4249']
+          },
+          sea: {
+            label: 'بحر', sub: 'تركواز ومرجان',
+            bg: '#bfe6ea', ink: '#0b3b46', snake: '#0f7c8a', food: '#e2574c', gridA: 0.13,
+            shell: ['#2f6b78', '#1b4450', '#0b2229'], page: ['#2a5f6b', '#0b2229']
+          }
         };
-        var THEME_ORDER = ['nokia', 'sand', 'nile', 'night'];
+        var THEME_ORDER = ['nokia', 'gameboy', 'night', 'egypt', 'paper', 'sea'];
 
         var BG = THEMES.nokia.bg, INK = THEMES.nokia.ink;
+        var SNAKE = THEMES.nokia.snake, FOOD = THEMES.nokia.food;
+        var SHELL = THEMES.nokia.shell, PAGE = THEMES.nokia.page;
         var themeKey = 'nokia';
 
         function shade(hex, amt) {           // amt < 0 darker, > 0 lighter
@@ -279,17 +341,33 @@
           return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
         }
 
-        var GRID = 'rgba(38,48,26,.13)';
+        var GRID = rgba(THEMES.nokia.ink, THEMES.nokia.gridA);
+
+        function isDark(hex) {
+          var n = parseInt(hex.slice(1), 16);
+          var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+          return (r * 0.299 + g * 0.587 + b * 0.114) < 118;
+        }
 
         function applyTheme(key) {
           var t = THEMES[key] || THEMES.nokia;
           themeKey = THEMES[key] ? key : 'nokia';
           BG = t.bg; INK = t.ink;
-          GRID = rgba(INK, 0.13);
+          SNAKE = t.snake || t.ink; FOOD = t.food || t.ink;
+          SHELL = t.shell; PAGE = t.page;
+          GRID = rgba(t.gridColor || INK, t.gridA == null ? 0.13 : t.gridA);
           var root = document.documentElement.style;
           root.setProperty('--bg', BG);
           root.setProperty('--ink', INK);
           root.setProperty('--dim', rgba(INK, 0.45));
+          root.setProperty('--body1', SHELL[0]);
+          root.setProperty('--body2', SHELL[2]);
+          root.setProperty('--inkA14', rgba(INK, 0.14));
+          root.setProperty('--inkA16', rgba(INK, 0.16));
+          root.setProperty('--inkA18', rgba(INK, 0.18));
+          root.setProperty('--inkA45', rgba(INK, 0.45));
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', SHELL[2]);
           overlayDirty = true;
           dirty = true;
         }
@@ -715,7 +793,6 @@
           return t;
         }
         function stageUnlocked(i) { return i === 0 || stageStars(i - 1) >= 1; }
-        function themeUnlocked(k) { return totalStars() >= THEMES[k].need; }
 
         function objLabel(o) {
           if (o.type === 'foods') return 'كل ' + ar(o.n) + ' فاكهة';
@@ -1124,6 +1201,7 @@
           sheetBodyEl.innerHTML = '';
           sheetBodyEl.classList.remove('home');
           sheetBodyEl.classList.remove('end');
+          sheetBodyEl.classList.remove('themes');
           sheetFootEl.innerHTML = '';
           window.__primary = null;
         }
@@ -1166,6 +1244,106 @@
           renderHome();
           layout(); syncUI(); dirty = true;
         }
+        function goThemes() {
+          alive = false; paused = false; stage = null; mode = 'themes';
+          musicStop();
+          renderThemes();
+          layout(); syncUI(); dirty = true;
+        }
+
+        // a tiny phone: the skin's own shell, and on its glass the grid, the snake, the fruit, a wall
+        function drawThemePreview(cv, t) {
+          var box = cv.parentNode;
+          var bw = Math.round(box.clientWidth || 0), bh = Math.round(box.clientHeight || 0);
+          if (bw < 12 || bh < 12) { bw = 160; bh = 110; }
+          var dpr = Math.min(window.devicePixelRatio || 1, 2);
+          cv.width = Math.round(bw * dpr); cv.height = Math.round(bh * dpr);
+          var c = cv.getContext('2d');
+          c.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var bg = t.bg, ink = t.ink, sn = t.snake || t.ink, fd = t.food || t.ink;
+          var shell = t.shell || ['#4b5541', '#2c3326', '#171c12'];
+          // the shell around the glass
+          var sg = c.createLinearGradient(0, 0, 0, bh);
+          sg.addColorStop(0, shell[0]); sg.addColorStop(0.6, shell[1]); sg.addColorStop(1, shell[2]);
+          c.fillStyle = sg;
+          c.fillRect(0, 0, bw, bh);
+          // a 4:3 glass, centred, so the card reads as a phone whatever its size
+          var w = Math.min(bw - 10, (bh - 10) * 4 / 3), h = w * 3 / 4;
+          if (h > bh - 10) { h = bh - 10; w = h * 4 / 3; }
+          w = Math.max(18, Math.round(w)); h = Math.max(14, Math.round(h));
+          var ox = Math.round((bw - w) / 2), oy = Math.round((bh - h) / 2);
+          c.fillStyle = bg;
+          c.fillRect(ox, oy, w, h);
+          // the grid
+          var gc = t.gridColor || ink, ga = t.gridA == null ? 0.13 : t.gridA;
+          var n = parseInt(gc.slice(1), 16);
+          c.strokeStyle = 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + Math.min(0.6, ga * 1.6) + ')';
+          c.lineWidth = 1;
+          c.beginPath();
+          for (var k = 1; k < 8; k++) { var gx = Math.round(ox + k * w / 8) + .5; c.moveTo(gx, oy); c.lineTo(gx, oy + h); }
+          for (var k2 = 1; k2 < 6; k2++) { var gy = Math.round(oy + k2 * h / 6) + .5; c.moveTo(ox, gy); c.lineTo(ox + w, gy); }
+          c.stroke();
+          // a wall block
+          c.fillStyle = ink;
+          c.fillRect(Math.round(ox + w * 0.80), Math.round(oy + h * 0.60),
+                     Math.max(2, Math.round(w * 0.10)), Math.max(3, Math.round(h * 0.14)));
+          // the fruit
+          c.fillStyle = fd;
+          c.beginPath(); c.arc(ox + w * 0.80, oy + h * 0.28, Math.max(2, h * 0.085), 0, Math.PI * 2); c.fill();
+          // the snake
+          var pts = [[0.08, 0.80], [0.30, 0.80], [0.30, 0.52], [0.56, 0.52], [0.56, 0.30]];
+          c.strokeStyle = sn;
+          c.lineWidth = Math.max(2.5, h * 0.15);
+          c.lineCap = 'round'; c.lineJoin = 'round';
+          c.beginPath();
+          for (var i = 0; i < pts.length; i++) {
+            var px = ox + w * pts[i][0], py = oy + h * pts[i][1];
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.stroke();
+          var hx = ox + w * pts[4][0], hy = oy + h * pts[4][1];
+          var hr = Math.max(3, h * 0.16);
+          c.fillStyle = sn;
+          c.beginPath(); c.arc(hx, hy, hr, 0, Math.PI * 2); c.fill();
+          c.fillStyle = bg;
+          c.beginPath(); c.arc(hx - hr * 0.32, hy - hr * 0.34, Math.max(1.2, hr * 0.30), 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(hx + hr * 0.40, hy - hr * 0.34, Math.max(1.2, hr * 0.30), 0, Math.PI * 2); c.fill();
+        }
+
+        function renderThemes() {
+          hideSheet();
+          sheetOpen('السيمات', 'دوس على أي شكل · ' + ar(THEME_ORDER.length) + ' سيمات');
+          var body = sheetBodyEl;
+          body.classList.add('themes');
+          var grid = el('div', 'themegrid');
+          var previews = [];
+          THEME_ORDER.forEach(function (key) {
+            var t = THEMES[key];
+            var card = el('button', 'themecard' + (themeKey === key ? ' on' : ''));
+            card.type = 'button';
+            var box = el('div', 'prevbox');
+            var cv = document.createElement('canvas');
+            cv.className = 'prev';
+            box.appendChild(cv);
+            card.appendChild(box);
+            card.appendChild(el('div', 'tn', t.label));
+            card.appendChild(el('div', 'ts', t.sub || ''));
+            card.addEventListener('click', function (e) {
+              e.preventDefault(); sTap();
+              applyTheme(key); saveProg();
+              renderThemes(); layout(); dirty = true;
+            });
+            grid.appendChild(card);
+            previews.push([cv, t]);
+          });
+          body.appendChild(grid);
+          sheetFootEl.appendChild(bigBtn('رجوع', '', function () { goHome(); }));
+          // the cards only have their real size once the sheet is laid out
+          requestAnimationFrame(function () {
+            for (var i = 0; i < previews.length; i++) drawThemePreview(previews[i][0], previews[i][1]);
+          });
+        }
+
         function goClassic() {
           alive = false; paused = false; stage = null; mode = 'classic';
           renderClassic();
@@ -1283,22 +1461,10 @@
           body.appendChild(bigBtn('رحلة النيل', 'main', function () { goMap(); }));
           body.appendChild(bigBtn('لعبة سريعة', '', function () { goClassic(); }));
 
-          body.appendChild(el('div', 'line small', 'الشكل'));
           var row = el('div', 'row');
-          THEME_ORDER.forEach(function (key) {
-            var t = THEMES[key];
-            var open = themeUnlocked(key);
-            var b = halfBtn(t.label, function () {
-              if (!themeUnlocked(key)) { sTap(); return; }
-              applyTheme(key); saveProg(); renderHome(); layout(); dirty = true;
-            }, themeKey === key && open);
-            if (!open) b.disabled = true;
-            row.appendChild(b);
-          });
+          row.style.marginTop = '7px';
+          row.appendChild(halfBtn('السيمات · ' + THEMES[themeKey].label, function () { goThemes(); }, false));
           body.appendChild(row);
-          var lockedThemes = THEME_ORDER.filter(function (k) { return !themeUnlocked(k); })
-            .map(function (k) { return THEMES[k].label + ' ' + ar(THEMES[k].need) + '★'; });
-          if (lockedThemes.length) body.appendChild(el('div', 'tips', 'الشكل بيتفتح بالنجوم: ' + lockedThemes.join(' · ')));
 
           var row2 = el('div', 'row');
           row2.style.marginTop = '7px';
@@ -1503,6 +1669,7 @@
           sheetBodyEl.appendChild(bar);
           sheetBodyEl.appendChild(statsGrid());
           sheetBodyEl.appendChild(el('div', 'tips', stage.tip));
+          sheetBodyEl.classList.add('end');
 
           sheetFootEl.appendChild(bigBtn('حاول تاني', 'main', function () { retryStage(); }));
           var row = el('div', 'row');
@@ -1518,6 +1685,7 @@
           sheetBodyEl.appendChild(stEl);
           sheetBodyEl.appendChild(statsGrid());
           sheetBodyEl.appendChild(el('div', 'line small', 'أفضل نتيجة: ' + ar(best) + ' · أطول ثعبان: ' + ar(bestLen)));
+          sheetBodyEl.classList.add('end');
           sheetFootEl.appendChild(bigBtn('تاني', 'main', function () { startClassic(); }));
           var row = el('div', 'row');
           row.appendChild(halfBtn('الرئيسية', function () { goHome(); }));
@@ -1550,7 +1718,8 @@
           pauseEl.classList.toggle('on', !!paused);
           hudEl.classList.toggle('show', playing && !!stage);
           sheetEl.classList.toggle('show', mode === 'home' || mode === 'map' || mode === 'intro' ||
-                                             mode === 'classic' || mode === 'win' || mode === 'dead');
+                                             mode === 'classic' || mode === 'win' || mode === 'dead' ||
+                                             mode === 'themes');
           syncHud();
         }
 
@@ -1798,9 +1967,9 @@
           var p = L.panel, b = p.border;
           // the shell around the glass
           var g = ctx.createLinearGradient(0, p.y - 6, 0, p.y + p.h + 6);
-          g.addColorStop(0, '#4b5541');
-          g.addColorStop(0.55, '#2c3326');
-          g.addColorStop(1, '#171c12');
+          g.addColorStop(0, SHELL[0]);
+          g.addColorStop(0.55, SHELL[1]);
+          g.addColorStop(1, SHELL[2]);
           ctx.fillStyle = g;
           rr(p.x - b, p.y - b, p.w + b * 2, p.h + b * 2, 12); ctx.fill();
           ctx.strokeStyle = 'rgba(255,255,255,.10)';
@@ -1896,14 +2065,14 @@
           ctx.fillStyle = rgba(INK, 0.25);
           ctx.beginPath(); ctx.arc(cx + 1, cy + 2, rad, 0, Math.PI * 2); ctx.fill();
           var g = ctx.createRadialGradient(cx - rad * 0.35, cy - rad * 0.4, rad * 0.15, cx, cy, rad);
-          g.addColorStop(0, shade(INK, 0.55));
-          g.addColorStop(1, INK);
+          g.addColorStop(0, shade(FOOD, 0.5));
+          g.addColorStop(1, FOOD);
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = rgba(BG, 0.55);
           ctx.beginPath(); ctx.arc(cx - rad * 0.32, cy - rad * 0.38, rad * 0.22, 0, Math.PI * 2); ctx.fill();
           // a stem, so it reads as fruit and not a dot
-          ctx.fillStyle = INK;
+          ctx.fillStyle = FOOD;
           var sw = Math.max(1, Math.round(c.w * 0.09));
           ctx.fillRect(Math.round(cx + rad * 0.15), Math.round(cy - rad - sw * 2), sw, sw * 2.2);
         }
@@ -1993,8 +2162,8 @@
           drawSnakeBody(pts, w, INK);
           ctx.restore();
           // a darker rim, so the tube stands off the board
-          drawSnakeBody(pts, w + Math.max(1.5, L.cell * 0.10), shade(INK, -0.35));
-          drawSnakeBody(pts, w, INK);
+          drawSnakeBody(pts, w + Math.max(1.5, L.cell * 0.10), shade(SNAKE, -0.35));
+          drawSnakeBody(pts, w, SNAKE);
           // the rounded back: a light band riding on top of the tube
           ctx.save();
           ctx.globalAlpha = 0.30;
@@ -2008,9 +2177,9 @@
           ctx.restore();
           // the head: a rounded cap with an eye
           var h = pts[0];
-          ctx.fillStyle = shade(INK, -0.35);
+          ctx.fillStyle = shade(SNAKE, -0.35);
           ctx.beginPath(); ctx.arc(h.x, h.y, L.cell * 0.50, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = INK;
+          ctx.fillStyle = SNAKE;
           ctx.beginPath(); ctx.arc(h.x, h.y, L.cell * 0.44, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = rgba(BG, 0.28);
           ctx.beginPath(); ctx.arc(h.x - L.cell * 0.10, h.y - L.cell * 0.12, L.cell * 0.22, 0, Math.PI * 2); ctx.fill();
@@ -2024,7 +2193,7 @@
           ctx.beginPath(); ctx.arc(ex2 + eye / 2, ey2 + eye / 2, eye / 2, 0, Math.PI * 2); ctx.fill();
           // the shield sits over the head as a ring
           if (shield) {
-            ctx.strokeStyle = shade(INK, 0.45);
+            ctx.strokeStyle = shade(SNAKE, 0.45);
             ctx.lineWidth = Math.max(2, L.cell * 0.12);
             ctx.beginPath(); ctx.arc(h.x, h.y, L.cell * 0.72, 0, Math.PI * 2); ctx.stroke();
           }
@@ -2149,8 +2318,8 @@
             ctx.fillRect(0, 0, W, H);
           } else {
             var bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-            bgGrad.addColorStop(0, '#3b4433');
-            bgGrad.addColorStop(1, '#141810');
+            bgGrad.addColorStop(0, PAGE[0]);
+            bgGrad.addColorStop(1, PAGE[1]);
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, W, H);
             var p0 = L.panel;
