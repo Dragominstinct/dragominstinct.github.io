@@ -1,11 +1,17 @@
 // Service worker للعبة: كل الملفات بتتخزن عشان اللعبة تفتح أوفلاين.
-const CACHE = 'dune-rush-v3';
+const CACHE = 'dune-rush-v6';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './vendor/three.min.js',
   './js/main.js', './js/terrain.js', './js/car.js', './js/car-model.js', './js/quality.js', './js/fx.js',
   './js/oasis.js', './js/fracture.js', './js/scorpion.js', './js/audio.js',
   './js/controls.js', './js/race.js', './js/hud.js', './js/util.js',
+  './vendor/gltfloader.min.js',
+  './vendor/draco/draco_decoder.js',
+  './vendor/draco/draco_wasm_wrapper.js',
+  './vendor/draco/draco_decoder.wasm',
+  './assets/car.glb',
+  './icons/dune-rush.webp',
 ];
 
 self.addEventListener('install', (e) => {
@@ -26,7 +32,9 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // التنقّل (فتح اللعبة) من الشبكة الأول، عشان أي نشر جديد يوصل للتطبيق المثبّت
+
+  // التنقّل: الشبكة الأول، والكاش لما النت يقطع — كده أي نشر جديد يوصل
+  // للتطبيق المثبّت من أول فتحة بدل ما يفضل على نسخة الكاش القديمة.
   if (req.mode === 'navigate') {
     e.respondWith((async () => {
       try {
@@ -34,16 +42,15 @@ self.addEventListener('fetch', (e) => {
         if (res && res.ok) { const c = await caches.open(CACHE); c.put('./index.html', res.clone()); }
         return res;
       } catch (err) {
-        const hit = await caches.match('./index.html', { ignoreSearch: true });
-        return hit || new Response('offline', { status: 503 });
+        return (await caches.match('./index.html', { ignoreSearch: true })) || new Response('offline', { status: 503 });
       }
     })());
     return;
   }
+
   e.respondWith((async () => {
     const cached = await caches.match(req, { ignoreSearch: true });
     if (cached) {
-      // تحديث في الخلفية
       fetch(req).then((res) => {
         if (res && res.ok) caches.open(CACHE).then((c) => c.put(req, res.clone()));
       }).catch(() => {});

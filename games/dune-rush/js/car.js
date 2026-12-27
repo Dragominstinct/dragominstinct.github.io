@@ -42,32 +42,12 @@ export class Car {
   // ---------- الموديل ----------
   _build() {
     this.group = new THREE.Group();
-    this.mats = {
-      paint: new THREE.MeshStandardMaterial({ color: 0x1d4a8c, metalness: 0.88, roughness: 0.17, envMapIntensity: 1.7 }),
-      gold: new THREE.MeshStandardMaterial({ color: 0xd8a94a, metalness: 1.0, roughness: 0.17, envMapIntensity: 1.6 }),
-      chrome: new THREE.MeshStandardMaterial({ color: 0xe6ecf3, metalness: 1.0, roughness: 0.09, envMapIntensity: 1.8 }),
-      plastic: new THREE.MeshStandardMaterial({ color: 0x111318, metalness: 0.2, roughness: 0.78, envMapIntensity: 0.7 }),
-      carbon: new THREE.MeshStandardMaterial({ color: 0x191d24, metalness: 0.6, roughness: 0.38, envMapIntensity: 1.0 }),
-      glass: new THREE.MeshStandardMaterial({ color: 0x08131c, metalness: 0.75, roughness: 0.03, transparent: true, opacity: 0.78, envMapIntensity: 2.2 }),
-      rubber: new THREE.MeshStandardMaterial({ color: 0x0a0a0c, metalness: 0.0, roughness: 0.95 }),
-      head: new THREE.MeshStandardMaterial({ color: 0xfff6dc, emissive: 0xfff0c0, emissiveIntensity: 1.5, metalness: 0.5, roughness: 0.15 }),
-      tail: new THREE.MeshStandardMaterial({ color: 0x3a0508, emissive: 0xff2414, emissiveIntensity: 0.9, metalness: 0.4, roughness: 0.3 }),
-      disc: new THREE.MeshStandardMaterial({ color: 0x6b7078, metalness: 0.9, roughness: 0.45 }),
-    };
-    this.matTail = this.mats.tail;
-    const paintMaps = makePaintMaps(1024);
-    this.mats.paint.normalMap = paintMaps.normal;
-    this.mats.paint.roughnessMap = paintMaps.rough;
-    this.mats.paint.normalScale = new THREE.Vector2(0.55, 0.55);
-    this.modelHi = buildCarModel(this.mats, 'high');
-    this.modelLo = buildCarModel(this.mats, 'low');
-    this.group.add(this.modelHi.group);
-    this.group.add(this.modelLo.group);
-    this.modelLo.group.visible = false;
-    this.wheels = this.modelHi.wheels;
-    this.detailHigh = true;
+    this.modelRoot = new THREE.Group();
+    this.group.add(this.modelRoot);
+    this.wheels = [];
+    this.wheelBase = [];
+    this.ready = false;
     this.scene.add(this.group);
-    // مواضع العجل المحلية [x, z]
     this.wheelLocal = [
       [TRACK_W / 2, WHEELBASE / 2],
       [-TRACK_W / 2, WHEELBASE / 2],
@@ -76,13 +56,107 @@ export class Car {
     ];
   }
 
-  // تبديل مستوى تفاصيل الموديل (بيتغيّر مع الجودة من غير إعادة تحميل)
+  // تركيب موديل glTF حقيقي (فيراري ٤٥٨) — نفس الفيزيا، موديل مختلف
+  setModel(root) {
+    this.modelRoot.clear();
+    root.rotation.y = Math.PI;
+    const paint = new THREE.MeshPhysicalMaterial({
+      color: 0x0f2f5e, metalness: 0.8, roughness: 0.44,
+      clearcoat: 0.85, clearcoatRoughness: 0.3, envMapIntensity: 0.7,
+    });
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: 0x0a141c, metalness: 0.2, roughness: 0.03,
+      transmission: 0.75, transparent: true, opacity: 0.85, envMapIntensity: 1.8,
+    });
+    const gold = new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.9, roughness: 0.34, envMapIntensity: 0.9 });
+    const chrome = new THREE.MeshStandardMaterial({ color: 0xd7dee6, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.05 });
+    const body = root.getObjectByName('body');
+    if (body) body.material = paint;
+    const gl = root.getObjectByName('glass');
+    if (gl) gl.material = glass;
+    for (const n of ['rim_fl', 'rim_fr', 'rim_rl', 'rim_rr']) {
+      const o = root.getObjectByName(n);
+      if (o) o.material = gold;
+    }
+    // مواد الموديل اللي كانت طالعة بيضا (كربون/أرضية/بلاستيك) — تتغمّق
+    const carbon = new THREE.MeshStandardMaterial({ color: 0x14161a, metalness: 0.5, roughness: 0.34, envMapIntensity: 1.0 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x26262a, metalness: 0.35, roughness: 0.62 });
+    const rubberMat = new THREE.MeshStandardMaterial({ color: 0x1c1c1e, metalness: 0.1, roughness: 0.92 });
+    for (const n of ['carbon_fibre', 'carbon_fibre_trim', 'steering_carbon']) {
+      const o = root.getObjectByName(n);
+      if (o) o.material = carbon;
+    }
+    const leather = new THREE.MeshStandardMaterial({ color: 0x241d17, metalness: 0.05, roughness: 0.78 });
+    for (const n of ['leather', 'steering_leather', 'steering_trim', 'carpet']) {
+      const o = root.getObjectByName(n);
+      if (o) o.material = leather;
+    }
+    for (const n of ['plastic_gray', 'interior_dark', 'interior_light', 'grills', 'wipers', 'nuts', 'nuts_1', 'nuts_2', 'nuts_3']) {
+      const o = root.getObjectByName(n);
+      if (o) o.material = darkMat;
+    }
+    for (const n of ['trim', 'chrome', 'metal']) {
+      const o = root.getObjectByName(n);
+      if (o) o.material = chrome;
+    }
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const wheelNames = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
+    this.wheels = [];
+    this.wheelBase = [];
+    for (const n of wheelNames) {
+      const w = root.getObjectByName(n);
+      if (w) { this.wheels.push(w); this.wheelBase.push(w.position.clone()); }
+    }
+    if (this.wheels[0]) {
+      const box = new THREE.Box3().setFromObject(this.wheels[0]);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      this.wheelRadius = Math.max(size.y, size.z) / 2;
+    }
+    this.modelRoot.add(root);
+    this.root = root;
+    this.ready = true;
+    this.setDetail(this.detailHigh !== false);
+  }
+
+  // إخفاء الأجزاء الداخلية في المستويات الواطية + ظل مبسّط بدل ظل حقيقي
   setDetail(hi) {
-    if (hi === this.detailHigh) return;
     this.detailHigh = hi;
-    this.modelHi.group.visible = hi;
-    this.modelLo.group.visible = !hi;
-    this.wheels = hi ? this.modelHi.wheels : this.modelLo.wheels;
+    if (!this.root) return;
+    for (const n of ['leather', 'leather_red', 'interior_dark', 'carpet', 'steering_wheel', 'interior_light']) {
+      const o = this.root.getObjectByName(n);
+      if (o) o.visible = hi;
+    }
+    // في الجودة الواطية العربية مش بتدخل خريطة الظل (توفير ~٣٥٠ ألف مثلث)
+    this.root.traverse((o) => { if (o.isMesh) o.castShadow = hi; });
+    if (!this.blob) this._makeBlobShadow();
+  }
+
+  _makeBlobShadow() {
+    const s = 128;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = s;
+    const ctx = cv.getContext('2d');
+    const g = ctx.createRadialGradient(s / 2, s / 2, s * 0.05, s / 2, s / 2, s * 0.5);
+    g.addColorStop(0, 'rgba(0,0,0,0.72)');
+    g.addColorStop(0.5, 'rgba(0,0,0,0.42)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, s, s);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex, transparent: true, depthWrite: false, opacity: 1,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.scale.set(2.9, 5.2, 1);
+    m.position.set(0, -RIDE + 0.04, 0.1);
+    m.renderOrder = 2;
+    this.blob = m;
+    this.blob.renderOrder = 1;
+    this.scene.add(m);
   }
 
   reset(x, z, heading) {
@@ -129,7 +203,7 @@ export class Car {
     }
     const avgContact = sumContactY / 4;
     const wasAirborne = this.airborne;
-    this.airborne = hitCount === 0;
+    if (hitCount === 0) this.airborne = true;
 
     // ---------- سواقة ----------
     const onRoad = t.onRoad(this.pos.x, this.pos.z);
@@ -192,7 +266,19 @@ export class Car {
       targetY = t.heightAt(this.pos.x, this.pos.z) + RIDE;
     }
     const err = targetY - this.pos.y;
-    if (this.airborne || this.pos.y > targetY + 0.12) {
+    const above = -err;
+    const gvy = this._prevTargetY === undefined ? 0 : (targetY - this._prevTargetY) / Math.max(dt, 1e-4);
+    this._prevTargetY = targetY;
+    // فوق الأرض أكتر من ٦ سم = في الهوا (قفزة أو منحدر)
+    if (above > 0.06) {
+      if (!wasAirborne && hitCount > 0) {
+        this.velY = Math.max(this.velY, clamp(this._climb || 0, 0, 9) * 0.85);
+      }
+      this.airborne = true;
+    }
+    this._climb = damp(this._climb || 0, gvy, 9, dt);
+    if (this.airborne || above > 0.02) {
+      // جاذبية بس من غير نابض — قوس قفزة حقيقي
       this.velY -= 21.5 * dt;
       this.pos.y += this.velY * dt;
       if (this.pos.y <= targetY) {
@@ -200,11 +286,24 @@ export class Car {
         this.pos.y = targetY;
         this.velY = land > 3 ? land * 0.18 : 0;
         if (land > 6) this.impact = Math.min(1, land / 18);
+        this.airborne = false;
       }
     } else {
       this.velY += (err * 120 - this.velY * 15) * dt;
       this.pos.y += this.velY * dt;
       if (this.pos.y < targetY - 0.4) { this.pos.y = targetY - 0.4; this.velY = 0; }
+    }
+
+    // ---------- ظل ناعم على الأرض (بيبان لما العربية تطير) ----------
+    if (!this.blob && this.scene) this._makeBlobShadow();
+    if (this.blob) {
+      const gy = t.heightAt(this.pos.x, this.pos.z);
+      this.blob.position.set(this.pos.x, gy + 0.14, this.pos.z);
+      this.blob.rotation.set(-Math.PI / 2, 0, this.heading);
+      const h = Math.max(0, this.pos.y - RIDE - gy);
+      this.blob.material.opacity = clamp(1 - h / 10, 0.42, 1) * 0.92;
+      const sc = 1 + h * 0.10;
+      this.blob.scale.set(2.9 * sc, 5.2 * sc, 1);
     }
 
     // ---------- الميل والدحرجة من الأرض + قوى السواقة ----------
@@ -214,10 +313,10 @@ export class Car {
     const rYy = rightN ? rightY / rightN : avgContact;
     const terrainPitch = Math.atan2((fY - rY) / 2, WHEELBASE);
     const terrainRoll = Math.atan2((rYy - lY) / 2, TRACK_W);
-    const accelPitch = clamp(-accel * 0.006, -0.06, 0.06);
-    const latRoll = clamp(-yawRate * Math.abs(this.speed) * 0.0055, -0.09, 0.09);
-    this.pitch = damp(this.pitch, terrainPitch + accelPitch, 9, dt);
-    this.roll = damp(this.roll, terrainRoll + latRoll, 9, dt);
+    const accelPitch = clamp(-accel * 0.0075, -0.075, 0.075);
+    const latRoll = clamp(-yawRate * Math.abs(this.speed) * 0.0092, -0.155, 0.155);
+    this.pitch = damp(this.pitch, terrainPitch + accelPitch, 8, dt);
+    this.roll = damp(this.roll, terrainRoll + latRoll, 7.2, dt);
 
     // ---------- بصمات العجل في الرمل (تشويه الكثيب) ----------
     if (!this.airborne && Math.abs(this.speed) > 1.2) {
@@ -247,11 +346,13 @@ export class Car {
       const w = this.wheels[i];
       const c = this.wheelContacts[i];
       w.position.set(0, 0, 0);
-      const lx = this.wheelLocal[i][0], lz = this.wheelLocal[i][1];
-      // موضع العجلة في فضاء الجسم: الراحة = -RIDE، والتغيّر محدود بمشوار التعليق
-      const relY = c.y + WHEEL_R - this.pos.y;
-      const restY = WHEEL_R - RIDE;
-      w.position.set(lx, clamp(relY, restY - 0.13, restY + 0.11), lz);
+      const base = this.wheelBase[i];
+      if (base) {
+        const r = this.wheelRadius || 0.34;
+        const want = (c.y + r) - this.pos.y;
+        const dy = clamp(want - base.y, -0.13, 0.13);
+        w.position.set(base.x, base.y + dy, base.z);
+      }
       w.rotation.set(0, 0, 0);
       w.rotation.order = 'YXZ';
       w.rotation.y = i < 2 ? this.steerVis : 0;

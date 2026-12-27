@@ -24,10 +24,12 @@ export class Race {
 
   _build() {
     const gold = new THREE.MeshStandardMaterial({
-      color: 0xd8a94a, metalness: 1.0, roughness: 0.28, envMapIntensity: 1.2,
+      color: 0xc79a3f, metalness: 0.85, roughness: 0.32, envMapIntensity: 1.1,
     });
-    const dark = new THREE.MeshStandardMaterial({ color: 0x241a10, metalness: 0.4, roughness: 0.6 });
-    const postGeo = new THREE.CylinderGeometry(0.16, 0.22, 7.4, 8);
+    const dark = new THREE.MeshStandardMaterial({ color: 0x241a10, metalness: 0.35, roughness: 0.65 });
+    const glow = new THREE.MeshBasicMaterial({ color: 0x8ce9ff, transparent: true, opacity: 0.5, depthWrite: false });
+    const postGeo = new THREE.BoxGeometry(0.34, 6.2, 0.34);
+    const footGeo = new THREE.CylinderGeometry(0.72, 0.95, 0.55, 10);
     for (let i = 0; i < GATE_COUNT; i++) {
       const t = i / GATE_COUNT;
       const p = this.terrain.pointAt(t, 0);
@@ -35,38 +37,74 @@ export class Race {
       const g = new THREE.Group();
       g.position.set(p.x, p.y, p.z);
       g.rotation.y = heading;
-      const half = 6.4;
+      const half = 6.0;
       for (const s of [-1, 1]) {
+        const foot = new THREE.Mesh(footGeo, dark);
+        foot.position.set(s * half, 0.27, 0);
+        foot.receiveShadow = true;
+        g.add(foot);
         const post = new THREE.Mesh(postGeo, gold);
-        post.position.set(s * half, 3.7, 0);
+        post.position.set(s * half, 3.1 + 0.55, 0);
         post.castShadow = true;
         g.add(post);
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.7, 0.5, 8), dark);
-        base.position.set(s * half, 0.2, 0);
-        g.add(base);
       }
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(half * 2 + 0.5, 0.34, 0.3), gold);
-      bar.position.set(0, 7.35, 0);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(half * 2 + 0.9, 0.5, 0.34), gold);
+      bar.position.set(0, 6.35, 0);
       bar.castShadow = true;
       g.add(bar);
-      // ستارة ضوئية للبوابة (بتلمع لما تكون البوابة الجاية)
-      const curtainMat = new THREE.MeshBasicMaterial({
-        color: 0xffd27a, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false,
+      // لافتة البوابة برقمها
+      const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.36), this._bannerMat(i + 1));
+      banner.position.set(0, 3.45, 0);
+      banner.castShadow = true;
+      g.add(banner);
+      // نسخة معكوسة على الوش التاني عشان الرقم يقرأ صح من الاتجاهين
+      const bannerB = banner.clone();
+      bannerB.rotation.y = Math.PI;
+      bannerB.position.z = -0.02;
+      g.add(bannerB);
+      // خط أرضي عند البوابة بدل الستارة الضوئية القديمة
+      const lineMat = new THREE.MeshBasicMaterial({
+        color: 0x8ce9ff, transparent: true, opacity: 0.35, depthWrite: false,
       });
-      const curtain = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 7), curtainMat);
-      curtain.position.set(0, 3.6, 0);
-      g.add(curtain);
+      const line = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, 0.9), lineMat);
+      line.rotation.x = -Math.PI / 2;
+      line.position.set(0, 0.07, 0);
+      g.add(line);
       this.scene.add(g);
-      this.gates.push({ t, pos: new THREE.Vector3(p.x, p.y, p.z), heading, group: g, curtain, idx: i });
+      this.gates.push({ t, pos: new THREE.Vector3(p.x, p.y, p.z), heading, group: g, curtain: line, idx: i });
     }
     this._setActive(0);
+  }
+
+  // لافتة برقم البوابة (أرقام لاتينية)
+  _bannerMat(n) {
+    const w = 512, h = 158;
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#1a1207';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#e6b95c';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, w - 10, h - 10);
+    ctx.fillStyle = '#f6d998';
+    ctx.font = 'bold 104px "Segoe UI", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(n).padStart(2, '0'), w / 2, h / 2 + 4);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.MeshStandardMaterial({
+      map: tex, roughness: 0.6, metalness: 0.1, side: THREE.FrontSide,
+      emissive: 0x3a2609, emissiveIntensity: 0.85,
+    });
   }
 
   _setActive(idx) {
     this.gates.forEach((g, i) => {
       const on = i === idx;
-      g.curtain.material.opacity = on ? 0.22 : 0.05;
-      g.curtain.material.color.setHex(on ? 0x8ce9ff : 0xffd27a);
+      g.curtain.material.opacity = on ? 0.55 : 0.18;
+      g.curtain.material.color.setHex(on ? 0x8ce9ff : 0xe6b95c);
     });
   }
 
@@ -84,7 +122,7 @@ export class Race {
     // نبض البوابة الجاية
     const g = this.nextGate;
     if (g) {
-      g.curtain.material.opacity = 0.16 + 0.12 * (0.5 + 0.5 * Math.sin(time * 4));
+      g.curtain.material.opacity = 0.45 + 0.3 * (0.5 + 0.5 * Math.sin(time * 4));
     }
     if (!this.running || this.finished) return null;
     this.elapsed += dt;

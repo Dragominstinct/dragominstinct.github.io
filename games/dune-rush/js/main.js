@@ -12,6 +12,7 @@ import { Controls } from './controls.js';
 import { Race, GATE_COUNT, LAPS } from './race.js';
 import { Hud } from './hud.js';
 import { clamp, damp, lerp } from './util.js';
+import { GLTFLoader, DRACOLoader, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../vendor/gltfloader.min.js';
 
 const app = document.getElementById('app');
 const canvas = document.getElementById('c');
@@ -24,14 +25,18 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.02;
+renderer.toneMappingExposure = 0.92;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setSize(window.innerWidth, window.innerHeight, false);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xdcc7a6, 190, 640);
+scene.fog = new THREE.Fog(0xdcc39a, 250, 780);
 const camera = new THREE.PerspectiveCamera(62, 1.7, 0.4, 900);
+// بلوم (بعد المعالجة) — بيتطفي في الجودة المنخفضة
+let composer = null;
+let bloomPass = null;
+let useBloom = true;
 camera.position.set(0, 12, -18);
 
 // ---------- الجودة ----------
@@ -46,8 +51,8 @@ const preset0 = quality.preset;
 // ---------- السما ----------
 const skyMat = new THREE.ShaderMaterial({
   uniforms: {
-    uTop: { value: new THREE.Color(0x2b6fae) },
-    uHorizon: { value: new THREE.Color(0xf6d9a6) },
+    uTop: { value: new THREE.Color(0x1f63a2) },
+    uHorizon: { value: new THREE.Color(0xf2cd94) },
     uSunDir: { value: new THREE.Vector3(0.55, 0.55, -0.62).normalize() },
     uStorm: { value: 0 },
     uStormColor: { value: new THREE.Color(0x8a6a45) },
@@ -68,17 +73,17 @@ const skyMat = new THREE.ShaderMaterial({
       float h = clamp(dir.y, -1.0, 1.0);
       float up = clamp(h, 0.0, 1.0);
       // تدرّج: أزرق فوق، ذهبي عند الأفق، ولمعة قريبة من الشمس
-      vec3 col = mix(uHorizon, uTop, pow(up, 0.55));
+      vec3 col = mix(uHorizon, uTop, pow(up, 0.26));
       float sd = max(dot(dir, normalize(uSunDir)), 0.0);
       // قرص الشمس + هالة واسعة + وهج أفق
       col += vec3(1.0, 0.93, 0.76) * pow(sd, 1400.0) * 9.0;
       col += vec3(1.0, 0.82, 0.55) * pow(sd, 26.0) * 0.55;
       col += vec3(1.0, 0.72, 0.42) * pow(sd, 5.0) * 0.16;
       // شريط حراري عند الأفق
-      float band = exp(-abs(h) * 9.0);
-      col = mix(col, vec3(0.98, 0.78, 0.52), band * 0.42);
+      float band = exp(-abs(h) * 13.0);
+      col = mix(col, vec3(0.98, 0.80, 0.55), band * 0.38);
       // تحت الأفق: لون الرمل البعيد
-      col = mix(vec3(0.72, 0.58, 0.40), col, smoothstep(-0.12, 0.02, h));
+      col = mix(vec3(0.863, 0.765, 0.604), col, smoothstep(-0.10, 0.03, h));
       col = mix(col, uStormColor, uStorm * (0.30 + 0.55 * (1.0 - up)));
       gl_FragColor = vec4(col, 1.0);
     }`,
@@ -86,6 +91,48 @@ const skyMat = new THREE.ShaderMaterial({
   depthWrite: false,
   fog: false,
 });
+function makeCloudTexture() {
+  const w = 1024, h = 512;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), cc = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return (a * (1 - u) + b * u) * (1 - v) + (cc * (1 - u) + d * u) * v;
+  };
+  const fbm = (x, y) => { let s = 0, amp = 1, norm = 0; for (let i = 0; i < 5; i++) { s += noise(x, y) * amp; norm += amp; amp *= 0.5; x *= 2.1; y *= 2.1; } return s / norm; };
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const u = i / w, v = j / h;
+      const n = fbm(u * 9 + 3.1, v * 16 + 1.7) * 0.65 + fbm(u * 22, v * 30) * 0.35;
+      const band = Math.exp(-Math.pow((v - 0.42) / 0.30, 2));
+      let a = (n - 0.52) * 3.2 * band;
+      a = Math.max(0, Math.min(1, a));
+      const k = (j * w + i) * 4;
+      img.data[k] = 255; img.data[k + 1] = 250; img.data[k + 2] = 244;
+      img.data[k + 3] = Math.round(a * 235);
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
+  return tex;
+}
+const cloudTex = makeCloudTexture();
+const cloudMat = new THREE.MeshBasicMaterial({
+  map: cloudTex, transparent: true, opacity: 0.55, depthWrite: false,
+  side: THREE.BackSide, blending: THREE.NormalBlending, fog: false,
+});
+const cloudLayer = new THREE.Mesh(new THREE.SphereGeometry(560, 32, 16), cloudMat);
+cloudLayer.frustumCulled = false;
+scene.add(cloudLayer);
+
 const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 24, 14), skyMat);
 sky.frustumCulled = false;
 scene.add(sky);
@@ -98,7 +145,7 @@ const envRT = pmrem.fromScene(envScene, 0.02);
 scene.environment = envRT.texture;
 
 // ---------- الإضاءة ----------
-const sun = new THREE.DirectionalLight(0xfff1d4, 2.5);
+const sun = new THREE.DirectionalLight(0xfff0d0, 3.1);
 sun.position.set(60, 92, -52);
 sun.castShadow = true;
 sun.shadow.mapSize.set(preset0.shadowSize, preset0.shadowSize);
@@ -112,7 +159,7 @@ sun.shadow.bias = -0.0006;
 sun.shadow.normalBias = 0.04;
 scene.add(sun);
 scene.add(sun.target);
-const hemi = new THREE.HemisphereLight(0xbfd8f0, 0xb08a5a, 0.55);
+const hemi = new THREE.HemisphereLight(0xa8c8e8, 0x9c7642, 0.34);
 scene.add(hemi);
 const flashLight = new THREE.AmbientLight(0xcfe0ff, 0);
 scene.add(flashLight);
@@ -129,6 +176,18 @@ const oasis = new Oasis(scene, terrain, preset0);
 hud.setLoading(0.5);
 
 const car = new Car(scene, terrain);
+hud.setLoading(0.55, 'بيحمّل العربية…');
+// تحميل موديل العربية الحقيقي (Ferrari 458 — CC BY 4.0، الإسناد في شاشة الكريدت)
+try {
+  const draco = new DRACOLoader();
+  draco.setDecoderPath('./vendor/draco/');
+  const gltfLoader = new GLTFLoader();
+  gltfLoader.setDRACOLoader(draco);
+  const gltf = await gltfLoader.loadAsync('./assets/car.glb');
+  car.setModel(gltf.scene);
+} catch (err) {
+  console.warn('car model failed', err);
+}
 const race = new Race(scene, terrain);
 const rocks = new RockField(scene, terrain, 10);
 const particles = new SandParticles(scene, 4200);
@@ -179,6 +238,7 @@ for (const t of [0.18, 0.62]) {
 }
 
 // ---------- شاشة الوميض ----------
+const speedLinesEl = document.getElementById('speedLines');
 const flashEl = document.createElement('div');
 flashEl.style.cssText = 'position:absolute;inset:0;background:#dfe9ff;opacity:0;pointer-events:none;mix-blend-mode:screen';
 app.appendChild(flashEl);
@@ -197,6 +257,8 @@ function applyQuality(preset, level) {
   oasis.setQuality(preset);
   for (const f of flags) f.iterations = preset.clothIter;
   if (typeof car !== 'undefined' && car.setDetail) car.setDetail(level === 'high' || level === 'ultra');
+  useBloom = level !== 'low';
+  if (bloomPass) bloomPass.strength = level === 'ultra' ? 0.7 : level === 'high' ? 0.55 : 0.4;
   if (sun.shadow.mapSize.width !== preset.shadowSize) {
     sun.shadow.mapSize.set(preset.shadowSize, preset.shadowSize);
     if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
@@ -206,11 +268,19 @@ function applyQuality(preset, level) {
 }
 applyQuality(preset0, initialLevel);
 
+// كومبوزر البلوم
+composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.5, 0.82);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
 // ---------- مقاس الشاشة + لاندسكيب إجباري ----------
 function resize() {
   const w = Math.max(1, app.clientWidth);
   const h = Math.max(1, app.clientHeight);
   renderer.setSize(w, h, false);
+  if (composer) composer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -314,6 +384,9 @@ document.getElementById('btnHome').addEventListener('click', () => {
 document.getElementById('btnHowTo').addEventListener('click', () => hud.show(true, 'howTo'));
 document.getElementById('btnHowToClose').addEventListener('click', () => hud.show(false, 'howTo'));
 document.getElementById('btnSettings').addEventListener('click', () => hud.show(true, 'settings'));
+document.getElementById('btnCredits').addEventListener('click', () => hud.show(true, 'credits'));
+document.getElementById('btnCreditsStart').addEventListener('click', () => hud.show(true, 'credits'));
+document.getElementById('btnCreditsClose').addEventListener('click', () => hud.show(false, 'credits'));
 document.getElementById('btnSettingsClose').addEventListener('click', () => hud.show(false, 'settings'));
 
 let muted = false;
@@ -368,14 +441,24 @@ document.addEventListener('visibilitychange', () => {
 // ---------- الكاميرا ----------
 const camTarget = new THREE.Vector3();
 const camLook = new THREE.Vector3();
+let nitroBlend = 0;
 function updateCamera(dt) {
   if (G.freezeCam) return;
   const h = car.heading + car.slip;
   const fx = Math.sin(h), fz = Math.cos(h);
   const speedT = clamp(Math.abs(car.speed) / 46, 0, 1);
-  const dist = lerp(9.4, 11.6, speedT) + (car.nitroActive ? 0.7 : 0);
-  const height = lerp(4.5, 5.4, speedT);
-  camTarget.set(car.pos.x - fx * dist, car.pos.y + height, car.pos.z - fz * dist);
+  // كاميرا سينمائية وقت النيترو: تقرب وتنزل وتوسّع الزاوية وتميل مع العربية
+  nitroBlend = damp(nitroBlend, (car.nitroActive && Math.abs(car.speed) > 16) ? 1 : 0, 2.4, dt);
+  const nb = nitroBlend;
+  const dist = lerp(8.1, 10.2, speedT) - nb * 1.5;
+  const height = lerp(3.85, 4.75, speedT) - nb * 1.0;
+  const px = -fz, pz = fx;
+  const side = clamp(car.slip, -0.4, 0.4) * (2.2 + nb * 1.6);
+  camTarget.set(
+    car.pos.x - fx * dist + px * side,
+    car.pos.y + height,
+    car.pos.z - fz * dist + pz * side,
+  );
   camera.position.x = damp(camera.position.x, camTarget.x, 6.5, dt);
   camera.position.y = damp(camera.position.y, camTarget.y, 5.5, dt);
   camera.position.z = damp(camera.position.z, camTarget.z, 6.5, dt);
@@ -392,8 +475,10 @@ function updateCamera(dt) {
     car.pos.y + 1.5 + sh * 0.3,
     car.pos.z + fz * 7.5,
   );
+  const bank = -car.roll * (0.35 + nb * 0.55) - car.slip * 0.10 * (0.5 + nb);
+  camera.up.set(Math.sin(bank), Math.cos(bank), 0);
   camera.lookAt(camLook);
-  const fovT = 62 + speedT * 8 + (car.nitroActive ? 5 : 0);
+  const fovT = 57 + speedT * 8 + nb * 11;
   camera.fov = damp(camera.fov, fovT, 3.2, dt);
   camera.updateProjectionMatrix();
   // الشمس والظل بيتبعوا العربية
@@ -517,6 +602,9 @@ function frame(now) {
   particles.update(G.time);
   const storm = race.storm;
   skyMat.uniforms.uStorm.value = storm * 0.85;
+  cloudLayer.rotation.y = G.time * 0.004;
+  cloudLayer.position.copy(camera.position);
+  cloudMat.opacity = 0.55 + storm * 0.25;
   dust.setDensity(0.55 + storm * 0.55);
   dust.update(dt, camera, storm, G.time);
   water.update(dt, G.time);
@@ -541,9 +629,15 @@ function frame(now) {
 
   // رسم: انعكاس الماية ثم المشهد
   water.renderReflection(camera, scene);
-  renderer.render(scene, camera);
+  if (useBloom && composer) composer.render();
+  else renderer.render(scene, camera);
 
   // واجهة
+  const spdNow = Math.abs(car.speed);
+  const sl = clamp((spdNow - 18) / 26, 0, 1) * (car.nitroActive ? 1 : 0.55);
+  speedLinesEl.style.opacity = String(sl * 0.55);
+  speedLinesEl.style.transform = `scale(${1 + sl * 0.18})`;
+
   hudTick += dt;
   if (hudTick > 0.08) {
     hudTick = 0;
@@ -578,9 +672,9 @@ window.__game = {
   snapCamera: () => {
     const h = car.heading + car.slip;
     const fx = Math.sin(h), fz = Math.cos(h);
-    camera.position.set(car.pos.x - fx * 10, car.pos.y + 4.8, car.pos.z - fz * 10);
+    camera.position.set(car.pos.x - fx * 8.4, car.pos.y + 4.2, car.pos.z - fz * 8.4);
     camera.lookAt(car.pos.x + fx * 6, car.pos.y + 1.4, car.pos.z + fz * 6);
-    camera.fov = 66; camera.updateProjectionMatrix();
+    camera.fov = 60; camera.updateProjectionMatrix();
   },
   ageParticles: (t) => { particles.mat.uniforms.uTime.value += t; },
   teleportNextGate: () => {

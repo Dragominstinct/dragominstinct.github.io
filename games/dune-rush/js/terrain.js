@@ -9,7 +9,14 @@ const FIELD_N = 168;                // شبكة حقول المسافة
 const DEFORM_RES = 256;             // دقة خريطة التشويه
 const DEFORM_SIZE = 74;             // تغطي ٧٤ متر حوالين العربية
 const DEFORM_AMT = 0.30;            // أقصى عمق للتشويه (متر)
+const TRAIL_RES = 1024;             // خريطة آثار دائمة على كل الخريطة
+const TRAIL_AMT = 0.10;             // عمق أثر العجل الدائم (متر)
 const WATER_Y = -3.2;
+const JUMP_SPOTS = [
+  { at: 0.055, w: 12, h: 4.6 },
+  { at: 0.305, w: 11, h: 3.9 },
+  { at: 0.565, w: 14, h: 5.4 },
+];
 const OASIS = new THREE.Vector2(0, 0);
 
 export class Terrain {
@@ -24,6 +31,7 @@ export class Terrain {
     this._buildTrack();
     this._buildFields();
     this._buildDeformTexture();
+    this._buildTrailTexture();
     this._buildGeometry(preset.terrainSegs || 128);
     this._buildMaterial();
   }
@@ -133,6 +141,17 @@ export class Terrain {
     h = lerp(h, WATER_Y - 4.5, basin * 0.92);
     // تمويج صغير في قاع البحيرة
     h += basin * 0.6 * (fbm(x * 0.09, z * 0.09, 2) - 0.5);
+    // قفزات: ٣ مطبات على المسار
+    if (w > 0.35) {
+      const arc = rt * this.trackLength;
+      for (const j of JUMP_SPOTS) {
+        const d = Math.abs(arc - j.at * this.trackLength);
+        if (d < j.w) {
+          const k = 1 - d / j.w;
+          h += j.h * k * k * (3 - 2 * k) * w;
+        }
+      }
+    }
     return h;
   }
 
@@ -157,6 +176,44 @@ export class Terrain {
     this.deformCenter = new THREE.Vector2(0, 0);
     this.deformRect = new THREE.Vector4(0, 0, DEFORM_SIZE, DEFORM_SIZE);
     this._syncDeformRect();
+  }
+
+  _buildTrailTexture() {
+    const n = TRAIL_RES;
+    this.trailData = new Uint8Array(n * n);
+    const tex = new THREE.DataTexture(this.trailData, n, n, THREE.RedFormat, THREE.UnsignedByteType);
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    this.trailTex = tex;
+    this._trailDirty = false;
+    this._trailTimer = 0;
+  }
+
+  // بصمة دائمة في خريطة آثار العجل (بتفضل على الأرض طول السباق)
+  stampTrail(wx, wz, strength = 1) {
+    if (!this.trailData || this.trailEnabled === false) return;
+    const n = TRAIL_RES;
+    const u = wx / (this.half * 2) + 0.5;
+    const v = wz / (this.half * 2) + 0.5;
+    if (u < 0.002 || u > 0.998 || v < 0.002 || v > 0.998) return;
+    const cx = u * n, cy = v * n;
+    const r = 1.6;
+    const i0 = Math.max(0, Math.floor(cx - r)), i1 = Math.min(n - 1, Math.ceil(cx + r));
+    const j0 = Math.max(0, Math.floor(cy - r)), j1 = Math.min(n - 1, Math.ceil(cy + r));
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const dx = i - cx, dy = j - cy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > 2.6) continue;
+        const idx = j * n + i;
+        const add = Math.exp(-d2 * 0.9) * 210 * strength;
+        const val = this.trailData[idx] + add;
+        this.trailData[idx] = val > 255 ? 255 : val;
+      }
+    }
+    this._trailDirty = true;
   }
 
   _syncDeformRect() {
@@ -194,6 +251,7 @@ export class Terrain {
       }
     }
     this._deformDirty = true;
+    this.stampTrail(wx, wz, strength * 0.85);
   }
 
   // تحديث مركز خريطة التشويه (بتتزحزح مع العربية، وبتمسح لما تتحرك)
@@ -209,6 +267,13 @@ export class Terrain {
       this.deformTex.needsUpdate = true;
       this._deformDirty = false;
     }
+    this._trailTimer += dt;
+    if (this.trailEnabled === false) { this._trailDirty = false; }
+    if (this._trailDirty && this._trailTimer > 0.4) {
+      this.trailTex.needsUpdate = true;
+      this._trailDirty = false;
+      this._trailTimer = 0;
+    }
   }
 
   // ---------- الهندسة ----------
@@ -220,9 +285,9 @@ export class Terrain {
     const uv = new Float32Array(n * n * 2);
     const col = new Float32Array(n * n * 3);
     const idx = [];
-    const c1 = new THREE.Color(0xd9b98a);   // رمل فاتح
-    const c2 = new THREE.Color(0xa98455);   // رمل غامق
-    const c3 = new THREE.Color(0xc9b189);
+    const c1 = new THREE.Color(0xe4c592);   // رمل فاتح
+    const c2 = new THREE.Color(0x9a6f3f);   // رمل غامق
+    const c3 = new THREE.Color(0xcdb083);
     const tmp = new THREE.Color();
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
@@ -234,7 +299,8 @@ export class Terrain {
         uv[k * 2] = (x / size) * 38; uv[k * 2 + 1] = (z / size) * 38;
         const t = clamp((y + 6) / 26, 0, 1);
         tmp.copy(c2).lerp(c1, t);
-        tmp.lerp(c3, fbm(x * 0.02, z * 0.02, 2) * 0.5);
+        tmp.lerp(c3, fbm(x * 0.012 + 3, z * 0.012 - 5, 3) * 0.75);
+        tmp.multiplyScalar(0.92 + 0.16 * fbm(x * 0.06, z * 0.06, 2));
         const d = this.roadDist(x, z);
         if (d < ROAD_HALF + 2) {
           // المسار أغمق شوية وأكثر تماسك
@@ -278,16 +344,31 @@ export class Terrain {
       shader.uniforms.uDeform = { value: this.deformTex };
       shader.uniforms.uDeformRect = { value: this.deformRect };
       shader.uniforms.uDeformAmt = { value: DEFORM_AMT };
+      shader.uniforms.uTrail = { value: this.trailTex };
+      shader.uniforms.uTrailAmt = { value: TRAIL_AMT };
+      shader.uniforms.uTrailHalf = { value: this.half };
       shader.vertexShader = `
         uniform sampler2D uDeform;
         uniform vec4 uDeformRect;
         uniform float uDeformAmt;
+        uniform sampler2D uTrail;
+        uniform float uTrailAmt;
+        uniform float uTrailHalf;
+        varying float vTrail;
       ` + shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
          vec2 duv = (position.xz - uDeformRect.xy) / uDeformRect.zw;
          float dAmt = texture2D(uDeform, clamp(duv, 0.001, 0.999)).r;
-         transformed.y -= dAmt * uDeformAmt;`,
+         vec2 tuv = position.xz / (uTrailHalf * 2.0) + 0.5;
+         float tAmt = texture2D(uTrail, clamp(tuv, 0.001, 0.999)).r;
+         vTrail = tAmt;
+         transformed.y -= dAmt * uDeformAmt + tAmt * uTrailAmt;`,
+      );
+      shader.fragmentShader = 'varying float vTrail;\n' + shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+         diffuseColor.rgb *= (1.0 - vTrail * 0.30);`,
       );
       this.shader = shader;
     };

@@ -23,6 +23,7 @@ export class Hud {
       start: document.getElementById('startScreen'),
       settings: document.getElementById('settings'),
       howTo: document.getElementById('howTo'),
+      credits: document.getElementById('credits'),
       autoNote: document.getElementById('autoNote'),
       perfNote: document.getElementById('perfNote'),
       qualityOpts: document.getElementById('qualityOpts'),

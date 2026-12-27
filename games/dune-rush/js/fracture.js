@@ -89,6 +89,8 @@ function facesToGeometry(faces, jitterFn) {
 }
 
 // ---------- صخر قابل للتكسير ----------
+const RockShadow = {};
+
 export class BreakableRock {
   constructor(scene, terrain, x, z, radius, seed) {
     this.scene = scene;
@@ -116,6 +118,28 @@ export class BreakableRock {
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
     scene.add(this.mesh);
+    // ظل تلامس بسيط تحت الصخرة عشان متبقاش معلّقة
+    if (!RockShadow.mat) {
+      const s = 64;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = s;
+      const ctx = cv.getContext('2d');
+      const gr = ctx.createRadialGradient(s / 2, s / 2, 2, s / 2, s / 2, s / 2);
+      gr.addColorStop(0, 'rgba(0,0,0,0.5)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, s, s);
+      const tex = new THREE.CanvasTexture(cv);
+      RockShadow.mat = new THREE.MeshBasicMaterial({
+        map: tex, transparent: true, depthWrite: false, opacity: 0.9,
+      });
+    }
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(radius * 3.2, radius * 3.2), RockShadow.mat);
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.set(x, terrain.heightAt(x, z) + 0.05, z);
+    sh.renderOrder = 1;
+    scene.add(sh);
+    this.shadow = sh;
   }
 
   // تقسيم Voronoi لخلايا الصخر
