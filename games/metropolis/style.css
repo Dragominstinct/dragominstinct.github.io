@@ -260,3 +260,62 @@ body{
   #build-menu{ left:auto; right:14px; width:400px; border:var(--line); border-bottom:0; border-radius:12px 12px 0 0; }
   #sel-chip{ right:22px; }
 }
+
+/* ===== إضافات النسخة ٢: سرعة الوقت ونافذة المعلومات ===== */
+#speed-row{
+  position:fixed; z-index:20;
+  left:12px; bottom:calc(var(--safe-b) + 62px);
+  display:flex; gap:4px;
+}
+#speed-row button{
+  width:38px; height:38px; padding:0;
+  font-family:inherit; font-size:11px; font-weight:700;
+  background:var(--paper); color:var(--ink);
+  border:var(--line); border-radius:var(--r);
+  box-shadow:var(--hard); cursor:pointer;
+}
+#speed-row button.active{ background:var(--honey); }
+#speed-row button:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(14,26,36,.16); }
+
+#info-layer{
+  position:fixed; inset:0; z-index:120;
+  display:flex; align-items:center; justify-content:center; padding:14px;
+  background:rgba(14,26,36,.5);
+}
+#info-layer[hidden]{ display:none; }
+.info-card{
+  width:100%; max-width:360px; max-height:86%;
+  display:flex; flex-direction:column;
+  background:var(--paper); border:var(--line); border-radius:8px;
+  box-shadow:6px 6px 0 rgba(14,26,36,.2); overflow:hidden;
+}
+.info-card header{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 10px; background:var(--paper-2); border-bottom:2px solid var(--ink);
+}
+.info-card h3{ font-size:15px; font-weight:700; }
+.info-card header button{
+  width:30px; height:30px; padding:7px;
+  background:var(--paper); color:var(--ink);
+  border:1.5px solid var(--ink); border-radius:4px; cursor:pointer;
+}
+#info-body{ padding:10px; display:flex; flex-direction:column; gap:6px; overflow-y:auto; font-size:12.5px; }
+#info-body .row{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:7px 9px; background:var(--paper-2);
+  border:1.5px solid rgba(14,26,36,.2); border-radius:4px;
+}
+#info-body .row.net{ border-color:var(--honey); background:rgba(232,163,61,.16); }
+#info-body .row b{ font-family:inherit; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; }
+.goal-row{
+  display:flex; flex-direction:column; gap:3px; padding:7px 9px;
+  background:var(--paper-2); border:1.5px solid rgba(14,26,36,.2); border-radius:4px;
+}
+.goal-top{ display:flex; justify-content:space-between; font-size:12px; font-weight:700; }
+.goal-row .bar{
+  height:6px; background:var(--paper-3);
+  border:1px solid rgba(14,26,36,.25); border-radius:3px; overflow:hidden;
+}
+.goal-row .bar i{ display:block; height:100%; background:var(--honey); }
+.goal-reward{ font-size:10.5px; color:var(--honey-deep); }
+@media (max-width:430px){ #top-hud .brand{ display:none; } }

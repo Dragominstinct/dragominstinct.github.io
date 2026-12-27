@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css">
-<script data-build="79">
+<script data-build="80">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -120,6 +120,43 @@
   <symbol id="i-close" viewBox="0 0 24 24">
     <path d="M6.4 6.4l11.2 11.2M17.6 6.4 6.4 17.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
   </symbol>
+
+  <symbol id="i-mosque" viewBox="0 0 24 24">
+    <path d="M3.6 20.4v-6.6h9.2v6.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M3.6 13.8c0-2.5 2-4.6 4.6-4.6s4.6 2.1 4.6 4.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8.2 9.2V7.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M17.8 20.4V8.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="17.8" cy="6.4" r="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M15.6 20.4h4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-school" viewBox="0 0 24 24">
+    <path d="M3.4 20.4v-8h17.2v8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M2.4 12.4h19.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M9.4 20.4v-3.8h5.2v3.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M6.4 15.4h1.4M16.2 15.4h1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M12 6.4V3.6h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-hospital" viewBox="0 0 24 24">
+    <rect x="3.8" y="6.2" width="16.4" height="14.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M12 9.4v7M8.5 12.9h7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-smile" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    <path d="M8.4 14c1 1.3 2.3 2 3.6 2s2.6-.7 3.6-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M9.3 9.9h.02M14.7 9.9h.02" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="i-star" viewBox="0 0 24 24">
+    <path d="m12 3.6 2.5 5.4 5.9.7-4.4 4.1 1.2 5.8-5.2-2.9-5.2 2.9 1.2-5.8L3.6 9.7l5.9-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="i-chart" viewBox="0 0 24 24">
+    <path d="M3.4 20.4h17.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M6.4 20.4v-6M11 20.4V8M15.6 20.4v-9M20 20.4V5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+  </symbol>
 </svg>
 
 <canvas id="game-canvas"></canvas>
@@ -149,6 +186,7 @@
   <span class="brand"><svg class="ic"><use href="#i-logo"></use></svg></span>
   <div class="stat money"><span class="i"><svg class="ic"><use href="#i-coin"></use></svg></span><b class="num" id="money">2000</b></div>
   <div class="stat"><span class="i"><svg class="ic"><use href="#i-people"></use></svg></span><b class="num" id="population">0</b></div>
+  <div class="stat"><span class="i"><svg class="ic"><use href="#i-smile"></use></svg></span><b class="num" id="happy">56٪</b></div>
   <div class="stat"><span class="i"><svg class="ic"><use href="#i-city"></use></svg></span><b class="num" id="buildings">0</b></div>
   <div class="stat date" id="date">يناير <b class="num">2024</b></div>
 </div>
@@ -159,6 +197,16 @@
   <button id="btn-save" type="button" aria-label="حفظ" title="حفظ"><svg class="ic"><use href="#i-save"></use></svg></button>
   <button id="btn-load" type="button" aria-label="تحميل" title="تحميل"><svg class="ic"><use href="#i-load"></use></svg></button>
   <button id="btn-reset" type="button" aria-label="لعبة جديدة" title="لعبة جديدة"><svg class="ic"><use href="#i-new"></use></svg></button>
+  <button id="btn-goals" type="button" aria-label="أهداف المدينة" title="الأهداف"><svg class="ic"><use href="#i-star"></use></svg></button>
+  <button id="btn-budget" type="button" aria-label="ميزانية المدينة" title="الميزانية"><svg class="ic"><use href="#i-chart"></use></svg></button>
+</div>
+
+<!-- ===== سرعة الوقت ===== -->
+<div id="speed-row" aria-label="سرعة الوقت">
+  <button type="button" data-speed="0" aria-label="وقف الوقت">وقف</button>
+  <button type="button" data-speed="1" class="active" aria-label="سرعة عادية">×١</button>
+  <button type="button" data-speed="2" aria-label="سرعة مضاعفة">×٢</button>
+  <button type="button" data-speed="3" aria-label="سرعة ثلاثية">×٣</button>
 </div>
 
 <!-- ===== المبنى المختار ===== -->
@@ -185,6 +233,16 @@
     <button id="btn-demolish" type="button"><svg class="ic"><use href="#i-trash"></use></svg><span>هدم</span></button>
   </footer>
 </section>
+
+<div id="info-layer" hidden>
+  <div class="info-card">
+    <header>
+      <h3 id="info-title">معلومات</h3>
+      <button id="info-close" type="button" aria-label="إغلاق"><svg class="ic"><use href="#i-close"></use></svg></button>
+    </header>
+    <div id="info-body"></div>
+  </div>
+</div>
 
 <div id="toast" role="status" aria-live="polite"></div>
 

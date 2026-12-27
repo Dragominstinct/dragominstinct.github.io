@@ -1027,6 +1027,144 @@ export function multiCurveMesh(cells, px, pz, quad, isRoad) {
   return b.build(solidMat);
 }
 
+/* ============================================================
+   مباني الشبكات والخدمات
+   محطة كهرباء / برج مياه / مدرسة / مستشفى / شرطة / معلم المدينة
+   ============================================================ */
+const CS = {
+  cream: 0xf2e8d2,
+  red: 0xc8432f,
+  blue: 0x2f6fb5,
+  green: 0x3f8f5c,
+  white: 0xf7f4ec,
+  stone: 0xc9c3b4,
+  gold: 0xe8b93f,
+};
+
+function powerTile(b, gx, gz) {
+  const h = hash(gx, gz, 71);
+  b.box(0.94, 0.03, 0.94, C.concrete, { y: 0.015 });
+  b.box(0.9, 0.012, 0.9, C.metalDark, { y: 0.038 });
+  /* مبنى المحطة */
+  b.box(0.6, 0.46, 0.5, CS.cream, { x: -0.14, y: 0.27, z: 0.17 });
+  b.box(0.64, 0.06, 0.54, C.metalDark, { x: -0.14, y: 0.53, z: 0.17 });
+  for (const x of [-0.3, 0.0]) glassBox(b, 0.13, 0.1, 0.03, C.glass, { x, y: 0.34, z: 0.425 });
+  b.box(0.1, 0.2, 0.03, C.door, { x: -0.15, y: 0.1, z: 0.425 });
+  /* مدخنتان */
+  [[0.22, 0.3], [0.22, -0.04]].forEach(([x, z], i) => {
+    const hh = 0.86 - i * 0.14;
+    b.cyl(0.075, 0.095, hh, 10, CS.cream, { x, y: hh / 2, z });
+    b.cyl(0.08, 0.08, 0.05, 10, CS.red, { x, y: hh * 0.74, z });
+    b.cyl(0.085, 0.085, 0.035, 10, C.metalDark, { x, y: hh + 0.015, z });
+  });
+  /* عواميد وأسلاك */
+  b.box(0.035, 0.34, 0.035, C.metal, { x: -0.4, y: 0.17, z: -0.34 });
+  b.box(0.28, 0.025, 0.025, C.metal, { x: -0.28, y: 0.34, z: -0.34 });
+  b.box(0.2, 0.02, 0.02, C.metalDark, { x: -0.2, y: 0.3, z: -0.34, rz: 0.22 });
+  /* براميل */
+  b.cyl(0.06, 0.06, 0.13, 8, C.carYellow, { x: 0.38, y: 0.065, z: 0.36 });
+  if (h % 2 === 0) b.cyl(0.05, 0.05, 0.11, 8, C.carRed, { x: 0.38, y: 0.055, z: 0.22 });
+}
+
+function waterTile(b, gx, gz) {
+  const h = hash(gx, gz, 72);
+  b.box(0.94, 0.03, 0.94, C.sidewalk, { y: 0.015 });
+  b.box(0.9, 0.012, 0.9, C.grassPlot, { y: 0.038 });
+  /* أربع أرجل */
+  const legs = [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]];
+  legs.forEach(([x, z]) => b.box(0.05, 0.62, 0.05, C.metalDark, { x, y: 0.31, z }));
+  /* خزان */
+  b.cyl(0.3, 0.3, 0.26, 16, C.metal, { y: 0.75 });
+  b.cyl(0.31, 0.31, 0.04, 16, CS.blue, { y: 0.62 });
+  b.cone(0.31, 0.16, 16, C.metalDark, { y: 0.96 });
+  b.cyl(0.02, 0.02, 0.1, 6, C.metalDark, { y: 1.08 });
+  /* سلم وماسورة */
+  b.box(0.03, 0.5, 0.03, C.metal, { x: -0.3, y: 0.28, z: 0.06 });
+  b.cyl(0.045, 0.045, 0.5, 8, C.metal, { x: 0.3, y: 0.25, z: -0.12 });
+  /* صنبور وشجيرة */
+  b.box(0.12, 0.1, 0.12, CS.blue, { x: 0.34, y: 0.05, z: 0.32 });
+  if (h % 2) b.ball(0.08, C.leafB, { x: -0.36, y: 0.09, z: 0.34 });
+}
+
+function schoolTile(b, gx, gz) {
+  const h = hash(gx, gz, 73);
+  b.box(0.94, 0.02, 0.94, C.sidewalk, { y: 0.012 });
+  /* ساحة */
+  b.box(0.9, 0.014, 0.34, C.sand, { y: 0.03, z: 0.28 });
+  /* مبنى المدرسة */
+  b.box(0.82, 0.5, 0.44, CS.cream, { y: 0.27, z: -0.2 });
+  b.box(0.86, 0.06, 0.48, CS.red, { y: 0.55, z: -0.2 });
+  for (const x of [-0.26, -0.05, 0.16, 0.32]) glassBox(b, 0.1, 0.14, 0.03, C.glass, { x, y: 0.32, z: 0.025 });
+  b.box(0.16, 0.24, 0.03, C.door, { x: -0.05, y: 0.12, z: 0.025 });
+  /* سارية علم */
+  b.cyl(0.012, 0.012, 0.5, 6, C.metalDark, { x: 0.36, y: 0.25, z: 0.36 });
+  b.box(0.16, 0.1, 0.012, CS.green, { x: 0.44, y: 0.44, z: 0.36 });
+  /* مقاعد وشجر */
+  b.box(0.12, 0.03, 0.05, C.trunk, { x: -0.26, y: 0.06, z: 0.28 });
+  b.box(0.12, 0.03, 0.05, C.trunk, { x: -0.02, y: 0.06, z: 0.28 });
+  treeBroad(b, 0.3, 0.22, 0.9, h);
+}
+
+function clinicTile(b, gx, gz) {
+  const h = hash(gx, gz, 74);
+  b.box(0.94, 0.02, 0.94, C.sidewalk, { y: 0.012 });
+  b.box(0.7, 0.62, 0.62, CS.white, { x: -0.05, y: 0.33, z: -0.08 });
+  b.box(0.74, 0.06, 0.66, C.concrete, { x: -0.05, y: 0.66, z: -0.08 });
+  /* صليب على السطح */
+  b.box(0.1, 0.16, 0.1, CS.red, { x: -0.05, y: 0.77, z: -0.08 });
+  b.box(0.22, 0.05, 0.06, CS.red, { x: -0.05, y: 0.79, z: -0.08 });
+  /* شبابيك + مدخل */
+  for (const x of [-0.28, -0.05, 0.18]) glassBox(b, 0.11, 0.13, 0.03, C.glass, { x, y: 0.42, z: 0.235 });
+  b.box(0.18, 0.2, 0.03, C.glass, { x: -0.05, y: 0.11, z: 0.235 });
+  /* مظلة دخول */
+  b.box(0.3, 0.03, 0.14, CS.red, { x: -0.05, y: 0.3, z: 0.31 });
+  /* عربية إسعاف */
+  b.box(0.28, 0.14, 0.15, CS.white, { x: 0.3, y: 0.08, z: 0.34 });
+  b.box(0.1, 0.06, 0.155, CS.red, { x: 0.3, y: 0.1, z: 0.34 });
+  b.box(0.03, 0.04, 0.16, C.metalDark, { x: 0.24, y: 0.03, z: 0.34 });
+  if (h % 2) treeBroad(b, -0.36, 0.34, 0.8, h);
+}
+
+function policeTile(b, gx, gz) {
+  const h = hash(gx, gz, 75);
+  b.box(0.94, 0.02, 0.94, C.sidewalk, { y: 0.012 });
+  b.box(0.72, 0.5, 0.58, CS.cream, { x: 0.02, y: 0.27, z: 0.04 });
+  b.box(0.76, 0.07, 0.62, CS.blue, { y: 0.55, z: 0.04 });
+  for (const x of [-0.22, 0.0, 0.22]) glassBox(b, 0.11, 0.12, 0.03, C.glass, { x, y: 0.36, z: 0.33 });
+  b.box(0.16, 0.22, 0.03, C.door, { x: 0.0, y: 0.11, z: 0.33 });
+  /* برج إشارة */
+  b.box(0.05, 0.55, 0.05, C.metalDark, { x: -0.34, y: 0.28, z: -0.34 });
+  b.box(0.16, 0.02, 0.02, C.metalDark, { x: -0.34, y: 0.5, z: -0.34 });
+  b.box(0.06, 0.06, 0.06, CS.red, { x: -0.34, y: 0.57, z: -0.34 });
+  /* حاجز */
+  for (let i = 0; i < 4; i++) b.box(0.06, 0.03, 0.1, i % 2 ? CS.red : CS.white, { x: -0.3 + i * 0.11, y: 0.09, z: 0.38 });
+  if (h % 2) b.ball(0.07, C.leafC, { x: 0.36, y: 0.08, z: 0.34 });
+}
+
+function landmarkTile(b, gx, gz) {
+  b.box(0.94, 0.03, 0.94, C.concrete, { y: 0.015 });
+  b.box(0.86, 0.02, 0.86, CS.stone, { y: 0.04 });
+  b.cyl(0.26, 0.3, 0.12, 16, CS.stone, { y: 0.1 });
+  /* جسم البرج */
+  b.cyl(0.13, 0.17, 1.15, 12, CS.cream, { y: 0.68 });
+  for (let i = 0; i < 4; i++) b.cyl(0.175, 0.175, 0.03, 12, CS.gold, { y: 0.28 + i * 0.28 });
+  /* قمة */
+  b.cyl(0.16, 0.13, 0.1, 12, CS.gold, { y: 1.3 });
+  b.ball(0.11, CS.gold, { y: 1.44 });
+  b.cyl(0.014, 0.014, 0.2, 6, C.metalDark, { y: 1.62 });
+  /* إضاءة ليلية */
+  if (GLOW) {
+    b.glowCyl(0.135, 0.135, 0.02, 12, C.lit, { y: 1.2 });
+    b.glowBox(0.9, 0.02, 0.04, C.lit, { y: 0.06, z: 0.42 });
+    b.glowBox(0.9, 0.02, 0.04, C.lit, { y: 0.06, z: -0.42 });
+  }
+  /* نافورة صغيرة على الجناب */
+  b.cyl(0.11, 0.11, 0.03, 12, C.water, { x: 0.32, y: 0.05, z: 0.32 });
+  b.cyl(0.11, 0.11, 0.03, 12, C.water, { x: -0.32, y: 0.05, z: -0.32 });
+}
+
+const SPECIAL = { power: powerTile, water: waterTile, school: schoolTile, clinic: clinicTile, police: policeTile, landmark: landmarkTile };
+
 export function buildingMesh(type, gx, gz, nb) {
   const b = new Builder();
   b.seed = hash(gx, gz, 13);
@@ -1040,7 +1178,7 @@ export function buildingMesh(type, gx, gz, nb) {
     const roofSave = st.roof ? ROOF.slice() : null;
     if (st.wall) { WALL.length = 0; WALL.push(...st.wall); }
     if (st.roof) { ROOF.length = 0; ROOF.push(...st.roof); }
-    const fn = st[type] || parkTile;
+    const fn = SPECIAL[type] || st[type] || parkTile;
     fn(b, gx, gz);
     if (wallSave) { WALL.length = 0; WALL.push(...wallSave); }
     if (roofSave) { ROOF.length = 0; ROOF.push(...roofSave); }

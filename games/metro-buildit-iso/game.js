@@ -27,15 +27,30 @@ const CONFIG = {
   VIEW_MAX: 26,
 };
 
-/* أنواع Metro BuildIt — نفس أرقامه — بأصول METROPOLIS */
+/* أنواع المباني — كل نوع له تكلفة ووظيفة في الاقتصاد */
 const BUILDINGS = {
-  res:     { art: 'house',   ic: '', name: 'سكني',   cost: 120, popAdd: 40, happyAdd: 1,  water: 1, power: 1, xp: 10 },
-  comm:    { art: 'shop',    ic: '', name: 'تجاري',  cost: 220, popAdd: 0,  happyAdd: 2,  water: 1, power: 1, xp: 12 },
-  ind:     { art: 'factory', ic: '', name: 'صناعي',  cost: 180, popAdd: 0,  happyAdd: -1, water: 1, power: 2, xp: 12 },
-  road:    { art: 'road',    ic: '', name: 'طرق',    cost: 60,  popAdd: 5,  happyAdd: 1,  water: 0, power: 0, xp: 4 },
-  park:    { art: 'park',    ic: '', name: 'حدائق',  cost: 90,  popAdd: 0,  happyAdd: 4,  water: 1, power: 0, xp: 8 },
-  service: { art: 'office',  ic: '', name: 'خدمات',  cost: 300, popAdd: 0,  happyAdd: 6,  water: 1, power: 2, xp: 20 },
+  res:     { art: 'house',    name: 'سكني',   cost: 120,  homes: 40, happyAdd: 1,  water: 1, power: 1, xp: 10 },
+  comm:    { art: 'shop',     name: 'تجاري',  cost: 220,  jobs: 30,  happyAdd: 2,  water: 1, power: 1, xp: 12 },
+  ind:     { art: 'factory',  name: 'صناعي',  cost: 180,  jobs: 45,  happyAdd: -1, water: 1, power: 2, xp: 12 },
+  road:    { art: 'road',     name: 'طرق',    cost: 60,   happyAdd: 1, water: 0, power: 0, xp: 4 },
+  park:    { art: 'park',     name: 'حدائق',  cost: 90,   happyAdd: 4, water: 1, power: 0, xp: 8 },
+  service: { art: 'office',   name: 'خدمات',  cost: 300,  happyAdd: 6, water: 1, power: 2, xp: 20 },
+  power:   { art: 'power',    name: 'كهرباء', full: 'محطة كهرباء', cost: 480, powerCap: 16, happyAdd: -1, water: 2, xp: 22, lvl: 2 },
+  water:   { art: 'water',    name: 'مياه', full: 'برج مياه', cost: 420, waterCap: 34, power: 2, xp: 20, lvl: 2 },
+  school:  { art: 'school',   name: 'مدرسة',  cost: 540, service: 'edu',    power: 2, water: 2, xp: 24, lvl: 3 },
+  police:  { art: 'police',   name: 'شرطة',   cost: 500, service: 'safety', power: 2, water: 1, xp: 22, lvl: 3 },
+  clinic:  { art: 'clinic',   name: 'مستشفى', cost: 660, service: 'health', power: 3, water: 3, xp: 28, lvl: 4 },
+  landmark:{ art: 'landmark', name: 'معلم', full: 'معلم المدينة', cost: 1500, happyAdd: 12, power: 4, water: 3, xp: 70, lvl: 5, unique: true },
 };
+
+/* صينية البناء على صفحتين: أساسيات المدينة / شبكات وخدمات */
+const TRAY_1 = ['res', 'comm', 'ind', 'road', 'park', 'service'];
+const TRAY_2 = ['power', 'water', 'school', 'police', 'clinic', 'landmark'];
+
+const BASE_POWER_CAP = 22;
+const BASE_WATER_CAP = 52;
+const SERVICE_NEED = { edu: 220, health: 320, safety: 260 };
+const SERVICE_NAME = { edu: 'مدارس', health: 'مستشفيات', safety: 'شرطة' };
 
 const MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -44,13 +59,19 @@ const state = {
   level: 1, xp: 0,
   pop: 0, happy: 50,
   coins: 500, cash: 10,
-  power: 0, powerCap: 15,
+  power: 0, powerCap: 18,
   store: 0, storeCap: 90,
-  water: 0, waterCap: 59,
+  water: 0, waterCap: 46,
   selectedBuild: 'res',
   buildings: [],
   date: { m: 0, y: 2024 },
   claimed: [],
+  monthIncome: 0,
+  monthPop: 0,
+  lastReport: null,
+  lastSeason: null,
+  lastEventAt: -99,
+  eventOpen: false,
 };
 
 const GRID = CONFIG.GRID;
@@ -126,39 +147,162 @@ const QUESTS = [
   { id: 'park4', ar: 'اعمل ٤ حدائق', need: 4, of: 'park', reward: 260 },
   { id: 'happy75', ar: 'خلّي رضا السكان ٧٥٪', need: 75, of: 'happy', reward: 450 },
   { id: 'pop600', ar: 'وصّل السكان لـ٦٠٠', need: 600, of: 'pop', reward: 520 },
-  { id: 'lvl3', ar: 'ارفع مستوى المدينة لـ٣', need: 3, of: 'level', reward: 600 }
+  { id: 'lvl3', ar: 'ارفع مستوى المدينة لـ٣', need: 3, of: 'level', reward: 600 },
+  { id: 'power1', ar: 'ابنِ محطة كهرباء', need: 1, of: 'power', reward: 400 },
+  { id: 'water1', ar: 'ابنِ برج مياه', need: 1, of: 'water', reward: 360 },
+  { id: 'school1', ar: 'افتح أول مدرسة', need: 1, of: 'school', reward: 420 },
+  { id: 'clinic1', ar: 'افتح مستشفى', need: 1, of: 'clinic', reward: 520 },
+  { id: 'jobs200', ar: 'وصّل الوظائف لـ٢٠٠', need: 200, of: 'jobs', reward: 500 },
+  { id: 'happy85', ar: 'رضا السكان ٨٥٪', need: 85, of: 'happy', reward: 700 },
+  { id: 'pop1500', ar: 'وصّل السكان لـ١٥٠٠', need: 1500, of: 'pop', reward: 900 },
+  { id: 'lvl5', ar: 'المدينة توصل مستوى ٥', need: 5, of: 'level', reward: 1200 }
 ];
 function questValue(q) {
   if (q.of === 'happy') return Math.floor(state.happy);
   if (q.of === 'pop') return Math.floor(state.pop);
   if (q.of === 'level') return state.level;
+  if (q.of === 'jobs') return Math.floor((STATS && STATS.jobs) || 0);
   return state.buildings.filter(b => b.type === q.of).length;
 }
 function questDone(q) { return questValue(q) >= q.need; }
 function questOpen() { return QUESTS.filter(q => !state.claimed.includes(q.id)); }
 
-/* هدف الرضا: الحدائق والخدمات ترفعه، المصانع والزحمة تنزّله، والجيران بيفرقوا */
-function happyTarget() {
-  let t = 50;
+/* ---------- الفصول: كل موسم بيغيّر الطلب والدخل ---------- */
+const SEASONS = [
+  { key: 'winter', name: 'شتا',  months: [11, 0, 1],  power: 1.28, water: 0.86, income: 0.96, ic: 'ic-snow' },
+  { key: 'spring', name: 'ربيع', months: [2, 3, 4],   power: 1.00, water: 1.00, income: 1.00, ic: 'ic-tree' },
+  { key: 'summer', name: 'صيف',  months: [5, 6, 7],   power: 1.18, water: 1.34, income: 1.04, ic: 'ic-flame' },
+  { key: 'autumn', name: 'خريف', months: [8, 9, 10],  power: 0.96, water: 0.94, income: 1.08, ic: 'ic-leaf' }
+];
+function seasonNow() {
+  for (const s of SEASONS) if (s.months.indexOf(state.date.m) >= 0) return s;
+  return SEASONS[1];
+}
+
+/* ---------- إحصاء المدينة: كل رقم في اللعبة بيتحسب من المباني ---------- */
+let STATS = null;
+
+/* المبنى بيتخدم لو جنبه طريق (فوق/تحت/يمين/شمال) */
+function hasRoad(gx, gz) {
+  return isRoad(gx + 1, gz) || isRoad(gx - 1, gz) || isRoad(gx, gz + 1) || isRoad(gx, gz - 1);
+}
+
+function recalc() {
+  const s = {
+    homes: 0, jobs: 0, roads: 0, total: 0, offRoad: 0,
+    count: {}, service: { edu: 0, health: 0, safety: 0 },
+    rawPower: 0, rawWater: 0, capPower: BASE_POWER_CAP, capWater: BASE_WATER_CAP,
+  };
   for (const b of state.buildings) {
-    if (b.type === 'park') t += 6;
-    else if (b.type === 'service') t += 7;
-    else if (b.type === 'comm') t += 2;
-    else if (b.type === 'ind') t -= 5;
-    else if (b.type === 'res') t -= 1.5;
+    const d = BUILDINGS[b.type];
+    if (!d) continue;
+    s.total++;
+    if (b.type === 'road') { s.roads++; continue; }
+    s.count[b.type] = (s.count[b.type] || 0) + 1;
+    const lv = b.lv || 1;
+    const lvF = 1 + (lv - 1) * 0.55;
+    const access = hasRoad(b.x, b.z);
+    if (!access) s.offRoad++;
+    const accF = access ? 1 : 0.4;
+    if (d.homes) s.homes += d.homes * lvF * accF;
+    if (d.jobs) s.jobs += d.jobs * lvF * accF;
+    if (d.service) s.service[d.service] += lv;
+    s.rawPower += (d.power || 0) * lvF;
+    s.rawWater += (d.water || 0) * lvF;
+    s.capPower += (d.powerCap || 0) + (lv - 1) * 8;
+    s.capWater += (d.waterCap || 0) + (lv - 1) * 16;
   }
+
+  const sea = seasonNow();
+  s.season = sea;
+  s.powerDemand = Math.round(s.rawPower * sea.power);
+  s.waterDemand = Math.round(s.rawWater * sea.water);
+  s.powerGap = Math.max(0, s.powerDemand - s.capPower);
+  s.waterGap = Math.max(0, s.waterDemand - s.capWater);
+  s.powerShort = s.powerDemand > 0 ? Math.min(1, s.powerGap / Math.max(1, s.powerDemand)) : 0;
+  s.waterShort = s.waterDemand > 0 ? Math.min(1, s.waterGap / Math.max(1, s.waterDemand)) : 0;
+
+  s.need = {};
+  s.cov = {};
+  for (const k in SERVICE_NEED) {
+    const need = Math.floor(state.pop / SERVICE_NEED[k]);
+    s.need[k] = need;
+    s.cov[k] = need <= 0 ? 1 : Math.min(1, s.service[k] / need);
+  }
+  s.serviceAvg = (s.cov.edu + s.cov.health + s.cov.safety) / 3;
+
+  s.workers = state.pop * 0.45;
+  s.unemployment = s.workers > 1 ? Math.max(0, (s.workers - s.jobs) / s.workers) : 0;
+  const jobsPop = s.jobs / 0.45;
+  s.popTarget = Math.min(s.homes, jobsPop) * clamp(0.45 + state.happy / 150, 0.3, 0.96);
+
+  state.power = s.powerDemand;
+  state.powerCap = s.capPower;
+  state.water = s.waterDemand;
+  state.waterCap = s.capWater;
+  state.storeCap = 90 + (s.count.comm || 0) * 20;
+  STATS = s;
+  return s;
+}
+
+/* هدف الرضا: حدائق وخدمات ترفعه، مصانع وزحمة ونقص موارد ينزّلوه */
+function happyTarget() {
+  const s = STATS || recalc();
+  let t = 50;
+  t += (s.count.park || 0) * 4.5;
+  t += (s.count.service || 0) * 4;
+  t += (s.count.comm || 0) * 1.2;
+  t -= (s.count.ind || 0) * 4;
+  t -= (s.count.res || 0) * 0.7;
+  t -= s.offRoad * 3;
   for (const b of state.buildings) {
     if (b.type !== 'res') continue;
     for (const o of state.buildings) {
       const d = Math.abs(o.x - b.x) + Math.abs(o.z - b.z);
       if (d > 2) continue;
-      if (o.type === 'park') t += 2.5;
-      else if (o.type === 'ind') t -= 2;
+      if (o.type === 'park') t += 2.2;
+      else if (o.type === 'ind') t -= 1.8;
     }
   }
-  return clamp(t, 10, 100);
+  t += (s.cov.edu - 1) * 8 + (s.cov.health - 1) * 9 + (s.cov.safety - 1) * 6;
+  t -= s.powerShort * 26 + s.waterShort * 22;
+  t -= s.unemployment * 30;
+  if ((s.count.landmark || 0) > 0) t += 6;
+  return clamp(t, 5, 100);
 }
+
 function incomeMult() { return 0.45 + state.happy / 90; }
+
+/* دخل المدينة في الثانية: مباني موصولة بالطرق، معدّل بالرضا والموسم والخدمات */
+function incomeRate() {
+  const s = STATS || recalc();
+  let base = 0;
+  for (const b of state.buildings) {
+    if (b.type !== 'res' && b.type !== 'comm' && b.type !== 'ind') continue;
+    const lv = b.lv || 1;
+    base += 3 * lv * (hasRoad(b.x, b.z) ? 1 : 0.3);
+  }
+  const tax = incomeMult();
+  const season = s.season.income;
+  const shortage = (1 - 0.45 * s.powerShort) * (1 - 0.4 * s.waterShort);
+  const service = 0.7 + 0.3 * s.serviceAvg;
+  return base * tax * season * shortage * service;
+}
+
+/* ---------- التنبيهات: اللي المدينة ناقصها دلوقتي ---------- */
+function cityAlerts() {
+  const s = STATS || recalc();
+  const out = [];
+  if (s.powerGap > 0) out.push({ k: 'power', ic: 'ic-energy', t: 'نقص كهرباء', d: `الطلب ${AD(s.powerDemand)} والطاقة ${AD(s.capPower)} — ابنِ محطة كهرباء` });
+  if (s.waterGap > 0) out.push({ k: 'water', ic: 'ic-fuel', t: 'نقص مياه', d: `الطلب ${AD(s.waterDemand)} والمخزون ${AD(s.capWater)} — ابنِ برج مياه` });
+  if (s.unemployment > 0.18) out.push({ k: 'jobs', ic: 'ic-people', t: 'بطالة', d: `${AD(Math.round(s.unemployment * 100))}٪ من القادرين على العمل من غير وظيفة — ابنِ تجاري أو صناعي` });
+  if (s.homes < s.pop + 20) out.push({ k: 'homes', ic: 'ic-house', t: 'مساكن مش كفاية', d: 'السكان أكتر من المساكن المتاحة — ابنِ سكني' });
+  if (s.cov.edu < 1) out.push({ k: 'edu', ic: 'ic-book', t: 'نقص مدارس', d: `محتاج ${AD(s.need.edu)} مدرسة للسكان الحاليين` });
+  if (s.cov.health < 1) out.push({ k: 'health', ic: 'ic-shield', t: 'نقص مستشفيات', d: `محتاج ${AD(s.need.health)} مستشفى للسكان الحاليين` });
+  if (s.cov.safety < 1) out.push({ k: 'safety', ic: 'ic-lock', t: 'نقص شرطة', d: `محتاج ${AD(s.need.safety)} مركز شرطة` });
+  if (s.offRoad > 0) out.push({ k: 'road', ic: 'ic-road', t: 'مباني من غير طريق', d: `${AD(s.offRoad)} مبنى مش جنبه طريق — دخله ضعيف` });
+  return out;
+}
 
 /* ---------- Three.js ---------- */
 const canvas = $('game-canvas');
@@ -533,16 +677,19 @@ function afterRoadChange(){
   rebuildCurves();
 }
 
-/* ---------- اقتصاد Metro BuildIt: بناء / ترقية / هدم ---------- */
-/* الهدم: كان مفيش أي طريقة تشيل مبنى اتحط بالغلط، فبقى في الصينية أداة «هدم»
-   بترجّع نص التمن وتسحب اللي المبنى ضافه للسكان والرضا والموارد. */
+/* ---------- اقتصاد المدينة: بناء / ترقية / هدم ---------- */
+/* الهدم بيرجّع نص التمن، والبناء محتاج طريق جنبه عشان يشتغل بكامل قوته. */
 const DEMOLISH = { ic: '', name: 'هدم', cost: 0 };
 
-function demolishAt(gx, gz){
+function isUnlocked(key) {
+  const d = BUILDINGS[key];
+  return !d || !d.lvl || state.level >= d.lvl;
+}
+
+function demolishAt(gx, gz) {
   const b = cellAt(gx, gz);
   if (!b) { toast('دوس على مبنى عشان تشيله'); SND.err(); return; }
   const d = BUILDINGS[b.type];
-  const lv = b.lv || 1;
   const refund = Math.round(d.cost * 0.5);
   buildingGroup.remove(b.mesh);
   state.buildings.splice(state.buildings.indexOf(b), 1);
@@ -553,68 +700,66 @@ function demolishAt(gx, gz){
   } else {
     rebuildGlowLayer();
   }
-  // اسحب اللي المبنى ضافه: البناء + كل ترقية
   state.coins += refund;
-  state.pop = Math.max(0, state.pop - d.popAdd - 25 * ((lv - 1) * lv / 2));
-  state.happy = clamp(state.happy - d.happyAdd - 2 * (lv - 1), 10, 100);
-  state.power = clamp(state.power - d.power, 0, state.powerCap);
-  state.water = clamp(state.water - d.water, 0, state.waterCap);
-  state.store = clamp(state.store - 3, 0, state.storeCap);
+  updateHUD();
+  state.pop = Math.min(state.pop, Math.max(0, STATS.homes));
   updateHUD();
   queueSave();
   SND.demolish(); buzz(14);
-  toast(`اتشال ${d.name} · رجعلك ${refund} عملة`);
+  toast(`اتشال ${d.full || d.name} · رجعلك ${AD(refund)} عملة`);
 }
 
-function buildAt(gx, gz){
+function buildAt(gx, gz) {
   const trayBox = document.getElementById('buildTray');
   if (trayBox.classList.contains('collapsed')) { toast('اضغط على الخوذة لفتح صينية البناء'); return; }
   if (state.selectedBuild === 'demolish') { demolishAt(gx, gz); return; }
+  const key = state.selectedBuild;
+  const d = BUILDINGS[key];
+  if (!d) return;
+  if (!isUnlocked(key)) { toast(`«${d.full || d.name}» بيتفتح عند مستوى ${AD(d.lvl)}`); SND.err(); return; }
+
   const b = cellAt(gx, gz);
   if (!b) {
-    const key = state.selectedBuild;
-    const d = BUILDINGS[key];
-    if (state.coins < d.cost) { toast('العملات مش كفاية — محتاج ' + d.cost); SND.err(); return; }
+    if (d.unique && state.buildings.some(x => x.type === key)) { toast('معلم المدينة واحد بس في المدينة'); SND.err(); return; }
+    if (state.coins < d.cost) { toast('العملات مش كفاية — محتاج ' + AD(d.cost)); SND.err(); return; }
     state.coins -= d.cost;
     addBuilding(gx, gz, key, 1, true);
-    state.pop += d.popAdd;
-    state.happy = clamp(state.happy + d.happyAdd, 10, 100);
-    state.power = clamp(state.power + d.power, 0, state.powerCap);
-    state.store = clamp(state.store + 3, 0, state.storeCap);
-    state.water = clamp(state.water + d.water, 0, state.waterCap);
     if (key === 'road') afterRoadChange(); else rebuildGlowLayer();
+    state.store = clamp(state.store + 3, 0, state.storeCap);
     addXP(d.xp);
     SND.place(); buzz(10);
-    toast(`تم بناء ${d.name} · رضا السكان ${Math.floor(happyTarget())}%`);
+    updateHUD();
+    if (key !== 'road' && !hasRoad(gx, gz)) {
+      toast(`${d.full || d.name} اتحط، بس مفيش طريق جنبه — دخله هيبقى ضعيف`, 2400);
+    } else {
+      toast(`تم بناء ${d.full || d.name} · رضا السكان ${AD(Math.floor(happyTarget()))}%`);
+    }
   } else {
     const lv = b.lv || 1;
     if (lv >= 3) { toast('المبنى في أقصى مستوى'); SND.err(); return; }
     const cost = 100 * lv;
-    if (state.coins < cost) { toast(`محتاج ${cost} عملة للترقية`); SND.err(); return; }
+    if (state.coins < cost) { toast(`محتاج ${AD(cost)} عملة للترقية`); SND.err(); return; }
     state.coins -= cost;
     b.lv = lv + 1;
     b.mesh.scale.y = LEVEL_SCALE[b.lv - 1];
     popIn(b.mesh);
     SND.up(); buzz(12);
-    state.pop += 25 * lv;
-    state.happy = clamp(state.happy + 2, 0, 100);
     addXP(8);
-    toast(`المبنى بقى مستوى ${b.lv}`);
+    updateHUD();
+    const extra = b.type === 'power' ? ' · طاقة +٨' : b.type === 'water' ? ' · مياه +١٦' : '';
+    toast(`المبنى بقى مستوى ${AD(b.lv)}${extra}`);
   }
   updateHUD();
   queueSave();
   buzz(8);
 }
 
-function paintRoad(gx, gz){
+function paintRoad(gx, gz) {
   if (occupied(gx, gz)) return;
   const d = BUILDINGS.road;
   if (state.coins < d.cost) { toast('العملات غير كافية!'); return; }
   state.coins -= d.cost;
   addBuilding(gx, gz, 'road', 1);
-  state.pop += d.popAdd;
-  state.happy = clamp(state.happy + d.happyAdd, 10, 100);
-  state.store = clamp(state.store + 3, 0, state.storeCap);
   addXP(d.xp);
   updateHUD();
   dirty = true;
@@ -639,11 +784,14 @@ function addXP(amount){
 function formatNum(n){ return AD(Math.floor(n).toLocaleString('en-US').replace(/,/g, ' ')); }
 
 /* ---------- HUD ---------- */
-function setCap(id, v){
+function setCap(id, v) {
   const e = document.getElementById(id);
   if (e) e.textContent = AD(v);
 }
-function updateHUD(){
+let RECALCING = false;
+function updateHUD() {
+  if (!RECALCING) { RECALCING = true; try { recalc(); } finally { RECALCING = false; } }
+  const s = STATS;
   document.getElementById('lvlBadge').textContent = AD(state.level);
   document.getElementById('popNum').textContent = formatNum(state.pop);
   document.getElementById('happyNum').textContent = AD(Math.floor(state.happy)) + '%';
@@ -655,8 +803,25 @@ function updateHUD(){
   setCap('powerCap', state.powerCap);
   setCap('storeCap', state.storeCap);
   setCap('waterCap', state.waterCap);
+
+  const happyEl = document.getElementById('happyNum');
+  if (happyEl) happyEl.classList.toggle('low', state.happy < 40);
+  const pv = document.getElementById('powerVal');
+  const wv = document.getElementById('waterVal');
+  if (pv) pv.classList.toggle('low', s.powerGap > 0);
+  if (wv) wv.classList.toggle('low', s.waterGap > 0);
+
   const dc = document.getElementById('dateChip');
-  if (dc) dc.innerHTML = `${MONTHS[state.date.m]} <b>${AD(state.date.y)}</b>`;
+  if (dc) dc.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#${s.season.ic}"/></svg>` +
+    `<span>${s.season.name} · ${MONTHS[state.date.m]} <b>${AD(state.date.y)}</b></span>`;
+
+  const chip = document.getElementById('alertChip');
+  if (chip) {
+    const n = cityAlerts().length;
+    chip.hidden = n === 0;
+    if (n) chip.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-question"/></svg><span>${AD(n)} تنبيه</span>`;
+  }
+  syncTray();
 }
 
 let toastTimer = 0;
@@ -861,11 +1026,7 @@ function animate(now){
     monthTimer += dt;
     if (monthTimer > CONFIG.MONTH_MS) {
       monthTimer = 0;
-      state.date.m += 1;
-      if (state.date.m > 11) { state.date.m = 0; state.date.y += 1; }
-      SND.month();
-      updateHUD();
-      dirty = true;
+      onMonth();
     }
     updateTraffic(dt / 1000);
     stepAnims(dt);
@@ -878,8 +1039,78 @@ function animate(now){
 }
 
 /* ---------- صينية البناء والخوذة ---------- */
+const ICON_OF = {
+  res: 'ic-house', comm: 'ic-shop', ind: 'ic-factory', road: 'ic-road', park: 'ic-tree', service: 'ic-service',
+  power: 'ic-energy', water: 'ic-fuel', school: 'ic-book', police: 'ic-lock', clinic: 'ic-shield', landmark: 'ic-star'
+};
 const trayEl = document.getElementById('buildTray');
 const hardhat = document.getElementById('btnHardhat');
+
+function buildTray() {
+  [['1', TRAY_1], ['2', TRAY_2]].forEach(([p, list]) => {
+    const box = document.getElementById('trayPage' + p);
+    if (!box) return;
+    box.innerHTML = '';
+    list.forEach((key) => {
+      const d = BUILDINGS[key];
+      const b = document.createElement('button');
+      b.className = 'build-item';
+      b.dataset.build = key;
+      b.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#${ICON_OF[key]}"/></svg>` +
+        `<small>${d.name}</small><span class="price">${AD(d.cost)}</span>` +
+        `<span class="lock"></span>`;
+      box.appendChild(b);
+    });
+  });
+}
+
+function syncTray() {
+  document.querySelectorAll('#buildTray .build-item[data-build]').forEach((el) => {
+    const key = el.dataset.build;
+    if (key === 'demolish') return;
+    const d = BUILDINGS[key];
+    if (!d) return;
+    const locked = !isUnlocked(key);
+    el.classList.toggle('locked', locked);
+    el.classList.toggle('active', state.selectedBuild === key);
+    el.classList.toggle('poor', !locked && state.coins < d.cost);
+    const lock = el.querySelector('.lock');
+    if (lock) lock.textContent = locked ? AD(d.lvl) : '';
+  });
+}
+
+function setTrayPage(p) {
+  document.querySelectorAll('.tray-tab').forEach((t) => t.classList.toggle('active', t.dataset.tray === p));
+  const p1 = document.getElementById('trayPage1');
+  const p2 = document.getElementById('trayPage2');
+  if (p1) p1.hidden = p !== '1';
+  if (p2) p2.hidden = p !== '2';
+}
+
+function selectBuild(key) {
+  state.selectedBuild = key;
+  syncTray();
+  SND.tap();
+  if (key === 'demolish') { toast('دوس على المبنى اللي عايز تشيله ويرجعلك نص تمنه'); return; }
+  const d = BUILDINGS[key];
+  toast(`اختر مكان على الأرض: ${d.full || d.name} (${AD(d.cost)} عملة)`);
+}
+
+trayEl.addEventListener('click', (e) => {
+  const tab = e.target.closest('.tray-tab');
+  if (tab) { setTrayPage(tab.dataset.tray); SND.tap(); return; }
+  const btn = e.target.closest('.build-item');
+  if (!btn) return;
+  const key = btn.dataset.build;
+  if (key === 'demolish') { selectBuild('demolish'); return; }
+  if (!isUnlocked(key)) {
+    toast(`«${BUILDINGS[key].full || BUILDINGS[key].name}» بيتفتح عند مستوى ${AD(BUILDINGS[key].lvl)}`);
+    SND.err();
+    return;
+  }
+  selectBuild(key);
+});
+
 hardhat.addEventListener('click', () => {
   const open = trayEl.classList.toggle('collapsed');
   document.body.classList.toggle('tray-open', !open);
@@ -887,19 +1118,8 @@ hardhat.addEventListener('click', () => {
   toast(!open ? 'اختر نوع المبنى ثم اضغط على الأرض' : 'تم إغلاق صينية البناء');
 });
 
-document.querySelectorAll('.build-item').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.build-item').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.selectedBuild = btn.dataset.build;
-    if (state.selectedBuild === 'demolish') {
-      toast('دوس على المبنى اللي عايز تشيله ويرجعلك نص تمنه');
-      return;
-    }
-    const d = BUILDINGS[state.selectedBuild];
-    toast(`اختر مكان على الأرض: ${d.ic} ${d.name} (${d.cost} )`);
-  });
-});
+buildTray();
+setTrayPage('1');
 
 /* ---------- النوافذ ---------- */
 const overlay = document.getElementById('overlay');
@@ -924,21 +1144,147 @@ function openModal(title, html){
   requestAnimationFrame(syncModalScroll);
 }
 document.getElementById('modalBody').addEventListener('scroll', syncModalScroll, { passive: true });
-function closeModal(){ overlay.classList.remove('show'); }
+function closeModal(){
+  overlay.classList.remove('show');
+  if (evHandler) { document.getElementById('modalBody').removeEventListener('click', evHandler); evHandler = null; }
+  state.eventOpen = false;
+}
 document.getElementById('modalClose').addEventListener('click', closeModal);
 overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+/* ---------- أحداث المدينة: قرارات بتغيّر المدينة ---------- */
+const EVENTS = [
+  {
+    id: 'storm', t: 'عاصفة قوية', b: 'رياح شديدة كسرت أعمدة نور وأسقف في المدينة. السكان مستنيين قرارك.',
+    o: [{ label: 'إصلاح فوري', cost: 200, happy: 4, xp: 12 }, { label: 'نستنى لما تعدي', happy: -7, xp: 0 }]
+  },
+  {
+    id: 'investors', t: 'وفد مستثمرين', b: 'وفد عايز يفتح مصانع جديدة، بس طالب تخفيض في الضرايب سنتين.',
+    o: [{ label: 'نوافق', cost: 260, happy: 2, xp: 20 }, { label: 'نرفض', happy: 0, xp: 4 }]
+  },
+  {
+    id: 'festival', t: 'مهرجان المدينة', b: 'اقتراح إن المدينة تعمل مهرجان في الحدائق الشهر ده.',
+    o: [{ label: 'اعمله', cost: 150, happy: 9, xp: 14 }, { label: 'مش وقته', happy: -3, xp: 0 }]
+  },
+  {
+    id: 'complaint', t: 'شكوى من الزحمة', b: 'سكان الشارع الرئيسي بيشتكوا من الزحمة والعربيات واقفة طول اليوم.',
+    o: [{ label: 'ابنِ مخرج جديد', cost: 220, happy: 6, xp: 10 }, { label: 'نتجاهل', happy: -5, xp: 0 }]
+  },
+  {
+    id: 'leak', t: 'تسريب في الشبكة', b: 'في تسريب في ماسورة مياه رئيسية بيسرّب مياه طول الليل.',
+    o: [{ label: 'صلّحه حالاً', cost: 180, happy: 3, xp: 8 }, { label: 'نسيبه', happy: -4, xp: 0 }]
+  }
+];
+
+let evHandler = null;
+function openEvent(ev) {
+  if (state.eventOpen) return;
+  state.eventOpen = true;
+  const opts = ev.o.map((o, i) => {
+    const cost = o.cost || 0;
+    const can = state.coins >= cost;
+    return `<button class="sim-btn ${i === 0 ? 'gold' : ''}" data-ev="${i}" ${can ? '' : 'disabled'}>` +
+      `${o.label}${cost ? ` · ${AD(cost)} عملة` : ''}</button>`;
+  }).join('');
+  openModal(ev.t, `<p class="ev-body">${ev.b}</p><div class="ev-opts">${opts}</div>`);
+  const body = document.getElementById('modalBody');
+  evHandler = (e) => {
+    const b = e.target.closest('[data-ev]');
+    if (!b) return;
+    const o = ev.o[+b.dataset.ev];
+    if (o.cost && state.coins < o.cost) return;
+    if (o.cost) state.coins -= o.cost;
+    state.happy = clamp(state.happy + (o.happy || 0), 5, 100);
+    if (o.xp) addXP(o.xp);
+    body.removeEventListener('click', evHandler);
+    evHandler = null;
+    state.eventOpen = false;
+    closeModal();
+    updateHUD(); queueSave();
+    SND.quest(); buzz(16);
+    toast(`قرار: ${o.label}`);
+  };
+  body.addEventListener('click', evHandler);
+}
+
+function maybeEvent() {
+  const stamp = state.date.y * 12 + state.date.m;
+  if (stamp % 4 !== 0) return;
+  if (stamp - state.lastEventAt < 3) return;
+  state.lastEventAt = stamp;
+  const ev = EVENTS[Math.floor(stamp / 4) % EVENTS.length];
+  setTimeout(() => openEvent(ev), 700);
+}
+
+/* ---------- نظرة عامة / تنبيهات / تقرير ---------- */
+function openCityOverview() {
+  const s = STATS || recalc();
+  const pct = (v) => AD(Math.round(v * 100)) + '٪';
+  const rows = [
+    ['السكان', formatNum(state.pop), `${AD(Math.round(s.homes))} مسكن`],
+    ['الوظائف', AD(Math.round(s.jobs)), s.unemployment > 0.02 ? `بطالة ${pct(s.unemployment)}` : 'كل الناس شغالة'],
+    ['الرضا', AD(Math.floor(state.happy)) + '٪', ''],
+    ['الكهرباء', `${AD(s.powerDemand)} / ${AD(s.capPower)}`, s.powerGap ? 'ناقصة' : 'مستقرة'],
+    ['المياه', `${AD(s.waterDemand)} / ${AD(s.capWater)}`, s.waterGap ? 'ناقصة' : 'مستقرة'],
+    ['مدارس', `${AD(s.service.edu)} / ${AD(s.need.edu)}`, ''],
+    ['مستشفيات', `${AD(s.service.health)} / ${AD(s.need.health)}`, ''],
+    ['شرطة', `${AD(s.service.safety)} / ${AD(s.need.safety)}`, ''],
+    ['المباني', AD(s.total), `${AD(s.roads)} بلاطة طريق`],
+    ['من غير طريق', AD(s.offRoad), s.offRoad ? 'دخلهم ضعيف' : 'كله موصول'],
+    ['دخل الشهر', formatNum(state.monthIncome), `${AD(Math.round(incomeRate()))} في الثانية`],
+    ['الموسم', s.season.name, '']
+  ];
+  openModal('نظرة عامة على المدينة', '<div class="stat-grid">' + rows.map((r) =>
+    `<div class="stat-cell"><span class="k">${r[0]}</span><span class="v">${r[1]}</span>` +
+    `${r[2] ? `<span class="h">${r[2]}</span>` : ''}</div>`).join('') + '</div>');
+}
+
+function openAlerts() {
+  const list = cityAlerts();
+  if (!list.length) {
+    openModal('التنبيهات', '<div class="opt-row"><div>مفيش تنبيهات — المدينة ماشية تمام.</div></div>');
+    return;
+  }
+  openModal('التنبيهات · ' + AD(list.length), list.map((a) =>
+    `<div class="alert-row"><span class="a-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#${a.ic}"/></svg></span>` +
+    `<div class="a-tx"><b>${a.t}</b><p>${a.d}</p></div></div>`).join(''));
+}
+
+function openReport() {
+  const s = STATS || recalc();
+  const r = state.lastReport;
+  const rows = [
+    ['دخل الشهر الجاري', formatNum(state.monthIncome)],
+    ['معدل الدخل', AD(Math.round(incomeRate())) + ' في الثانية'],
+    ['السكان', formatNum(state.pop)],
+    ['الرضا', AD(Math.floor(state.happy)) + '٪'],
+    ['مباني من غير طريق', AD(s.offRoad)]
+  ];
+  let html = `<div class="rep-head">${MONTHS[state.date.m]} ${AD(state.date.y)} · ${s.season.name}</div>` +
+    '<div class="stat-grid">' + rows.map((x) => `<div class="stat-cell"><span class="k">${x[0]}</span><span class="v">${x[1]}</span></div>`).join('') + '</div>';
+  if (r) {
+    html += `<div class="rep-head small">تقرير ${MONTHS[r.m]} ${AD(r.y)}</div>` +
+      `<div class="opt-row"><span>الدخل</span><b>${formatNum(r.income)}</b></div>` +
+      `<div class="opt-row"><span>تغيّر السكان</span><b>${r.popDelta >= 0 ? '+' : '−'}${AD(Math.abs(r.popDelta))}</b></div>` +
+      `<div class="opt-row"><span>الرضا وقتها</span><b>${AD(r.happy)}٪</b></div>` +
+      `<div class="opt-row"><span>تنبيهات وقتها</span><b>${AD(r.alerts)}</b></div>`;
+  } else {
+    html += '<div class="opt-row"><div>أول تقرير هيظهر بعد ما يخلص الشهر.</div></div>';
+  }
+  openModal('التقويم والتقرير', html);
+}
 
 document.querySelectorAll('.cyber-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     const k = btn.dataset.social;
+    if (k === 'city') { openCityOverview(); return; }
+    if (k === 'tasks') { openQuests(); return; }
     const map = {
-      road:   ['تخطيط الطرق', 'اختار من صينية البناء، واسحب على الأرض لرسم طريق.'],
-      chat:   ['المحادثة العامة', 'أهلاً بك أيها العمدة! المدينة تتطور بسرعة.'],
-      star:   ['التقييم والنجوم', 'سكان المدينة راضون بنسبة ' + Math.floor(state.happy) + '%'],
-      book:   ['دليل العمدة', 'اضغط على الخوذة لفتح صينية البناء، ثم اختر نوع المبنى واضغط على الأرض.'],
-      city:   ['نظرة عامة', `السكان: ${formatNum(state.pop)}<br>الرضا: ${Math.floor(state.happy)}%<br>العملات: ${formatNum(state.coins)}<br>المباني: ${state.buildings.length}`],
-      people: ['الأندية', 'لا توجد أندية نشطة. أنشئ ناديك وادعُ أصدقاءك.'],
-      tasks:  ['المهام', 'ابنِ 3 مبانٍ جديدة (+300 )<br>ارفع مبنى لمستوى 2 (+2% رضا)']
+      road:   ['تخطيط الطرق', 'اختار «طرق» من صينية البناء واسحب على الأرض لرسم طريق. أي مبنى جنبه طريق دخله كامل، واللي من غير طريق دخله ضعيف.'],
+      chat:   ['المحادثة العامة', `أهلاً بك أيها العمدة! المدينة فيها ${formatNum(state.pop)} ساكن ورضاهم ${AD(Math.floor(state.happy))}٪.`],
+      star:   ['التقييم والنجوم', `سكان المدينة راضون بنسبة ${AD(Math.floor(state.happy))}٪ · ${AD(cityAlerts().length)} تنبيه مفتوح`],
+      book:   ['دليل العمدة', '١) ارسم طرق. ٢) ابنِ سكني جنب الطريق. ٣) افتح تجاري وصناعي عشان الوظائف. ٤) راقب الكهرباء والمياه وابنِ محطة وبرج مياه قبل ما ينقصوا. ٥) الخدمات (مدارس، مستشفيات، شرطة) بترفع الرضا.'],
+      people: ['الأندية', 'لا توجد أندية نشطة. أنشئ ناديك وادعُ أصدقاءك.']
     };
     const [title, body] = map[k] || ['قائمة', ''];
     openModal(title, `<div class="opt-row"><div>${body}</div></div>`);
@@ -997,8 +1343,14 @@ document.getElementById('modalBody').addEventListener('click', (e) => {
   e.target.textContent = on ? 'مفعلة' : 'مقفولة';
   e.target.className = 'sim-btn ' + (on ? 'green' : '');
 });
-document.getElementById('btnCal').addEventListener('click', () => openModal('التقويم', `<div class="opt-row"><div>${MONTHS[state.date.m]} ${state.date.y} — مكافأة الدخول: 100 </div></div>`));
-document.getElementById('btnMail').addEventListener('click', () => openModal('البريد', `<div class="opt-row"><div>رسالة من العمدة: ابدأ ببناء أول منزل لك!</div></div>`));
+document.getElementById('btnCal').addEventListener('click', () => openReport());
+document.getElementById('alertChip').addEventListener('click', () => openAlerts());
+document.getElementById('btnMail').addEventListener('click', () => {
+  const al = cityAlerts();
+  openModal('البريد', al.length
+    ? `<div class="opt-row"><div>رسالة من السكان: ${al[0].t} — ${al[0].d}</div></div>`
+    : '<div class="opt-row"><div>رسالة من العمدة: المدينة ماشية كويس، كمّل بناء ووسّع الأحياء.</div></div>');
+});
 document.getElementById('btnShop').addEventListener('click', () => openModal('المتجر', `
   <div class="opt-row"><span>+10 مياه</span>
     <button class="sim-btn gold" onclick="state.water=clamp(state.water+10,0,state.waterCap);updateHUD();toast('تم الشراء')">200 </button></div>
@@ -1012,18 +1364,53 @@ document.getElementById('btnCollapse').addEventListener('click', () => {
   pod.style.display = pod.style.display === 'none' ? 'flex' : 'none';
 });
 
-/* ---------- دخل تلقائي: الرضا بيتحرك ناحية هدف المدينة والدخل بيتبع الرضا ---------- */
-setInterval(() => {
+/* ---------- محرك المدينة: نبضة كل ثانية ---------- */
+function simTick() {
+  updateHUD();
   const target = happyTarget();
   state.happy += (target - state.happy) * 0.12;
-  let base = 0;
-  state.buildings.forEach(b => { if (b.type === 'res' || b.type === 'comm' || b.type === 'ind') base += 3 * (b.lv || 1); });
-  const income = Math.round(base * incomeMult());
-  state.coins += income;
-  state.pop = Math.max(0, Math.round(state.buildings.filter(b => b.type === 'res').reduce((a, b) => a + 40 + 25 * ((b.lv || 1) - 1), 0) * (0.6 + state.happy / 160)));
+  const popT = STATS.popTarget;
+  state.pop += (popT - state.pop) * 0.055;
+  if (Math.abs(popT - state.pop) < 0.4) state.pop = popT;
+  const inc = incomeRate();
+  state.coins += inc;
+  state.monthIncome += inc;
   updateHUD();
   dirty = true;
-}, 1000);
+}
+setInterval(simTick, 1000);
+
+/* ---------- بداية شهر جديد: تقرير + موسم + حدث ---------- */
+function seasonNote(sea) {
+  if (sea.key === 'summer') return 'الطلب على المياه بيزيد';
+  if (sea.key === 'winter') return 'الطلب على الكهرباء بيزيد';
+  if (sea.key === 'autumn') return 'الدخل بيرتفع شوية';
+  return 'الجو معتدل';
+}
+
+function onMonth() {
+  state.lastReport = {
+    m: state.date.m, y: state.date.y,
+    income: Math.round(state.monthIncome),
+    pop: Math.round(state.pop),
+    popDelta: Math.round(state.pop - state.monthPop),
+    happy: Math.floor(state.happy),
+    alerts: cityAlerts().length
+  };
+  state.monthIncome = 0;
+  state.monthPop = state.pop;
+  state.date.m += 1;
+  if (state.date.m > 11) { state.date.m = 0; state.date.y += 1; }
+  SND.month();
+  updateHUD();
+  dirty = true;
+  const next = seasonNow();
+  if (next !== state.lastSeason) {
+    state.lastSeason = next;
+    toast(`دخل ${next.name} — ${seasonNote(next)}`, 2800);
+  }
+  maybeEvent();
+}
 
 /* ---------- الوضع الأفقي ---------- */
 const appEl = document.getElementById('app');
@@ -1053,7 +1440,7 @@ window.addEventListener('orientationchange', () => setTimeout(resizeAll, 120));
    الحفظ التلقائي — مفتاح خاص باللعبة دي لوحدها
    ============================================================ */
 var SAVE_KEY = 'metropol.iso';
-var SAVE_V = 1;
+var SAVE_V = 2;
 var dirty = false;
 var saveTimer = 0;
 
@@ -1102,7 +1489,7 @@ function loadSave(){
   if (!raw) return 0;
   var d = null;
   try { d = JSON.parse(raw); } catch (e) { return 0; }
-  if (!d || d.v !== SAVE_V || !Array.isArray(d.buildings)) return 0;
+  if (!d || (d.v !== 1 && d.v !== SAVE_V) || !Array.isArray(d.buildings)) return 0;
 
   var list = d.buildings.filter(function(b){
     return b && BUILDINGS[b.t] && b.x >= 0 && b.z >= 0 && b.x < GRID && b.z < GRID;
@@ -1143,6 +1530,8 @@ function loadSave(){
   rebuildGlowLayer();
   rebuildCurves();
   updateHUD();
+  state.pop = Math.min(state.pop, Math.max(0, STATS.homes));
+  state.monthPop = state.pop;
   dirty = false;
   return made;
 }
@@ -1165,16 +1554,19 @@ function seedTown() {
     ['res', 14, 14], ['res', 16, 14], ['res', 14, 15], ['res', 16, 15],
     ['res', 14, 17], ['res', 16, 17], ['res', 13, 15], ['res', 17, 17],
     ['comm', 13, 17], ['comm', 17, 15],
-    ['park', 13, 14], ['park', 16, 18],
+    ['park', 14, 13], ['park', 16, 18],
     ['service', 14, 18],
-    ['ind', 18, 14]
+    ['ind', 18, 16]
   ];
   plan.forEach(p => { if (!occupied(p[1], p[2])) addBuilding(p[1], p[2], p[0], 1, true); });
   state.buildings.forEach(b => { if (b.type === 'road') rebuildRoad(b); });
   state.coins = 620;
+  updateHUD();
   state.happy = happyTarget();
-  state.pop = state.buildings.filter(b => b.type === 'res').reduce((a, b) => a + 40, 0);
-  state.power = 6; state.water = 8; state.store = 12;
+  state.pop = Math.round(STATS.popTarget * 0.85);
+  state.monthPop = state.pop;
+  state.store = 12;
+  state.lastSeason = seasonNow();
   target.x = 0.3; target.z = 0.9; setView(11);
   camAngle = Math.PI / 4;
   updateCamera();
@@ -1213,7 +1605,7 @@ function screenOf(gx, gz){
   }
   return { x: lx, y: ly };
 }
-window.__metro = { state, buildAt, demolishAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY };
+window.__metro = { state, buildAt, demolishAt, paintRoad, screenOf, pickCell, setView, camera, renderer, scene, cars, BUILDINGS, saveNow, snapshot, loadSave, SAVE_KEY, simTick, recalc, incomeRate, cityAlerts, hasRoad, getStats: () => STATS, onMonth, openEvent, EVENTS };
 window.state = state;
 window.clamp = clamp;
 window.updateHUD = updateHUD;
