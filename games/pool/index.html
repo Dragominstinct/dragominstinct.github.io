@@ -132,9 +132,79 @@
   body.land .hint{display:none}
   body.land #spinCv{width:46px;height:46px}
   body.land .spin .lab{display:none}
+  @media (min-width:900px){
+    .mwrap{max-width:860px}
+    h1{font-size:42px}
+    .sub{font-size:15px;max-width:560px;line-height:2}
+    .kicker{font-size:10px}
+    .cards{gap:12px}
+    .card2{min-height:116px;padding:15px 14px;border-radius:18px}
+    .card2 .t{font-size:17px}
+    .card2 .d{font-size:12px}
+    .card2 svg{width:32px;height:32px}
+    .card2.wide{min-height:100px;padding:16px 18px}
+    .card2.wide .t{font-size:20px}
+    .card2.wide svg{width:40px;height:40px}
+    .lv{min-height:104px;border-radius:16px}
+    .lv .n{font-size:20px}
+    .lv .nm{font-size:11.5px;min-height:26px}
+    .lv .st{font-size:13px}
+    .chips button{font-size:14px;min-height:66px}
+    .chips button small{font-size:10px}
+    .go{min-height:58px;font-size:16px}
+    .mfoot button{height:50px;font-size:12.5px;padding:0 20px}
+    .best{font-size:12.5px}
+    .bar{min-height:62px;padding:6px 10px}
+    .bar a,.bar button{width:50px;height:50px}
+    .bar .mode{font-size:18px}
+    .bar .sub2{font-size:11px;letter-spacing:.22em}
+    .pchip{font-size:12.5px;padding:6px 14px;gap:8px}
+    .pchip .pn{max-width:180px}
+    .pchip .dot{width:13px;height:13px}
+    .pmid{font-size:11px}
+    .pmid b{font-size:20px}
+    .hint{font-size:12px;letter-spacing:.1em}
+    .spin{padding:6px 9px 5px}
+    #spinCv{width:72px;height:72px}
+    .spin .lab{font-size:10px}
+    .toast{font-size:13px;padding:9px 20px;top:56px}
+    .card{max-width:440px;padding:24px 22px}
+    .card h2{font-size:36px}
+    .card p{font-size:13px}
+    .stats b{font-size:17px}
+    .stats div{font-size:10.5px;padding:8px 6px}
+    .card button{min-height:52px;font-size:15px}
+  }
+  @media (min-width:700px) and (max-width:899px){
+    .mwrap{max-width:680px}
+    h1{font-size:40px}
+    .sub{font-size:14px;max-width:520px}
+    .card2{min-height:124px;padding:14px 12px;border-radius:16px}
+    .card2 .t{font-size:16px}
+    .card2 .d{font-size:11px}
+    .card2 svg{width:30px;height:30px}
+    .card2.wide{min-height:112px}
+    .card2.wide .t{font-size:19px}
+    .card2.wide svg{width:36px;height:36px}
+    .lv{min-height:116px}
+    .lv .n{font-size:19px}
+    .lv .nm{font-size:11px}
+    .lv .st{font-size:12px}
+    .chips button{font-size:14px;min-height:62px}
+    .go{min-height:54px;font-size:15px}
+    .mfoot button{height:48px}
+    .bar{min-height:56px}
+    .bar a,.bar button{width:48px;height:48px}
+    .bar .mode{font-size:16px}
+    .pchip{font-size:12px;padding:5px 12px}
+    .pmid b{font-size:18px}
+    #spinCv{width:64px;height:64px}
+    .card{max-width:400px}
+    .card h2{font-size:32px}
+  }
   @media (max-height:430px){
-    .bar{min-height:40px;padding:2px 6px}
-    .bar a,.bar button{width:38px;height:38px}
+    .bar{min-height:48px;padding:2px 6px}
+    .bar a,.bar button{width:44px;height:44px}
     h1{font-size:23px}
     .mwrap{max-width:660px;padding:0}
     .card2{min-height:70px}
@@ -244,12 +314,12 @@
   </div>
 </div>
 
-<script src="../shared/core.js?v=110"></script>
+<script src="../shared/core.js?v=111"></script>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id);};
-function ar(n){return String(n).replace(/[0-9]/g,function(d){return '0123456789'[+d];});}
+function ar(n){return String(n);}
 function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 function dist(ax,ay,bx,by){var dx=bx-ax,dy=by-ay;return Math.sqrt(dx*dx+dy*dy);}
 function rnd(){return Math.random();}
@@ -606,6 +676,7 @@ function doShoot(ang,power,pl){
   S.ballInHand=false;
   S.aiAim=null;
   S.stats.shots++;
+  kb.on=false;
   sndStrike(power);
   return true;
 }
@@ -705,7 +776,7 @@ function matchStats(){
     ['كور',ar(S.stats.pots)],
     ['ضربات',ar(S.stats.shots)],
     ['فاولات',ar(S.stats.fouls)],
-    ['دقة',ar(acc)+'٪'],
+    ['دقة',ar(acc)+'%'],
     ['أطول سلسلة',ar(S.stats.best)],
     ['الوقت',ar(Math.floor(sec/60))+':'+ar(('0'+(sec%60)).slice(-2))]
   ];
@@ -1121,7 +1192,9 @@ function drawAim(){
     drawShotLine(Math.cos(S.aiAim.ang),Math.sin(S.aiAim.ang),S.aiAim.power,'ai');
     return;
   }
-  if(S.phase!=='aim'||!S.aim) return;
+  if(S.phase!=='aim') return;
+  if(kb.on){ drawShotLine(Math.cos(kb.ang),Math.sin(kb.ang),kb.power,'you'); return; }
+  if(!S.aim) return;
   var dx=cue.x-S.aim.x, dy=cue.y-S.aim.y, d=Math.sqrt(dx*dx+dy*dy);
   if(d<0.012) return;
   drawShotLine(dx/d,dy/d,clamp(d/0.62,0,1),'you');
@@ -1189,6 +1262,8 @@ function drawSpin(){
 
 
 /* ---------- ui ---------- */
+var finePointer=false;
+try{ finePointer=window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches; }catch(e){}
 var toastT=0;
 function toast(msg,kind){
   var el=$('toast');
@@ -1216,6 +1291,7 @@ function updateUI(){
   else if(S.mode==='challenge'){ $('plab').textContent='ضربات'; $('pval').textContent=ar(Math.max(0,S.lvShots-S.lvUsed)); }
   else { $('plab').textContent='الدور'; $('pval').textContent=(S.turn===0?'أنت':(pvp?'لاعب 2':'الكمبيوتر')); }
   var h='اسحب للخلف وارمي';
+  if(finePointer) h='اسحب · أو الأسهم تصوّب وSpace تضرب';
   if(S.phase==='inhand') h='اسحب الكرة البيضا وحطها في مكان تاني';
   else if(S.phase==='ai') h='الكمبيوتر بيفكر…';
   else if(S.mode==='challenge') h=LEVELS[S.level].d;
@@ -1275,6 +1351,7 @@ function startMatch(mode){
   $('modeSub').textContent = mode==='ai'?['هاوي','محترف','أسطورة'][S.aiLevel]:'لاعب 1 ضد لاعب 2';
   hideScreens(); hideOver(); updateUI();
   musicStart();
+  if(finePointer) setTimeout(function(){ toast('الأسهم تصوّب · Space تضرب · Esc قائمة','good'); },350);
 }
 function startFree(){
   S.mode='free'; S.turn=0; S.score=0; S.streak=0; S.aim=null; S.ballInHand=false; S.aiAim=null;
@@ -1340,7 +1417,62 @@ spinCv.addEventListener('pointerdown',function(e){ spinDrag=true; spinAt(e); e.p
 spinCv.addEventListener('pointermove',function(e){ if(spinDrag){ spinAt(e); e.preventDefault(); } },{passive:false});
 spinCv.addEventListener('pointerup',function(){ spinDrag=false; });
 spinCv.addEventListener('pointercancel',function(){ spinDrag=false; });
-window.addEventListener('keydown',function(e){ if(e.code==='Space') e.preventDefault(); });
+/* keyboard: arrows aim, space/enter shoots, esc menu */
+var kb={on:false,ang:0,power:0.55};
+function kbStart(){
+  if(kb.on) return;
+  kb.on=true;
+  var tg=null,best=1e9;
+  for(var i=0;i<balls.length;i++){
+    var b=balls[i]; if(!b.alive||b.cue) continue;
+    var d=dist(cue.x,cue.y,b.x,b.y);
+    if(d<best){ best=d; tg=b; }
+  }
+  if(tg) kb.ang=Math.atan2(tg.y-cue.y,tg.x-cue.x);
+  else kb.ang=Math.atan2(0.5-cue.y,1.4-cue.x);
+  kb.power=0.55;
+  S.aim=null;
+}
+function kbRotate(deltaScreen){
+  var ux=Math.cos(kb.ang), uy=Math.sin(kb.ang), sx, sy;
+  if(G.land){ sx=ux; sy=uy; } else { sx=uy; sy=ux; }
+  var cs=Math.cos(deltaScreen), sn=Math.sin(deltaScreen);
+  var nx=sx*cs-sy*sn, ny=sx*sn+sy*cs;
+  if(G.land){ ux=nx; uy=ny; } else { ux=ny; uy=nx; }
+  kb.ang=Math.atan2(uy,ux);
+}
+function goMenu(){
+  hideOver(); S.phase='menu'; S.mode='menu'; rack(); kb.on=false;
+  renderBest();
+  $('modeLabel').textContent='بلياردو'; $('modeSub').textContent='8 كرات';
+  showScreen('menu'); updateUI(); musicStop();
+}
+window.addEventListener('keydown',function(e){
+  if(e.key===' '||e.code==='Space'||e.key==='Enter') e.preventDefault();
+  var k=e.key;
+  if(k==='Escape'){
+    if(!$('over').classList.contains('hide')){ hideOver(); if(S.mode!=='menu') goMenu(); return; }
+    if($('levels').classList.contains('on')||$('diff').classList.contains('on')){ showScreen('menu'); return; }
+    if(S.mode!=='menu'){ goMenu(); return; }
+    return;
+  }
+  if(S.mode==='menu'&&(k==='Enter'||k===' ')){ startMatch('ai'); return; }
+  if(S.phase!=='aim'&&S.phase!=='inhand') return;
+  if(k==='ArrowLeft'||k==='ArrowRight'||k==='ArrowUp'||k==='ArrowDown'){
+    e.preventDefault(); kbStart();
+    var step=e.shiftKey?0.006:0.022;
+    if(k==='ArrowLeft') kbRotate(-step);
+    else if(k==='ArrowRight') kbRotate(step);
+    else if(k==='ArrowUp') kb.power=clamp(kb.power+0.05,0.08,1);
+    else kb.power=clamp(kb.power-0.05,0.08,1);
+    return;
+  }
+  if(k===' '||k==='Enter'){
+    if(S.phase!=='aim') return;
+    e.preventDefault(); kbStart();
+    doShoot(kb.ang,kb.power,0);
+  }
+});
 
 /* first gesture unlocks audio */
 var audioUnlocked=false;
@@ -1455,6 +1587,7 @@ window.__P={
   ai:function(){ S.phase='ai'; S.aiAt=0; },
   best:function(){ var b=findBestShot(S.turn); return b?{ax:b.ax,ay:b.ay,power:b.power,ball:b.ball.num,pocket:b.pocket}:null; },
   placeCue:function(){ return aiPlaceCue(); },
+  kb:function(){ return {on:kb.on,ang:kb.ang,power:kb.power}; },
   snap:snapState, restore:restoreState,
   setup:function(list,cx,cy){
     balls=[]; dying=[]; shot=null; S.mode='free'; S.ballInHand=false;
@@ -1556,7 +1689,7 @@ init();
 })();
 
 </script>
-<script data-build="110">
+<script data-build="111">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);

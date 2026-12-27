@@ -1,5 +1,5 @@
 <!doctype html><html><head>
-<link rel="icon" href="data:,"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-build="110">
+<link rel="icon" href="data:,"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><script data-build="111">
 /* Build stamp: if the published stamp is newer than the one this page booted with, reload once with the new
    URL so a cached copy of the hub or the game cannot serve an old build. */
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
 button,input,select{font:inherit;color:inherit}
-button{background:linear-gradient(180deg,#1d3350,#152538);border:1px solid #3a526b;border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer;min-height:44px}
+button{background:linear-gradient(180deg,#1d3350,#152538);border:1px solid #3a526b;border-radius:10px;padding:8px 11px;font-size:12px;cursor:pointer;min-height:44px;min-width:44px}
 button:active{filter:brightness(1.25)}button:disabled{opacity:.38;cursor:not-allowed}
 button.primary{border-color:#927847;color:#f1d79d;background:#2a2417}button.danger{border-color:#8a4a45;color:#f0a8a2;background:#2a1a1a}button.good{border-color:#3f7f66;color:#a9e0c6;background:#142a22}button.small{padding:5px 9px;min-height:44px;font-size:11px}
 select,input[type=number],input[type=text]{background:#0b1827;border:1px solid var(--line);border-radius:8px;padding:8px;min-width:0;font-size:13px;user-select:text;-webkit-user-select:text}
@@ -69,6 +69,27 @@ h2,h3,p{margin:0}h2{font-size:16px;color:var(--gold)}h3{font-size:12px;color:var
 .sub{display:flex;gap:4px;margin:0 0 6px;overflow-x:auto;scrollbar-width:none}.sub::-webkit-scrollbar{display:none}.sub button{flex:none;font-size:11px;padding:5px 9px;min-height:30px}.sub button.on{border-color:var(--gold);color:var(--gold);background:#2a2417}
 .nb{display:inline-block;min-width:16px;padding:0 4px;border-radius:8px;background:#c44848;color:#fff;font-size:10px;margin-inline-start:4px;line-height:16px}
 @media(min-width:760px){#sheet{height:38%}}
+/* ==== شاشات عريضة/عرضية: اللوحة على الجنب والخريطة تاخد الباقي ==== */
+@media (min-width:900px){
+  #app{display:grid;grid-template-columns:minmax(0,1fr) min(430px,36vw);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hd hd" "rs rs" "mp sd"}
+  header{grid-area:hd}#resbar{grid-area:rs}#mapwrap{grid-area:mp}
+  #sheet{grid-area:sd;height:auto;max-height:none;border-radius:0;border-top:0;border-inline-start:1px solid #3a526b;box-shadow:-14px 0 34px rgba(0,0,0,.45)}
+  #sheet::before{display:none}
+  #goal{font-size:12px;padding:7px 11px}
+}
+@media (orientation:landscape) and (max-height:600px){
+  #app{display:grid;grid-template-columns:minmax(0,1fr) min(58vw,430px);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"hd hd" "rs rs" "mp sd"}
+  header{grid-area:hd}#resbar{grid-area:rs}#mapwrap{grid-area:mp}
+  #sheet{grid-area:sd;height:auto;max-height:none;border-radius:0;border-top:0;border-inline-start:1px solid #3a526b;box-shadow:-14px 0 34px rgba(0,0,0,.45)}
+  #sheet::before{display:none}
+  #hint{font-size:11px;padding:6px 8px}
+}
+/* أهداف اللمس: عرض كافٍ لكل زرار */
+.hbtns button{min-width:44px}
+#tabs #fold{width:46px;min-width:46px}
+#zoom button{width:46px;height:46px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #d9b66b;outline-offset:2px}
+.kbdhint{font-size:10.5px;color:var(--muted);text-align:center;margin-top:6px}
 .ic{width:14px;height:14px;display:inline-block;vertical-align:-2.5px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .big .ic{width:20px;height:20px;stroke-width:1.6;vertical-align:-4px}
 .chip .ic{width:13px;height:13px;vertical-align:-2px;opacity:.9}
@@ -2293,8 +2314,8 @@ const Engine = (function () {
   const hourStamp = h => 'ي' + (Math.floor(h / 24) + 1) + ' ' + String(h % 24).padStart(2, '0') + ':00';
 
 
-  const AR_D = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
-  const AD = v => String(v).replace(/[0-9]/g, d => AR_D[+d]);
+  // أرقام لاتينية في كل ما يراه اللاعب (طلب حمو)
+  const AD = v => String(v);
   function adText(root) {
     if (!root) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
@@ -3184,6 +3205,7 @@ const Engine = (function () {
       '<div class="tip"><b>هيئة الأركان (تبويب «القيادة»):</b> جنّد قادة وعيّنهم على جيش أو مدينة. القائد على جيش بيدّيه بونص هجوم وسرعة (أقوى لو الجيش فيه وحدات من تخصصه)، وبيكسب خبرة من المعارك ويترقّى، وممكن يتجرح أو يستشهد. القائد في مدينة = حاكم عسكري: دفاع أعلى، معنويات أحسن، واضطراب أقل. لكل قائد <b>مهارة</b> واحدة كل 24 ساعة.</div>' +
       '<div class="tip"><b>المعارك الميدانية:</b> الجيش اللي وضعه <b>«اعتراض»</b> بيهجم على جيوش العدو اللي تعدّي قريبة منه (560 كم بري). «زحف» يمشي على وجهته، «دفاع» بيستقبل الضرب بصلابة. تقدر من تبويب الجيوش تدوس <b>🎯 اعتراض</b> على جيش عدو وتحوّل أقرب جيش ليك لمطاردته.</div>' +
       '<div class="tip"><b>التعبئة العامة:</b> من شاشة «القيادة» تقدر تعلن تعبئة: هجوم +15% ودخل +10% لمدة 24 ساعة مقابل ' + fmt(E.MOB.cost) + '، وبعدها انتظار ' + E.MOB.cool + ' ساعة.</div>' +
+      '<div class="tip"><b>كيبورد وماوس:</b> الأسهم للتحريك · + و− للتقريب · Enter تشغيل/إيقاف (أو تأكيد النافذة) · Esc إغلاق/إلغاء · 1–6 للتبويبات · عجلة الماوس للتقريب · M للقائمة.</div>' +
       '<div class="btns"><button class="primary" id="hwOk">تمام</button></div>', box => { box.querySelector('#hwOk').onclick = closeModal; });
   }
 
@@ -3805,6 +3827,54 @@ const Engine = (function () {
     if (win) SND.win(); else SND.lose();
     buzz(win ? [16, 50, 16] : 40);
   }
+
+  /* ---------- الكيبورد (للب وكمبيوتر) ---------- */
+  const KEY_TABS = ['country', 'armies', 'cmd', 'tech', 'world', 'log'];
+  window.addEventListener('keydown', e => {
+    if (!G) return;
+    const k = e.key;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+      if (k === 'Escape') { e.target.blur(); e.preventDefault(); }
+      return;
+    }
+    const modalOn = $('modal').classList.contains('on');
+    if (k === 'Escape') {
+      e.preventDefault();
+      if (modalOn) closeModal();
+      else if (targetMode) { $('bannerCancel').click(); }
+      else if (sel) { sel = null; renderAll(); dirty = true; }
+      else if (sheetMin) setMin(false);
+      return;
+    }
+    if (k === 'Enter') {
+      if (modalOn) {
+        const b = document.querySelector('#modalBox button.primary, #modalBox #qYes');
+        if (b) { e.preventDefault(); b.click(); }
+        return;
+      }
+      e.preventDefault(); running = !running; if (!running) save(false); updatePlayBtn(); return;
+    }
+    if (k === ' ') { e.preventDefault(); running = !running; updatePlayBtn(); return; }
+    if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown') {
+      e.preventDefault();
+      const step = 46 / view.k;
+      if (k === 'ArrowLeft') view.cx += step;
+      if (k === 'ArrowRight') view.cx -= step;
+      if (k === 'ArrowUp') view.cy -= step;
+      if (k === 'ArrowDown') view.cy += step;
+      clampView(); dirty = true; return;
+    }
+    if (k === '+' || k === '=') { e.preventDefault(); zoomBy(1.25); return; }
+    if (k === '-' || k === '_') { e.preventDefault(); zoomBy(1 / 1.25); return; }
+    if (k === 'Home' || k === 'h') { e.preventDefault(); focus(G.me, 6); return; }
+    if (k === 'm' || k === 'M') { e.preventDefault(); openMenu(); return; }
+    if (k >= '1' && k <= '6') {
+      e.preventDefault();
+      tab = KEY_TABS[+k - 1]; if (sheetMin) setMin(false); $('body').scrollTop = 0; renderSheet(); return;
+    }
+    if (k === 'Tab' && sheetMin) setMin(false);
+  });
 
   window.addEventListener('resize', resize);
   new ResizeObserver(resize).observe($('mapwrap'));
