@@ -1,7 +1,7 @@
 // Service worker للعبة: تخزين كامل عشان تفتح أوفلاين، وتنقّل من الشبكة الأول
 // عشان أي نشر جديد يوصل للتطبيق المثبّت من أول فتحة.
 const CACHE = 'chess-v2';
-const ASSETS = ['./', './index.html'];
+const ASSETS = ['./', './index.html', './icons/chess.webp'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
