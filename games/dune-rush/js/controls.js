@@ -31,8 +31,10 @@ export class Controls {
       } else t = e;
       if (!t) return;
       const dx = t.clientX - this._startX;
-      // نسبي: ٩٠ بكسل = أقصى لفّة
-      this._dragSteer = clamp(dx / 90, -1, 1);
+      // نسبي: ٨٠ بكسل = أقصى لفّة، ومنطقة ميتة صغيرة في النص
+      const dead = 5;
+      const v = Math.abs(dx) <= dead ? 0 : (dx - Math.sign(dx) * dead) / 80;
+      this._dragSteer = clamp(v, -1, 1);
     };
     const end = () => { this._active = false; this._pointerId = null; this._dragSteer = 0; };
 

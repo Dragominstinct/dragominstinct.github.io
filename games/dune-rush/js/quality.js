@@ -6,21 +6,21 @@
 export const PRESETS = {
   low: {
     key: 'low', label: 'منخفض', en: 'LOW',
-    pixelRatio: 0.62, shadows: true, shadowSize: 512, shadowRadius: 2,
+    pixelRatio: 1.25, shadows: true, shadowSize: 512, shadowRadius: 2,
     terrainSegs: 96, particles: 600, reflSize: 128, reflEvery: 3, dustSteps: 10,
     palms: 12, fronds: 5, grass: 0, rocks: 20, flagCols: 7, flagRows: 5, clothIter: 2,
     cells: 8, scorpions: 1, terrainDetail: 1, rippleRepeat: 1,
   },
   medium: {
     key: 'medium', label: 'متوسط', en: 'MED',
-    pixelRatio: 1.0, shadows: true, shadowSize: 1024, shadowRadius: 2,
+    pixelRatio: 1.4, shadows: true, shadowSize: 1024, shadowRadius: 2,
     terrainSegs: 128, particles: 1400, reflSize: 224, reflEvery: 2, dustSteps: 16,
     palms: 18, fronds: 6, grass: 160, rocks: 28, flagCols: 9, flagRows: 6, clothIter: 3,
     cells: 10, scorpions: 2, terrainDetail: 2, rippleRepeat: 1,
   },
   high: {
     key: 'high', label: 'عالي', en: 'HIGH',
-    pixelRatio: 1.35, shadows: true, shadowSize: 1536, shadowRadius: 2,
+    pixelRatio: 1.7, shadows: true, shadowSize: 1536, shadowRadius: 2,
     terrainSegs: 160, particles: 2600, reflSize: 384, reflEvery: 1, dustSteps: 24,
     palms: 24, fronds: 8, grass: 320, rocks: 34, flagCols: 11, flagRows: 7, clothIter: 4,
     cells: 12, scorpions: 2, terrainDetail: 2, rippleRepeat: 1,
@@ -89,7 +89,8 @@ export class Quality {
     this.level = level;
     this.preset = PRESETS[level];
     if (manual) this.auto = false;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.preset.pixelRatio));
+    // أرضية الدقة: مفيش تنزيل تحت ١.٢٥× — المنخفض بيقلّل التأثيرات مش وضوح الصورة
+    this.renderer.setPixelRatio(Math.max(1.25, Math.min(window.devicePixelRatio || 1, this.preset.pixelRatio)));
     this.apply(this.preset, level, initial);
     this._lowFor = 0; this._highFor = 0; this._cool = initial ? 3 : 6;
     if (changed || initial) this._emit();

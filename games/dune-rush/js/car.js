@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.min.js';
 import { clamp, lerp, damp, raycastHeightfield, smoothstep } from './util.js';
 import { buildCarModel, makePaintMaps } from './car-model.js';
+import { mergeByMaterial } from './merge.js';
 
 const WHEEL_R = 0.35;
 const WHEELBASE = 2.92;
@@ -64,9 +65,11 @@ export class Car {
       color: 0x0f2f5e, metalness: 0.8, roughness: 0.44,
       clearcoat: 0.85, clearcoatRoughness: 0.3, envMapIntensity: 0.7,
     });
+    // زجاج الكابينة: معتم (مش شفاف) — الشفافية كانت بتورّي الفرش/القشرة الحمرا
+    // من بعيد فبتتحسب «أحمر على السقف». بقى زجاج غامق لامع.
     const glass = new THREE.MeshPhysicalMaterial({
-      color: 0x0a141c, metalness: 0.2, roughness: 0.03,
-      transmission: 0.75, transparent: true, opacity: 0.85, envMapIntensity: 1.8,
+      color: 0x0a1118, metalness: 0.2, roughness: 0.04,
+      transmission: 0.25, transparent: true, opacity: 0.9, envMapIntensity: 1.7,
     });
     const gold = new THREE.MeshStandardMaterial({ color: 0x7d838c, metalness: 0.9, roughness: 0.34, envMapIntensity: 0.9 });
     const chrome = new THREE.MeshStandardMaterial({ color: 0xd7dee6, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.05 });
@@ -87,7 +90,7 @@ export class Car {
       if (o) o.material = carbon;
     }
     const leather = new THREE.MeshStandardMaterial({ color: 0x241d17, metalness: 0.05, roughness: 0.78 });
-    for (const n of ['leather', 'steering_leather', 'steering_trim', 'carpet']) {
+    for (const n of ['leather', 'steering_leather', 'steering_trim', 'carpet', 'trim']) {
       const o = root.getObjectByName(n);
       if (o) o.material = leather;
     }
@@ -99,7 +102,37 @@ export class Car {
       const o = root.getObjectByName(n);
       if (o) o.material = chrome;
     }
+    // «brakes» في الموديل ده قشرة حمرا مكرّرة فوق الهيكل ومن جوه الكابينة،
+    // وبتطلع خطوط حمرا مقطّعة على السقف والزجاج — بنشيلها (الفوانيس من «lights_red»).
+    const brakesShell = root.getObjectByName('brakes');
+    if (brakesShell) brakesShell.visible = false;
+    // أجزاء مقصود إخفاؤها: setDetail مايرجّعهاش تاني (كان بيرجّع «brakes» في
+    // كل تغيير جودة، فالقشرة الحمرا المكرّرة كانت بترجع على السقف بعد ثانيتين)
+    // الكابينة جوّاها بيتشال خالص: الفرش/القشرة الحمرا كانت بتبان من الزجاج
+    // وبتتحسب «أحمر على السقف» من مسافة اللعب — والزجاج نفسه بيفضل مكانه.
+    this._hiddenParts = new Set([
+      'brakes', 'glass', 'interior_light', 'interior_dark', 'leather', 'trim', 'carpet',
+      'steering_carbon', 'steering_leather', 'steering_trim', 'steering_metal',
+      'steering_centre', 'steering_red_lights', 'steering_column',
+    ]);
+    // قشرة الإضاءة الحمرا في الموديل متكرّرة فوق الهيكل بالظبط (z-fighting):
+    // كانت بتطلع خطوط حمرا مقطّعة على السقف والزجاج. بنزحزحها لورا (offset موجب)
+    // فالهيكل بيكسب دايمًا على الأسطح المكرّرة، والفوانيس الحقيقية (بارزة) بتفضل باينة.
+    root.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      if (m && m.name === 'Taillight_Glass') {
+        m.polygonOffset = true;
+        m.polygonOffsetFactor = 8;
+        m.polygonOffsetUnits = 8;
+        m.needsUpdate = true;
+      }
+    });
     root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    for (const n of this._hiddenParts) {
+      const o = root.getObjectByName(n);
+      if (o) o.visible = false;
+    }
     const wheelNames = ['wheel_fl', 'wheel_fr', 'wheel_rl', 'wheel_rr'];
     this.wheels = [];
     this.wheelBase = [];
@@ -113,6 +146,8 @@ export class Car {
       box.getSize(size);
       this.wheelRadius = Math.max(size.y, size.z) / 2;
     }
+    // الدمج التجريبي للميشات اتفك: كان بيلخبط مكان جزء من جسم العربية
+    // (شريحة طايرة فوق السقف). العربية بتترسم ميشاتها الأصلية لحد ما نلاقي دمج آمن.
     this.modelRoot.add(root);
     this.root = root;
     this.ready = true;
@@ -123,12 +158,14 @@ export class Car {
   setDetail(hi) {
     this.detailHigh = hi;
     if (!this.root) return;
-    for (const n of ['leather', 'leather_red', 'interior_dark', 'carpet', 'steering_wheel', 'interior_light']) {
-      const o = this.root.getObjectByName(n);
-      if (o) o.visible = hi;
-    }
-    // في الجودة الواطية العربية مش بتدخل خريطة الظل (توفير ~٣٥٠ ألف مثلث)
-    this.root.traverse((o) => { if (o.isMesh) o.castShadow = hi; });
+    // الداخلية تفضل ظاهرة في كل المستويات: إخفاؤها كان بيكشف قشرة حمرا مكرّرة
+    // جوه الكابينة (شكلها كان بيبان كخطوط حمرا مقطّعة). التوفير بقى في الظل بس.
+    const hidden = this._hiddenParts || new Set();
+    this.root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.visible = !hidden.has(o.name);
+      o.castShadow = hi;
+    });
     if (!this.blob) this._makeBlobShadow();
   }
 

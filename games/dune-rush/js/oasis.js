@@ -144,12 +144,18 @@ export class Water {
     const prevTarget = this.renderer.getRenderTarget();
     this.renderer.clippingPlanes = [this.clipPlane];
     this.mesh.visible = false;
+    // الأشياء التقيلة مش محتاجة تنعكس في الماية (العربية/البوابات/الصخور/الغبار)
+    // — ده بيقلّل نداءات ومثلثات الرندر التاني للنص تقريبًا
+    const skip = this.skipList || [];
+    const wasVis = skip.map((o) => o.visible);
+    for (const o of skip) o.visible = false;
     this.renderer.setRenderTarget(this.rt);
     this.renderer.clear();
     this.renderer.render(scene, mc);
     this.renderer.setRenderTarget(prevTarget);
     this.renderer.clippingPlanes = prevClip;
     this.mesh.visible = true;
+    for (let i = 0; i < skip.length; i++) skip[i].visible = wasVis[i];
   }
 
   update(dt, time) {

@@ -10,6 +10,7 @@ import { Scorpion } from './scorpion.js';
 import { AudioSys } from './audio.js';
 import { Controls } from './controls.js';
 import { Race, GATE_COUNT, LAPS } from './race.js';
+import { Track } from './track.js';
 import { Hud } from './hud.js';
 import { clamp, damp, lerp } from './util.js';
 import { GLTFLoader, DRACOLoader, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../vendor/gltfloader.min.js';
@@ -33,6 +34,7 @@ renderer.setSize(window.innerWidth, window.innerHeight, false);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0xdcc39a, 250, 780);
 const camera = new THREE.PerspectiveCamera(62, 1.7, 0.4, 900);
+let portraitCam = 1;   // ١ في الوضع العرضي، لحد ٢ في الطولي (بيتظبط في resize)
 // بلوم (بعد المعالجة) — بيتطفي في الجودة المنخفضة
 let composer = null;
 let bloomPass = null;
@@ -45,7 +47,7 @@ const initialLevel = quality.detect();
 quality.level = initialLevel;
 quality.preset = PRESETS[initialLevel];
 quality.apply = applyQuality;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality.preset.pixelRatio));
+renderer.setPixelRatio(Math.max(1.25, Math.min(window.devicePixelRatio || 1, quality.preset.pixelRatio)));
 const preset0 = quality.preset;
 
 // ---------- السما ----------
@@ -189,6 +191,7 @@ try {
   console.warn('car model failed', err);
 }
 const race = new Race(scene, terrain);
+const track = new Track(scene, terrain);
 const rocks = new RockField(scene, terrain, 10);
 const particles = new SandParticles(scene, 4200);
 particles.setCount(preset0.particles);
@@ -232,7 +235,8 @@ addFlag(terrain.oasis.x + 18, terrain.oasis.y + 6, 0.9, 1.35);
 
 // ---------- عقارب ----------
 const scorpions = [];
-for (const t of [0.18, 0.62]) {
+const scorpSpots = [0.18, 0.62].slice(0, Math.max(1, preset0.scorpions || 2));
+for (const t of scorpSpots) {
   const p = terrain.pointAt(t, 13);
   scorpions.push(new Scorpion(scene, terrain, p.x, p.z, 1.5));
 }
@@ -249,7 +253,8 @@ const controls = new Controls(app);
 
 // ---------- الجودة: التطبيق الحيّ ----------
 function applyQuality(preset, level) {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, preset.pixelRatio));
+  // نفس أرضية الدقة اللي في quality.js: مفيش تنزيل تحت ١.٢٥×
+  renderer.setPixelRatio(Math.max(1.25, Math.min(window.devicePixelRatio || 1, preset.pixelRatio)));
   particles.setPixelRatio(renderer.getPixelRatio());
   particles.setCount(preset.particles);
   water.setQuality(preset);
@@ -275,22 +280,24 @@ bloomPass = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.5, 0.82);
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-// ---------- مقاس الشاشة + لاندسكيب إجباري ----------
+// ---------- مقاس الشاشة ----------
 function resize() {
   const w = Math.max(1, app.clientWidth);
   const h = Math.max(1, app.clientHeight);
   renderer.setSize(w, h, false);
   if (composer) composer.setSize(w, h);
   camera.aspect = w / h;
+  // في الوضع الطولي بنوسّع الزاوية ونبعّد الكاميرا شوية عشان المسار يبان
+  portraitCam = camera.aspect < 1 ? clamp(1 / camera.aspect, 1, 2.0) : 1;
   camera.updateProjectionMatrix();
 }
+// الوضع الطولي شغال عادي: المقاس بيتبع الشاشة، والكاميرا بتتظبط على النسبة
 function updateOrientation() {
-  const portrait = window.innerHeight > window.innerWidth;
-  document.documentElement.classList.toggle('rotated', portrait);
   resize();
 }
 window.addEventListener('resize', updateOrientation);
-window.addEventListener('orientationchange', () => setTimeout(updateOrientation, 120));
+window.addEventListener('orientationchange', () => setTimeout(updateOrientation, 150));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', () => setTimeout(updateOrientation, 80));
 updateOrientation();
 
 // ---------- حالة اللعبة ----------
@@ -343,9 +350,6 @@ function startCountdown() {
   hud.show(true, 'hud');
   resetRace();
   audio.init();
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('landscape').catch(() => {});
-  }
   G.state = 'countdown';
   G.countdown = 3.35;
   hud.countdown('3');
@@ -450,8 +454,10 @@ function updateCamera(dt) {
   // كاميرا سينمائية وقت النيترو: تقرب وتنزل وتوسّع الزاوية وتميل مع العربية
   nitroBlend = damp(nitroBlend, (car.nitroActive && Math.abs(car.speed) > 16) ? 1 : 0, 2.4, dt);
   const nb = nitroBlend;
-  const dist = lerp(8.1, 10.2, speedT) - nb * 1.5;
-  const height = lerp(3.85, 4.75, speedT) - nb * 1.0;
+  const pB = portraitCam - 1;                      // ٠ في العرضي، لحد ١ في الطولي
+  // الطولي: العربية تبقى أقرب وأكبر في الكادر (كانت صغيرة) — من غير ما المسار يختفي
+  const dist = (lerp(8.1, 10.2, speedT) - nb * 1.5) * (1 + pB * 0.02);
+  const height = (lerp(3.85, 4.75, speedT) - nb * 1.0) * (1 + pB * 0.12);
   const px = -fz, pz = fx;
   const side = clamp(car.slip, -0.4, 0.4) * (2.2 + nb * 1.6);
   camTarget.set(
@@ -478,7 +484,7 @@ function updateCamera(dt) {
   const bank = -car.roll * (0.35 + nb * 0.55) - car.slip * 0.10 * (0.5 + nb);
   camera.up.set(Math.sin(bank), Math.cos(bank), 0);
   camera.lookAt(camLook);
-  const fovT = 57 + speedT * 8 + nb * 11;
+  const fovT = (57 + speedT * 8 + nb * 11) * (1 + pB * 0.10);
   camera.fov = damp(camera.fov, fovT, 3.2, dt);
   camera.updateProjectionMatrix();
   // الشمس والظل بيتبعوا العربية
@@ -654,6 +660,14 @@ function frame(now) {
   }
 }
 
+// قائمة اللي مش بينعكس في الماية (توفير في رندر الانعكاس)
+water.skipList = [
+  car.group, dust.mesh, particles.points, track.group,
+  ...race.gates.map((g) => g.curtain),
+  ...scorpions.map((s) => s.group),
+  ...rocks.rocks.map((r) => r.mesh),
+].filter(Boolean);
+
 // تسجيل الـservice worker عشان اللعبة تفتح أوفلاين
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -665,7 +679,7 @@ requestAnimationFrame(frame);
 
 // أدوات اختبار (مش ظاهرة للمستخدم)
 window.__game = {
-  car, race, quality, hud, terrain, renderer, scene, camera, lightning, particles, water, oasis, dust, scorpions, rocks,
+  car, race, quality, hud, terrain, track, renderer, scene, camera, lightning, particles, water, oasis, dust, scorpions, rocks,
   state: G,
   startNow: () => { hud.show(false, 'start'); startCountdown(); },
   forceRace: () => { hud.show(false,'start'); hud.show(false,'finish'); hud.show(false,'settings'); G.state = 'racing'; race.start(); hud.countdown(null); hud.show(true, 'hud'); },

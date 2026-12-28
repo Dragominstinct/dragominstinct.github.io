@@ -1,11 +1,11 @@
 // Service worker للعبة: كل الملفات بتتخزن عشان اللعبة تفتح أوفلاين.
-const CACHE = 'dune-rush-v140';
+const CACHE = 'dune-rush-v141';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './vendor/three.min.js',
   './js/main.js', './js/terrain.js', './js/car.js', './js/car-model.js', './js/quality.js', './js/fx.js',
   './js/oasis.js', './js/fracture.js', './js/scorpion.js', './js/audio.js',
-  './js/controls.js', './js/race.js', './js/hud.js', './js/util.js',
+  './js/controls.js', './js/race.js', './js/hud.js', './js/util.js', './js/track.js', './js/merge.js',
   './vendor/gltfloader.min.js',
   './vendor/draco/draco_decoder.js',
   './vendor/draco/draco_wasm_wrapper.js',

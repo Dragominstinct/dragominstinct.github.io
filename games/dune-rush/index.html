@@ -27,10 +27,9 @@
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0d0906;
     font-family:"Segoe UI","Noto Kufi Arabic","Noto Naskh Arabic",Tahoma,Arial,sans-serif;
     color:#f6efe2;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}
-  #app{position:fixed;inset:0;overflow:hidden;background:#0d0906}
-  /* لاندسكيب إجباري: الصفحة بتتدوّر لوحدها في الوضع الرأسي، من غير أي رسالة «لف الموبايل» */
-  html.rotated #app{position:absolute;width:100vh;height:100vw;left:100vw;top:0;
-    transform:rotate(90deg);transform-origin:0 0}
+  /* المقاس بيملأ الشاشة الحقيقية (dvh بيتحرك مع شرايط المتصفح) — من غير أي لف للصفحة */
+  #app{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#0d0906}
+  /* الوضع الطولي هو الأساس: مفيش لف للصفحة ولا تحويل، وكل حاجة جوّه الشاشة */
   canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .hidden{display:none !important}
 
@@ -66,7 +65,7 @@
   #btnNitro.on{border-color:#37b6ff;background:rgba(55,182,255,.26)}
   .tbtn span.en{display:block;font-size:9px;opacity:.72;letter-spacing:.6px;font-weight:600}
 
-  #steerHint{position:absolute;left:0;bottom:0;width:56%;height:100%;pointer-events:auto}
+  #steerHint{position:absolute;left:0;bottom:0;width:62%;height:100%;pointer-events:auto}
   #arrowBox{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px}
   #arrow{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
     display:grid;place-items:center;font-size:17px;color:var(--gold-2);transition:transform .08s linear}
@@ -133,6 +132,34 @@
   #loading{position:absolute;inset:0;display:grid;place-items:center;background:#0d0906;z-index:50;color:var(--gold-2);font-size:13px}
   #loading .bar{width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);margin-top:10px;overflow:hidden}
   #loading .bar i{display:block;height:100%;width:30%;background:var(--gold);transition:width .3s}
+  /* ---------------- ترتيب الطبقات: الأزرار فوق منطقة السحب ---------------- */
+  #steerHint{z-index:2}
+  #speedo{z-index:3}
+  #controls{z-index:6}
+  #topLeft,#topRight,#arrowBox{z-index:5}
+
+  /* ---------------- الوضع الطولي (الأساس) ---------------- */
+  @media (orientation:portrait){
+    #topLeft{max-width:52%;flex-wrap:nowrap;gap:4px}
+    #topRight{max-width:44%;flex-wrap:nowrap;gap:4px}
+    #topRight .chip:nth-child(3){display:none}          /* «أفضل» موجود في شاشة البداية */
+    #qChip .k{display:none}
+    .chip{font-size:11px;padding:3px 7px;border-radius:10px;gap:4px}
+    .chip b{font-size:11.5px}
+    .iconbtn{width:31px;height:31px;border-radius:10px;font-size:14px}
+    #topLeft .chip{font-size:11px;padding:3px 7px}
+    #arrowBox{top:max(46px, calc(env(safe-area-inset-top) + 40px))}
+    #arrow{width:30px;height:30px;font-size:15px}
+    #speedVal{font-size:32px}
+    #nitroWrap{width:96px;height:6px}
+    #btnBrake{width:64px;height:64px;font-size:11.5px}
+    #btnNitro{width:76px;height:76px;font-size:11.5px}
+    .tbtn span.en{font-size:8px}
+    /* منطقة السحب ماتغطيش أزرار التحكم */
+    #steerHint{width:calc(100% - 168px)}
+    .title{font-size:clamp(30px,9vw,44px)}
+    .sub{font-size:13px;max-width:330px}
+  }
 </style>
 </head>
 <body>
@@ -281,11 +308,14 @@ Draco decoder — Apache License 2.0 — <a href="https://github.com/google/drac
   <div id="loading"><div style="text-align:center">بيتجهّز…<div class="bar"><i id="loadBar"></i></div></div></div>
 </div>
 <script type="module" src="./js/main.js"></script>
-<script data-build="140">
+<script data-build="141">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
 if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace(u.toString())}).catch(function(){})}catch(e){}})();
 </script>
-<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 140</div></body>
+<script>
+(function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
+</script>
+<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 141</div></body>
 </html>
