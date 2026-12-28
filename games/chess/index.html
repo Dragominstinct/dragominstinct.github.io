@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="only light" />
 <meta name="theme-color" content="#10161b" />
 <link rel="icon" type="image/webp" href="./icons/chess.webp" />
 <link rel="apple-touch-icon" href="./icons/chess.png" />
@@ -10,6 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <title>الشطرنج</title>
 <style>:root {
+  color-scheme: only light;
   --bg0: #0d1216;
   --bg1: #1a242c;
   --ink: #f3ede2;
@@ -34,6 +36,7 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
 html, body {
+  color-scheme: only light;
   margin: 0; padding: 0; height: 100%; width: 100%;
   overflow-x: hidden;
   background: radial-gradient(130% 95% at 50% 0%, #22303a 0%, var(--bg0) 60%, #070a0c 100%);
@@ -1692,8 +1695,8 @@ button.ghost {
 
 /* ---------------- أشكال القطع: سيلويت مصمت بستايل الشطرنج الاحترافي ---------------- */
   var PIECE_PAL = {
-    w: { fill: '#ffffff', stroke: '#3a3a3a', sw: 2.0, detail: 'rgba(58,58,58,.8)' },
-    b: { fill: '#3f3f3f', stroke: '#232323', sw: 1.8, detail: 'rgba(255,255,255,.28)' }
+    w: { fill: '#ffffff', stroke: '#2e2e2e', sw: 2.6, detail: 'rgba(46,46,46,.85)' },
+    b: { fill: '#3a3a3a', stroke: '#eef1e8', sw: 2.6, detail: 'rgba(255,255,255,.45)' }
   };
 
   function setPiecePalette(p) {
@@ -2020,32 +2023,32 @@ button.ghost {
       last: 'rgba(246,246,105,.52)', sel: 'rgba(255,255,96,.62)',
       dot: 'rgba(28,46,26,.42)', capring: 'rgba(196,58,42,.5)',
       swatch: ['#eeeed2', '#769656'],
-      w: { fill: '#ffffff', stroke: '#3a3a3a', sw: 2.6, detail: 'rgba(58,58,58,.8)' },
-      b: { fill: '#3f3f3f', stroke: '#232323', sw: 2.2, detail: 'rgba(255,255,255,.28)' }
+      w: { fill: '#ffffff', stroke: '#2e2e2e', sw: 2.6, detail: 'rgba(46,46,46,.85)' },
+      b: { fill: '#3a3a3a', stroke: '#eef1e8', sw: 2.6, detail: 'rgba(255,255,255,.45)' }
     },
     wood: {
       name: 'خشب', light: '#f0d9b5', dark: '#b58863', frame: '#4a3222', coord: '#e9e4dc',
       last: 'rgba(255,236,120,.5)', sel: 'rgba(255,206,86,.62)',
       dot: 'rgba(60,38,20,.42)', capring: 'rgba(178,52,34,.52)',
       swatch: ['#f0d9b5', '#b58863'],
-      w: { fill: '#fdfaf3', stroke: '#4a3520', sw: 2.6, detail: 'rgba(74,53,32,.8)' },
-      b: { fill: '#2e241a', stroke: '#150e08', sw: 2.2, detail: 'rgba(255,246,228,.3)' }
+      w: { fill: '#fdfaf3', stroke: '#3f2c19', sw: 2.6, detail: 'rgba(63,44,25,.85)' },
+      b: { fill: '#2b2118', stroke: '#f7ecd9', sw: 2.6, detail: 'rgba(255,246,228,.45)' }
     },
     night: {
       name: 'ليلي', light: '#a7b0c0', dark: '#5a6577', frame: '#1b2028', coord: '#dde5ef',
       last: 'rgba(255,238,120,.4)', sel: 'rgba(120,200,255,.45)',
       dot: 'rgba(10,14,20,.42)', capring: 'rgba(232,86,66,.6)',
       swatch: ['#a7b0c0', '#5a6577'],
-      w: { fill: '#fbfcfe', stroke: '#151b24', sw: 2.6, detail: 'rgba(21,27,36,.75)' },
-      b: { fill: '#1e242d', stroke: '#cbd8e8', sw: 1.8, detail: 'rgba(255,255,255,.5)' }
+      w: { fill: '#fbfcfe', stroke: '#11161e', sw: 2.6, detail: 'rgba(17,22,30,.8)' },
+      b: { fill: '#1e242d', stroke: '#dbe6f4', sw: 2.6, detail: 'rgba(255,255,255,.55)' }
     },
     royal: {
       name: 'ملكي', light: '#e7ecf7', dark: '#5a78a8', frame: '#1e2a44', coord: '#dce6f2',
       last: 'rgba(255,236,120,.45)', sel: 'rgba(120,190,255,.5)',
       dot: 'rgba(18,28,48,.4)', capring: 'rgba(226,80,60,.55)',
       swatch: ['#e7ecf7', '#5a78a8'],
-      w: { fill: '#ffffff', stroke: '#2a3550', sw: 2.6, detail: 'rgba(42,53,80,.75)' },
-      b: { fill: '#2b3a5c', stroke: '#131b2e', sw: 2.2, detail: 'rgba(255,255,255,.32)' }
+      w: { fill: '#ffffff', stroke: '#22304a', sw: 2.6, detail: 'rgba(34,48,74,.8)' },
+      b: { fill: '#26344f', stroke: '#e8eefb', sw: 2.6, detail: 'rgba(255,255,255,.5)' }
     }
   };
 
@@ -3421,7 +3424,7 @@ button.ghost {
   window.ChessGame = { G: G, startGame: startGame, settings: settings, progress: progress };
 })();
 </script>
-<script data-build="144">
+<script data-build="146">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
@@ -3430,5 +3433,5 @@ if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace
 <script>
 (function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
 </script>
-<footer class="build-tag"><span id="buildTag">النسخة 144</span></footer></body>
+<footer class="build-tag"><span id="buildTag">النسخة 146</span></footer></body>
 </html>
