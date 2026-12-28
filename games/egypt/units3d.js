@@ -716,7 +716,8 @@
             + '.eg-sheet.attack{z-index:9000!important;transform:none!important;left:8px!important;right:8px!important;width:auto!important;max-width:350px!important;box-sizing:border-box!important}'
             + '.eg-sheet.attack .eg-verdict{width:auto!important}'
             + '.eg-speed{z-index:9000!important}'
-            + '.eg-pace-menu{z-index:100000!important}';
+            + '.eg-pace-menu{z-index:100000!important}'
+            + 'body:has(.eg-pace-menu) .ec-btn-army{display:none!important}';
         (document.head || document.documentElement).appendChild(st);
     }
 
