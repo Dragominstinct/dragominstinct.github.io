@@ -11,6 +11,12 @@ const TRACK_W = 1.52;
 const RIDE = 0.07;   // الموديل أصله عند قاع العربية، فالعربية بتقعد على الأرض + ٧ سم
 const RAY_UP = 1.7;     // الشعاع بيبدأ من فوق العربية عشان يلاقي الأرض على الكثبان الحادة
 const RAY_LEN = 4.2;
+const MAX_ENGINE = 11.5;   // قوة الموتور (م/ث²)
+const MAX_PITCH = 0.62;    // أقصى ميل مقدمة/مؤخرة (~٣٥°)
+const MAX_ROLL = 0.45;     // أقصى ميل جانبي (~٢٦°)
+const MAX_CLIMB = 0.62;    // أقصى زاوية تسلّق (~٣٥°)
+const MAX_STEER = 0.58;    // أقصى زاوية دركسون
+const MAX_LAT_ACC = 11;    // أقصى تسارع جانبي (م/ث²) — بتحكم اتساع اللف مع السرعة
 
 export class Car {
   constructor(scene, terrain) {
@@ -34,6 +40,12 @@ export class Car {
     this.wheelSpin = 0;
     this.impact = 0;
     this.rpm = 0;
+    this.throttle = 0;
+    this.brakeHold = 0;
+    this.pitchBody = 0;
+    this.rollBody = 0;
+    this.landShake = 0;
+    this._n = new THREE.Vector3();
     this._up = new THREE.Vector3(0, 1, 0);
     this._tmp = new THREE.Vector3();
     this._q = new THREE.Quaternion();
@@ -202,6 +214,7 @@ export class Car {
     this.speed = 0; this.steer = 0; this.steerVis = 0; this.velY = 0;
     this.pitch = 0; this.roll = 0; this.airborne = false; this.slip = 0;
     this.nitro = 1; this.impact = 0; this.wheelSpin = 0;
+    this.throttle = 0; this.brakeHold = 0; this.pitchBody = 0; this.rollBody = 0; this.landShake = 0;
     this._syncTransform();
   }
 
@@ -209,129 +222,150 @@ export class Car {
 
   update(dt, input) {
     const t = this.terrain;
-    const maxSpeed = 47 * (input.nitro && this.nitro > 0.02 ? 1.24 : 1);
-
-    // ---------- التعليق بأشعة: كل عجلة بتقرأ الأرض لوحدها ----------
+    dt = Math.min(dt, 0.05);
     const sinH = Math.sin(this.heading), cosH = Math.cos(this.heading);
-    let sumContactY = 0, hitCount = 0;
-    let frontY = 0, rearY = 0, leftY = 0, rightY = 0;
-    let frontN = 0, rearN = 0, leftN = 0, rightN = 0;
-    const up = this._up;
+    const fx = sinH, fz = cosH;                 // اتجاه المقدمة
+    const rx = cosH, rz = -sinH;                // اتجاه اليمين
+
+    // ---------- ١) التعليق: كل عجلة تقرأ الأرض لوحدها ----------
+    let sumY = 0;
     for (let i = 0; i < 4; i++) {
       const [lx, lz] = this.wheelLocal[i];
       const wx = this.pos.x + lx * cosH + lz * sinH;
       const wz = this.pos.z - lx * sinH + lz * cosH;
-      // أصل الشعاع فوق نقطة التعليق، والاتجاه لتحت
-      const oy = this.pos.y + RAY_UP;
+      const groundY = t.heightAt(wx, wz);
+      const oy = Math.max(this.pos.y, groundY) + RAY_UP;
       const ray = raycastHeightfield(wx, oy, wz, 0, -1, 0, (x, z) => t.heightAt(x, z), RAY_LEN, 16);
-      const contactY = ray.hit ? ray.y : oy - RAY_LEN;
+      // لو الشعاع ما لقاش الأرض: نستخدم ارتفاع الأرض تحت العجلة نفسها
+      // (قبل كده كان بيرجّع «٤ متر تحت العربية» فالميل يتجنّن)
+      const contactY = ray.hit ? ray.y : groundY;
       this.wheelContacts[i].set(wx, contactY, wz);
-      const restDist = RAY_UP + RIDE + WHEEL_R;      // مسافة الشعاع وقت الراحة
-      const comp = clamp(restDist - (oy - contactY), -0.30, 0.34);
-      this.wheelComp[i] = damp(this.wheelComp[i], comp, 18, dt);
-      if (ray.hit) {
-        hitCount++;
-        sumContactY += contactY;
-        if (lz > 0) { frontY += contactY; frontN++; } else { rearY += contactY; rearN++; }
-        if (lx > 0) { rightY += contactY; rightN++; } else { leftY += contactY; leftN++; }
-      } else {
-        sumContactY += contactY;
-      }
+      const restDist = RAY_UP + RIDE + WHEEL_R;
+      this.wheelComp[i] = damp(this.wheelComp[i], clamp(restDist - (oy - contactY), -0.22, 0.26), 18, dt);
+      sumY += contactY;
     }
-    const avgContact = sumContactY / 4;
-    const wasAirborne = this.airborne;
-    if (hitCount === 0) this.airborne = true;
+    const avgContact = sumY / 4;
 
-    // ---------- سواقة ----------
+    // ---------- ٢) الميل من normal الأرض الحقيقي (مش من ارتفاعات ممكن تكون غلط) ----------
+    const n = t.normalAt(this.pos.x, this.pos.z, this._n);
+    const slopeUp = clamp(-(n.x * fx + n.z * fz), -1, 1);     // جيب زاوية الصعود في اتجاه الحركة
+    const pitchT = clamp(Math.asin(slopeUp), -MAX_PITCH, MAX_PITCH);
+    const rollT = clamp(-Math.asin(clamp(n.x * rx + n.z * rz, -1, 1)), -MAX_ROLL, MAX_ROLL);
+    this.pitch = damp(this.pitch, pitchT, 9, dt);
+    this.roll = damp(this.roll, rollT, 9, dt);
+
+    // ---------- ٣) الأرض اللي تحتها ----------
     const onRoad = t.onRoad(this.pos.x, this.pos.z);
     const waterDepth = t.heightAt(this.pos.x, this.pos.z) - t.waterY;
     const inWater = waterDepth < 0.25 && Math.hypot(this.pos.x - t.oasis.x, this.pos.z - t.oasis.y) < 46;
     this.surface = inWater ? 'water' : onRoad ? 'road' : 'sand';
 
-    const grip = inWater ? 0.55 : onRoad ? 1.0 : 0.82;
-    const drag = inWater ? 5.2 : onRoad ? 0.0009 : 0.0022;
+    // المنحدر الحاد: الجريب بيقل والجاذبية بترجّعها لتحت (مفيش تسلّق حيطة)
+    const climbMax = Math.sin(MAX_CLIMB);
+    const steep = smoothstep(climbMax * 0.78, climbMax, Math.max(0, slopeUp));
+    const grip = (inWater ? 0.55 : onRoad ? 1.0 : 0.88) * (1 - 0.92 * steep);
+    const rollResist = inWater ? 2.4 : onRoad ? 0.22 : 0.9;
 
-    // ميل الأرض في اتجاه الحركة
-    const ahead = 2.0;
-    const hAhead = t.heightAt(this.pos.x + sinH * ahead, this.pos.z + cosH * ahead);
-    const hHere = t.heightAt(this.pos.x, this.pos.z);
-    const slope = (hAhead - hHere) / ahead; // موجب = طلعة
-
-    const throttle = input.brake ? 0 : 1;
-    const engine = 10.6 * (1 - Math.min(1, Math.abs(this.speed) / maxSpeed) * 0.82);
-    let accel = throttle * engine * grip;
-    if (input.nitro && this.nitro > 0.02 && this.speed > 4) {
-      accel += 8.5 * grip;
+    // ---------- ٤) البنزين: تدريجي + منحنى قوة ----------
+    this.throttle = damp(this.throttle, input.brake ? 0 : 1, 5, dt);
+    const maxSpeed = 47 + (input.nitro && this.nitro > 0.02 ? 11 : 0);
+    const vRatio = clamp(Math.abs(this.speed) / maxSpeed, 0, 1);
+    let accel = this.throttle * MAX_ENGINE * grip * (1 - Math.pow(vRatio, 1.7));
+    if (input.nitro && this.nitro > 0.02 && this.speed > 3) {
+      accel += 9 * grip * (1 - vRatio * 0.5);
       this.nitroActive = true;
       this.nitro = Math.max(0, this.nitro - dt * 0.34);
     } else {
       this.nitroActive = false;
       this.nitro = Math.min(1, this.nitro + dt * 0.11);
     }
-    if (input.brake) accel -= 17 * Math.sign(this.speed || 1) * (Math.abs(this.speed) > 0.5 ? 1 : 0);
-    accel -= 9.81 * slope * 0.55 * grip;              // الجاذبية على المنحدر
-    accel -= drag * this.speed * Math.abs(this.speed) * 60;
-    if (this.airborne) accel *= 0.15;
+    // الجاذبية على المستوى المماس: طلعة بتبطّأ، نزلة بتسرّع
+    accel -= 9.81 * slopeUp * 0.9;
+    // مقاومة دحرجة + مقاومة هوا (كانت ٠.٠٥٤ فكانت العربية بتقف عند ٥٠ كم/س)
+    if (Math.abs(this.speed) > 0.2) accel -= rollResist * Math.sign(this.speed);
+    accel -= 0.0052 * this.speed * Math.abs(this.speed);
 
-    this.speed += accel * dt;
-    if (this.speed > maxSpeed) this.speed = damp(this.speed, maxSpeed, 3, dt);
-    if (this.speed < -8) this.speed = -8;
+    // ---------- ٥) الفرامل: توقف فعلًا وتثبّت، وبعد نص ثانية ترجع لورا ----------
+    if (input.brake) {
+      const absv = Math.abs(this.speed);
+      if (absv > 0.12 && this.brakeHold < 0.001) {
+        // كبح حقيقي: يوقف العربية، مش يبطّأها وخلاص
+        this.speed -= Math.sign(this.speed) * Math.min(absv, 24 * dt);
+        if (Math.abs(this.speed) <= 0.12) this.speed = 0;
+      } else {
+        this.brakeHold += dt;
+        if (this.brakeHold > 0.5) {
+          // بعد نص ثانية على الوقوف: رجوع لورا
+          this.speed = Math.max(-7, this.speed - 7 * dt);
+        } else {
+          this.speed = 0;
+        }
+      }
+    } else {
+      this.brakeHold = 0;
+      this.speed += accel * dt;
+    }
+    this.speed = clamp(this.speed, -8, maxSpeed);
 
-    // ---------- التوجيه ----------
-    const steerLimit = lerp(0.62, 0.20, clamp(Math.abs(this.speed) / 42, 0, 1));
+    // ---------- ٦) اللف: مربوط بالسرعة (مفيش لف وهي واقفة) ----------
+    // حد اللف من السرعة: بنحسب أقصى زاوية تخلّي التسارع الجانبي معقول،
+    // فكل ما تسرع اللف يبقى أوسع (قبل كده كانت بتلف أسرع وهي مسرعة = spin)
+    const vAbs = Math.max(Math.abs(this.speed), 1.2);
+    const steerLimit = clamp(Math.atan(MAX_LAT_ACC * WHEELBASE / (vAbs * vAbs)), 0.028, MAX_STEER);
     const targetSteer = clamp(input.steer, -1, 1) * steerLimit;
-    this.steer = damp(this.steer, targetSteer, input.steer === 0 ? 6.5 : 11, dt);
+    this.steer = damp(this.steer, targetSteer, input.steer === 0 ? 7 : 12, dt);
     this.steerVis = damp(this.steerVis, this.steer, 14, dt);
-
-    const handbrake = input.brake && Math.abs(this.speed) > 12;
-    const yawGain = handbrake ? 1.55 : 1.0;
-    const yawRate = (this.speed / WHEELBASE) * Math.tan(this.steer) * grip * yawGain;
+    const handbrake = input.brake && Math.abs(this.speed) > 10;
+    let yawRate = 0;
+    if (Math.abs(this.speed) > 0.8) {
+      yawRate = (this.speed / WHEELBASE) * Math.tan(this.steer) * grip * (handbrake ? 1.35 : 1);
+    }
     this.heading += yawRate * dt;
-    this.slip = damp(this.slip, clamp(yawRate * Math.abs(this.speed) * 0.055, -0.42, 0.42), 8, dt);
+    const slipTarget = clamp(yawRate * Math.abs(this.speed) * 0.05, -0.35, 0.35) * (1 - grip * 0.4);
+    this.slip = damp(this.slip, slipTarget, 8, dt);
 
-    // ---------- الحركة ----------
-    this.pos.x += Math.sin(this.heading) * this.speed * dt;
-    this.pos.z += Math.cos(this.heading) * this.speed * dt;
-    // حدود العالم
+    // ---------- ٧) الحركة ----------
+    this.pos.x += fx * this.speed * dt;
+    this.pos.z += fz * this.speed * dt;
     const lim = t.half - 12;
     this.pos.x = clamp(this.pos.x, -lim, lim);
     this.pos.z = clamp(this.pos.z, -lim, lim);
 
-    // ---------- ارتفاع الجسم: نابض-مخمّد على متوسط نقاط التلامس ----------
-    let targetY = avgContact + RIDE;
-    if (hitCount === 0) {
-      targetY = t.heightAt(this.pos.x, this.pos.z) + RIDE;
-    }
-    const err = targetY - this.pos.y;
-    const above = -err;
-    const gvy = this._prevTargetY === undefined ? 0 : (targetY - this._prevTargetY) / Math.max(dt, 1e-4);
-    this._prevTargetY = targetY;
-    // فوق الأرض أكتر من ٦ سم = في الهوا (قفزة أو منحدر)
-    if (above > 0.06) {
-      if (!wasAirborne && hitCount > 0) {
-        this.velY = Math.max(this.velY, clamp(this._climb || 0, 0, 9) * 0.85);
-      }
+    // ---------- ٨) الارتفاع: التصاق بالأرض من غير اختراق ولا ارتداد ----------
+    // متوسط العجل ممكن يطلع أقل من الأرض تحت نص العربية (طريق مقطوع في كثيب)،
+    // فبنضمن إن الجسم ما ينزلش تحت الأرض اللي تحته
+    const centerY = t.heightAt(this.pos.x, this.pos.z) + RIDE;
+    // الجسم بيتمركز على الأرض تحت نصه، والتعليق يعدّل ±٣٠ سم بس.
+    // (قبل كده كان متوسط العجل — وعلى وش كثيب حاد العجل الأمامية أعلى من الخلفية
+    // بفرق أمتار، فالعربية كانت بتطفو في الهوا فوق المنحدر)
+    const targetY = centerY + clamp(avgContact - (centerY - RIDE), -0.30, 0.30);
+    const wasAir = this.airborne;
+    // «التصاق» بالأرض: فروق صغيرة بتتعالج فورًا بدل ما العربية تطلع طايرة كل مطب
+    const stick = 0.45 + Math.abs(this.speed) * 0.018;
+    if (this.pos.y <= targetY + 0.002) {
+      this.pos.y = targetY;
+      if (this.velY < -7) this.impact = Math.min(1, -this.velY / 20);
+      this.velY = 0;
+      this.airborne = false;
+    } else if (this.pos.y - targetY <= stick && this.velY <= 0.5) {
+      // الأرض نزلت شوية تحتنا: ننزل معاها بدل ما نطير
+      this.pos.y = damp(this.pos.y, targetY, 26, dt);
+      this.velY = 0;
+      this.airborne = false;
+    } else {
       this.airborne = true;
-    }
-    this._climb = damp(this._climb || 0, gvy, 9, dt);
-    if (this.airborne || above > 0.02) {
-      // جاذبية بس من غير نابض — قوس قفزة حقيقي
-      this.velY -= 21.5 * dt;
+      this.velY -= 22 * dt;
       this.pos.y += this.velY * dt;
       if (this.pos.y <= targetY) {
-        const land = Math.abs(this.velY);
+        if (this.velY < -7) this.impact = Math.min(1, -this.velY / 20);
         this.pos.y = targetY;
-        this.velY = land > 3 ? land * 0.18 : 0;
-        if (land > 6) this.impact = Math.min(1, land / 18);
+        this.velY = 0;
         this.airborne = false;
       }
-    } else {
-      this.velY += (err * 120 - this.velY * 15) * dt;
-      this.pos.y += this.velY * dt;
-      if (this.pos.y < targetY - 0.4) { this.pos.y = targetY - 0.4; this.velY = 0; }
     }
+    if (wasAir && !this.airborne && this.impact > 0.2) this.landShake = this.impact;
 
-    // ---------- ظل ناعم على الأرض (بيبان لما العربية تطير) ----------
+    // ---------- ٩) ظل ناعم على الأرض ----------
     if (!this.blob && this.scene) this._makeBlobShadow();
     if (this.blob) {
       const gy = t.heightAt(this.pos.x, this.pos.z);
@@ -343,19 +377,7 @@ export class Car {
       this.blob.scale.set(2.9 * sc, 5.2 * sc, 1);
     }
 
-    // ---------- الميل والدحرجة من الأرض + قوى السواقة ----------
-    const fY = frontN ? frontY / frontN : avgContact;
-    const rY = rearN ? rearY / rearN : avgContact;
-    const lY = leftN ? leftY / leftN : avgContact;
-    const rYy = rightN ? rightY / rightN : avgContact;
-    const terrainPitch = Math.atan2((fY - rY) / 2, WHEELBASE);
-    const terrainRoll = Math.atan2((rYy - lY) / 2, TRACK_W);
-    const accelPitch = clamp(-accel * 0.0075, -0.075, 0.075);
-    const latRoll = clamp(-yawRate * Math.abs(this.speed) * 0.0092, -0.155, 0.155);
-    this.pitch = damp(this.pitch, terrainPitch + accelPitch, 8, dt);
-    this.roll = damp(this.roll, terrainRoll + latRoll, 7.2, dt);
-
-    // ---------- بصمات العجل في الرمل (تشويه الكثيب) ----------
+    // ---------- ١٠) بصمات العجل ----------
     if (!this.airborne && Math.abs(this.speed) > 1.2) {
       const strength = clamp(Math.abs(this.speed) / 22, 0.15, 1);
       for (let i = 0; i < 4; i++) {
@@ -364,6 +386,10 @@ export class Car {
       }
     }
 
+    // ---------- ١١) اهتزاز الهيكل الصغير ----------
+    const accelPitch = clamp(-accel * 0.004, -0.05, 0.05);
+    this.pitchBody = damp(this.pitchBody || 0, accelPitch, 6, dt);
+    this.rollBody = damp(this.rollBody || 0, clamp(-yawRate * Math.abs(this.speed) * 0.006, -0.09, 0.09), 7, dt);
     this.impact = Math.max(0, this.impact - dt * 2.2);
     this.wheelSpin += (this.speed / WHEEL_R) * dt;
     this.rpm = 0.18 + Math.abs(this.speed) / 50 * 0.82;
@@ -376,8 +402,8 @@ export class Car {
     g.rotation.set(0, 0, 0);
     g.rotation.order = 'YXZ';
     g.rotation.y = this.heading + this.slip;
-    g.rotation.x = -this.pitch;
-    g.rotation.z = this.roll;
+    g.rotation.x = -(this.pitch + (this.pitchBody || 0));
+    g.rotation.z = this.roll + (this.rollBody || 0);
     // العجل: موضع من نقاط التلامس + دوران
     for (let i = 0; i < 4; i++) {
       const w = this.wheels[i];
