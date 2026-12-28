@@ -1,5 +1,5 @@
 /* Metro BuildIt ISO — أوفلاين كامل */
-const CACHE = 'metro-buildit-iso-v125';
+const CACHE = 'metro-buildit-iso-v135';
 const ASSETS = [
   './',
   './index.html',
