@@ -547,10 +547,93 @@
     }
 
     // لوحات الهيدر مصمتة: مفيش وحدة بتبان من ورا لوحة اليوم/التاريخ أو صف الموارد
+    // ===== تجنيد من بانل المحافظة =====
+    var REC_KEYS = [['inf', 'مشاة'], ['arm', 'مدرعات'], ['art', 'مدفعية'], ['air', 'طيران']];
+    var _recPid = null;
+    function recToast(msg) {
+        var t = document.getElementById('eg3d-toast');
+        if (!t) { t = document.createElement('div'); t.id = 'eg3d-toast'; document.body.appendChild(t); }
+        t.textContent = msg;
+        t.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(9,18,28,0.96);color:#f5e6b8;border:1px solid rgba(201,162,39,0.55);border-radius:12px;padding:8px 14px;font:600 13px/1.4 system-ui,sans-serif;z-index:9999;pointer-events:none;direction:rtl';
+        clearTimeout(_recT); _recT = setTimeout(function () { t.style.display = 'none'; }, 2200); t.style.display = 'block';
+    }
+    var _recT = 0;
+    function dedupeOrders() {
+        var sh = document.querySelector('.eg-sheet.vid');
+        if (!sh) return;
+        var inside = {};
+        var inner = sh.querySelectorAll('.eg-unit .eg-btn');
+        for (var i = 0; i < inner.length; i++) inside[(inner[i].textContent || '').replace(/\s+/g, ' ').trim()] = 1;
+        var outer = sh.querySelectorAll(':scope > .eg-btn, :scope > div > .eg-btn');
+        for (var j = 0; j < outer.length; j++) {
+            var e = outer[j];
+            if (e.closest('.eg-unit')) continue;
+            var t = (e.textContent || '').replace(/\s+/g, ' ').trim();
+            if (inside[t] && !e.__egHid) { e.__egHid = 1; e.style.display = 'none'; }
+        }
+    }
+    function recruitUI() {
+        var sheet = document.querySelector('.eg-sheet.vid');
+        if (!sheet || !window.__egState || !window.__egRecruit) return;
+        var h3 = sheet.querySelector('.eg-sheet-head h3');
+        if (!h3) return;
+        var nm = (h3.textContent || '').trim();
+        var S = window.__egState, pid = null, k;
+        for (k in S.owner) {
+            if (S.owner[k] !== S.player) continue;
+            var n = window.__egName ? window.__egName(k) : k;
+            if (n === nm || n.indexOf(nm) === 0 || nm.indexOf(n) === 0) { pid = k; break; }
+        }
+        var box = sheet.querySelector('.eg-recruit');
+        if (!pid) { if (box) box.remove(); return; }
+        if (!box) {
+            box = document.createElement('div'); box.className = 'eg-recruit';
+            box.style.cssText = 'margin:10px 12px 14px;direction:rtl';
+            var lab = document.createElement('div');
+            lab.textContent = 'تجنيد';
+            lab.style.cssText = 'font:700 13px system-ui,sans-serif;color:#f5e6b8;margin-bottom:6px';
+            box.appendChild(lab);
+            var row = document.createElement('div');
+            row.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:8px';
+            for (var i = 0; i < REC_KEYS.length; i++) {
+                (function (key, label) {
+                    var btn = document.createElement('button');
+                    btn.type = 'button'; btn.textContent = label;
+                    btn.style.cssText = 'background:rgba(18,34,48,0.95);color:#f2e2b6;border:1px solid rgba(201,162,39,0.45);border-radius:10px;padding:9px 6px;font:600 13px system-ui,sans-serif';
+                    btn.addEventListener('click', function (ev) {
+                        ev.stopPropagation();
+                        var pid2 = btn.getAttribute('data-pid');
+                        var r = null;
+                        try { r = window.__egRecruit(pid2, key); } catch (e) { r = { ok: false, why: String(e) }; }
+                        if (r && r.ok) { recToast('تم تجنيد ' + label); if (window.__eg3dForce) window.__eg3dForce(); }
+                        else recToast((r && r.why) || 'مش متاح');
+                    });
+                    row.appendChild(btn);
+                })(REC_KEYS[i][0], REC_KEYS[i][1]);
+            }
+            box.appendChild(row);
+            sheet.appendChild(box);
+        }
+        var bs = box.querySelectorAll('button');
+        for (var b2 = 0; b2 < bs.length; b2++) bs[b2].setAttribute('data-pid', pid);
+    }
+
     function hideBrokenProv() {
         if (document.getElementById('eg3d-provfix')) return;
         var st = document.createElement('style'); st.id = 'eg3d-provfix';
-        st.textContent = '[data-prov="EGY-d63"]{display:none!important} .eg-pname{transform:translateY(-3.6px)}';
+        st.textContent = '[data-prov="EGY-d63"]{display:none!important} .eg-pname{transform:translateY(-3.6px)}'
+            + '.eg-sheet.vid.eg-sheet{width:min(330px,calc(100vw - 22px))!important;height:auto!important;max-height:calc(100vh - 110px)!important;overflow-y:auto!important;overflow-x:hidden!important}'
+            + '.eg-sheet.vid .eg-sheet-head{min-height:0!important}'
+            + '.eg-sheet.vid h3{font-size:14px!important;line-height:1.3!important;max-height:2.7em!important;overflow:hidden!important;display:block!important;width:auto!important}'
+            + '.eg-sheet.vid .eg-units{height:auto!important;overflow:visible!important}'
+            + '.eg-sheet.vid .eg-stacks{height:auto!important;overflow:visible!important}'
+            + '.eg-sheet.vid .eg-unit{height:auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:6px!important;padding:8px!important}'
+            + '.eg-sheet.vid .eg-unit{display:grid!important;grid-template-columns:1fr!important;gap:6px!important;height:auto!important;min-height:0!important;padding:8px!important}'
+            + '.eg-sheet.vid .eg-unit-main{width:100%!important;height:auto!important;position:static!important}'
+            + '.eg-sheet.vid .eg-unit .eg-btn{width:100%!important;min-height:26px!important;height:auto!important;white-space:normal!important;font-size:11px!important;line-height:1.3!important;padding:5px 6px!important;box-sizing:border-box!important}'
+            + '.eg-sheet.vid .eg-recruit{margin-bottom:58px!important}'
+            + '.eg-sheet.attack{z-index:9000!important;transform:none!important;left:8px!important;right:8px!important;width:auto!important;max-width:350px!important;box-sizing:border-box!important}'
+            + '.eg-sheet.attack .eg-verdict{width:auto!important}';
         (document.head || document.documentElement).appendChild(st);
     }
 
@@ -664,6 +747,8 @@
         drawBackdrop(m, r);
         bottomCover(m, r);
         hideBrokenProv();
+        recruitUI();
+        dedupeOrders();
         opaqueHud();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cv.width, cv.height);
