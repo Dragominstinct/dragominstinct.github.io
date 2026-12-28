@@ -1,6 +1,6 @@
 // Service worker للعبة: تخزين كامل عشان تفتح أوفلاين، وتنقّل من الشبكة الأول
 // عشان أي نشر جديد يوصل للتطبيق المثبّت من أول فتحة.
-const CACHE = 'pool-v141';
+const CACHE = 'pool-v142';
 const ASSETS = ['./', './index.html', '../shared/core.js'];
 
 self.addEventListener('install', (e) => {

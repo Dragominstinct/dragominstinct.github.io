@@ -7,12 +7,12 @@
 <meta name="theme-color" content="#0d1b16">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>الطاولة — لعبة الطاولة</title>
+<title>الطاولة — أربع طرق</title>
 <style>
 :root{
   --bg:#0b1512; --felt:#0f3b2e; --gold:#e8c26a; --gold2:#b8913c;
   --cream:#f3e6c8; --dim:#9fb3a8; --ok:#3fbf7f; --bad:#e0574f;
-  --tap:46px; --hdr:46px; --ftr:92px;
+  --tap:46px; --hdr:46px; --ftr:96px; --card1:#173129; --card2:#0d1d18;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);}
@@ -21,6 +21,9 @@ body{
   color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:manipulation;
   background:radial-gradient(120% 90% at 50% 0%,#16302a 0%,#0b1512 55%,#070d0b 100%);
 }
+body.t-ruby{background:radial-gradient(120% 90% at 50% 0%,#3a1520 0%,#1a0a10 55%,#0b0507 100%)}
+body.t-steel{background:radial-gradient(120% 90% at 50% 0%,#1b2a3a 0%,#0b1420 55%,#060a0f 100%)}
+body.t-teal{background:radial-gradient(120% 90% at 50% 0%,#0d3a38 0%,#08201f 55%,#04100f 100%)}
 #app{position:fixed;inset:0;display:flex;flex-direction:column;min-height:0;
   padding-bottom:env(safe-area-inset-bottom)}
 
@@ -61,6 +64,8 @@ body{
 .die.empty{background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(232,194,106,.22)}
 .die span{position:absolute;width:7px;height:7px;border-radius:50%;background:#20242a;
   box-shadow:inset 0 1px 1px rgba(255,255,255,.5);transform:translate(-50%,-50%)}
+.die.small{width:26px;height:26px;border-radius:7px}
+.die.small span{width:4.5px;height:4.5px}
 #dice.rolling .die{animation:shk .1s infinite}
 @keyframes shk{0%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}100%{transform:rotate(-8deg)}}
 #diceLbl{font-size:10px;color:var(--dim);white-space:nowrap;height:12px;line-height:12px}
@@ -82,7 +87,6 @@ body{
   pointer-events:none;white-space:nowrap;overflow:hidden}
 #strip.show{opacity:1}
 #strip b{color:var(--gold)}
-#strip b{color:var(--gold)}
 
 /* ---------- overlays ---------- */
 .ov{position:fixed;inset:0;display:none;place-items:center;padding:12px;z-index:40;
@@ -90,9 +94,9 @@ body{
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto}
 .ov.show{display:grid}
 .card{width:100%;max-width:430px;max-height:100%;overflow:auto;border-radius:20px;padding:18px;
-  background:linear-gradient(170deg,#173129,#0d1d18 60%,#0a1512);
+  background:linear-gradient(170deg,var(--card1),var(--card2) 60%,#0a1512);
   border:1px solid rgba(232,194,106,.28);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05)}
-.card h1{margin:0 0 4px;font-size:30px;letter-spacing:.5px;color:var(--gold);
+.card h1{margin:0 0 4px;font-size:28px;letter-spacing:.5px;color:var(--gold);
   text-shadow:0 2px 10px rgba(232,194,106,.25);text-align:center}
 .card h2{margin:0 0 12px;font-size:19px;color:var(--gold)}
 .card p{margin:7px 0;font-size:13.5px;line-height:1.75;color:#cfe0d6}
@@ -107,8 +111,22 @@ body{
   border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;color:var(--dim)}
 .kv span:last-child{color:var(--cream);font-weight:600}
 .kv b{color:var(--gold)}
+
+/* ---------- mode picker ---------- */
+#modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}
+.mcard{border:1px solid rgba(232,194,106,.22);border-radius:14px;padding:9px 6px;cursor:pointer;
+  background:rgba(255,255,255,.03);text-align:center;transition:transform .1s}
+.mcard:active{transform:scale(.97)}
+.mcard.on{border-color:#e8c26a;background:linear-gradient(180deg,rgba(232,194,106,.20),rgba(232,194,106,.04));
+  box-shadow:inset 0 0 0 1px rgba(232,194,106,.4)}
+.mcard .ico{display:block;font-size:19px;line-height:1.1;margin-bottom:2px}
+.mcard b{display:block;font-size:14px;color:#f3e6c8}
+.mcard span{display:block;font-size:10px;color:#9fb3a8;margin-top:2px;line-height:1.35}
+.mnote{font-size:11.5px;color:var(--dim);line-height:1.6;margin:2px 0 10px;text-align:center}
 #cube .card{text-align:center}
 #cube .cubeBig{font-size:46px;color:var(--gold);font-weight:700;margin:6px 0 2px}
+#ovCube .cubeBig{font-size:46px;color:var(--gold);font-weight:700;margin:6px 0 2px;text-align:center}
+.sec-title{font-size:11px;color:var(--dim);letter-spacing:.4px;margin:14px 0 2px;text-align:center;opacity:.8}
 </style>
 </head>
 <body>
@@ -121,6 +139,7 @@ body{
       <span class="vs">—</span>
       <span class="side"><b id="hAI">0</b><span>الخصم</span></span>
     </div>
+    <span class="chip" id="chipMode">العادة</span>
     <span class="chip" id="chipCube">×1</span>
   </div>
 
@@ -146,7 +165,9 @@ body{
 <div class="ov show" id="ovStart">
   <div class="card">
     <h1>الطاولة</h1>
-    <p class="sub">15 حجر لكل واحد. طلّع أحجارك كلها قبل الخصم.</p>
+    <p class="sub">أربع طرق للعب. اختار الطريقة الأول.</p>
+    <div id="modeGrid"></div>
+    <div class="mnote" id="modeNote">—</div>
     <div class="row"><label>الخصم</label>
       <div class="seg" id="segLevel">
         <button data-v="1">مبتدئ</button><button data-v="2">متوسط</button>
@@ -154,12 +175,9 @@ body{
       </div>
     </div>
     <div class="row"><label>الماتش</label>
-      <div class="seg" id="segMatch">
-        <button data-v="1">لعبة</button><button data-v="3">3</button>
-        <button data-v="5" class="on">5</button><button data-v="7">7</button>
-      </div>
+      <div class="seg" id="segMatch"></div>
     </div>
-    <div class="row"><label>النرد المضاعف</label>
+    <div class="row" id="rowCube"><label>النرد المضاعف</label>
       <div class="seg" id="segCube">
         <button data-v="1" class="on">مفعّل</button><button data-v="0">مقفول</button>
       </div>
@@ -174,15 +192,28 @@ body{
 <div class="ov" id="ovMenu">
   <div class="card">
     <h2>القائمة</h2>
+    <div class="kv"><span>الطريقة</span><span id="mMode">العادة</span></div>
     <div class="kv"><span>المستوى</span><span id="mLevel">صعب</span></div>
     <div class="kv"><span>النتيجة</span><span id="mScore">0 — 0</span></div>
-    <div class="kv"><span>النرد المضاعف</span><span id="mCube">×1 (الوسط)</span></div>
+    <div class="kv" id="kvCube"><span>النرد المضاعف</span><span id="mCube">×1 (الوسط)</span></div>
     <div class="kv"><span>النقاط (أنت / الخصم)</span><span id="mPips">167 / 167</span></div>
     <div class="row" style="margin-top:14px"><label>المؤثرات</label>
       <div class="seg" id="segSound"><button data-v="1" class="on">شغّال</button><button data-v="0">مقفول</button></div>
     </div>
     <div class="row"><label>الموسيقى</label>
       <div class="seg" id="segMusic"><button data-v="1" class="on">شغّالة</button><button data-v="0">مقفولة</button></div>
+    </div>
+    <div id="m31Box" style="display:none">
+      <div class="sec-title">قواعد الـ31 (زي ما بتتلعب في الحقيقة)</div>
+      <div class="row"><label>الاتجاه</label>
+        <div class="seg" id="seg31Track"><button data-v="parallel">نفس الاتجاه</button><button data-v="opposite">متقابل</button></div>
+      </div>
+      <div class="row"><label>أول حجر</label>
+        <div class="seg" id="seg31Lead"><button data-v="two">حجرين</button><button data-v="one">حجر واحد</button></div>
+      </div>
+      <div class="row"><label>النقط</label>
+        <div class="seg" id="seg31Score"><button data-v="win">نقطة والمارس 2</button><button data-v="count">عن كل حجر باقي</button></div>
+      </div>
     </div>
     <div class="row" style="margin-top:12px">
       <button class="btn primary" id="btnCloseMenu" style="flex:1;height:48px;margin:0">رجوع للعب</button>
@@ -196,14 +227,8 @@ body{
 <!-- ===== rules ===== -->
 <div class="ov" id="ovRules">
   <div class="card">
-    <h2>قواعد الطاولة</h2>
-    <p>كل واحد عنده 15 حجر، واللي يطلّع أحجاره كلها الأول يكسب.</p>
-    <p><b style="color:var(--gold)">الحركة:</b> بتلعب الأرقام اللي في النرد، وكل حجر بيمشي في اتجاه واحد بس — من عند الخصم لحد بيتك.</p>
-    <p><b style="color:var(--gold)">الضرب:</b> لو نزلت على حجر واحد لخصمك، بيتضرب ويروح على البار، ولازم ينزّله تاني قبل أي حركة.</p>
-    <p><b style="color:var(--gold)">الدبل:</b> 4-4 معناها 4 حركات بـ4.</p>
-    <p><b style="color:var(--gold)">لازم تلعب الاتنين:</b> لو تقدر تلعب النردتين لازم تلعبهم. لو واحدة بس ينفع، لازم تلعب الأكبر.</p>
-    <p><b style="color:var(--gold)">الطلوع:</b> لما كل أحجارك تبقى في بيتك تبدأ تطلّعها. النرد لازم يطابق الخانة، ولو مفيش حجر على الرقم ده ينفع تطلّع من أعلى خانة موجودة — بشرط مفيش حجر وراها.</p>
-    <p><b style="color:var(--gold)">الحساب:</b> اللعبة = 1 نقطة، ولو خصمك مطلّعش ولا حجر = 2 (جومون)، ولو لسه في بيتك أو على البار = 3 (باكجومون). النرد المضاعف بيضاعف كل ده.</p>
+    <h2 id="rulesTitle">قواعد الطاولة</h2>
+    <div id="rulesBody"></div>
     <button class="btn big" id="btnCloseRules">فهمت</button>
   </div>
 </div>
@@ -213,11 +238,11 @@ body{
   <div class="card">
     <h1 id="endTitle">كسبت!</h1>
     <p class="sub" id="endSub">لعبة نظيفة</p>
-    <div class="kv"><span>نقاط اللعبة</span><span id="endPts">1</span></div>
+    <div class="kv"><span>نقاط الجولة</span><span id="endPts">1</span></div>
     <div class="kv"><span>النتيجة في الماتش</span><span id="endScore">1 — 0</span></div>
     <div class="kv"><span>حركات لعبتها</span><span id="endMoves">0</span></div>
-    <div class="kv"><span>أحجار ضربتها</span><span id="endHits">0</span></div>
-    <div class="kv"><span>أحجار ضاعت منك</span><span id="endLost">0</span></div>
+    <div class="kv" id="kvHits"><span>أحجار ضربتها</span><span id="endHits">0</span></div>
+    <div class="kv" id="kvLost"><span>أحجار ضاعت منك</span><span id="endLost">0</span></div>
     <button class="btn primary big" id="btnNext">اللعبة اللي بعدها</button>
     <button class="btn ghost big" id="btnEndMenu">القائمة</button>
   </div>
@@ -237,123 +262,222 @@ body{
 </div>
 <script>
 /* ============================================================
-   الطاولة — محرك اللعبة
-   pts[i]  i = 0..23  →  الخانة i+1.   + = أبيض (أنت)   − = أحمر (الخصم)
-   الأبيض بيمشي 24→1 (index ↓) بيته 0..5 · الأحمر بيمشي 1→24 بيته 18..23
+   المحرك — أربع طرق على لوح واحد
    ============================================================ */
-var WHITE = 'w', BLACK = 'b';
-function signOf(p){ return p === WHITE ? 1 : -1; }
-function ownerOf(v){ return v > 0 ? WHITE : v < 0 ? BLACK : null; }
-function newGame(){
-  var pts = new Array(24).fill(0);
-  pts[23] = 2;  pts[12] = 5;  pts[7] = 3;  pts[5] = 5;
-  pts[0]  = -2; pts[11] = -5; pts[16] = -3; pts[18] = -5;
-  return { pts: pts, bar: { w: 0, b: 0 }, off: { w: 0, b: 0 } };
+/* ENGINE-START */
+var WHITE='w', BLACK='b';
+
+/* ---- إعداد الـ31: زي ما حمو بيلعبها في الحقيقة ---- */
+var R31 = { track:'parallel', lead:'two', scoring:'win' };
+/* track:   'parallel' نفس الاتجاه (الافتراضي) | 'opposite' متقابل
+   lead:    'two' أول حجرين بيخرجوا (الافتراضي) | 'one' حجر واحد رائد
+   scoring: 'win' نقطة والمارس 2 (الافتراضي) | 'count' نقطة عن كل حجر باقي */
+
+var MODES = {
+  ada: { id:'ada', name:'العادة', tag:'الكلاسيكي', ico:'♟',
+    setup:'standard', track:'opposite', hit:'hit', doubles:'standard',
+    lead:false, cube:true, scoring:'classic', backgammon:true, mars:2, target:5, theme:'green' },
+  t31: { id:'t31', name:'الـ31', tag:'من غير ضرب', ico:'31',
+    setup:'head', track:'parallel', hit:'block', doubles:'standard',
+    lead:'two', cube:false, scoring:'classic', backgammon:false, mars:2, target:31, theme:'ruby' },
+  mahbousa: { id:'mahbousa', name:'المحبوسة', tag:'حبس بدل الضرب', ico:'🔒',
+    setup:'head', track:'opposite', hit:'pin', doubles:'standard',
+    lead:false, cube:false, scoring:'classic', backgammon:false, mars:2, target:5, theme:'steel' },
+  galbaha: { id:'galbaha', name:'الجلبهار', tag:'الدوبارة بتتصاعد', ico:'🪜',
+    setup:'head', track:'parallel', hit:'block', doubles:'climb',
+    lead:false, cube:false, scoring:'classic', backgammon:false, mars:2, target:3, theme:'teal' }
+};
+var MODE = null, TRACK={w:[],b:[]}, PROG={w:[],b:[]};
+
+function modeOf(id, o31){
+  var m = MODES[id], out = {};
+  for (var k in m) out[k] = m[k];
+  if (id === 't31'){
+    var o = o31 || R31;
+    out.track   = o.track === 'opposite' ? 'opposite' : 'parallel';
+    out.lead    = o.lead === 'one' ? 'one' : 'two';
+    out.scoring = o.scoring === 'count' ? 'count' : 'classic';
+    out.mars    = out.scoring === 'classic' ? 2 : 0;
+  }
+  return out;
+}
+function setMode(m){
+  MODE = m;
+  TRACK.w = []; for (var k=0;k<24;k++) TRACK.w.push(23-k);
+  TRACK.b = [];
+  if (m.track === 'parallel'){ for (k=0;k<24;k++) TRACK.b.push((11-k+24)%24); }
+  else { for (k=0;k<24;k++) TRACK.b.push(k); }
+  ['w','b'].forEach(function(p){
+    PROG[p] = new Array(24).fill(-1);
+    for (var q=0;q<24;q++) PROG[p][TRACK[p][q]] = q;
+  });
+}
+function ptOf(p,q){ return TRACK[p][q]; }
+function progOf(p,i){ return PROG[p][i]; }
+function opp(p){ return p === WHITE ? BLACK : WHITE; }
+function headPt(p){ return ptOf(p,0); }
+function z24(){ var a=[]; for (var i=0;i<24;i++) a.push(0); return a; }
+function z24n(){ var a=[]; for (var i=0;i<24;i++) a.push(null); return a; }
+
+function newState(){
+  return { w:z24(), b:z24(), top:z24n(), bar:{w:0,b:0}, off:{w:0,b:0} };
 }
 function cloneState(s){
-  return { pts: s.pts.slice(), bar: { w: s.bar.w, b: s.bar.b }, off: { w: s.off.w, b: s.off.b } };
+  return { w:s.w.slice(), b:s.b.slice(), top:s.top.slice(),
+           bar:{w:s.bar.w,b:s.bar.b}, off:{w:s.off.w,b:s.off.b} };
 }
-function dirOf(p){ return p === WHITE ? -1 : 1; }
-function inHome(i, p){ return p === WHITE ? (i >= 0 && i <= 5) : (i >= 18 && i <= 23); }
-function distToOff(i, p){ return p === WHITE ? i + 1 : 24 - i; }
-function barEntry(d, p){ return p === WHITE ? 24 - d : d - 1; }
-function countAt(s, i, p){ var v = s.pts[i]; return ownerOf(v) === p ? Math.abs(v) : 0; }
-function allHome(s, p){
-  if (s.bar[p] > 0) return false;
-  var sg = signOf(p), total = 0;
-  for (var i = 0; i < 24; i++){
-    if (s.pts[i] * sg > 0){ if (!inHome(i, p)) return false; total += Math.abs(s.pts[i]); }
-  }
-  return total > 0;
+function stateKey(s){
+  return s.w.join(',')+'|'+s.b.join(',')+'|'+s.top.map(function(t){ return t||'-'; }).join('')+
+         '|'+s.bar.w+','+s.bar.b+'|'+s.off.w+','+s.off.b;
 }
-function pipCount(s, p){
-  var sg = signOf(p), t = s.bar[p] * 25;
-  for (var i = 0; i < 24; i++) if (s.pts[i] * sg > 0) t += Math.abs(s.pts[i]) * distToOff(i, p);
-  return t;
+function newGame(){
+  var s = newState();
+  if (MODE.setup === 'standard'){
+    s.w[23]=2; s.w[12]=5; s.w[7]=3; s.w[5]=5;
+    s.b[0]=2;  s.b[11]=5; s.b[16]=3; s.b[18]=5;
+  } else {
+    s.w[ptOf('w',0)] = 15;
+    s.b[ptOf('b',0)] = 15;
+  }
+  return s;
 }
-function stateKey(s){ return s.pts.join(',') + '|' + s.bar.w + ',' + s.bar.b + '|' + s.off.w + ',' + s.off.b; }
-
-/* وجهة حجر واحد من نقطة معيّنة بالنردة d: index | 'off' | null */
-function singleDest(s, p, from, d){
-  var sg = signOf(p), dir = dirOf(p);
-  if (from === 'bar'){
-    if (s.bar[p] <= 0) return null;
-    var bt = barEntry(d, p);
-    if (bt < 0 || bt > 23) return null;
-    var bv = s.pts[bt];
-    if (bv * sg < 0 && Math.abs(bv) > 1) return null;
-    return bt;
-  }
-  if (s.bar[p] > 0) return null;
-  if (from < 0 || from > 23) return null;
-  if (s.pts[from] * sg <= 0) return null;
-  var to = from + dir * d;
-  if (to < 0 || to > 23){
-    if (!allHome(s, p)) return null;
-    var dist = distToOff(from, p);
-    if (d === dist) return 'off';
-    if (d > dist){
-      /* النردة الأكبر من المسافة تنفع بس لو مفيش حجر أبعد عن البيت */
-      for (var i = 0; i < 24; i++){
-        if (s.pts[i] * sg > 0 && distToOff(i, p) > dist) return null;
-      }
-      return 'off';
-    }
-    return null;
-  }
-  var v = s.pts[to];
-  if (v * sg < 0 && Math.abs(v) > 1) return null;
-  return to;
-}
-function applyOne(s, p, from, to){
-  var n = cloneState(s), sg = signOf(p);
-  if (from === 'bar') n.bar[p]--; else n.pts[from] -= sg;
-  if (to === 'off') n.off[p]++;
-  else {
-    if (n.pts[to] * sg < 0){ n.pts[to] = 0; n.bar[ownerOf(-sg)]++; }
-    n.pts[to] += sg;
-  }
+function countOn(s,p){ var t=0; for (var i=0;i<24;i++) t+=s[p][i]; return t; }
+function isPinnedAt(s,p,i){ return s[p][i]>0 && s[opp(p)][i]>0 && s.top[i]===opp(p); }
+function pinnerAt(s,p,i){ return s[p][i]>0 && s[opp(p)][i]>0 && s.top[i]===p; }
+function pinnedCount(s,p){
+  var n=0; for (var i=0;i<24;i++) if (isPinnedAt(s,p,i)) n += s[p][i];
   return n;
 }
-function legalSingles(s, p, d){
+function canLift(s,p,from){
+  if (from === 'bar') return s.bar[p] > 0;
+  if (s[p][from] <= 0) return false;
+  if (MODE.hit === 'pin' && isPinnedAt(s,p,from)) return false;
+  return true;
+}
+function canLand(s,p,to){
+  var o = opp(p), oc = s[o][to], mc = s[p][to];
+  if (MODE.hit === 'block') return oc === 0;
+  if (MODE.hit === 'pin'){
+    if (oc >= 2) return false;
+    if (mc > 0 && s.top[to] === o) return false;
+    return true;
+  }
+  return oc <= 1;
+}
+function allInHome(s,p){
+  if (s.bar[p] > 0) return false;
+  for (var i=0;i<24;i++) if (s[p][i] > 0 && progOf(p,i) < 18) return false;
+  return true;
+}
+function canBearOff(s,p){
+  if (!allInHome(s,p)) return false;
+  if (MODE.hit === 'pin' && pinnedCount(s,p) > 0) return false;
+  return true;
+}
+function pipCount(s,p){
+  var t = s.bar[p] * 25;
+  for (var i=0;i<24;i++) if (s[p][i] > 0) t += s[p][i] * (24 - progOf(p,i));
+  return t;
+}
+function leadProg(s,p){
+  var mx = -1;
+  for (var i=0;i<24;i++) if (s[p][i] > 0) mx = Math.max(mx, progOf(p,i));
+  return mx;
+}
+function leadReleased(s,p){ return leadProg(s,p) >= 18; }
+function leadAllows(s,p,from){
+  if (!MODE.lead) return true;
+  if (from === 'bar') return true;
+  if (leadReleased(s,p)) return true;
+  if (MODE.lead === 'two'){
+    var offHead = 0;
+    for (var i=0;i<24;i++) if (s[p][i] > 0 && progOf(p,i) > 0) offHead += s[p][i];
+    if (offHead < 2) return true;
+  }
+  return progOf(p,from) === leadProg(s,p);
+}
+function isRace(s){
+  if (s.bar.w > 0 || s.bar.b > 0) return false;
+  var wBack = 99, wFront = -1, bBack = 99, bFront = -1;
+  for (var i=0;i<24;i++){
+    if (s.w[i] > 0){ wBack = Math.min(wBack, progOf('w',i)); wFront = Math.max(wFront, progOf('w',i)); }
+    if (s.b[i] > 0){ bBack = Math.min(bBack, progOf('b',i)); bFront = Math.max(bFront, progOf('b',i)); }
+  }
+  if (wFront < 0 || bFront < 0) return false;
+  return (wBack > bFront) || (bBack > wFront);
+}
+
+/* وجهة حجر واحد */
+function singleDest(s,p,from,d){
+  if (from === 'bar'){
+    if (s.bar[p] <= 0) return null;
+    var pr = 24 - d;
+    if (pr < 0 || pr > 23) return null;
+    var t = ptOf(p,pr);
+    return canLand(s,p,t) ? t : null;
+  }
+  if (s[p][from] <= 0) return null;
+  var q = progOf(p,from) + d;
+  if (q < 24){
+    var to = ptOf(p,q);
+    return canLand(s,p,to) ? to : null;
+  }
+  if (!canBearOff(s,p)) return null;
+  if (q === 24) return 'off';
+  for (var i=0;i<24;i++) if (s[p][i] > 0 && progOf(p,i) < progOf(p,from)) return null;
+  return 'off';
+}
+function applyOne(s,p,from,to){
+  var n = cloneState(s), o = opp(p);
+  if (from === 'bar') n.bar[p]--;
+  else {
+    n[p][from]--;
+    if (n[p][from] === 0){
+      if (n[o][from] > 0) n.top[from] = o;
+      else n.top[from] = null;
+    }
+  }
+  if (to === 'off'){ n.off[p]++; return n; }
+  if (MODE.hit === 'hit' && n[o][to] === 1){ n[o][to] = 0; n.bar[o]++; n.top[to] = null; }
+  n[p][to]++;
+  if (n[o][to] > 0) n.top[to] = p;
+  return n;
+}
+function legalSingles(s,p,d){
   var out = [];
   if (s.bar[p] > 0){
-    var t = singleDest(s, p, 'bar', d);
-    if (t !== null) out.push({ from: 'bar', to: t, die: d });
+    var t = singleDest(s,p,'bar',d);
+    if (t !== null) out.push({ from:'bar', to:t, die:d });
     return out;
   }
-  var sg = signOf(p);
-  for (var i = 0; i < 24; i++){
-    if (s.pts[i] * sg > 0){
-      var to = singleDest(s, p, i, d);
-      if (to !== null) out.push({ from: i, to: to, die: d });
+  for (var i=0;i<24;i++){
+    if (s[p][i] > 0 && canLift(s,p,i) && leadAllows(s,p,i)){
+      var to = singleDest(s,p,i,d);
+      if (to !== null) out.push({ from:i, to:to, die:d });
     }
   }
   return out;
 }
-/* كل الأوضاع اللي تنفع توصلها لو لعبت أقصى عدد نرد ممكن.
-   لو نردة واحدة بس اللي تنفع، لازم الأكبر. */
-function allMoves(s0, p, dice){
+function allMoves(s0,p,dice){
   var results = new Map(), seen = new Set();
-  var stack = [{ s: s0, moves: [], used: new Array(dice.length).fill(false) }];
+  var stack = [{ s:s0, moves:[], used:dice.map(function(){ return false; }) }];
   var guard = 0;
-  while (stack.length && guard++ < 60000){
+  while (stack.length && guard++ < 80000){
     var node = stack.pop();
-    for (var di = 0; di < dice.length; di++){
+    for (var di=0; di<dice.length; di++){
       if (node.used[di]) continue;
-      var singles = legalSingles(node.s, p, dice[di]);
-      for (var k = 0; k < singles.length; k++){
+      var singles = legalSingles(node.s,p,dice[di]);
+      for (var k=0;k<singles.length;k++){
         var mv = singles[k];
-        var ns = applyOne(node.s, p, mv.from, mv.to);
+        var ns = applyOne(node.s,p,mv.from,mv.to);
         var used = node.used.slice(); used[di] = true;
-        var sk = stateKey(ns);
-        var sig = sk + '#' + used.map(function(u){ return u ? 1 : 0; }).join('');
+        var sig = stateKey(ns)+'#'+used.map(function(u){ return u?1:0; }).join('');
         if (seen.has(sig)) continue;
         seen.add(sig);
-        var nmoves = node.moves.concat([mv]);
-        stack.push({ s: ns, moves: nmoves, used: used });
-        var prev = results.get(sk);
-        if (!prev || prev.moves.length < nmoves.length) results.set(sk, { state: ns, moves: nmoves });
+        var nm = node.moves.concat([mv]);
+        stack.push({ s:ns, moves:nm, used:used });
+        var sk = stateKey(ns), prev = results.get(sk);
+        if (!prev || prev.moves.length < nm.length) results.set(sk,{ state:ns, moves:nm });
       }
     }
   }
@@ -361,7 +485,7 @@ function allMoves(s0, p, dice){
   results.forEach(function(v){ list.push(v); });
   if (!list.length) return [];
   var maxUsed = 0;
-  for (var i = 0; i < list.length; i++) maxUsed = Math.max(maxUsed, list[i].moves.length);
+  for (var i=0;i<list.length;i++) maxUsed = Math.max(maxUsed, list[i].moves.length);
   list = list.filter(function(r){ return r.moves.length === maxUsed; });
   if (maxUsed === 1 && dice.length > 1 && dice[0] !== dice[1]){
     var bigger = Math.max.apply(null, dice);
@@ -370,146 +494,174 @@ function allMoves(s0, p, dice){
   }
   return list;
 }
-function hasMoves(s, p, dice){ return allMoves(s, p, dice).length > 0; }
-
-/* أول نقلة مسموحة للاعب: لازم تكون بداية تسلسل كامل (أقصى عدد نرد) */
-function frontier(s, p, dice, used){
+function hasMoves(s,p,dice){ return allMoves(s,p,dice).length > 0; }
+function frontier(s,p,dice,used){
   var rem = [];
-  for (var i = 0; i < dice.length; i++) if (!used || !used[i]) rem.push(dice[i]);
-  var seqs = allMoves(s, p, rem);
-  var set = {};
-  for (var q = 0; q < seqs.length; q++){
+  for (var i=0;i<dice.length;i++) if (!used || !used[i]) rem.push(dice[i]);
+  var seqs = allMoves(s,p,rem), set = {};
+  for (var q=0;q<seqs.length;q++){
     var m = seqs[q].moves[0];
-    if (m) set[m.from + '|' + m.to + '|' + m.die] = 1;
+    if (m) set[m.from+'|'+m.to+'|'+m.die] = 1;
   }
   return set;
 }
-function isRace(s){
-  if (s.bar.w > 0 || s.bar.b > 0) return false;
-  var wBack = -1, bBack = 24;
-  for (var i = 0; i < 24; i++){ if (s.pts[i] > 0) wBack = Math.max(wBack, i); if (s.pts[i] < 0) bBack = Math.min(bBack, i); }
-  return wBack < bBack;
+
+/* ---- السلم بتاع الجلبهار ---- */
+function ladderSteps(d){ var a=[]; for (var n=d;n<=6;n++) a.push(n); return a; }
+
+/* ---- النقط والمارس ---- */
+function motherPinned(s,p){
+  var h = ptOf(p,0);
+  return s[p][h] === 1 && s[opp(p)][h] > 0 && s.top[h] === opp(p);
 }
-function scoreKind(s, loser){
-  if (s.off[loser] > 0) return 1;
-  if (s.bar[loser] > 0) return 3;
-  var winner = loser === WHITE ? BLACK : WHITE, sg = signOf(loser);
-  for (var i = 0; i < 24; i++){
-    if (s.pts[i] * sg > 0 && inHome(i, winner)) return 3;
+function roundPoints(s,winner){
+  var loser = opp(winner);
+  if (MODE.scoring === 'count') return Math.max(1, 15 - s.off[loser]);
+  if (s.off[loser] === 0){
+    if (MODE.backgammon){
+      if (s.bar[loser] > 0) return 3;
+      for (var i=0;i<24;i++) if (s[loser][i] > 0 && progOf(winner,i) >= 18) return 3;
+    }
+    return MODE.mars || 2;
   }
-  return 2;
+  return 1;
 }
 function gameOver(s){
-  if (s.off.w >= 15) return { winner: WHITE, points: scoreKind(s, BLACK) };
-  if (s.off.b >= 15) return { winner: BLACK, points: scoreKind(s, WHITE) };
+  if (s.off.w >= 15) return { winner:'w', kind:'off' };
+  if (s.off.b >= 15) return { winner:'b', kind:'off' };
+  if (MODE.hit === 'pin'){
+    if (motherPinned(s,'b')) return { winner:'w', kind:'mother', both:motherPinned(s,'w') };
+    if (motherPinned(s,'w')) return { winner:'b', kind:'mother', both:motherPinned(s,'b') };
+  }
   return null;
 }
+function scoreKindName(s,winner){
+  var loser = opp(winner);
+  if (MODE.scoring === 'count') return 'نقط بالعدد';
+  if (s.off[loser] === 0){
+    if (MODE.backgammon && (s.bar[loser] > 0 || (function(){
+      for (var i=0;i<24;i++) if (s[loser][i] > 0 && progOf(winner,i) >= 18) return true;
+      return false;
+    })())) return 'باكجومون ×3';
+    return 'مارس ×2';
+  }
+  return 'لعبة نظيفة';
+}
+/* ENGINE-END */
 </script>
 <script>
 /* ============================================================
-   خصم الكمبيوتر — تقييم اللوح وبحث
+   خصم الكمبيوتر — تقييم بيختلف مع كل طريقة
    ============================================================ */
+/* AI-START */
 var ALL_ROLLS = [];
 (function(){
-  for (var a = 1; a <= 6; a++) for (var b = a; b <= 6; b++) ALL_ROLLS.push(a === b ? [a, a, a, a] : [a, b]);
+  for (var a=1;a<=6;a++) for (var b=a;b<=6;b++) ALL_ROLLS.push(a===b?[a,a,a,a]:[a,b]);
 })();
 var ROLL_W = {};
 (function(){
-  for (var a = 1; a <= 6; a++) for (var b = 1; b <= 6; b++){ var k = Math.min(a, b) + '-' + Math.max(a, b); ROLL_W[k] = (ROLL_W[k] || 0) + 1; }
+  for (var a=1;a<=6;a++) for (var b=1;b<=6;b++){ var k=Math.min(a,b)+'-'+Math.max(a,b); ROLL_W[k]=(ROLL_W[k]||0)+1; }
 })();
 
-/* احتمال إن حجر مكشوف يتضرب بالنردة الجاية */
-function blotExposure(s, i, owner){
-  var opp = owner === WHITE ? BLACK : WHITE, osg = signOf(opp);
-  var dist = distToOff(i, opp), threats = 0;
-  for (var j = 0; j < 24; j++){
-    if (s.pts[j] * osg > 0){
-      var d = dist - distToOff(j, opp);
-      if (d >= 1 && d <= 6) threats += Math.abs(s.pts[j]);
+function blotExposure(s,owner,i){
+  var o = opp(owner), q = progOf(owner,i), threats = 0;
+  for (var j=0;j<24;j++){
+    if (s[o][j] > 0){
+      var d = q - progOf(o,j);
+      if (d >= 1 && d <= 6) threats += s[o][j];
     }
   }
-  if (s.bar[opp] > 0) threats += s.bar[opp] * 2;
+  if (s.bar[o] > 0) threats += s.bar[o] * 2;
   return Math.min(1, threats / 8);
 }
 
-function evalState(s, p){
-  var o = p === WHITE ? BLACK : WHITE;
-  var sg = signOf(p), osg = signOf(o);
-  var myPip = pipCount(s, p), opPip = pipCount(s, o);
+function evalState(s,p){
+  var o = opp(p);
+  var myPip = pipCount(s,p), opPip = pipCount(s,o);
   var race = isRace(s);
-  var score = (opPip - myPip) * (race ? 1.5 : 1.0);
-  score += (s.off[p] - s.off[o]) * 22;
-  score += (s.bar[o] - s.bar[p]) * 26;
+  var sc = (opPip - myPip) * (race ? 1.5 : 1.0);
+  sc += (s.off[p] - s.off[o]) * 22;
 
-  var myHome = 0, oppHome = 0, made = 0, blotPen = 0, oppBlot = 0, stack = 0, run = 0, bestRun = 0;
-  for (var i = 0; i < 24; i++){
-    var v = s.pts[i];
-    if (v * sg > 0){
-      var c = Math.abs(v);
-      if (c === 1){
-        var ex = blotExposure(s, i, p);
-        var base = inHome(i, o) ? 14 : (inHome(i, p) ? 7 : 10);
-        blotPen += base * (0.3 + 0.95 * ex);
-      }
-      if (c >= 2){
-        made++;
-        if (inHome(i, p)) myHome++; else if (inHome(i, o)) oppHome++;
-        if (c > 5) stack += (c - 5) * 3;
-        if (!inHome(i, p)){ run++; bestRun = Math.max(bestRun, run); } else run = 0;
+  if (MODE.hit === 'hit'){
+    sc += (s.bar[o] - s.bar[p]) * 26;
+    var made = 0, blotPen = 0, oppBlot = 0, stack = 0, run = 0, bestRun = 0;
+    for (var i=0;i<24;i++){
+      var mc = s[p][i], oc = s[o][i];
+      if (mc > 0){
+        if (mc === 1) blotPen += (progOf(p,i) >= 18 ? 7 : 10) * (0.3 + 0.95 * blotExposure(s,p,i));
+        else { made++; if (mc > 5) stack += (mc-5) * 3; }
+        if (mc >= 2 && progOf(p,i) < 18){ run++; bestRun = Math.max(bestRun,run); } else if (mc < 2) run = 0;
       } else run = 0;
-    } else if (v * osg > 0){
-      var co = Math.abs(v);
-      if (co === 1){
-        var ex2 = blotExposure(s, i, o);
-        var base2 = inHome(i, p) ? 14 : (inHome(i, o) ? 7 : 10);
-        oppBlot += base2 * (0.3 + 0.95 * ex2);
+      if (oc === 1) oppBlot += (progOf(o,i) >= 18 ? 7 : 10) * (0.3 + 0.95 * blotExposure(s,o,i));
+    }
+    sc += made * 2.5 - blotPen + oppBlot - stack + bestRun * bestRun * 1.2;
+    if (allInHome(s,p)){
+      sc += s.off[p] * 6;
+      var deepest = 24;
+      for (var k=0;k<24;k++) if (s[p][k] > 0) deepest = Math.min(deepest, 24 - progOf(p,k));
+      if (deepest < 24) sc -= deepest * 0.8;
+    }
+  } else if (MODE.hit === 'pin'){
+    var pinSc = 0;
+    for (var i2=0;i2<24;i2++){
+      if (pinnerAt(s,p,i2)){
+        pinSc += 6;
+        if (progOf(p,i2) >= 18) pinSc += 9;
+        if (i2 === ptOf(o,0)) pinSc += 14;
       }
-      run = 0;
-    } else run = 0;
+      if (isPinnedAt(s,p,i2)){
+        pinSc -= 8;
+        if (i2 === ptOf(p,0)) pinSc -= 60;
+      }
+      if (s[p][i2] === 1 && s[o][i2] === 0) pinSc -= 1.6;
+    }
+    sc += pinSc;
+    sc -= pinnedCount(s,p) * 10;
+    sc += pinnedCount(s,o) * 4;
+  } else {
+    var blockVal = 0, run2 = 0, bestRun2 = 0;
+    for (var i3=0;i3<24;i3++){
+      if (s[p][i3] <= 0){ run2 = 0; continue; }
+      var qi = progOf(o,i3), behind = 0;
+      for (var j2=0;j2<24;j2++) if (s[o][j2] > 0 && progOf(o,j2) < qi) behind += s[o][j2];
+      blockVal += behind;
+      if (behind > 0){ run2++; bestRun2 = Math.max(bestRun2, run2); } else run2 = 0;
+    }
+    var hc = s[p][headPt(p)];
+    sc += blockVal * 0.9 + bestRun2 * bestRun2 * 2.4;
+    sc -= Math.max(0, hc - 4) * (race ? 0 : 1.3);
+    if (MODE.lead && !leadReleased(s,p)) sc -= 6;
   }
-  score += myHome * 5 + oppHome * 8 + made * 2.5;
-  score -= blotPen;
-  score += oppBlot;
-  score -= stack;
-  score += bestRun * bestRun * 1.2;
-  if (allHome(s, p)){
-    score += s.off[p] * 7;
-    var highest = 0;
-    for (var k = 0; k < 6; k++) if (countAt(s, k, p) > 0) highest = Math.max(highest, distToOff(k, p));
-    score -= (6 - highest) * 0.6;
-  }
-  return score;
+  return sc;
 }
 
-function rankMoves(s, p, dice){
-  var list = allMoves(s, p, dice);
-  for (var i = 0; i < list.length; i++) list[i].score = evalState(list[i].state, p);
-  list.sort(function(a, b){ return b.score - a.score; });
+function rankMoves(s,p,dice){
+  var list = allMoves(s,p,dice);
+  for (var i=0;i<list.length;i++) list[i].score = evalState(list[i].state,p);
+  list.sort(function(a,b){ return b.score - a.score; });
   return list;
 }
-function staticBest(s, p, dice){
-  var list = rankMoves(s, p, dice);
+function staticBest(s,p,dice){
+  var list = rankMoves(s,p,dice);
   return list.length ? list[0] : null;
 }
-/* نقلة أنا، وبعدها أفضل رد للخصم على كل النرد (21 رمية) */
-function deepBest(s, p, dice, width){
-  var cands = rankMoves(s, p, dice);
+function deepBest(s,p,dice,width){
+  var cands = rankMoves(s,p,dice);
   if (!cands.length) return null;
-  var o = p === WHITE ? BLACK : WHITE;
-  var n = Math.min(width || 6, cands.length);
+  var o = opp(p), n = Math.min(width || 6, cands.length);
   var best = cands[0], bestVal = -1e9;
-  for (var i = 0; i < n; i++){
+  for (var i=0;i<n;i++){
     var c = cands[i], total = 0, wsum = 0;
-    for (var r = 0; r < ALL_ROLLS.length; r++){
+    for (var r=0;r<ALL_ROLLS.length;r++){
       var roll = ALL_ROLLS[r];
-      var w = ROLL_W[Math.min(roll[0], roll[1]) + '-' + Math.max(roll[0], roll[1])];
-      var replies = allMoves(c.state, o, roll);
+      var w = ROLL_W[Math.min(roll[0],roll[1])+'-'+Math.max(roll[0],roll[1])];
+      var replies = allMoves(c.state,o,roll);
       var worst = 1e9;
-      if (!replies.length){ worst = evalState(c.state, p); }
+      if (!replies.length) worst = evalState(c.state,p);
       else {
-        var lim = Math.min(replies.length, 30);
-        for (var j = 0; j < lim; j++){
-          var v = evalState(replies[j].state, p);
+        var lim = Math.min(replies.length,26);
+        for (var j=0;j<lim;j++){
+          var v = evalState(replies[j].state,p);
           if (v < worst) worst = v;
         }
       }
@@ -521,28 +673,78 @@ function deepBest(s, p, dice, width){
   best.score = bestVal;
   return best;
 }
-function aiChoose(s, p, dice, level){
-  var list = allMoves(s, p, dice);
+function aiChoose(s,p,dice,level){
+  var list = allMoves(s,p,dice);
   if (!list.length) return null;
-  if (level <= 1) return list[Math.floor(Math.random() * list.length)];
-  var ranked = rankMoves(s, p, dice);
+  if (level <= 1) return list[Math.floor(Math.random()*list.length)];
+  var ranked = rankMoves(s,p,dice);
   if (level === 2){
     if (Math.random() < 0.6) return ranked[0];
     var pool = ranked.slice(0, Math.min(4, ranked.length));
-    return pool[Math.floor(Math.random() * pool.length)];
+    return pool[Math.floor(Math.random()*pool.length)];
   }
   if (level === 3){
     if (Math.random() < 0.1 && ranked.length > 1) return ranked[1];
     return ranked[0];
   }
-  return deepBest(s, p, dice, 7);
+  return deepBest(s,p,dice,7);
 }
+/* نقلة واحدة على السلم (الجلبهار) */
+function aiLadderMove(s,p,n,level){
+  var singles = legalSingles(s,p,n);
+  if (!singles.length) return null;
+  if (level <= 1) return singles[Math.floor(Math.random()*singles.length)];
+  var best = singles[0], bv = -1e9;
+  for (var i=0;i<singles.length;i++){
+    var ns = applyOne(s,p,singles[i].from,singles[i].to);
+    var v = evalState(ns,p);
+    if (level === 2 && Math.random() < 0.35) v += Math.random() * 6;
+    if (v > bv){ bv = v; best = singles[i]; }
+  }
+  return best;
+}
+/* AI-END */
 </script>
 <script>
 /* ============================================================
-   الرسم — لوح خشب، جوخ أخضر، أحجار بارزة
+   الرسم — كل طريقة بأرضيتها وأحجارها
    ============================================================ */
-var CV = null, CX = null, L = null, TEX = null, view = { dpr: 1 };
+var CV=null, CX=null, L=null, TEX=null, view={dpr:1}, TH=null;
+
+var THEMES = {
+  green: { bg:['#1a3a30','#0c1b16','#060d0b'],
+    wood:['#7c482a','#4f2c1a','#653a20','#301810'], rim:'rgba(232,194,106,.5)',
+    felt:['#15523e','#0e3b2c','#0a2b20'], ptA:['#7f2b22','#4c1813'], ptB:['#ecdcb8','#bda57c'],
+    tray:['#2a150c','#3e2113','#231108'], bar:['rgba(0,0,0,.5)','rgba(96,54,34,.85)'],
+    wTop:['#fffdf6','#f1e3c4','#cdb890','#a48e67'], wWall:['#b9a478','#7d6a44'],
+    bTop:['#f27c65','#c23b2c','#94271d','#6c1710'], bWall:['#7e1f16','#470e09'],
+    wEdge:'rgba(255,255,240,.55)', bEdge:'rgba(255,175,155,.35)', gold:'#e8c26a',
+    zoneW:'rgba(255,255,240,.075)', zoneB:'rgba(255,120,100,.08)', zoneWE:'rgba(255,255,240,.14)', zoneBE:'rgba(255,140,120,.16)' },
+  ruby: { bg:['#3a1520','#160a0e','#080406'],
+    wood:['#4a2a1c','#2a1710','#3a2116','#170c07'], rim:'rgba(232,178,106,.55)',
+    felt:['#5c1a22','#431219','#2c0c12'], ptA:['#2a1114','#150708'], ptB:['#f0e0bc','#c9b489'],
+    tray:['#1a0d09','#2b1710','#150a06'], bar:['rgba(0,0,0,.55)','rgba(70,30,26,.9)'],
+    wTop:['#fffdf4','#f6ead0','#ddc9a3','#b09a72'], wWall:['#c2ab7d','#8a7448'],
+    bTop:['#5c5f6b','#33363f','#1f2128','#0e0f13'], bWall:['#2a2c33','#121318'],
+    wEdge:'rgba(255,255,240,.5)', bEdge:'rgba(190,200,220,.35)', gold:'#e8b26a',
+    zoneW:'rgba(255,240,210,.075)', zoneB:'rgba(180,190,210,.08)', zoneWE:'rgba(255,240,210,.13)', zoneBE:'rgba(190,200,220,.15)' },
+  steel: { bg:['#1b2a3a','#0b1420','#05090d'],
+    wood:['#4a4f57','#2c3037','#3d424a','#171a1e'], rim:'rgba(200,214,232,.45)',
+    felt:['#1d3a4e','#142b3b','#0c1c27'], ptA:['#0f2230','#08131b'], ptB:['#dfe7ef','#b3bfcc'],
+    tray:['#12181e','#1e2831','#0c1116'], bar:['rgba(0,0,0,.55)','rgba(60,72,86,.9)'],
+    wTop:['#ffffff','#f0f4f8','#d3dbe4','#a9b4bf'], wWall:['#b9c2cc','#7d8792'],
+    bTop:['#8e97a3','#4c545e','#2b3138','#14181c'], bWall:['#3a4048','#1b1f24'],
+    wEdge:'rgba(255,255,255,.55)', bEdge:'rgba(200,215,235,.35)', gold:'#c8d6e8',
+    zoneW:'rgba(220,235,255,.075)', zoneB:'rgba(150,175,200,.09)', zoneWE:'rgba(220,235,255,.14)', zoneBE:'rgba(160,185,210,.16)' },
+  teal: { bg:['#0d3a38','#062020','#031010'],
+    wood:['#6b4a1e','#3d2a10','#553a17','#241708'], rim:'rgba(232,194,106,.55)',
+    felt:['#0f4a45','#0a3733','#062320'], ptA:['#0a2a26','#04150f'], ptB:['#f2e3bb','#cdb98d'],
+    tray:['#14211a','#1f3126','#0b120e'], bar:['rgba(0,0,0,.55)','rgba(40,80,70,.9)'],
+    wTop:['#fffdf2','#f4e9c8','#dcc99b','#b39f70'], wWall:['#c0a978','#857040'],
+    bTop:['#3ad3b0','#16a184','#0b6a58','#043c31'], bWall:['#0b6a58','#043c31'],
+    wEdge:'rgba(255,255,240,.5)', bEdge:'rgba(120,240,210,.4)', gold:'#e8c26a',
+    zoneW:'rgba(255,250,220,.075)', zoneB:'rgba(90,235,200,.09)', zoneWE:'rgba(255,250,220,.14)', zoneBE:'rgba(100,240,205,.16)' }
+};
 
 function computeLayout(){
   var W = CV.clientWidth, H = CV.clientHeight;
@@ -557,7 +759,6 @@ function computeLayout(){
     if (bh > H - 4){ bh = H - 4; bw = Math.min(W - 4, bh * 2.25); }
     tx = (W - bw) / 2; ty = (H - bh) / 2;
   }
-  board = { x: 0, y: 0, w: bw, h: bh };
   var fr = Math.max(5, Math.min(bw, bh) * 0.030);
   var trayW = Math.max(24, bh * 0.082);
   var felt = { x: fr, y: fr, w: bw - fr * 2 - trayW - 2, h: bh - fr * 2 };
@@ -566,10 +767,9 @@ function computeLayout(){
   var ph = felt.h * 0.445;
   var r = Math.min(pw * 0.445, ph / 6.1);
   return {
-    W: W, H: H, portrait: portrait, board: board, tx: tx, ty: ty, fr: fr,
-    felt: felt, bar: { x: felt.x + pw * 6, w: barW },
-    pw: pw, ph: ph, r: r,
-    tray: { x: felt.x + felt.w + 3, y: felt.y, w: trayW - 5, h: felt.h }
+    W:W, H:H, portrait:portrait, board:{x:0,y:0,w:bw,h:bh}, tx:tx, ty:ty, fr:fr,
+    felt:felt, bar:{ x: felt.x + pw * 6, w: barW }, pw:pw, ph:ph, r:r,
+    tray:{ x: felt.x + felt.w + 3, y: felt.y, w: trayW - 5, h: felt.h }
   };
 }
 function ptCol(i){ return i >= 12 ? (i - 12) : (11 - i); }
@@ -580,82 +780,81 @@ function stackGap(n){
   if (k <= 1) return 0;
   return (L.ph - 2 * L.r) / (k - 1);
 }
-function checkerPos(i, k, n){
+function checkerPos(i,k,n){
   var off = L.r + k * stackGap(n);
   var x = ptX(ptCol(i));
   var y = ptTop(i) ? L.felt.y + off : L.felt.y + L.felt.h - off;
-  return { x: x, y: y };
+  return { x:x, y:y };
 }
-function barPos(p, k, n){
-  var gap = n > 1 ? Math.min(L.r * 1.7, (L.felt.h / 2 - L.r * 2) / Math.max(1, Math.min(n, 6) - 1)) : 0;
+function barPos(p,k,n){
+  var gap = n > 1 ? Math.min(L.r * 1.7, (L.felt.h / 2 - L.r * 2) / Math.max(1, Math.min(n,6) - 1)) : 0;
   var x = L.bar.x + L.bar.w / 2;
   var y = p === 'w' ? L.felt.y + L.felt.h - L.r - k * gap : L.felt.y + L.r + k * gap;
-  return { x: x, y: y };
+  return { x:x, y:y };
 }
-function offPos(p, k){
-  var per = 3, rows = 5;
-  var col = Math.floor(k / rows), row = k % rows;
+function offPos(p,k){
+  var rows = 5, col = Math.floor(k / rows), row = k % rows;
   var rr = Math.min(L.tray.w * 0.13, L.r * 0.40);
   var x = L.tray.x + L.tray.w * (col === 0 ? 0.30 : col === 1 ? 0.60 : 0.82);
-  var y = p === 'w'
-    ? L.tray.y + L.tray.h - rr - 4 - row * (rr * 1.9)
-    : L.tray.y + rr + 4 + row * (rr * 1.9);
-  return { x: x, y: y, r: rr };
+  var y = p === 'w' ? L.tray.y + L.tray.h - rr - 4 - row * (rr * 1.9)
+                    : L.tray.y + rr + 4 + row * (rr * 1.9);
+  return { x:x, y:y, r:rr };
 }
-function toScreen(x, y){ return L.portrait ? { x: y + L.tx, y: x + L.ty } : { x: x, y: y }; }
+function toScreen(x,y){ return L.portrait ? { x:y + L.tx, y:x + L.ty } : { x:x, y:y }; }
 function makeTexture(){
   var c = document.createElement('canvas'); c.width = c.height = 96;
-  var g = c.getContext('2d'), img = g.createImageData(96, 96);
-  for (var i = 0; i < img.data.length; i += 4){
+  var g = c.getContext('2d'), img = g.createImageData(96,96);
+  for (var i=0;i<img.data.length;i+=4){
     var v = 128 + (Math.random() * 44 - 22);
-    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = v; img.data[i + 3] = 22;
+    img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 22;
   }
-  g.putImageData(img, 0, 0);
-  TEX = c;
+  g.putImageData(img,0,0); TEX = c;
 }
-function rrect(g, x, y, w, h, r){
-  r = Math.min(r, w / 2, h / 2);
+function rrect(g,x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
   g.beginPath();
-  g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
 }
-/* نص بيقف عدل في الوضع الطولي كمان */
-function txt(g, x, y, s, font, color, align, base){
+function txt(g,x,y,s,font,color,align,base){
   g.save();
-  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);   /* screen space: النص يقف عدل دايماً */
-  g.translate(L.portrait ? y + L.tx : x, L.portrait ? x + L.ty : y);
+  g.setTransform(view.dpr,0,0,view.dpr,0,0);
+  g.translate(L.portrait ? y + L.tx : x + L.tx, L.portrait ? x + L.ty : y + L.ty);
   g.font = font; g.fillStyle = color;
   g.textAlign = align || 'center'; g.textBaseline = base || 'middle';
-  g.fillText(s, 0, 0);
+  g.fillText(s,0,0);
   g.restore();
 }
-function drawChecker(g, x, y, r, color, alpha){
+function drawChecker(g,x,y,r,color,alpha){
+  var T = TH || THEMES.green;
+  var top = color === 'w' ? T.wTop : T.bTop;
+  var wall = color === 'w' ? T.wWall : T.bWall;
+  var edge = color === 'w' ? T.wEdge : T.bEdge;
   g.save(); g.globalAlpha = alpha === undefined ? 1 : alpha;
-  var wall = r * 0.18;
-  g.beginPath(); g.ellipse(x + r * 0.05, y + wall + r * 0.36, r * 1.0, r * 0.60, 0, 0, 6.3);
+  var wh = r * 0.18;
+  g.beginPath(); g.ellipse(x + r*0.05, y + wh + r*0.36, r, r*0.60, 0, 0, 6.3);
   g.fillStyle = 'rgba(0,0,0,.40)'; g.filter = 'blur(1.4px)'; g.fill(); g.filter = 'none';
-  var wg = g.createLinearGradient(x, y, x, y + wall + r);
-  if (color === 'w'){ wg.addColorStop(0, '#b9a478'); wg.addColorStop(1, '#7d6a44'); }
-  else { wg.addColorStop(0, '#7e1f16'); wg.addColorStop(1, '#470e09'); }
-  g.beginPath(); g.ellipse(x, y + wall, r, r * 0.96, 0, 0, 6.3); g.fillStyle = wg; g.fill();
-  var grad = g.createRadialGradient(x - r * 0.34, y - r * 0.42, r * 0.1, x + r * 0.1, y + r * 0.2, r * 1.15);
-  if (color === 'w'){ grad.addColorStop(0, '#fffdf6'); grad.addColorStop(.45, '#f1e3c4'); grad.addColorStop(.86, '#cdb890'); grad.addColorStop(1, '#a48e67'); }
-  else { grad.addColorStop(0, '#f27c65'); grad.addColorStop(.45, '#c23b2c'); grad.addColorStop(.86, '#94271d'); grad.addColorStop(1, '#6c1710'); }
-  g.beginPath(); g.ellipse(x, y, r, r * 0.96, 0, 0, 6.3); g.fillStyle = grad; g.fill();
-  g.lineWidth = Math.max(1, r * 0.09);
-  g.strokeStyle = color === 'w' ? 'rgba(255,255,240,.55)' : 'rgba(255,175,155,.35)';
-  g.beginPath(); g.ellipse(x, y - r * 0.04, r - g.lineWidth / 2, r * 0.96 - g.lineWidth / 2, 0, Math.PI * 0.85, Math.PI * 1.85); g.stroke();
-  g.strokeStyle = color === 'w' ? 'rgba(90,70,40,.5)' : 'rgba(50,8,5,.55)';
-  g.beginPath(); g.ellipse(x, y + r * 0.03, r - g.lineWidth / 2, r * 0.96 - g.lineWidth / 2, 0, Math.PI * -0.15, Math.PI * 0.85); g.stroke();
-  g.beginPath(); g.ellipse(x, y, r * 0.60, r * 0.575, 0, 0, 6.3);
-  g.strokeStyle = color === 'w' ? 'rgba(150,125,80,.42)' : 'rgba(255,205,195,.26)';
-  g.lineWidth = Math.max(1, r * 0.06); g.stroke();
-  g.beginPath(); g.ellipse(x - r * 0.30, y - r * 0.40, r * 0.38, r * 0.20, -0.55, 0, 6.3);
-  g.fillStyle = 'rgba(255,255,255,.30)'; g.fill();
+  var wg = g.createLinearGradient(x, y, x, y + wh + r);
+  wg.addColorStop(0, wall[0]); wg.addColorStop(1, wall[1]);
+  g.beginPath(); g.ellipse(x, y + wh, r, r*0.96, 0, 0, 6.3); g.fillStyle = wg; g.fill();
+  var grad = g.createRadialGradient(x - r*0.34, y - r*0.42, r*0.1, x + r*0.1, y + r*0.2, r*1.15);
+  grad.addColorStop(0, top[0]); grad.addColorStop(.45, top[1]); grad.addColorStop(.86, top[2]); grad.addColorStop(1, top[3]);
+  g.beginPath(); g.ellipse(x, y, r, r*0.96, 0, 0, 6.3); g.fillStyle = grad; g.fill();
+  g.lineWidth = Math.max(1, r*0.09);
+  g.strokeStyle = edge;
+  g.beginPath(); g.ellipse(x, y - r*0.04, r - g.lineWidth/2, r*0.96 - g.lineWidth/2, 0, Math.PI*0.85, Math.PI*1.85); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,.45)';
+  g.beginPath(); g.ellipse(x, y + r*0.03, r - g.lineWidth/2, r*0.96 - g.lineWidth/2, 0, Math.PI*-0.15, Math.PI*0.85); g.stroke();
+  g.beginPath(); g.ellipse(x, y, r*0.60, r*0.575, 0, 0, 6.3);
+  g.strokeStyle = 'rgba(255,255,255,.20)';
+  g.lineWidth = Math.max(1, r*0.06); g.stroke();
+  g.beginPath(); g.ellipse(x - r*0.30, y - r*0.40, r*0.38, r*0.20, -0.55, 0, 6.3);
+  g.fillStyle = 'rgba(255,255,255,.26)'; g.fill();
   g.restore();
 }
 function drawPoints(g){
-  for (var i = 0; i < 24; i++){
+  var T = TH || THEMES.green;
+  for (var i=0;i<24;i++){
     var col = ptCol(i), top = ptTop(i);
     var x = L.felt.x + col * L.pw + (col >= 6 ? L.bar.w : 0);
     var cx = x + L.pw / 2;
@@ -663,49 +862,86 @@ function drawPoints(g){
     var apex = top ? L.felt.y + L.ph : L.felt.y + L.felt.h - L.ph;
     var dark = ((i + (top ? 1 : 0)) % 2) === 0;
     var grd = g.createLinearGradient(0, base, 0, apex);
-    if (dark){ grd.addColorStop(0, '#7f2b22'); grd.addColorStop(1, '#4c1813'); }
-    else { grd.addColorStop(0, '#ecdcb8'); grd.addColorStop(1, '#bda57c'); }
-    g.beginPath(); g.moveTo(x + 1.5, base); g.lineTo(x + L.pw - 1.5, base); g.lineTo(cx, apex); g.closePath();
+    var pair = dark ? T.ptA : T.ptB;
+    grd.addColorStop(0, pair[0]); grd.addColorStop(1, pair[1]);
+    g.beginPath(); g.moveTo(x+1.5, base); g.lineTo(x + L.pw - 1.5, base); g.lineTo(cx, apex); g.closePath();
     g.fillStyle = grd; g.fill();
     g.strokeStyle = 'rgba(0,0,0,.20)'; g.lineWidth = 1; g.stroke();
   }
 }
+function drawZones(g){
+  var T = TH || THEMES.green;
+  ['w','b'].forEach(function(p){
+    for (var q=18;q<24;q++){
+      var i = ptOf(p,q);
+      var col = ptCol(i), top = ptTop(i);
+      var x = L.felt.x + col * L.pw + (col >= 6 ? L.bar.w : 0);
+      var h = L.ph * 0.62;
+      var y = top ? L.felt.y : L.felt.y + L.felt.h - h;
+      g.fillStyle = p === 'w' ? T.zoneW : T.zoneB;
+      g.fillRect(x+1, y, L.pw-2, h);
+      g.strokeStyle = p === 'w' ? T.zoneWE : T.zoneBE;
+      g.lineWidth = 1; g.strokeRect(x+1, y, L.pw-2, h);
+    }
+  });
+}
+function drawHead(g){
+  if (MODE.setup !== 'head') return;
+  var T = TH || THEMES.green;
+  ['w','b'].forEach(function(p){
+    var i = headPt(p), col = ptCol(i), top = ptTop(i);
+    var x = L.felt.x + col * L.pw + (col >= 6 ? L.bar.w : 0);
+    var cx = x + L.pw/2;
+    var base = top ? L.felt.y : L.felt.y + L.felt.h;
+    var apex = top ? L.felt.y + L.ph : L.felt.y + L.felt.h - L.ph;
+    g.save();
+    g.setLineDash([5,4]);
+    g.beginPath(); g.moveTo(x+2, base); g.lineTo(x + L.pw - 2, base); g.lineTo(cx, apex); g.closePath();
+    g.strokeStyle = 'rgba(232,194,106,.85)'; g.lineWidth = 2; g.stroke();
+    g.setLineDash([]);
+    g.beginPath(); g.arc(cx, apex + (top ? 6 : -6), Math.max(3, L.pw*0.11), 0, 6.3);
+    g.fillStyle = T.gold; g.fill();
+    g.restore();
+  });
+}
 function drawBoard(g){
+  var T = TH || THEMES.green;
   var B = L.board;
   var wood = g.createLinearGradient(B.x, B.y, B.x + B.w, B.y + B.h);
-  wood.addColorStop(0, '#7c482a'); wood.addColorStop(.35, '#4f2c1a');
-  wood.addColorStop(.62, '#653a20'); wood.addColorStop(1, '#301810');
-  rrect(g, B.x + 1, B.y + 1, B.w - 2, B.h - 2, Math.min(B.w, B.h) * 0.05);
+  wood.addColorStop(0, T.wood[0]); wood.addColorStop(.35, T.wood[1]);
+  wood.addColorStop(.62, T.wood[2]); wood.addColorStop(1, T.wood[3]);
+  rrect(g, B.x+1, B.y+1, B.w-2, B.h-2, Math.min(B.w,B.h)*0.05);
   g.fillStyle = wood; g.fill();
   g.save(); g.clip();
-  for (var i = 0; i < 22; i++){
-    var yy = B.y + (i / 22) * B.h + Math.sin(i * 1.7) * 3;
+  for (var i=0;i<22;i++){
+    var yy = B.y + (i/22) * B.h + Math.sin(i*1.7) * 3;
     g.beginPath(); g.moveTo(B.x, yy);
-    g.bezierCurveTo(B.x + B.w * .3, yy + 3, B.x + B.w * .7, yy - 3, B.x + B.w, yy + 1);
+    g.bezierCurveTo(B.x + B.w*.3, yy+3, B.x + B.w*.7, yy-3, B.x + B.w, yy+1);
     g.strokeStyle = i % 2 ? 'rgba(0,0,0,.09)' : 'rgba(255,220,180,.04)';
     g.lineWidth = 1 + (i % 3); g.stroke();
   }
   g.restore();
-  rrect(g, B.x + 1, B.y + 1, B.w - 2, B.h - 2, Math.min(B.w, B.h) * 0.05);
-  g.strokeStyle = 'rgba(232,194,106,.5)'; g.lineWidth = 2; g.stroke();
+  rrect(g, B.x+1, B.y+1, B.w-2, B.h-2, Math.min(B.w,B.h)*0.05);
+  g.strokeStyle = T.rim; g.lineWidth = 2; g.stroke();
 
   var f = L.felt;
   var fg = g.createLinearGradient(f.x, f.y, f.x, f.y + f.h);
-  fg.addColorStop(0, '#15523e'); fg.addColorStop(.5, '#0e3b2c'); fg.addColorStop(1, '#0a2b20');
+  fg.addColorStop(0, T.felt[0]); fg.addColorStop(.5, T.felt[1]); fg.addColorStop(1, T.felt[2]);
   rrect(g, f.x, f.y, f.w, f.h, 5); g.fillStyle = fg; g.fill();
   g.save(); rrect(g, f.x, f.y, f.w, f.h, 5); g.clip();
-  if (TEX){ var pat = g.createPattern(TEX, 'repeat'); g.fillStyle = pat; g.fillRect(f.x, f.y, f.w, f.h); }
-  var lg = g.createRadialGradient(f.x + f.w * .5, f.y + f.h * .1, 8, f.x + f.w * .5, f.y + f.h * .45, f.h * 1.5);
-  lg.addColorStop(0, 'rgba(255,255,220,.12)'); lg.addColorStop(.55, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,.45)');
+  if (TEX){ var pat = g.createPattern(TEX,'repeat'); g.fillStyle = pat; g.fillRect(f.x, f.y, f.w, f.h); }
+  var lg = g.createRadialGradient(f.x + f.w*.5, f.y + f.h*.1, 8, f.x + f.w*.5, f.y + f.h*.45, f.h*1.5);
+  lg.addColorStop(0,'rgba(255,255,220,.12)'); lg.addColorStop(.55,'rgba(0,0,0,0)'); lg.addColorStop(1,'rgba(0,0,0,.45)');
   g.fillStyle = lg; g.fillRect(f.x, f.y, f.w, f.h);
   g.restore();
   g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1;
   rrect(g, f.x, f.y, f.w, f.h, 5); g.stroke();
   drawPoints(g);
+  drawZones(g);
 
   var b = L.bar;
   var bg = g.createLinearGradient(b.x, 0, b.x + b.w, 0);
-  bg.addColorStop(0, 'rgba(0,0,0,.5)'); bg.addColorStop(.5, 'rgba(96,54,34,.85)'); bg.addColorStop(1, 'rgba(0,0,0,.5)');
+  bg.addColorStop(0, T.bar[0]); bg.addColorStop(.5, T.bar[1]); bg.addColorStop(1, T.bar[0]);
   g.fillStyle = bg; g.fillRect(b.x, f.y, b.w, f.h);
   g.strokeStyle = 'rgba(232,194,106,.3)'; g.lineWidth = 1;
   g.beginPath(); g.moveTo(b.x, f.y); g.lineTo(b.x, f.y + f.h);
@@ -714,113 +950,159 @@ function drawBoard(g){
   var t = L.tray;
   rrect(g, t.x, t.y, t.w, t.h, 5);
   var tg = g.createLinearGradient(t.x, 0, t.x + t.w, 0);
-  tg.addColorStop(0, '#2a150c'); tg.addColorStop(.5, '#3e2113'); tg.addColorStop(1, '#231108');
+  tg.addColorStop(0, T.tray[0]); tg.addColorStop(.5, T.tray[1]); tg.addColorStop(1, T.tray[2]);
   g.fillStyle = tg; g.fill();
   g.strokeStyle = 'rgba(232,194,106,.22)'; g.lineWidth = 1; g.stroke();
 }
 function drawTray(g){
   var t = L.tray, s = G.s;
-  ['w', 'b'].forEach(function(p){
+  ['w','b'].forEach(function(p){
     var n = s.off[p];
-    for (var k = 0; k < Math.min(n, 15); k++){
-      var o = offPos(p, k);
+    for (var k=0;k<Math.min(n,15);k++){
+      var o = offPos(p,k);
       g.beginPath(); g.arc(o.x, o.y, o.r, 0, 6.3);
-      g.fillStyle = p === 'w' ? '#e6d3a8' : '#a8302a'; g.fill();
+      g.fillStyle = p === 'w' ? (TH.wTop[1]) : (TH.bTop[1]); g.fill();
       g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke();
     }
-    var label = p === 'w' ? 'أنت ' + n : n + ' الخصم';
-    var yy = p === 'w' ? t.y + t.h - Math.min(t.w * 0.16, 9) : t.y + Math.min(t.w * 0.16, 9);
-    txt(g, t.x + t.w / 2, yy, String(n), 'bold ' + Math.round(Math.min(t.w * 0.40, L.r * 0.95)) + 'px system-ui,sans-serif',
+    var yy = p === 'w' ? t.y + t.h - Math.min(t.w*0.16, 9) : t.y + Math.min(t.w*0.16, 9);
+    txt(g, t.x + t.w/2, yy, String(n), 'bold ' + Math.round(Math.min(t.w*0.40, L.r*0.95)) + 'px system-ui,sans-serif',
         p === 'w' ? 'rgba(243,230,200,.85)' : 'rgba(255,220,215,.8)', 'center', 'middle');
   });
 }
+function stackOrder(s,i){
+  var w = s.w[i], b = s.b[i], out = [];
+  if (w > 0 && b > 0){
+    if (s.top[i] === 'w'){ out.push({ c:'b', n:b }); out.push({ c:'w', n:w }); }
+    else { out.push({ c:'w', n:w }); out.push({ c:'b', n:b }); }
+  } else if (w > 0) out.push({ c:'w', n:w });
+  else if (b > 0) out.push({ c:'b', n:b });
+  return out;
+}
 function drawCheckers(g){
   var s = G.s, sup = G.suppress;
-  for (var i = 0; i < 24; i++){
-    var v = s.pts[i]; if (!v) continue;
-    var color = v > 0 ? 'w' : 'b', n = Math.abs(v);
-    var drawn = Math.min(n, 5);
-    for (var k = 0; k < drawn; k++){
-      if (sup && sup.at === i && sup.color === color && k === drawn - 1 && n <= 5) continue;
-      var p = checkerPos(i, k, n);
-      drawChecker(g, p.x, p.y, L.r, color);
-    }
-    if (n > 5){
-      var mid = checkerPos(i, 4, n);
-      txt(g, mid.x, mid.y, String(n), 'bold ' + Math.round(L.r * 0.92) + 'px system-ui,sans-serif',
-          color === 'w' ? '#4a3818' : '#ffe8e0', 'center', 'middle');
+  for (var i=0;i<24;i++){
+    var total = s.w[i] + s.b[i];
+    if (!total) continue;
+    var order = stackOrder(s,i), slots = Math.min(total,5), slot = 0;
+    for (var q=0;q<order.length && slot<slots;q++){
+      var c = order[q].c, n = order[q].n;
+      var room = slots - slot;
+      var draw = Math.min(n, room);
+      for (var k=0;k<draw;k++){
+        if (sup && sup.at === i && sup.color === c && slot === slots - 1 && total <= 5){ slot++; continue; }
+        var pos = checkerPos(i, slot, total);
+        drawChecker(g, pos.x, pos.y, L.r, c);
+        if (q === 0 && order.length > 1 && k === 0) drawPinMark(g, pos, c);
+        slot++;
+      }
+      if (n > draw){
+        var mid = checkerPos(i, slots-1, total);
+        txt(g, mid.x, mid.y, String(n - draw + 1), 'bold ' + Math.round(L.r*0.9) + 'px system-ui,sans-serif',
+            c === 'w' ? '#4a3818' : '#f2f6ff', 'center', 'middle');
+      }
     }
   }
-  ['w', 'b'].forEach(function(p){
+  ['w','b'].forEach(function(p){
     var n = s.bar[p];
-    for (var k = 0; k < n; k++){
-      if (sup && sup.at === 'bar' + p && sup.color === p && k === n - 1) continue;
-      var bp = barPos(p, k, n);
-      drawChecker(g, bp.x, bp.y, L.r * 0.92, p);
+    for (var k=0;k<n;k++){
+      if (sup && sup.at === 'bar'+p && sup.color === p && k === n-1) continue;
+      var bp = barPos(p,k,n);
+      drawChecker(g, bp.x, bp.y, L.r*0.92, p);
     }
   });
+}
+function drawPinMark(g,pos,color){
+  g.save();
+  g.beginPath(); g.arc(pos.x, pos.y, L.r*0.98, 0, 6.3);
+  g.strokeStyle = 'rgba(224,87,79,.95)'; g.lineWidth = Math.max(2, L.r*0.16);
+  g.shadowColor = '#e0574f'; g.shadowBlur = 8; g.stroke();
+  g.restore();
+}
+function drawLead(g){
+  if (!MODE.lead || leadReleased(G.s,'w')) return;
+  var lp = leadProg(G.s,'w');
+  for (var i=0;i<24;i++){
+    if (G.s.w[i] > 0 && progOf('w',i) === lp){
+      var pos = checkerPos(i, Math.min(G.s.w[i],5)-1, Math.max(1,G.s.w[i]));
+      g.save();
+      g.beginPath(); g.arc(pos.x, pos.y, L.r*1.22, 0, 6.3);
+      g.setLineDash([4,3]); g.strokeStyle = 'rgba(232,194,106,.95)';
+      g.lineWidth = Math.max(2, L.r*0.12); g.stroke();
+      g.restore();
+    }
+  }
 }
 function drawSelection(g){
   if (G.sel){
     var i = G.sel.i, p;
-    if (i === 'bar') p = barPos(G.turn, Math.max(0, G.s.bar[G.turn] - 1), Math.max(1, G.s.bar[G.turn]));
-    else { var n = Math.max(1, Math.abs(G.s.pts[i])); p = checkerPos(i, Math.min(n, 5) - 1, n); }
-    g.save(); g.beginPath(); g.arc(p.x, p.y, L.r * 1.16, 0, 6.3);
-    g.strokeStyle = 'rgba(232,194,106,.95)'; g.lineWidth = Math.max(2, L.r * 0.13);
+    if (i === 'bar') p = barPos(G.turn, Math.max(0, G.s.bar[G.turn]-1), Math.max(1,G.s.bar[G.turn]));
+    else {
+      var n = Math.max(1, G.s[G.turn][i]);
+      p = checkerPos(i, Math.min(n,5)-1, n);
+    }
+    g.save(); g.beginPath(); g.arc(p.x, p.y, L.r*1.16, 0, 6.3);
+    g.strokeStyle = 'rgba(232,194,106,.95)'; g.lineWidth = Math.max(2, L.r*0.13);
     g.shadowColor = '#e8c26a'; g.shadowBlur = 10; g.stroke(); g.restore();
   }
-  for (var t = 0; t < G.targets.length; t++){
+  for (var t=0;t<G.targets.length;t++){
     var tg = G.targets[t], pos;
-    if (tg.to === 'off') pos = { x: L.tray.x + L.tray.w / 2, y: G.turn === 'w' ? L.tray.y + L.tray.h * 0.62 : L.tray.y + L.tray.h * 0.38 };
-    else { var c = countAt(G.s, tg.to, G.turn); pos = checkerPos(tg.to, Math.min(c, 5), c); }
-    var rr = L.r * 0.80;
+    if (tg.to === 'off') pos = { x:L.tray.x + L.tray.w/2, y: G.turn === 'w' ? L.tray.y + L.tray.h*0.62 : L.tray.y + L.tray.h*0.38 };
+    else {
+      var c = G.s[G.turn][tg.to] + G.s[opp(G.turn)][tg.to];
+      pos = checkerPos(tg.to, Math.min(c,5), Math.max(1,c));
+    }
+    var rr = L.r*0.80;
     g.save();
-    g.beginPath(); g.arc(pos.x, pos.y, rr * 1.45, 0, 6.3);
+    g.beginPath(); g.arc(pos.x, pos.y, rr*1.45, 0, 6.3);
     g.fillStyle = 'rgba(232,194,106,.13)'; g.fill();
     g.beginPath(); g.arc(pos.x, pos.y, rr, 0, 6.3);
     g.fillStyle = 'rgba(232,194,106,.88)'; g.fill();
-    g.strokeStyle = '#fff4d2'; g.lineWidth = Math.max(1.5, L.r * 0.09); g.stroke();
+    g.strokeStyle = '#fff4d2'; g.lineWidth = Math.max(1.5, L.r*0.09); g.stroke();
     g.restore();
-    txt(g, pos.x, pos.y, String(tg.die), 'bold ' + Math.round(L.r * 0.95) + 'px system-ui,sans-serif', '#2a1c05', 'center', 'middle');
+    txt(g, pos.x, pos.y, String(tg.die), 'bold ' + Math.round(L.r*0.95) + 'px system-ui,sans-serif', '#2a1c05', 'center', 'middle');
   }
   if (G.hintMoves && G.hintMoves.length){
-    for (var q = 0; q < G.hintMoves.length; q++){
+    for (var q=0;q<G.hintMoves.length;q++){
       var hm = G.hintMoves[q];
       if (hm.from === 'bar' || hm.to === 'off' || hm.to === undefined) continue;
-      var nn = Math.abs(G.s.pts[hm.from]) || 1;
-      var a = checkerPos(hm.from, Math.min(nn, 5) - 1, nn);
-      var cc = countAt(G.s, hm.to, G.turn);
-      var b2 = checkerPos(hm.to, Math.min(cc, 5), cc);
-      g.save(); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y);
-      g.strokeStyle = 'rgba(120,220,255,.6)'; g.lineWidth = Math.max(2, L.r * 0.12);
-      g.setLineDash([6, 4]); g.stroke(); g.restore();
+      var nn = Math.abs(G.s[G.turn][hm.from]) || 1;
+      var a = checkerPos(hm.from, Math.min(nn,5)-1, nn);
+      var cc = G.s[G.turn][hm.to] + G.s[opp(G.turn)][hm.to];
+      var b2 = checkerPos(hm.to, Math.min(cc,5), Math.max(1,cc));
+      g.save(); g.beginPath(); g.moveTo(a.x,a.y); g.lineTo(b2.x,b2.y);
+      g.strokeStyle = 'rgba(120,220,255,.6)'; g.lineWidth = Math.max(2, L.r*0.12);
+      g.setLineDash([6,4]); g.stroke(); g.restore();
     }
   }
 }
 function drawAnim(g){
-  for (var i = 0; i < G.anim.length; i++){
+  for (var i=0;i<G.anim.length;i++){
     var a = G.anim[i];
     var k = Math.min(1, (performance.now() - a.t0) / a.dur);
-    var e = 1 - Math.pow(1 - k, 3);
-    var x = a.x0 + (a.x1 - a.x0) * e, y = a.y0 + (a.y1 - a.y0) * e - Math.sin(e * Math.PI) * L.r * 1.15;
+    var e = 1 - Math.pow(1-k,3);
+    var x = a.x0 + (a.x1-a.x0)*e, y = a.y0 + (a.y1-a.y0)*e - Math.sin(e*Math.PI)*L.r*1.15;
     drawChecker(g, x, y, L.r, a.color, 1);
   }
 }
 function draw(){
   if (!CV || !CX || !L) return;
   var g = CX, w = L.W, h = L.H;
-  g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-  g.clearRect(0, 0, w, h);
-  var bg = g.createRadialGradient(w * .5, h * .3, 10, w * .5, h * .5, Math.max(w, h) * .85);
-  bg.addColorStop(0, '#1a3a30'); bg.addColorStop(.6, '#0c1b16'); bg.addColorStop(1, '#060d0b');
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  if (L.portrait){ g.save(); g.transform(0, 1, 1, 0, L.tx, L.ty); }
+  TH = THEMES[MODE.theme] || THEMES.green;
+  g.setTransform(view.dpr,0,0,view.dpr,0,0);
+  g.clearRect(0,0,w,h);
+  var bg = g.createRadialGradient(w*.5, h*.3, 10, w*.5, h*.5, Math.max(w,h)*0.85);
+  bg.addColorStop(0, TH.bg[0]); bg.addColorStop(.6, TH.bg[1]); bg.addColorStop(1, TH.bg[2]);
+  g.fillStyle = bg; g.fillRect(0,0,w,h);
+  g.save();
+  if (L.portrait) g.transform(0,1,1,0,L.tx,L.ty); else g.translate(L.tx, L.ty);
   drawBoard(g);
+  drawHead(g);
   drawTray(g);
   drawCheckers(g);
+  drawLead(g);
   drawSelection(g);
   drawAnim(g);
-  if (L.portrait) g.restore();
+  g.restore();
 }
 </script>
 <script>
@@ -828,14 +1110,16 @@ function draw(){
    اللعب — دور واحد في المرة، مؤقت واحد، مفيش تعليق
    ============================================================ */
 var G = {
-  s: newGame(), turn: 'w', dice: [], used: [], phase: 'idle',
-  sel: null, targets: [], hintMoves: null, anim: [], suppress: null,
-  level: 3, matchTo: 5, score: { w: 0, b: 0 }, cube: { v: 1, owner: null },
-  crawford: false, over: null, started: false, busy: false,
-  stats: { moves: 0, hits: 0, lost: 0 }, timer: null, seq: 0, phaseAt: 0
+  s:null, turn:'w', dice:[], used:[], phase:'idle',
+  sel:null, targets:[], hintMoves:null, anim:[], suppress:null,
+  level:3, matchTo:5, score:{w:0,b:0}, cube:{v:1,owner:null},
+  crawford:false, over:null, started:false, busy:false,
+  stats:{moves:0,hits:0,pins:0,lost:0}, timer:null, seq:0, phaseAt:0,
+  modeId:'ada', ladder:null, rolls:{w:0,b:0}, passes:0, lastAct:0,
+  aiPlan:null, matchDone:false, autoplay:false, events:[]
 };
-var SAVE_KEY = 'tawla_save_v2', PREF_KEY = 'tawla_prefs_v2';
-var prefs = { level: 3, matchTo: 5, cube: 1, sound: 1, music: 1 };
+var SAVE_KEY = 'tawla_save_v3', PREF_KEY = 'tawla_prefs_v3';
+var prefs = { mode:'ada', level:3, match:{ada:5,t31:31,mahbousa:5,galbaha:3}, cube:1, sound:1, music:1 };
 
 function setPhase(p){ G.phase = p; G.phaseAt = Date.now(); }
 function later(fn, ms){ clearTimeout(G.timer); G.timer = setTimeout(fn, ms); }
@@ -853,21 +1137,22 @@ function sfx(name){
   }
   function noise(dur, vol, freq){
     var len = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
-    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.2);
+    for (var i=0;i<len;i++) d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.2);
     var src = a.createBufferSource(); src.buffer = buf;
     var flt = a.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq || 1800; flt.Q.value = .9;
     var g = a.createGain(); g.gain.value = vol === undefined ? .2 : vol;
     src.connect(flt); flt.connect(g); g.connect(a.destination); src.start(t0);
   }
   switch (name){
-    case 'dice': noise(.16, .15, 1500); noise(.12, .11, 2600); break;
-    case 'place': tone(680, .07, 'triangle', .09); noise(.05, .08, 2400); break;
-    case 'hit': tone(150, .2, 'sine', .18, 70); noise(.14, .18, 700); break;
-    case 'off': tone(1100, .13, 'sine', .1, 1500); break;
-    case 'bad': tone(180, .12, 'square', .07, 120); break;
-    case 'double': tone(520, .11, 'triangle', .12); break;
-    case 'win': [523, 659, 784, 1047].forEach(function(f, i){ setTimeout(function(){ tone(f, .3, 'triangle', .13); }, i * 130); }); break;
-    case 'lose': [392, 330, 262, 196].forEach(function(f, i){ setTimeout(function(){ tone(f, .32, 'sine', .11); }, i * 150); }); break;
+    case 'dice': noise(.16,.15,1500); noise(.12,.11,2600); break;
+    case 'place': tone(680,.07,'triangle',.09); noise(.05,.08,2400); break;
+    case 'hit': tone(150,.2,'sine',.18,70); noise(.14,.18,700); break;
+    case 'pin': tone(240,.16,'square',.12,120); noise(.1,.12,900); break;
+    case 'off': tone(1100,.13,'sine',.1,1500); break;
+    case 'bad': tone(180,.12,'square',.07,120); break;
+    case 'double': tone(520,.11,'triangle',.12); break;
+    case 'win': [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ tone(f,.3,'triangle',.13); }, i*130); }); break;
+    case 'lose': [392,330,262,196].forEach(function(f,i){ setTimeout(function(){ tone(f,.32,'sine',.11); }, i*150); }); break;
   }
 }
 /* ---------- موسيقى هادية ---------- */
@@ -877,13 +1162,13 @@ function ac(){
   if (AC.state === 'suspended') AC.resume();
   return AC;
 }
-var SCALE = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 523.25, 587.33];
+var SCALE = [293.66,311.13,369.99,392.00,440.00,466.16,523.25,587.33];
 function musicTick(){
   if (!prefs.music) return;
   var a = ac(); if (!a) return;
   var t0 = a.currentTime + .02; musicStep++;
   if (musicStep % 4 === 1){
-    var bass = [146.83, 146.83, 196.00, 174.61][Math.floor(musicStep / 4) % 4];
+    var bass = [146.83,146.83,196.00,174.61][Math.floor(musicStep/4) % 4];
     var o = a.createOscillator(), g = a.createGain();
     o.type = 'sine'; o.frequency.value = bass;
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.06, t0 + .25);
@@ -891,7 +1176,7 @@ function musicTick(){
     o.connect(g); g.connect(a.destination); o.start(t0); o.stop(t0 + 2);
   }
   if (Math.random() < .7){
-    var n = SCALE[Math.floor(Math.random() * SCALE.length)];
+    var n = SCALE[Math.floor(Math.random()*SCALE.length)];
     var o2 = a.createOscillator(), g2 = a.createGain(), f2 = a.createBiquadFilter();
     o2.type = 'triangle'; o2.frequency.value = n;
     f2.type = 'lowpass'; f2.frequency.value = 1800;
@@ -903,21 +1188,21 @@ function musicTick(){
 function startMusic(){ stopMusic(); if (!prefs.music) return; ac(); musicTimer = setInterval(musicTick, 1150); }
 function stopMusic(){ if (musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
 
-/* ---------- النرد ---------- */
 function rnd6(){
   if (window.crypto && crypto.getRandomValues){ var a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 6); }
-  return 1 + Math.floor(Math.random() * 6);
+  return 1 + Math.floor(Math.random()*6);
 }
-function diceArray(a, b){ return a === b ? [a, a, a, a] : [a, b]; }
+function diceArray(a,b){ return a === b ? [a,a,a,a] : [a,b]; }
 
 /* ---------- تدفق الدور ---------- */
 function beginTurn(){
   G.seq++;
   G.dice = []; G.used = []; G.sel = null; G.targets = []; G.hintMoves = null;
+  G.ladder = null; G.aiPlan = null;
   setPhase('roll');
   renderDice(); syncUI(); draw();
-  if (G.turn === 'w'){ status('دورك — ارمِ النرد', 1400); }
-  else { status('دور الخصم', 900); later(aiTurn, 520); }
+  if (G.turn === 'w'){ status('دورك — ارمِ النرد', 1400); if (G.autoplay) later(function(){ rollDice('w'); }, 0); }
+  else { status('دور الخصم', 900); later(aiTurn, 420); }
 }
 function aiTurn(){
   if (G.phase !== 'roll' || G.turn !== 'b' || G.over) return;
@@ -925,11 +1210,11 @@ function aiTurn(){
   rollDice('b');
 }
 function maybeAiDouble(){
-  if (!prefs.cube || G.crawford || G.cube.v === 0) return false;
+  if (!MODE.cube || !prefs.cube || G.crawford || G.cube.v === 0) return false;
   if (G.cube.owner && G.cube.owner !== 'b') return false;
   var need = G.matchTo - G.score.b;
   if (G.cube.v * 2 > need) return false;
-  if (winProb(G.s, 'b') <= .76) return false;
+  if (winProb(G.s,'b') <= .76) return false;
   G.cube.v *= 2; G.cube.owner = null;
   offerCube();
   return true;
@@ -943,84 +1228,144 @@ function rollDice(who){
   var n = 0;
   var iv = setInterval(function(){
     renderDice([rnd6(), rnd6()]);
-    if (++n > 6){ clearInterval(iv); el.classList.remove('rolling'); land(who); }
-  }, 65);
+    if (++n > (G.autoplay ? 1 : 6)){ clearInterval(iv); el.classList.remove('rolling'); land(who); }
+  }, G.autoplay ? 0 : 65);
 }
 function land(who){
   if (G.phase !== 'rolling') return;
   var a = rnd6(), b = rnd6();
-  G.dice = diceArray(a, b);
-  G.used = G.dice.map(function(){ return false; });
+  G.rolls[who]++;
+  G.ladder = null;
+  var plain = (G.rolls[who] <= 3);
+  if (a === b && MODE.doubles === 'climb' && !plain){
+    G.ladder = { n:a, left:4 };
+    G.dice = [a,a,a,a]; G.used = [false,false,false,false];
+    G.events.push({ t:'ladderStart', n:a, roll:G.rolls[who] });
+  } else {
+    G.dice = diceArray(a,b);
+    G.used = G.dice.map(function(){ return false; });
+    if (a === b && MODE.doubles === 'climb') G.events.push({ t:'plainDouble', n:a, roll:G.rolls[who] });
+  }
   renderDice();
-  var moves = allMoves(G.s, who, G.dice);
-  if (!moves.length){
+  var canMove = G.ladder ? legalSingles(G.s,who,G.ladder.n).length > 0
+                         : allMoves(G.s,who,G.dice).length > 0;
+  if (!canMove){
     setPhase('wait');
     status(who === 'w' ? 'مفيش نقلة بالنرد ده — الدور بيعدّي' : 'الخصم اتقفل — الدور ليك', 1600);
     sfx('bad');
-    later(endTurn, 1300);
+    G.passes++;
+    G.events.push({ t:'pass', p:who });
+    later(endTurn, G.autoplay ? 0 : 1200);
     return;
   }
-  if (who === 'w'){ setPhase('move'); syncUI(); status('اختار حجر وانقله', 1500); }
-  else { setPhase('ai'); syncUI(); G.aiPlan = aiChoose(G.s, 'b', G.dice, G.level); later(aiStep, 260); }
+  G.passes = 0;
+  if (who === 'w'){
+    setPhase('move'); syncUI();
+    status('اختار حجر وانقله', 1500);
+    if (G.autoplay) later(function(){ aiStepFor('w'); }, 0);
+  } else {
+    setPhase('ai'); syncUI(); later(function(){ aiStepFor('b'); }, G.autoplay ? 0 : 240);
+  }
 }
-function aiStep(){
-  if (G.phase !== 'ai' || G.over) return;
-  var plan = G.aiPlan;
-  if (!plan || !plan.moves.length){ endTurn(); return; }
-  var m = plan.moves.shift();
-  var di = -1;
-  for (var k = 0; k < G.dice.length; k++){ if (!G.used[k] && G.dice[k] === m.die){ di = k; break; } }
-  if (di < 0 || singleDest(G.s, 'b', m.from, m.die) !== m.to){ endTurn(); return; }
-  var hit = m.to !== 'off' && G.s.pts[m.to] * signOf('b') < 0;
+function nextDiceLeft(p){
+  if (G.ladder){
+    if (G.ladder.left > 0){
+      return legalSingles(G.s,p,G.ladder.n).length > 0;
+    }
+    var nxt = G.ladder.n + 1;
+    if (nxt > 6) return false;
+    if (legalSingles(G.s,p,nxt).length === 0) return false;
+    G.ladder.n = nxt; G.ladder.left = 4;
+    G.dice = [nxt,nxt,nxt,nxt]; G.used = [false,false,false,false];
+    G.events.push({ t:'ladderStep', n:nxt });
+    return true;
+  }
+  var rem = [];
+  for (var i=0;i<G.dice.length;i++) if (!G.used[i]) rem.push(G.dice[i]);
+  if (!rem.length) return false;
+  return allMoves(G.s,p,rem).length > 0;
+}
+function aiStepFor(p){
+  if (G.over) return;
+  if (AUTO.on) AUTO.plies++;
+  if (p === 'b' && G.phase !== 'ai') return;
+  if (p === 'w' && G.phase !== 'auto' && G.phase !== 'move') return;
+  var mv = null, di = -1, k;
+  if (G.ladder){
+    mv = aiLadderMove(G.s,p,G.ladder.n,G.level);
+    if (!mv){ endTurn(); return; }
+    for (k=0;k<G.dice.length;k++) if (!G.used[k]){ di = k; break; }
+  } else {
+    var plan = (p === 'b') ? G.aiPlan : aiChoose(G.s,p,G.dice,G.level);
+    if (p === 'b' && !plan){ plan = aiChoose(G.s,p,G.dice,G.level); G.aiPlan = plan; }
+    if (!plan || !plan.moves || !plan.moves.length){ endTurn(); return; }
+    mv = plan.moves.shift();
+    for (k=0;k<G.dice.length;k++) if (!G.used[k] && G.dice[k] === mv.die){ di = k; break; }
+    if (di < 0 || singleDest(G.s,p,mv.from,mv.die) !== mv.to){ endTurn(); return; }
+  }
+  var target = mv.to;
+  var hit = (MODE.hit === 'hit' && target !== 'off' && G.s[opp(p)][target] === 1);
+  var pin = (MODE.hit === 'pin' && target !== 'off' && G.s[opp(p)][target] === 1 && G.s[p][target] === 0);
   G.used[di] = true;
-  animate(m, 'b');
-  G.s = applyOne(G.s, 'b', m.from, m.to);
-  if (hit){ G.stats.lost++; sfx('hit'); }
-  else if (m.to === 'off') sfx('off');
+  if (G.ladder){ G.ladder.left--; rebuildLadderUsed(); }
+  animate(mv,p);
+  G.s = applyOne(G.s,p,mv.from,mv.to);
+  if (hit){ G.stats.lost += (p === 'w' ? 0 : 1); G.stats.hits += (p === 'w' ? 1 : 0); sfx('hit'); G.events.push({ t:'hit', by:p }); }
+  else if (pin){ sfx('pin'); G.stats.pins += (p === 'w' ? 1 : 0); G.events.push({ t:'pin', by:p, at:target }); }
+  else if (mv.to === 'off') sfx('off');
   else sfx('place');
   renderDice(); draw();
   G.lastAct = Date.now();
-  later(aiStep, 300);
+  var over = gameOver(G.s);
+  if (over){ later(function(){ finishGame(over); }, G.autoplay ? 0 : 340); return; }
+  if (!nextDiceLeft(p)){ setPhase('wait'); later(endTurn, G.autoplay ? 0 : 300); return; }
+  if (p === 'b'){ setPhase('ai'); later(function(){ aiStepFor('b'); }, G.autoplay ? 0 : 280); }
+  else if (G.autoplay){ setPhase('auto'); later(function(){ aiStepFor('w'); }, 0); }
+  else { setPhase('move'); syncUI(); status(G.ladder ? ('الدوبارة: ' + G.ladder.n + ' · فاضل ' + G.ladder.left) : 'كمّل باقي النرد', 1200); }
+}
+function rebuildLadderUsed(){
+  G.used = [0,1,2,3].map(function(i){ return i < 4 - G.ladder.left; });
 }
 function humanMove(m, di){
   if (G.phase !== 'move' || G.turn !== 'w' || G.over) return;
-  var hit = G.s.pts[m.to] !== undefined && G.s.pts[m.to] * signOf('w') < 0;
+  var target = m.to;
+  var hit = (MODE.hit === 'hit' && target !== 'off' && G.s.b[target] === 1);
+  var pin = (MODE.hit === 'pin' && target !== 'off' && G.s.b[target] === 1 && G.s.w[target] === 0);
   G.used[di] = true;
-  animate(m, 'w');
-  G.s = applyOne(G.s, 'w', m.from, m.to);
+  if (G.ladder){ G.ladder.left--; rebuildLadderUsed(); }
+  animate(m,'w');
+  G.s = applyOne(G.s,'w',m.from,m.to);
   G.stats.moves++;
-  if (hit){ G.stats.hits++; sfx('hit'); }
+  if (hit){ G.stats.hits++; sfx('hit'); G.events.push({ t:'hit', by:'w' }); }
+  else if (pin){ G.stats.pins++; sfx('pin'); G.events.push({ t:'pin', by:'w', at:target }); }
   else if (m.to === 'off') sfx('off');
   else sfx('place');
   G.sel = null; G.targets = []; G.hintMoves = null;
   renderDice(); draw(); syncUI();
-  var rem = [];
-  for (var i = 0; i < G.dice.length; i++) if (!G.used[i]) rem.push(G.dice[i]);
-  if (!rem.length || !allMoves(G.s, 'w', rem).length){
-    if (gameOver(G.s)){ later(function(){ endTurn(); }, 320); return; }
-    setPhase('wait');
-    later(endTurn, 320);
-    return;
-  }
-  setPhase('move');
-  syncUI();
-  status('كمّل باقي النرد', 1200);
+  var over = gameOver(G.s);
+  if (over){ later(function(){ finishGame(over); }, 320); return; }
+  if (!nextDiceLeft('w')){ setPhase('wait'); later(endTurn, 320); return; }
+  setPhase('move'); syncUI();
+  status(G.ladder ? ('الدوبارة: ' + G.ladder.n + ' · فاضل ' + G.ladder.left) : 'كمّل باقي النرد', 1200);
 }
-function animate(m, p){
-  var from = m.from === 'bar' ? barPos(p, Math.max(0, G.s.bar[p] - 1), Math.max(1, G.s.bar[p]))
-                              : checkerPos(m.from, Math.min(Math.abs(G.s.pts[m.from]), 5) - 1, Math.abs(G.s.pts[m.from]));
+function animate(m,p){
+  var s = G.s;
+  var from = m.from === 'bar'
+    ? barPos(p, Math.max(0, s.bar[p]-1), Math.max(1,s.bar[p]))
+    : checkerPos(m.from, Math.min(s[p][m.from],5)-1, Math.max(1,s[p][m.from]));
   var to;
-  if (m.to === 'off') to = { x: L.tray.x + L.tray.w / 2, y: p === 'w' ? L.tray.y + L.tray.h * .62 : L.tray.y + L.tray.h * .38 };
+  if (m.to === 'off') to = { x:L.tray.x + L.tray.w/2, y: p === 'w' ? L.tray.y + L.tray.h*.62 : L.tray.y + L.tray.h*.38 };
   else {
-    var c = countAt(G.s, m.to, p) + (G.s.pts[m.to] * signOf(p) < 0 ? 0 : 1);
-    to = checkerPos(m.to, Math.min(c, 5) - 1, c);
+    var c = s[p][m.to] + s[opp(p)][m.to] + 1;
+    to = checkerPos(m.to, Math.min(c,5)-1, Math.max(1,c));
   }
-  G.anim = [{ x0: from.x, y0: from.y, x1: to.x, y1: to.y, color: p, t0: performance.now(), dur: 240 }];
-  G.suppress = m.to === 'off' ? null : { at: m.to, color: p };
+  if (G.autoplay){ G.anim = []; G.suppress = null; draw(); return; }
+  G.anim = [{ x0:from.x, y0:from.y, x1:to.x, y1:to.y, color:p, t0:performance.now(), dur:240 }];
+  G.suppress = m.to === 'off' ? null : { at:m.to, color:p };
   var start = performance.now();
   (function loop(){
     draw();
-    if (performance.now() - start < 250) requestAnimationFrame(loop);
+    if (performance.now() - start < (G.autoplay ? 2 : 250)) requestAnimationFrame(loop);
     else { G.anim = []; G.suppress = null; draw(); }
   })();
 }
@@ -1028,32 +1373,47 @@ function endTurn(){
   if (G.over) return;
   var over = gameOver(G.s);
   if (over){ finishGame(over); return; }
+  if (G.passes >= 10){ finishGame({ winner:'w', kind:'deadlock', both:true }); return; }
   G.turn = G.turn === 'w' ? 'b' : 'w';
-  G.aiPlan = null;
+  G.aiPlan = null; G.ladder = null;
   save();
   beginTurn();
 }
 function finishGame(res){
   if (G.over) return;
   setPhase('over');
-  G.over = res;
-  var done = addPoints(res.winner, res.points);
+  var winner = res.winner, pts = 0, draw = false, kindName = '';
+  if (res.kind === 'deadlock'){ draw = true; pts = 0; kindName = 'تعادل — الطريق مقفول للاتنين'; }
+  else if (res.kind === 'mother'){
+    if (res.both){ draw = true; pts = 0; kindName = 'الأمّين اتحبسوا — تعادل'; }
+    else { pts = 2; kindName = 'حبست الأم — نقطتين'; }
+  } else {
+    pts = roundPoints(G.s, winner);
+    kindName = scoreKindName(G.s, winner);
+  }
+  G.over = { winner:winner, points:pts, kind:res.kind || 'off', draw:draw, name:kindName };
+  G.events.push({ t:'round', winner:winner, points:pts, kind:G.over.kind, draw:draw });
+  var done = addPoints(winner, pts, draw);
   G.matchDone = done;
-  sfx(res.winner === 'w' ? 'win' : 'lose');
+  sfx(draw ? 'bad' : (winner === 'w' ? 'win' : 'lose'));
   save();
-  showEnd(res, done);
+  showEnd(G.over, done);
+  if (G.autoplay){
+    AUTO.rounds++;
+    setTimeout(function(){ if (G.matchDone || AUTO.rounds >= 60) endAutoTest(); else nextGame(); }, 0);
+  }
 }
-function addPoints(winner, pts){
-  G.score[winner] += pts;
+function addPoints(winner, pts, draw){
+  if (!draw) G.score[winner] += pts;
   var done = G.score.w >= G.matchTo || G.score.b >= G.matchTo;
-  if (!done && G.matchTo > 1 && (G.score.w === G.matchTo - 1 || G.score.b === G.matchTo - 1)) G.crawford = true;
+  if (!done && MODE.cube && G.matchTo > 1 && (G.score.w === G.matchTo-1 || G.score.b === G.matchTo-1)) G.crawford = true;
   else if (!done) G.crawford = false;
   syncUI();
   return done;
 }
-function winProb(s, p){
-  var d = evalState(s, p) - evalState(s, p === 'w' ? 'b' : 'w');
-  var v = 1 / (1 + Math.exp(-d / 34));
+function winProb(s,p){
+  var d = evalState(s,p) - evalState(s,opp(p));
+  var v = 1 / (1 + Math.exp(-d/34));
   return Math.max(.02, Math.min(.98, v));
 }
 /* ---------- الحفظ ---------- */
@@ -1061,9 +1421,10 @@ function save(){
   if (!G.started) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({
-      s: G.s, turn: G.turn, dice: G.dice, used: G.used, level: G.level,
-      matchTo: G.matchTo, score: G.score, cube: G.cube, crawford: G.crawford,
-      stats: G.stats, over: G.over, started: true
+      s:G.s, turn:G.turn, dice:G.dice, used:G.used, level:G.level,
+      matchTo:G.matchTo, score:G.score, cube:G.cube, crawford:G.crawford,
+      stats:G.stats, over:G.over, started:true, modeId:G.modeId,
+      ladder:G.ladder, rolls:G.rolls, passes:G.passes
     }));
   } catch (e){}
 }
@@ -1071,7 +1432,8 @@ function loadSave(){
   try {
     var raw = localStorage.getItem(SAVE_KEY); if (!raw) return null;
     var d = JSON.parse(raw);
-    if (!d || !d.s || !d.s.pts || d.s.pts.length !== 24) return null;
+    if (!d || !d.s || !d.s.w || !d.s.w.length || d.s.w.length !== 24) return null;
+    if (!d.modeId || !MODES[d.modeId]) return null;
     return d;
   } catch (e){ return null; }
 }
@@ -1080,28 +1442,73 @@ function loadSave(){
 /* ============================================================
    الواجهة واللمس
    ============================================================ */
-var PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+var PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
 var POS = [ [16.6,16.6],[50,16.6],[83.3,16.6],[16.6,50],[50,50],[83.3,50],[16.6,83.3],[50,83.3],[83.3,83.3] ];
+
+var MODE_NOTES = {
+  ada:'الباكجامون الكلاسيكي: ضرب، بار، ومكعب مضاعفة.',
+  t31:'الـ15 على الراس، نفس الاتجاه، مفيش ضرب: حجر واحد يقفل الخانة. الشوط لحد 31 نقطة.',
+  mahbousa:'الـ15 على الراس، اتجاهين متعاكسين، والحجر الوحيد بيتحبس بدل ما يتضرب.',
+  galbaha:'زي الـ31 بس الدوبارة بتتصاعد: 3-3 معناها أربع 3 و4 و5 و6.'
+};
+var MODE_TIP = {
+  ada:'المس أي حجر تشوف نقلاته · اللمبة بتوريك أحسن نقلة',
+  t31:'الراس = الخانة اللي فيها الـ15 · بيتك = آخر 6 خانات في مسارك',
+  mahbousa:'الحجر الوحيد بيتحبس تحت حجرك · الأم لو اتحبست الجولة تخلص',
+  galbaha:'الدوبارة بتتصاعد: 3-3 معناها أربع 3 و4 و5 و6'
+};
+var MODE_RULES = {
+  ada: '<p>كل واحد عنده 15 حجر، واللي يطلّع أحجاره كلها الأول يكسب.</p>' +
+    '<p><b style="color:var(--gold)">الحركة:</b> كل حجر بيمشي في اتجاه واحد بس، من عند الخصم لحد بيتك.</p>' +
+    '<p><b style="color:var(--gold)">الضرب:</b> لو نزلت على حجر واحد لخصمك بيتضرب ويروح على البار، ولازم ينزّله قبل أي حركة.</p>' +
+    '<p><b style="color:var(--gold)">الدبل:</b> 4-4 معناها 4 حركات بـ4.</p>' +
+    '<p><b style="color:var(--gold)">لازم تلعب الاتنين:</b> لو تقدر تلعب النردتين لازم تلعبهم، ولو واحدة بس ينفع تلعب الأكبر.</p>' +
+    '<p><b style="color:var(--gold)">الطلوع:</b> لما كل أحجارك تبقى في بيتك. النرد لازم يطابق، ولو مفيش حجر على الرقم ينفع تطلّع من الأبعد بشرط مفيش حجر وراه.</p>' +
+    '<p><b style="color:var(--gold)">الحساب:</b> الجولة 1، ولو الخصم مطلّعش ولا حجر 2 (مارس)، ولو لسه على البار أو في بيتك 3 (باكجومون). النرد المضاعف بيضاعف.</p>',
+  t31: '<p><b style="color:var(--gold)">الرصة:</b> الـ15 كلهم على خانة واحدة (الراس) في الزاوية، والاتنين بيمشوا في نفس الاتجاه حوالين الطاولة.</p>' +
+    '<p><b style="color:var(--gold)">مفيش ضرب:</b> أي خانة فيها حجر للخصم مقفولة، ولو حجر واحد. مفيش بار ومفيش حبس.</p>' +
+    '<p><b style="color:var(--gold)">أول حجرين:</b> تقدر تطلّع حجرين من الراس، وبعد كده لازم واحد منهم يوصل ربع البيت (آخر 6 خانات) قبل ما تحرك باقي الأحجار.</p>' +
+    '<p><b style="color:var(--gold)">النرد:</b> تلعب النردتين، ولو واحدة بس تنفع تلعب الأكبر. الدبل 4 حركات.</p>' +
+    '<p><b style="color:var(--gold)">الطلوع:</b> لما الـ15 يوصلوا البيت. لو مفيش حجر على الرقم ينفع تطلّع من الأبعد، بشرط مفيش حجر وراه.</p>' +
+    '<p><b style="color:var(--gold)">الحساب:</b> الجولة بنقطة، والمارس (الخصم مطلّعش ولا حجر) بنقطتين، والنقط بتتجمع لحد 31. مفيش مكعب مضاعفة.</p>',
+  mahbousa: '<p><b style="color:var(--gold)">الرصة:</b> الـ15 كلهم على الراس في بيت الخصم، والاتنين بيمشوا عكس بعض.</p>' +
+    '<p><b style="color:var(--gold)">الحبس:</b> بتنزل على حجر وحيد للخصم فتحبسه تحت حجرك، ومبيتحركش ولا بيطلع من اللوح لحد ما تقوم من فوقه. ينفع تزوّد أحجارك فوق الحبسة.</p>' +
+    '<p><b style="color:var(--gold)">الحماية:</b> خانة فيها حجرين للخصم أو أكتر مقفولة.</p>' +
+    '<p><b style="color:var(--gold)">اللم:</b> ممنوع تلم وعندك أي حجر محبوس، حتى لو في بيتك.</p>' +
+    '<p><b style="color:var(--gold)">الأم:</b> آخر حجر في الراس لو اتحبس، الجولة تخلص فورًا ونقطتين للحابس. لو الأمّين اتحبسوا، الجولة تعادل.</p>' +
+    '<p><b style="color:var(--gold)">الحساب:</b> الجولة 1، والمارس 2، والأم 2. الماتش 5 نقط (أو 3 أو 7).</p>',
+  galbaha: '<p><b style="color:var(--gold)">الرصة:</b> زي الـ31: الـ15 على الراس، والاتنين بيمشوا في نفس الاتجاه، وحجر واحد يقفل الخانة. مفيش ضرب ولا حبس.</p>' +
+    '<p><b style="color:var(--gold)">الدوبارة المتصاعدة:</b> أول 3 رميات في الجولة الدبل عادي (4 حركات). بعد كده الدبل بيسلّم: 3-3 معناها أربع 3، وبعدها أربع 4، وأربع 5، وأربع 6 في نفس الدور.</p>' +
+    '<p><b style="color:var(--gold)">لما السلم يقف:</b> لو رقم مفيش فيه أي نقلة، الدور بيخلص ومبتكملش للأرقام اللي بعده.</p>' +
+    '<p><b style="color:var(--gold)">الحساب:</b> الجولة بنقطة، والمارس بنقطتين، والشوط لـ3 نقط. مفيش مكعب.</p>'
+};
 
 function renderDice(faces){
   var el = document.getElementById('dice');
   var vals = faces || G.dice;
+  var lbl = document.getElementById('diceLbl');
   if (!vals.length){
     el.innerHTML = '<div class="die empty"></div><div class="die empty"></div>';
-    document.getElementById('diceLbl').textContent = G.turn === 'w' ? 'ارمِ النرد' : 'دور الخصم';
+    lbl.textContent = G.turn === 'w' ? 'ارمِ النرد' : 'دور الخصم';
     return;
   }
-  var html = '';
-  for (var i = 0; i < vals.length; i++){
+  var small = vals.length > 2, html = '';
+  for (var i=0;i<vals.length;i++){
     var v = vals[i], used = G.used && G.used[i];
-    html += '<div class="die' + (used ? ' used' : '') + '">';
+    html += '<div class="die' + (used ? ' used' : '') + (small ? ' small' : '') + '">';
     PIPS[v].forEach(function(p){
-      html += '<span style="left:' + POS[p][0] + '%;top:' + POS[p][1] + '%"></span>';
+      html += '<span style="left:'+POS[p][0]+'%;top:'+POS[p][1]+'%"></span>';
     });
     html += '</div>';
   }
   el.innerHTML = html;
-  document.getElementById('diceLbl').textContent = G.phase === 'move' ? 'اللي فاضل' : (G.turn === 'w' ? 'نردك' : 'نرد الخصم');
+  if (G.ladder){
+    var st = [];
+    for (var n=G.ladder.n;n<=6;n++) st.push(n);
+    lbl.textContent = 'دوبارة ' + G.ladder.n + ' · فاضل ' + G.ladder.left + (st.length>1 ? ' · بعدها ' + st.slice(1).join('، ') : '');
+  } else {
+    lbl.textContent = G.phase === 'move' ? 'اللي فاضل' : (G.turn === 'w' ? 'نردك' : 'نرد الخصم');
+  }
 }
 var stripT = null;
 function status(msg, ms){
@@ -1113,16 +1520,20 @@ function status(msg, ms){
 function syncUI(){
   document.getElementById('hYou').textContent = G.score.w;
   document.getElementById('hAI').textContent = G.score.b;
-  document.getElementById('chipCube').innerHTML = '×' + G.cube.v + (G.crawford ? ' كراوفورد' : '');
-  var canRoll = (G.phase === 'roll' && G.turn === 'w');
+  var chip = document.getElementById('chipMode');
+  chip.textContent = MODE ? MODE.name : '—';
+  var cc = document.getElementById('chipCube');
+  if (!MODE || !MODE.cube){ cc.style.display = 'none'; }
+  else { cc.style.display = 'inline-flex'; cc.innerHTML = '×' + G.cube.v + (G.crawford ? ' كراوفورد' : ''); }
+  var canRoll = (G.phase === 'roll' && G.turn === 'w' && !G.autoplay);
   document.getElementById('btnRoll').style.display = canRoll ? 'flex' : 'none';
   var hintBtn = document.getElementById('btnHint');
-  hintBtn.style.display = (G.phase === 'move' && G.turn === 'w') ? 'flex' : 'none';
+  hintBtn.style.display = (G.phase === 'move' && G.turn === 'w' && !G.autoplay) ? 'flex' : 'none';
   var db = document.getElementById('btnDouble');
-  db.style.display = canDouble('w') ? 'flex' : 'none';
+  db.style.display = (canDouble('w') && !G.autoplay) ? 'flex' : 'none';
 }
 function canDouble(p){
-  if (!prefs.cube || G.crawford || G.cube.v === 0) return false;
+  if (!MODE.cube || !prefs.cube || G.crawford || G.cube.v === 0) return false;
   if (G.cube.owner && G.cube.owner !== p) return false;
   if (G.matchTo - G.score[p] <= G.cube.v) return false;
   return G.phase === 'roll' && G.turn === p;
@@ -1130,75 +1541,100 @@ function canDouble(p){
 /* ---------- اللمس ---------- */
 function hitTest(px, py){
   if (L.portrait){ var bx = py - L.ty, by = px - L.tx; px = bx; py = by; }
+  else { px -= L.tx; py -= L.ty; }
   var f = L.felt, t = L.tray;
-  if (px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h) return { kind: 'off' };
-  if (px >= L.bar.x - 2 && px <= L.bar.x + L.bar.w + 2 && py >= f.y && py <= f.y + f.h) return { kind: 'bar' };
+  if (px >= t.x && px <= t.x + t.w && py >= t.y && py <= t.y + t.h) return { kind:'off' };
+  if (px >= L.bar.x - 2 && px <= L.bar.x + L.bar.w + 2 && py >= f.y && py <= f.y + f.h) return { kind:'bar' };
   if (px < f.x || px > f.x + f.w || py < f.y || py > f.y + f.h) return null;
   var x = px - f.x - (px > L.bar.x ? L.bar.w : 0);
   var col = Math.floor(x / L.pw);
   if (col < 0) col = 0; if (col > 11) col = 11;
-  var top = py < f.y + f.h / 2;
-  return { kind: 'point', i: top ? (12 + col) : (11 - col) };
+  var top = py < f.y + f.h/2;
+  return { kind:'point', i: top ? (12 + col) : (11 - col) };
 }
 function computeTargets(from){
   var s = G.s, p = G.turn, out = [], seen = {};
-  var fr = frontier(s, p, G.dice, G.used);
-  for (var i = 0; i < G.dice.length; i++){
+  if (G.ladder){
+    var singles = legalSingles(s,p,G.ladder.n);
+    for (var q=0;q<singles.length;q++){
+      if (singles[q].from === from) out.push({ to:singles[q].to, die:singles[q].die, di:0 });
+    }
+    return out;
+  }
+  var fr = frontier(s,p,G.dice,G.used);
+  for (var i=0;i<G.dice.length;i++){
     if (G.used[i]) continue;
-    var to = singleDest(s, p, from, G.dice[i]);
+    var to = singleDest(s,p,from,G.dice[i]);
     if (to === null) continue;
-    var key = from + '|' + to + '|' + G.dice[i];
+    var key = from+'|'+to+'|'+G.dice[i];
     if (!fr[key] || seen[key]) continue;
     seen[key] = 1;
-    out.push({ to: to, die: G.dice[i], di: i });
+    out.push({ to:to, die:G.dice[i], di:i });
   }
   return out;
 }
 function select(i){
-  G.sel = { i: i };
+  G.sel = { i:i };
   G.targets = computeTargets(i);
   if (!G.targets.length){
     sfx('bad');
-    status(i === 'bar' ? 'البار مقفول عليك بالنرد ده' : 'الحجر ده مفيش له نقلة مسموحة', 1500);
+    var msg = i === 'bar' ? 'البار مقفول عليك بالنرد ده' : 'الحجر ده مفيش له نقلة مسموحة';
+    if (MODE.lead && !leadReleased(G.s,'w') && progOf('w',i) !== leadProg(G.s,'w')) msg = 'قاعدة أول حجر: الحجر الرائد بس هو اللي بيتحرك';
+    status(msg, 1700);
     G.sel = null;
   }
   draw();
 }
 function onTap(ev){
-  if (!G.started || G.over || G.phase !== 'move' || G.turn !== 'w') return;
+  if (!G.started || G.over || G.phase !== 'move' || G.turn !== 'w' || G.autoplay) return;
   var r = CV.getBoundingClientRect();
   var hit = hitTest(ev.clientX - r.left, ev.clientY - r.top);
   if (!hit) return;
   var idx = hit.kind === 'point' ? hit.i : (hit.kind === 'bar' ? 'bar' : 'off');
-  for (var i = 0; i < G.targets.length; i++){
+  for (var i=0;i<G.targets.length;i++){
     var tg = G.targets[i];
     if (tg.to === idx){
-      humanMove({ from: G.sel.i, to: tg.to, die: tg.die }, tg.di);
+      humanMove({ from:G.sel.i, to:tg.to, die:tg.die }, tg.di);
       return;
     }
   }
   if (hit.kind === 'bar' && G.s.bar.w > 0){ select('bar'); return; }
-  if (hit.kind === 'point' && G.s.pts[idx] > 0){ select(idx); return; }
+  if (hit.kind === 'point' && G.s.w[idx] > 0 && canLift(G.s,'w',idx)){ select(idx); return; }
+  if (hit.kind === 'point' && G.s.w[idx] > 0 && !canLift(G.s,'w',idx)){
+    status('الحجر ده محبوس تحت حجر الخصم', 1500); sfx('bad'); return;
+  }
   G.sel = null; G.targets = []; draw();
 }
 function hint(){
   if (G.phase !== 'move') return;
-  var dice = G.dice.filter(function(v, i){ return !G.used[i]; });
+  if (G.ladder){
+    var m = aiLadderMove(G.s,'w',G.ladder.n,4);
+    if (!m){ status('مفيش نقلة', 1200); return; }
+    G.hintMoves = [m];
+    status('أحسن نقلة: ' + mvName(m), 3000);
+    draw(); later(function(){ G.hintMoves = null; draw(); }, 3400);
+    return;
+  }
+  var dice = G.dice.filter(function(v,i){ return !G.used[i]; });
   if (!dice.length) return;
-  var best = deepBest(G.s, 'w', dice, 5);
+  var best = deepBest(G.s,'w',dice,5);
   if (!best){ status('مفيش نقلة', 1200); return; }
   G.hintMoves = best.moves;
   sfx('place');
-  status('أحسن نقلة: ' + best.moves.map(function(m){
-    return (m.from === 'bar' ? 'البار' : (m.from + 1)) + '→' + (m.to === 'off' ? 'طلوع' : (m.to + 1));
-  }).join(' · '), 3200);
+  status('أحسن نقلة: ' + best.moves.map(mvName).join(' · '), 3200);
   draw();
   later(function(){ G.hintMoves = null; draw(); }, 3600);
 }
+function mvName(m){
+  var from = m.from === 'bar' ? 'البار' : (ptLabel(m.from));
+  var to = m.to === 'off' ? 'طلوع' : ptLabel(m.to);
+  return from + '→' + to;
+}
+function ptLabel(i){ return String(i+1); }
 /* ---------- الكيبورد ---------- */
 function anyOverlay(){
-  var ids = ['ovStart', 'ovMenu', 'ovRules', 'ovEnd', 'ovCube'];
-  for (var i = 0; i < ids.length; i++) if (document.getElementById(ids[i]).classList.contains('show')) return ids[i];
+  var ids = ['ovStart','ovMenu','ovRules','ovEnd','ovCube'];
+  for (var i=0;i<ids.length;i++) if (document.getElementById(ids[i]).classList.contains('show')) return ids[i];
   return null;
 }
 function onKey(e){
@@ -1223,9 +1659,9 @@ function playerDouble(){
   setPhase('wait');
   status('عرضت المضاعفة…', 1200); syncUI();
   later(function(){
-    var p = winProb(G.s, 'b');
+    var p = winProb(G.s,'b');
     if (p > .26){ G.cube.owner = 'w'; status('الخصم قبل — النرد ×' + G.cube.v, 1800); setPhase('roll'); syncUI(); }
-    else { finishGame({ winner: 'w', points: G.cube.v / 2, dropped: true }); }
+    else { finishGame({ winner:'w', points:G.cube.v/2, dropped:true }); }
   }, 900);
 }
 function offerCube(){
@@ -1245,37 +1681,45 @@ function cubeTake(){
 }
 function cubePass(){
   document.getElementById('ovCube').classList.remove('show');
-  finishGame({ winner: 'b', points: G.cube.v / 2, dropped: true });
+  finishGame({ winner:'b', points:G.cube.v/2, dropped:true });
 }
 /* ---------- الشاشات ---------- */
 function showEnd(res, done){
   var t = document.getElementById('endTitle'), sub = document.getElementById('endSub');
-  t.textContent = res.winner === 'w' ? (done ? 'كسبت الماتش!' : 'كسبت!') : (done ? 'الخصم كسب الماتش' : 'الخصم كسب');
-  var s = res.dropped ? 'بالمضاعفة' : (res.points === 3 ? 'باكجومون ×3' : res.points === 2 ? 'جومون ×2' : 'لعبة نظيفة');
-  if (G.crawford && !done) s += ' · الجاية كراوفورد';
-  sub.textContent = s;
-  document.getElementById('endPts').textContent = res.points;
-  document.getElementById('endScore').textContent = 'أنت ' + G.score.w + ' — الخصم ' + G.score.b;
+  if (res.draw) t.textContent = 'تعادل';
+  else t.textContent = res.winner === 'w' ? (done ? 'كسبت الماتش!' : 'كسبت!') : (done ? 'الخصم كسب الماتش' : 'الخصم كسب');
+  sub.textContent = res.name || '';
+  document.getElementById('endPts').textContent = res.draw ? '0' : res.points;
+  document.getElementById('endScore').textContent = 'أنت ' + G.score.w + ' — الخصم ' + G.score.b + ' (لـ' + G.matchTo + ')';
   document.getElementById('endMoves').textContent = G.stats.moves;
+  var showHits = MODE.hit === 'hit';
+  document.getElementById('kvHits').style.display = showHits ? 'flex' : 'none';
+  document.getElementById('kvLost').style.display = showHits ? 'flex' : 'none';
   document.getElementById('endHits').textContent = G.stats.hits;
   document.getElementById('endLost').textContent = G.stats.lost;
-  document.getElementById('btnNext').textContent = done ? 'ماتش جديد' : 'اللعبة اللي بعدها';
-  later(function(){ document.getElementById('ovEnd').classList.add('show'); }, 600);
+  document.getElementById('btnNext').textContent = done ? 'ماتش جديد' : 'الجولة اللي بعدها';
+  later(function(){ document.getElementById('ovEnd').classList.add('show'); }, G.autoplay ? 0 : 550);
 }
 function startMatch(){
   clearTimeout(G.timer);
+  G.modeId = prefs.mode;
+  setMode(modeOf(G.modeId, R31));
+  applyTheme();
   G.s = newGame(); G.turn = 'w'; G.dice = []; G.used = []; G.sel = null; G.targets = [];
-  G.score = { w: 0, b: 0 }; G.cube = { v: 1, owner: null }; G.crawford = false;
-  G.stats = { moves: 0, hits: 0, lost: 0 }; G.over = null; G.matchDone = false;
-  G.started = true; G.level = prefs.level; G.matchTo = prefs.matchTo;
+  G.score = { w:0, b:0 }; G.cube = { v:1, owner:null }; G.crawford = false;
+  G.stats = { moves:0, hits:0, pins:0, lost:0 }; G.over = null; G.matchDone = false;
+  G.started = true; G.level = prefs.level;
+  G.matchTo = prefs.match[G.modeId] || MODE.target;
+  G.ladder = null; G.rolls = { w:0, b:0 }; G.passes = 0; G.events = [];
   document.getElementById('ovEnd').classList.remove('show');
   document.getElementById('ovStart').classList.remove('show');
   document.getElementById('ovCube').classList.remove('show');
   resize(); syncUI(); beginTurn(); save();
   if (prefs.music) startMusic();
+  setTimeout(function(){ if (!G.over) status(MODE_TIP[G.modeId] || '', 4200); }, 1500);
   try {
-    if (!localStorage.getItem('tawla_tip_v2')){
-      localStorage.setItem('tawla_tip_v2', '1');
+    if (!localStorage.getItem('tawla_tip_v3')){
+      localStorage.setItem('tawla_tip_v3','1');
       setTimeout(function(){ status('المس أي حجر تشوف نقلاته — واللمبة بتوريك أحسن نقلة', 6000); }, 1600);
     }
   } catch (e){}
@@ -1285,28 +1729,73 @@ function nextGame(){
   if (G.matchDone || G.score.w >= G.matchTo || G.score.b >= G.matchTo){ startMatch(); return; }
   clearTimeout(G.timer);
   G.s = newGame(); G.turn = 'w'; G.dice = []; G.used = []; G.over = null;
-  G.cube = { v: 1, owner: null }; G.stats = { moves: 0, hits: 0, lost: 0 };
-  G.sel = null; G.targets = [];
+  G.cube = { v:1, owner:null }; G.stats = { moves:0, hits:0, pins:0, lost:0 };
+  G.sel = null; G.targets = []; G.ladder = null; G.rolls = { w:0, b:0 }; G.passes = 0;
   resize(); syncUI(); beginTurn(); save();
 }
 function openMenu(){
-  document.getElementById('mLevel').textContent = ['', 'مبتدئ', 'متوسط', 'صعب', 'خبير'][G.level];
+  document.getElementById('mMode').textContent = MODE ? MODE.name : '—';
+  document.getElementById('mLevel').textContent = ['','مبتدئ','متوسط','صعب','خبير'][G.level];
   document.getElementById('mScore').textContent = 'أنت ' + G.score.w + ' — الخصم ' + G.score.b + ' (لـ' + G.matchTo + ')';
+  document.getElementById('kvCube').style.display = MODE.cube ? 'flex' : 'none';
   document.getElementById('mCube').textContent = '×' + G.cube.v + ' ' + (G.cube.owner === 'w' ? '(معاك)' : G.cube.owner === 'b' ? '(مع الخصم)' : '(الوسط)');
-  document.getElementById('mPips').textContent = pipCount(G.s, 'w') + ' / ' + pipCount(G.s, 'b');
+  document.getElementById('mPips').textContent = pipCount(G.s,'w') + ' / ' + pipCount(G.s,'b');
+  document.getElementById('m31Box').style.display = (G.modeId === 't31') ? 'block' : 'none';
   document.getElementById('ovMenu').classList.add('show');
 }
 function applySave(d){
+  G.modeId = d.modeId;
+  prefs.mode = d.modeId;
+  setMode(modeOf(d.modeId, R31));
+  applyTheme();
   G.s = d.s; G.turn = d.turn || 'w'; G.dice = d.dice || []; G.used = d.used || [];
-  G.level = d.level || 3; G.matchTo = d.matchTo || 5; G.score = d.score || { w: 0, b: 0 };
-  G.cube = d.cube || { v: 1, owner: null }; G.crawford = !!d.crawford;
-  G.stats = d.stats || { moves: 0, hits: 0, lost: 0 };
+  G.level = d.level || 3; G.matchTo = d.matchTo || MODE.target; G.score = d.score || { w:0, b:0 };
+  G.cube = d.cube || { v:1, owner:null }; G.crawford = !!d.crawford;
+  G.stats = d.stats || { moves:0, hits:0, pins:0, lost:0 };
+  G.ladder = d.ladder || null; G.rolls = d.rolls || { w:0, b:0 }; G.passes = d.passes || 0;
   G.started = true; G.over = d.over || null;
   G.sel = null; G.targets = []; G.hintMoves = null; G.anim = [];
   resize();
   if (G.over){ setPhase('over'); syncUI(); renderDice(); draw(); showEnd(G.over, G.matchDone); return; }
   if (G.turn === 'w' && G.dice.length && G.used.some(function(u){ return !u; })){ setPhase('move'); renderDice(); syncUI(); draw(); return; }
   beginTurn();
+}
+function applyTheme(){
+  document.body.className = 't-' + (MODE ? MODE.theme : 'green');
+}
+/* ---------- اختيار الطريقة ---------- */
+function matchTargets(id){
+  if (id === 'ada') return [1,3,5,7];
+  if (id === 't31') return [7,11,31];
+  if (id === 'mahbousa') return [3,5,7];
+  return [3,5,7];
+}
+function buildModeGrid(){
+  var box = document.getElementById('modeGrid');
+  var html = '';
+  Object.keys(MODES).forEach(function(id){
+    var m = MODES[id];
+    html += '<div class="mcard" data-mode="'+id+'"><span class="ico">'+m.ico+'</span><b>'+m.name+'</b><span>'+m.tag+'</span></div>';
+  });
+  box.innerHTML = html;
+  box.addEventListener('click', function(e){
+    var c = e.target.closest('.mcard'); if (!c) return;
+    prefs.mode = c.dataset.mode; savePrefs(); paintModes(); sfx('place');
+  });
+  paintModes();
+}
+function paintModes(){
+  var cards = document.querySelectorAll('#modeGrid .mcard');
+  for (var i=0;i<cards.length;i++) cards[i].classList.toggle('on', cards[i].dataset.mode === prefs.mode);
+  var m = modeOf(prefs.mode, R31);
+  document.getElementById('modeNote').textContent = MODE_NOTES[prefs.mode] || '';
+  var targets = matchTargets(prefs.mode);
+  var seg = document.getElementById('segMatch');
+  seg.innerHTML = targets.map(function(v){ return '<button data-v="'+v+'">'+(v === 1 ? 'لعبة' : v)+'</button>'; }).join('');
+  var cur = prefs.match[prefs.mode] || m.target;
+  if (targets.indexOf(cur) < 0) cur = targets[0];
+  [].forEach.call(seg.children, function(b){ b.classList.toggle('on', parseInt(b.dataset.v,10) === cur); });
+  document.getElementById('rowCube').style.display = m.cube ? 'flex' : 'none';
 }
 </script>
 <script>
@@ -1330,37 +1819,97 @@ function resize(){
 }
 function segSetup(id, get, set){
   var box = document.getElementById(id);
+  if (!box) return;
   box.addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
     [].forEach.call(box.children, function(c){ c.classList.remove('on'); });
     b.classList.add('on');
-    set(parseInt(b.dataset.v, 10));
+    set(b.dataset.v);
     sfx('place');
   });
-  var cur = get();
-  [].forEach.call(box.children, function(c){ c.classList.toggle('on', parseInt(c.dataset.v, 10) === cur); });
+  var cur = String(get());
+  [].forEach.call(box.children, function(c){ c.classList.toggle('on', c.dataset.v === cur); });
 }
 function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e){} }
 function loadPrefs(){
-  try { var d = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (d) for (var k in d) prefs[k] = d[k]; } catch (e){}
+  try {
+    var d = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+    if (d){
+      for (var k in d) prefs[k] = d[k];
+      if (!prefs.match || typeof prefs.match !== 'object') prefs.match = { ada:5,t31:31,mahbousa:5,galbaha:3 };
+    }
+  } catch (e){}
 }
 function paintSound(){
   var b = document.getElementById('btnSound');
   b.innerHTML = prefs.sound ? SV_SOUND : SV_MUTE;
   b.style.opacity = prefs.sound ? 1 : .5;
 }
+
+/* ---------- اختبار آلي (مخفي) ---------- */
+var AUTO = { on:false, mode:'ada', target:3, rounds:0 };
+function startAutoTest(mode, target, level){
+  AUTO.plies = 0;
+  AUTO.on = true; AUTO.mode = mode; AUTO.target = target;
+  prefs.mode = mode; prefs.level = level || 2; prefs.sound = 0; prefs.music = 0;
+  prefs.match[mode] = target;
+  G.autoplay = true;
+  var pre = document.getElementById('autolog');
+  if (!pre){
+    pre = document.createElement('pre');
+    pre.id = 'autolog';
+    pre.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000;color:#0f0;font:11px monospace;white-space:pre-wrap;padding:6px;overflow:auto;display:none';
+    document.body.appendChild(pre);
+  }
+  startMatch();
+  setTimeout(endAutoTest, 120000);
+}
+function endAutoTest(){
+  if (!AUTO.on) return;
+  AUTO.on = false;
+  var ev = G.events || [], counts = {};
+  ev.forEach(function(e){ counts[e.t] = (counts[e.t] || 0) + 1; });
+  var summary = {
+    mode: AUTO.mode, rounds: AUTO.rounds, score: G.score, target: G.matchTo,
+    counts: counts,
+    roundsLog: ev.filter(function(e){ return e.t === 'round'; }),
+    ladder: ev.filter(function(e){ return e.t === 'ladderStart' || e.t === 'ladderStep'; }).slice(0, 30),
+    pins: ev.filter(function(e){ return e.t === 'pin'; }).slice(0, 20),
+    hits: ev.filter(function(e){ return e.t === 'hit'; }).slice(0, 10),
+    passes: counts['pass'] || 0
+  };
+  var pre = document.getElementById('autolog');
+  pre.textContent = 'AUTOTEST ' + JSON.stringify(summary, null, 1);
+  pre.style.display = 'block';
+  document.title = 'AUTOTEST ' + AUTO.mode + ' rounds=' + AUTO.rounds + ' ' + JSON.stringify(counts);
+  G.autoplay = false;
+  window.__AUTO = summary;
+}
+
 function init(){
   loadPrefs();
   CV = document.getElementById('board');
   CX = CV.getContext('2d');
   makeTexture();
   paintSound();
+  setMode(modeOf(prefs.mode, R31));
+  applyTheme();
+  G.s = newGame();
+  buildModeGrid();
 
-  segSetup('segLevel', function(){ return prefs.level; }, function(v){ prefs.level = v; G.level = v; savePrefs(); });
-  segSetup('segMatch', function(){ return prefs.matchTo; }, function(v){ prefs.matchTo = v; savePrefs(); });
-  segSetup('segCube', function(){ return prefs.cube; }, function(v){ prefs.cube = v; savePrefs(); syncUI(); });
-  segSetup('segSound', function(){ return prefs.sound; }, function(v){ prefs.sound = v; savePrefs(); paintSound(); });
-  segSetup('segMusic', function(){ return prefs.music; }, function(v){ prefs.music = v; savePrefs(); if (v){ ac(); startMusic(); } else stopMusic(); });
+  segSetup('segLevel', function(){ return prefs.level; }, function(v){ prefs.level = parseInt(v,10); G.level = prefs.level; savePrefs(); });
+  segSetup('segCube', function(){ return prefs.cube; }, function(v){ prefs.cube = parseInt(v,10); savePrefs(); syncUI(); });
+  segSetup('segSound', function(){ return prefs.sound; }, function(v){ prefs.sound = parseInt(v,10); savePrefs(); paintSound(); });
+  segSetup('segMusic', function(){ return prefs.music; }, function(v){ prefs.music = parseInt(v,10); savePrefs(); if (prefs.music){ ac(); startMusic(); } else stopMusic(); });
+  segSetup('seg31Track', function(){ return R31.track; }, function(v){ R31.track = v; savePrefs(); });
+  segSetup('seg31Lead', function(){ return R31.lead; }, function(v){ R31.lead = v; savePrefs(); });
+  segSetup('seg31Score', function(){ return R31.scoring; }, function(v){ R31.scoring = v; savePrefs(); });
+
+  document.getElementById('segMatch').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    prefs.match[prefs.mode] = parseInt(b.dataset.v,10);
+    savePrefs(); paintModes(); sfx('place');
+  });
 
   document.getElementById('btnStart').addEventListener('click', function(){ ac(); startMatch(); });
   document.getElementById('btnResume').addEventListener('click', function(){
@@ -1374,7 +1923,12 @@ function init(){
   document.getElementById('btnDouble').addEventListener('click', playerDouble);
   document.getElementById('btnMenu').addEventListener('click', openMenu);
   document.getElementById('btnCloseMenu').addEventListener('click', function(){ document.getElementById('ovMenu').classList.remove('show'); });
-  document.getElementById('btnRules').addEventListener('click', function(){ document.getElementById('ovRules').classList.add('show'); });
+  document.getElementById('btnRules').addEventListener('click', function(){
+    var id = G.started ? G.modeId : prefs.mode;
+    document.getElementById('rulesTitle').textContent = 'قواعد ' + (MODES[id] ? MODES[id].name : 'الطاولة');
+    document.getElementById('rulesBody').innerHTML = MODE_RULES[id] || '';
+    document.getElementById('ovRules').classList.add('show');
+  });
   document.getElementById('btnCloseRules').addEventListener('click', function(){ document.getElementById('ovRules').classList.remove('show'); });
   document.getElementById('btnNewMatch').addEventListener('click', function(){ document.getElementById('ovMenu').classList.remove('show'); startMatch(); });
   document.getElementById('btnNext').addEventListener('click', nextGame);
@@ -1386,20 +1940,20 @@ function init(){
     if (prefs.sound){ ac(); sfx('place'); }
   });
 
-  CV.addEventListener('pointerdown', function(e){ e.preventDefault(); onTap(e); }, { passive: false });
+  CV.addEventListener('pointerdown', function(e){ e.preventDefault(); onTap(e); }, { passive:false });
   document.addEventListener('keydown', onKey);
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function(){ setTimeout(resize, 220); });
   if (window.ResizeObserver){ try { new ResizeObserver(function(){ resize(); }).observe(document.getElementById('boardWrap')); } catch (e){} }
 
-  /* حرس: لو أي مرحلة علّقت، نكمّل */
   setInterval(function(){
-    if (!G.started || G.over) return;
+    if (AUTO.on) document.title = 'AUTO ' + G.phase + ' m' + G.stats.moves + ' r' + AUTO.rounds + ' plies=' + (AUTO.plies||0) + ' turn=' + G.turn;
+    if (!G.started || G.over || G.autoplay) return;
     var age = Date.now() - Math.max(G.phaseAt, G.lastAct || 0);
     if (G.phase === 'rolling' && age > 2500){ land(G.turn); return; }
     if (G.phase === 'roll' && G.turn === 'b' && age > 2500){ rollDice('b'); return; }
     if (G.phase === 'wait' && age > 4000){ endTurn(); return; }
-    if (G.phase === 'ai' && age > 5000){ aiStep(); return; }
+    if (G.phase === 'ai' && age > 5000){ aiStepFor('b'); return; }
     if (G.phase === 'move' && age > 4000 && !G.dice.length){ endTurn(); }
   }, 1000);
 
@@ -1408,10 +1962,15 @@ function init(){
   resize();
   syncUI();
   draw();
+
+  var q = new URLSearchParams(location.search);
+  if (q.get('autotest')){
+    startAutoTest(q.get('autotest'), parseInt(q.get('to') || '3', 10), parseInt(q.get('level') || '2', 10));
+  }
 }
 document.addEventListener('DOMContentLoaded', init);
 </script>
-<script data-build="141">
+<script data-build="142">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
@@ -1420,5 +1979,47 @@ if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace
 <script>
 (function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
 </script>
-<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 141</div></body>
+<script>
+/* مواضع جاهزة للتصوير (?scene=ada|t31|mahbousa|galbaha) */
+(function(){
+  function st(w,b){ var s=newState(); for (var k in w) s.w[+k]=w[k]; for (var k2 in b) s.b[+k2]=b[k2]; return s; }
+  function loadScene(name){
+    var id = name.split(':')[0];
+    prefs.mode = id; prefs.level = 3; prefs.sound = 0; prefs.music = 0;
+    document.getElementById('ovStart').classList.remove('show');
+    startMatch();
+    clearTimeout(G.timer);
+    G.autoplay = false;
+    var s, dice = [3,5], ladder = null, sel = null;
+    if (id === 't31'){
+      s = st({23:13, 17:1, 20:1}, {11:15});
+      dice = [4,2]; sel = 17;
+    } else if (id === 'mahbousa'){
+      s = st({23:10, 5:2, 3:1, 2:1, 0:1}, {11:10, 6:1, 3:1, 4:1, 7:1, 8:1});
+      s.top[3] = 'w'; dice = [3,5]; sel = 5;
+    } else if (id === 'galbaha'){
+      s = st({23:8, 18:2, 15:1, 12:1, 9:1, 7:1, 5:1}, {11:8, 4:2, 1:1, 20:1, 17:1, 14:1, 13:1});
+      ladder = { n:4, left:2 }; dice = [4,4,4,4]; sel = 23;
+    } else {
+      s = st({23:2, 12:3, 7:3, 5:3, 3:2, 1:2}, {0:2, 11:3, 16:3, 18:1, 20:2, 22:3});
+      s.bar.b = 1; dice = [6,2]; sel = null;
+    }
+    G.s = s;
+    G.dice = dice.slice(); G.used = dice.map(function(){ return false; });
+    if (ladder){ G.ladder = ladder; G.used = [true,true,false,false]; }
+    G.turn = 'w'; G.phase = 'move'; G.sel = null; G.targets = [];
+    renderDice();
+    if (sel !== null) select(sel);
+    syncUI(); draw();
+    document.title = 'SCENE ' + id;
+  }
+  window.loadScene = loadScene;
+  var q = new URLSearchParams(location.search);
+  var nm = q.get('scene');
+  if (nm) document.addEventListener('DOMContentLoaded', function(){
+    setTimeout(function(){ try { loadScene(nm); } catch(e){ document.title = 'SCENE ERR ' + e.message; } }, 90);
+  });
+})();
+</script>
+<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 142</div></body>
 </html>
