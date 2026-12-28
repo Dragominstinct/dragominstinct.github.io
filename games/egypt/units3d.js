@@ -49,6 +49,22 @@
 
     var UNIT_SPR = REAL ? { inf: (_inf || 'soldier64'), arm: (_arm || 'abrams64'), art: (_art || 'm10964'), air: (_air || 'apache64') } : { inf: 'squad', arm: 'tank', art: 'spg', air: 'jet' };
 
+    // أرسنال كل دولة: أكتر من موديل للنوع الواحد، بيتوزّعوا على المحافظات
+    // عشان الجيش ما يبقاش كله نفس العربية. الأسماء لازم تكون مسجّلة في MAN.
+    var ARSENALS = {
+        egypt: { inf: ['soldier64'], arm: ['abrams64', 't6264', 'bmp164'], art: ['m10964', 'm27064'], air: ['apache64', 'ka5264', 'rafale64'] }
+    };
+    var _ARS = null;
+    var _OVER = { inf: _inf, arm: _arm, art: _art, air: _air };
+    function sprFor(key, pid) {
+        if (_OVER[key]) return _OVER[key];   // ?infspr=… بيتغلب على الأرسنال (للفحص)
+        var list = (_ARS && _ARS[key]) || [UNIT_SPR[key]];
+        if (list.length === 1) return list[0];
+        var h = 0, id = String(pid || '');
+        for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+        return list[h % list.length];
+    }
+
     function loadSprites() {
         MAN = { soldier64: [128, 64, 8], abrams64: [128, 64, 8], m10964: [128, 64, 8], apache64: [128, 64, 8], f1664: [128, 64, 8], mi1764: [128, 64, 8], m6064: [128, 64, 8], bm2164: [128, 64, 8], m11364: [128, 64, 8], ypr64: [128, 64, 8], t6264: [128, 64, 8], bmp164: [128, 64, 8], m27064: [128, 64, 8], rafale64: [128, 64, 8], ka5264: [128, 64, 8], mig2964: [128, 64, 8], mirage64: [128, 64, 8], fahd64: [128, 64, 8], s30064: [128, 64, 8], buk64: [128, 64, 8], tor64: [128, 64, 8], e2c64: [128, 64, 8], tank64: [128, 64, 8], soldier: [176, 16], tank2: [176, 16], squad: [128, 16], tank: [128, 16], ifv: [128, 16], spg: [128, 16], jet: [128, 16], town: [176, 16], city: [192, 16], capital: [208, 16] };
         for (var k in MAN) {
@@ -203,6 +219,7 @@
     function collect(G, m) {
         var items = [];
         var owner = G.owner || {}, units = G.units || {}, gar = G.garrison || {};
+        _ARS = ARSENALS[G.country] || null;
         var vis = visibleSet(G);
         for (var pid in owner) {
             if (!vis[pid]) continue;
@@ -243,7 +260,7 @@
                     var sc = list[bi][1] * (list[bi][0] === 'air' ? 1.7 : 1);
                     if (sc > bn) { bn = sc; best = list[bi][0]; }
                 }
-                items.push({ name: UNIT_SPR[best], cx: sp.x, cy: sp.y + 4, col: 0.5, row: 0.5, yaw: 135, air: best === 'air', mine: mine, own: owner[pid], pid: pid, fit: fit, badge: trueTotal > 1 ? trueTotal : 0 });
+                items.push({ name: sprFor(best, pid), cx: sp.x, cy: sp.y + 4, col: 0.5, row: 0.5, yaw: 135, air: best === 'air', mine: mine, own: owner[pid], pid: pid, fit: fit, badge: trueTotal > 1 ? trueTotal : 0 });
             } else {
                 var idx = 0, nf = list.length;
                 // تشكيل: عمودين × صفوف. الحجم بيتحدد من الخلية جوه المحافظة،
@@ -257,7 +274,7 @@
                     for (var q2 = 0; q2 < list[j][1]; q2++) {
                         var cc = idx % 2, rr = Math.floor(idx / 2);
                         items.push({
-                            name: UNIT_SPR[list[j][0]],
+                            name: sprFor(list[j][0], pid),
                             cx: sp.x, cy: sp.y + 4,
                             col: cc + 0.5, row: rr + 0.5,
                             gx: (cc - 0.5) * 1.02, gy: (rr - (rows - 1) / 2) * 0.86,
