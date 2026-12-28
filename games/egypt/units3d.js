@@ -404,25 +404,59 @@
             }
             c.globalAlpha = 1;
         }
+        // انعكاس حقيقي لحدود الخريطة على الأربع جهات: الشريط الملاصق للحد بيتعكس،
+        // فمفيش خط ولا شريط لون مسطّح — وبعدها تدرّج بلون الحد نفسه يدوّب الطرف الخارجي
+        function edgeColour(px, py) {
+            var t1 = document.createElement('canvas'); t1.width = 1; t1.height = 1;
+            var g1 = t1.getContext('2d');
+            g1.drawImage(MAPIMG, px, py, 1, 1, 0, 0, 1, 1);
+            var d = g1.getImageData(0, 0, 1, 1).data;
+            return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+        }
+        var colTop = edgeColour(Math.round(MW * 0.5), 1);
+        var colBot = edgeColour(Math.round(MW * 0.5), MH - 2);
+        var colL = edgeColour(1, Math.round(MH * 0.5));
+        var colR = edgeColour(MW - 2, Math.round(MH * 0.5));
+        var dispW = Math.max(1, R - L), dispH = Math.max(1, B - T);
         if (T > 0) {
-            var th = stripH(0);
-            c.drawImage(th, MW, 80, MW, 1, 0, 0, w, T); c.drawImage(th, MW, 80, MW, 1, 0, 0, w, T);
-            seamH(th, 0, T, w, -1);
+            var bhT = T;
+            var srcT = Math.max(2, Math.round(bhT * MH / dispH));
+            c.save(); c.translate(0, T); c.scale(1, -1);
+            c.drawImage(MAPIMG, 0, 0, MW, srcT, 0, 0, w, bhT);
+            c.restore();
+            var gT = c.createLinearGradient(0, Math.max(0, T - bhT), 0, T);
+            gT.addColorStop(0, colTop); gT.addColorStop(0.5, colTop); gT.addColorStop(1, 'rgba(255,255,255,0)');
+            c.save(); c.globalAlpha = 0.92; c.fillStyle = gT; c.fillRect(0, Math.max(0, T - bhT), w, bhT); c.restore();
         }
         if (B < h) {
-            var tb = stripH(MH - 1);
-            c.drawImage(tb, MW, 80, MW, 1, 0, B, w, h - B); c.drawImage(tb, MW, 80, MW, 1, 0, B, w, h - B);
-            seamH(tb, 0, B, w, 1);
+            var bhB = h - B;
+            var srcB = Math.max(2, Math.round(bhB * MH / dispH));
+            c.save(); c.translate(0, B); c.scale(1, -1);
+            c.drawImage(MAPIMG, 0, MH - srcB, MW, srcB, 0, -bhB, w, bhB);
+            c.restore();
+            var gB = c.createLinearGradient(0, B, 0, B + bhB);
+            gB.addColorStop(0, 'rgba(255,255,255,0)'); gB.addColorStop(0.5, colBot); gB.addColorStop(1, colBot);
+            c.save(); c.globalAlpha = 0.92; c.fillStyle = gB; c.fillRect(0, B, w, bhB); c.restore();
         }
         if (L > 0) {
-            var tl = stripV(0);
-            c.drawImage(tl, 80, MH, 1, MH, 0, T, L, B - T); c.drawImage(tl, 80, MH, 1, MH, 0, T, L, B - T);
-            seamV(tl, L, T, B - T, -1);
+            var bwL = L;
+            var srcL = Math.max(2, Math.round(bwL * MW / dispW));
+            c.save(); c.translate(L, 0); c.scale(-1, 1);
+            c.drawImage(MAPIMG, 0, 0, srcL, MH, 0, 0, bwL, h);
+            c.restore();
+            var gL = c.createLinearGradient(Math.max(0, L - bwL), 0, L, 0);
+            gL.addColorStop(0, colL); gL.addColorStop(0.5, colL); gL.addColorStop(1, 'rgba(255,255,255,0)');
+            c.save(); c.globalAlpha = 0.92; c.fillStyle = gL; c.fillRect(Math.max(0, L - bwL), 0, bwL, h); c.restore();
         }
         if (R < w) {
-            var tr2 = stripV(MW - 1);
-            c.drawImage(tr2, 80, MH, 1, MH, R, T, w - R, B - T); c.drawImage(tr2, 80, MH, 1, MH, R, T, w - R, B - T);
-            seamV(tr2, R, T, B - T, 1);
+            var bwR = w - R;
+            var srcR = Math.max(2, Math.round(bwR * MW / dispW));
+            c.save(); c.translate(R, 0); c.scale(-1, 1);
+            c.drawImage(MAPIMG, MW - srcR, 0, srcR, MH, 0, 0, bwR, h);
+            c.restore();
+            var gR = c.createLinearGradient(R, 0, R + bwR, 0);
+            gR.addColorStop(0, 'rgba(255,255,255,0)'); gR.addColorStop(0.5, colR); gR.addColorStop(1, colR);
+            c.save(); c.globalAlpha = 0.92; c.fillStyle = gR; c.fillRect(R, 0, bwR, h); c.restore();
         }
     }
 
@@ -558,6 +592,53 @@
         clearTimeout(_recT); _recT = setTimeout(function () { t.style.display = 'none'; }, 2200); t.style.display = 'block';
     }
     var _recT = 0;
+    var AR_TO_LAT = { '\u0660': '0', '\u0661': '1', '\u0662': '2', '\u0663': '3', '\u0664': '4', '\u0665': '5', '\u0666': '6', '\u0667': '7', '\u0668': '8', '\u0669': '9' };
+    function latNum(t) { return (t || '').replace(/[\u0660-\u0669]/g, function (c) { return AR_TO_LAT[c] || c; }); }
+
+    function armyLatin() {
+        var els = document.querySelectorAll('.eg-sheet.attack .eg-army-left');
+        for (var i = 0; i < els.length; i++) {
+            var e = els[i], want = latNum(e.textContent);
+            if (e.textContent !== want) e.textContent = want;
+        }
+    }
+
+    function paceMenu(btn) {
+        var r = btn.getBoundingClientRect();
+        var opt = { bubbles: true, cancelable: true, clientX: Math.round(r.x + r.width / 2), clientY: Math.round(r.y + r.height / 2), pointerId: 1, pointerType: 'touch', isPrimary: true };
+        btn.dispatchEvent(new PointerEvent('pointerdown', opt));
+        setTimeout(function () { btn.dispatchEvent(new PointerEvent('pointerup', opt)); }, 650);
+    }
+
+    var _paceInit = 0, _paceDefault = 0;
+    function paceUX() {
+        var btn = document.querySelector('button.eg-round.pace');
+        if (!btn) return;
+        // القائمة بتتغطى بزرارَي «الجيش والمصرف» و«المصرف» (z-index أعلى) — بنخفيهم وانت فاتح القائمة
+        var menuOpen = !!document.querySelector('.eg-pace-menu');
+        var pills = document.querySelectorAll('.ec-btn-army');
+        for (var pi = 0; pi < pills.length; pi++) {
+            var pv = menuOpen ? 'none' : '';
+            if (pills[pi].style.display !== pv) pills[pi].style.display = pv;
+        }
+        var lab = btn.querySelector('.eg-pace-label');
+        if (!lab) return;
+        var name = (lab.textContent || '').replace('السرعة:', '').trim();
+        if (name && lab.textContent.indexOf('السرعة:') < 0) lab.textContent = 'السرعة: ' + name;
+        if (!_paceDefault && /واقعي/.test(name)) {
+            _paceDefault = 1;
+            btn.click();
+            var n = 0;
+            var iv = setInterval(function () {
+                var opts = document.querySelectorAll('.eg-pace-opt');
+                for (var i = 0; i < opts.length; i++) {
+                    if (/معتدل/.test(opts[i].textContent)) { opts[i].click(); clearInterval(iv); return; }
+                }
+                if (++n > 15) clearInterval(iv);
+            }, 200);
+        }
+    }
+
     function dedupeOrders() {
         var sh = document.querySelector('.eg-sheet.vid');
         if (!sh) return;
@@ -633,7 +714,9 @@
             + '.eg-sheet.vid .eg-unit .eg-btn{width:100%!important;min-height:26px!important;height:auto!important;white-space:normal!important;font-size:11px!important;line-height:1.3!important;padding:5px 6px!important;box-sizing:border-box!important}'
             + '.eg-sheet.vid .eg-recruit{margin-bottom:58px!important}'
             + '.eg-sheet.attack{z-index:9000!important;transform:none!important;left:8px!important;right:8px!important;width:auto!important;max-width:350px!important;box-sizing:border-box!important}'
-            + '.eg-sheet.attack .eg-verdict{width:auto!important}';
+            + '.eg-sheet.attack .eg-verdict{width:auto!important}'
+            + '.eg-speed{z-index:9000!important}'
+            + '.eg-pace-menu{z-index:100000!important}';
         (document.head || document.documentElement).appendChild(st);
     }
 
@@ -720,6 +803,8 @@
         }
     }
 
+    if (!window.__egPaceTimer) { window.__egPaceTimer = setInterval(function () { try { paceUX(); armyLatin(); } catch (e) {} }, 900); }
+
     function tick() {
         requestAnimationFrame(tick);
         if (!enabled || document.body.classList.contains('egw-open')) {
@@ -749,6 +834,8 @@
         hideBrokenProv();
         recruitUI();
         dedupeOrders();
+        armyLatin();
+        paceUX();
         opaqueHud();
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.clearRect(0, 0, cv.width, cv.height);

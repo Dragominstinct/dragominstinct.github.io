@@ -1,5 +1,5 @@
 // Service worker للعبة: كل الملفات بتتخزن عشان اللعبة تفتح أوفلاين.
-const CACHE = 'dune-rush-v138';
+const CACHE = 'dune-rush-v139';
 const ASSETS = [
   './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png',
   './vendor/three.min.js',
