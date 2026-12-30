@@ -88,6 +88,8 @@ export function segment(canvas){
   const med = a => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
   const br = med(rs), bg = med(gs), bb = med(bs);
 
+  const bgLuma = 0.299*br + 0.587*bg + 0.114*bb;
+  const darkIsObject = bgLuma > 120;   // bright studio bg: very dark pixels are the object, never bg
   const bgMask = new Uint8Array(N);
   const stack = new Int32Array(N);
   let sp = 0;
@@ -99,6 +101,10 @@ export function segment(canvas){
   const push = (p) => {
     if (bgMask[p]) return;
     const i = p * 4;
+    if (darkIsObject){
+      const lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+      if (lum < 70) return;
+    }
     const dBg = dist(i, br, bg, bb);
     let ok = dBg < 58;
     if (!ok && dBg < 130){
@@ -151,6 +157,35 @@ export function segment(canvas){
     for (let p = 0; p < N; p++) fg[p] = (label[p] === best) ? 1 : 0;
   }
 
+  // fill enclosed holes: any non-object pixel the border flood fill cannot reach
+  // is inside the object -> seal it, so no notch can tunnel through the model
+  {
+    const outside = new Uint8Array(N);
+    let sp2 = 0;
+    const pushOut = (p) => { if (outside[p] || fg[p]) return; outside[p] = 1; stack[sp2++] = p; };
+    for (let x = 0; x < w; x++){ pushOut(x); pushOut((h-1)*w + x); }
+    for (let y = 0; y < h; y++){ pushOut(y*w); pushOut(y*w + w-1); }
+    while (sp2 > 0){
+      const p = stack[--sp2];
+      const x = p % w, y = (p / w) | 0;
+      if (x > 0) pushOut(p-1);
+      if (x < w-1) pushOut(p+1);
+      if (y > 0) pushOut(p-w);
+      if (y < h-1) pushOut(p+w);
+    }
+    let filled = 0;
+    for (let p = 0; p < N; p++) if (!fg[p] && !outside[p]){ fg[p] = 1; filled++; }
+    if (filled) console.log('hole fill: sealed', filled, 'px');
+  }
+
+  // vertical fill: a silhouette of a solid object should not have gaps between
+  // the body and the wheels / shadow line (that gap is what cuts the model in half)
+  for (let x = 0; x < w; x++){
+    let top = -1, bot = -1;
+    for (let y = 0; y < h; y++){ if (fg[y*w + x]){ if (top < 0) top = y; bot = y; } }
+    if (top >= 0) for (let y = top; y <= bot; y++) fg[y*w + x] = 1;
+  }
+
   // light majority smoothing
   const sm = new Uint8Array(N);
   for (let y = 0; y < h; y++){
@@ -168,16 +203,22 @@ export function segment(canvas){
   }
   fg = sm;
 
-  let x0 = w, y0 = h, x1 = -1, y1 = -1, count = 0;
+  const hx = new Int32Array(w), hy = new Int32Array(h);
+  let count = 0;
   for (let y = 0; y < h; y++){
     for (let x = 0; x < w; x++){
       if (!fg[y*w + x]) continue;
-      count++;
-      if (x < x0) x0 = x; if (x > x1) x1 = x;
-      if (y < y0) y0 = y; if (y > y1) y1 = y;
+      count++; hx[x]++; hy[y]++;
     }
   }
-  if (count < 30 || x1 < 0) return null;
+  if (count < 30) return null;
+  const quant = (hist, total, frac) => {
+    let acc = 0;
+    for (let i = 0; i < hist.length; i++){ acc += hist[i]; if (acc >= total * frac) return i; }
+    return hist.length - 1;
+  };
+  const x0 = quant(hx, count, 0.004), x1 = quant(hx, count, 0.996);
+  const y0 = quant(hy, count, 0.004), y1 = quant(hy, count, 0.996);
   return {
     mask: fg, w, h, pixels: d,
     bbox: { x0: x0/w, y0: y0/h, x1: (x1+1)/w, y1: (y1+1)/h },
@@ -191,18 +232,46 @@ export function segment(canvas){
 
 const AXIS = { front: 2, back: 2, side: 0, top: 1 };
 
-export function buildHull(views, N){
-  // extents: height 1, width from front view, length from side view
-  let ex = 1, ey = 1, ez = 1;
-  const front = views.find(v => v.axis === 'front' || v.axis === 'back');
-  const side  = views.find(v => v.axis === 'side');
+export function buildHull(views, N, mode){
   const bw = v => (v.bbox.x1 - v.bbox.x0) * v.w;
-  const bh = v => (v.bbox.y1 - v.bbox.y0) * v.h;
-  if (front) ex = Math.max(0.2, Math.min(3, bw(front) / Math.max(1, bh(front))));
-  if (side)  ez = Math.max(0.2, Math.min(3.2, bw(side) / Math.max(1, bh(side))));
-  const ext = { x: ex, y: ey, z: ez };
-  const m = Math.max(ex, ey, ez);
+  const bh = v => Math.max(1, (v.bbox.y1 - v.bbox.y0) * v.h);
+  const aspect = v => bw(v) / bh(v);
+  const median = a => { if (!a.length) return null; const b = a.slice().sort((p,q)=>p-q); return b[b.length >> 1]; };
+
+  const fronts = views.filter(v => v.axis === 'front' || v.axis === 'back');
+  const sides  = views.filter(v => v.axis === 'side');
+  const tops   = views.filter(v => v.axis === 'top');
+
+  // width from front/back, length from side, cross-checked with the top view
+  let ex = median(fronts.map(aspect));
+  let ez = median(sides.map(aspect));
+  const ezOverEx = median(tops.map(aspect));       // top view: u = z, v = x
+  if (ex == null && ez == null){ ex = 1; ez = ezOverEx || 1; }
+  else if (ex == null) ex = ez / (ezOverEx || 1.6);
+  else if (ez == null) ez = ezOverEx ? ex * ezOverEx : ex;
+  // the top view sees the plan directly, so it is the best width/length reference —
+  // but only when it roughly agrees with the front view (a mis-split cell can lie)
+  if (ezOverEx && ez){
+    const exTop = ez / ezOverEx;
+    if (ex == null || (exTop / ex > 0.5 && exTop / ex < 2)) ex = exTop;
+    else console.log('top view ignored for width:', exTop.toFixed(2), 'vs front', ex.toFixed(2));
+  }
+  ex = Math.max(0.2, Math.min(3, ex));
+  ez = Math.max(0.2, Math.min(3.2, ez));
+
+  const ext = { x: ex, y: 1, z: ez };
+  const m = Math.max(ex, 1, ez);
   ext.x /= m; ext.y /= m; ext.z /= m;
+
+  // which views take part
+  let used = views;
+  if (mode === 'two'){
+    const pick = (arr) => arr[0] || null;
+    const a = pick(fronts) || pick(tops);
+    const b = pick(sides) || pick(tops.filter(v => v !== a));
+    used = [a, b].filter(Boolean);
+    if (!used.length) used = views.slice(0, 1);
+  }
 
   const uAxisOf = v => v.axis === 'top' ? 2 : (v.axis === 'side' ? 2 : 0);
   const vAxisOf = v => v.axis === 'top' ? 0 : 1;
@@ -211,7 +280,7 @@ export function buildHull(views, N){
   const field = new Uint8Array(N*N*N).fill(1);
   const idx = (x,y,z) => (z*N + y)*N + x;
 
-  for (const v of views){
+  for (const v of used){
     const ua = uAxisOf(v), va = vAxisOf(v);
     const extU = ext[uaName(ua)], extV = ext[uaName(va)];
     const { mask, w, h, bbox } = v;
@@ -245,6 +314,34 @@ export function buildHull(views, N){
     }
   }
 
+  // 3D closing (dilate then erode): seals tunnels/gaps that run through the body
+  {
+    const morph = (src, dst, grow) => {
+      for (let z = 0; z < N; z++){
+        for (let y = 0; y < N; y++){
+          for (let x = 0; x < N; x++){
+            const k = idx(x,y,z);
+            let v = src[k];
+            if (grow){
+              if (!v && (
+                (x > 0 && src[k-1]) || (x < N-1 && src[k+1]) ||
+                (y > 0 && src[k-N]) || (y < N-1 && src[k+N]) ||
+                (z > 0 && src[k-N*N]) || (z < N-1 && src[k+N*N]))) v = 1;
+            } else if (v){
+              if ((x === 0 || !src[k-1]) || (x === N-1 || !src[k+1]) ||
+                  (y === 0 || !src[k-N]) || (y === N-1 || !src[k+N]) ||
+                  (z === 0 || !src[k-N*N]) || (z === N-1 || !src[k+N*N])) v = 0;
+            }
+            dst[k] = v;
+          }
+        }
+      }
+    };
+    const buf = new Uint8Array(N*N*N);
+    for (let i = 0; i < 2; i++){ morph(field, buf, true); field.set(buf); }
+    for (let i = 0; i < 2; i++){ morph(field, buf, false); field.set(buf); }
+  }
+
   // separable 3-tap blur -> smoother isosurface
   const tmp = new Float32Array(N*N*N);
   const blur1 = (src, dst, axis) => {
@@ -269,7 +366,7 @@ export function buildHull(views, N){
   const iso = new Float32Array(N*N*N);
   for (let i = 0; i < iso.length; i++) iso[i] = tmp[i] - 0.5;
 
-  return { iso, N, ext };
+  return { iso, N, ext, used };
 }
 
 /* =========================================================

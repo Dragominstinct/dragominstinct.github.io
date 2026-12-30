@@ -48,6 +48,8 @@ button.tiny{min-height:34px;padding:6px 10px;font-size:13px;flex:0 0 auto;border
 .stepper button{min-height:28px;width:28px;padding:0;font-size:15px;flex:0 0 28px;border-radius:8px;
   background:#222a45;color:var(--txt)}
 .stepper b{color:var(--txt);min-width:14px;text-align:center}
+.modebtn{background:#222a45;color:var(--dim)}
+.modebtn.on{background:var(--accent);color:#fff}
 #cells{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 .cell{display:flex;flex-direction:column;gap:4px}
 .cell canvas{width:100%;height:56px;object-fit:cover;border-radius:8px;background:#0b0e19;
@@ -79,6 +81,11 @@ footer{padding:0 14px 9px;text-align:center;font-size:11px;color:#66719b;line-he
       <span>الصورة فيها <b id="cellCount">6</b> خانات — قول كل خانة إيه:</span>
       <span class="stepper">صفوف <button data-step="rows:-1">−</button><b id="rowsVal">1</b><button data-step="rows:1">+</button></span>
       <span class="stepper">أعمدة <button data-step="cols:-1">−</button><b id="colsVal">1</b><button data-step="cols:1">+</button></span>
+    </div>
+    <div class="sheethead" style="margin:-2px 0 8px">
+      <span>طريقة البناء:</span>
+      <button class="tiny modebtn" data-mode="two">اتجاهين (أضمن)</button>
+      <button class="tiny modebtn" data-mode="all">كل الاتجاهات (أدق)</button>
     </div>
     <div id="cells"></div>
     <div class="row" style="margin-top:9px">
@@ -123,7 +130,7 @@ const elSheet = $('#sheet'), elCells = $('#cells'), elNote = $('#note'), elBadge
 
 let renderer, scene, camera, controls, group, mesh;
 let glbBlob = null, outName = 'model.glb', busy = false;
-let bitmap = null, baseName = 'model', grid = { cols: 1, rows: 1, xs: null, ys: null }, assign = [];
+let bitmap = null, baseName = 'model', grid = { cols: 1, rows: 1, xs: null, ys: null }, assign = [], hullMode = 'all';
 
 function setStatus(t){ elStatus.textContent = t || ''; }
 function showBar(p){
@@ -482,6 +489,7 @@ function drawSheetPanel(){
     elCells.appendChild(cell);
   });
   $('#cellCount').textContent = rects.length;
+  paintModes();
   btnDl.disabled = true; glbBlob = null;
   elNote.innerHTML = '<b>دي ورقة اتجاهات:</b> اختار كل خانة إيه. الناتج هيبقى <b>جسم كامل</b> مقصوص من الصور (visual hull) — مش ناعم زي موديل حقيقي، والتفاصيل الرفيعة زي الجناح ممكن تطلع خشنة.';
   setStatus('قول كل خانة إيه وبعدين دوس «اعمل جسم كامل».');
@@ -512,7 +520,7 @@ async function runSheet(){
 
   setStatus('بنقطع المجسم من ' + views.length + ' اتجاه…');
   await new Promise(r => setTimeout(r, 20));
-  const hull = buildHull(views, HULL_N);
+  const hull = buildHull(views, HULL_N, hullMode);
 
   setStatus('بنطلّع السطح…');
   await new Promise(r => setTimeout(r, 20));
@@ -529,10 +537,26 @@ async function runSheet(){
   const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   placeMesh(geo, mat, 'hull');
 
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  const span = { x: bb.max.x-bb.min.x, y: bb.max.y-bb.min.y, z: bb.max.z-bb.min.z };
+  const ratio = {
+    x: span.x / hull.ext.x, y: span.y / hull.ext.y, z: span.z / hull.ext.z
+  };
+  const worst = Math.min(ratio.x, ratio.y, ratio.z);
+  const cutAxis = Object.keys(ratio).find(k => ratio[k] === worst);
+  console.log('hull ext', JSON.stringify(hull.ext), 'mesh span', JSON.stringify(span),
+              'ratio', JSON.stringify(ratio), 'views used', hull.used.map(v => v.axis).join(','));
+  if (worst < 0.55){
+    elNote.innerHTML = '<b>الجسم طالع مقطوع</b> على محور ' + cutAxis + ' (نسبة ' +
+      Math.round(worst*100) + '% من المتوقع) — غالبًا خانة غلط أو اتجاه غلط. ' +
+      'راجع القوايم، أو جرّب «كل الاتجاهات»، أو دوس «اعمل جسم كامل» تاني.';
+  }
+
   setStatus('بنجهّز ملف GLB…');
   const mb = await finishExport('full');
   const tris = (geo.index ? geo.index.count/3 : 0).toLocaleString('en-US');
-  setStatus('جاهز — جسم كامل من ' + views.length + ' اتجاه، ' + tris + ' مثلث، ' + mb + ' ميجا. دوّر عليه وبعدين دوس «تنزيل».');
+  setStatus('جاهز — جسم كامل من ' + hull.used.length + ' اتجاه، ' + tris + ' مثلث، ' + mb + ' ميجا. دوّر عليه وبعدين دوس «تنزيل».');
   btnPick.textContent = 'صورة تانية';
 }
 
@@ -582,6 +606,15 @@ $('#singleMode').addEventListener('click', async () => {
     console.error(err); showBar(null);
     setStatus('حصلت مشكلة: ' + (err && err.message ? err.message : 'حاول تاني'));
   } finally { busy = false; }
+});
+
+function paintModes(){
+  document.querySelectorAll('.modebtn').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === hullMode);
+  });
+}
+document.querySelectorAll('.modebtn').forEach(b => {
+  b.addEventListener('click', () => { hullMode = b.dataset.mode; paintModes(); });
 });
 
 document.querySelectorAll('[data-step]').forEach(b => {
