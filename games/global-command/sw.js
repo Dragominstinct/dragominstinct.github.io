@@ -1,6 +1,6 @@
 // Service worker للعبة: تخزين كامل عشان تفتح أوفلاين، وتنقّل من الشبكة الأول
 // عشان أي نشر جديد يوصل للتطبيق المثبّت من أول فتحة.
-const CACHE = 'global-command-v142';
+const CACHE = 'global-command-v149';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {

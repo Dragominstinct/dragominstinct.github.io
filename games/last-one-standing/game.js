@@ -1,0 +1,797 @@
+import * as THREE from 'three';
+import { buildWorld, terrainH } from './world.js';
+import { Fighter, loadCharacter, shuffle } from './fighter.js';
+import { Sfx } from './audio.js';
+import { CHARACTERS } from './models-manifest.js';
+
+const VERSION = '1.0.0';
+const BUILD = '20261231-1';
+const OPPONENTS = 8; // + اللاعب = 9
+const PLAYER_SPEED = 4.3;
+const PLAYER_DMG = 26;
+const PLAYER_RANGE = 2.45;
+
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------------- renderer ---------------- */
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+renderer.setPixelRatio(pixelRatio);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 420);
+camera.position.set(0, 9, 20);
+
+function resize() {
+  const w = window.innerWidth, h = window.innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 250));
+
+/* ---------------- world ---------------- */
+const world = buildWorld(scene);
+const sfx = new Sfx();
+
+/* ---------------- state ---------------- */
+const game = {
+  state: 'boot', // boot | menu | countdown | playing | over
+  fighters: [],
+  player: null,
+  props: world.props,
+  kills: 0,
+  alive: 0,
+  t: 0,
+  shake: 0,
+  roundEndT: -1,
+  won: false,
+  placement: 0,
+};
+
+const RING = {
+  r: 27,
+  from: 27,
+  to: 27,
+  phase: 0,
+  hold: 14,
+  t: 0,
+  dur: 0,
+  shrinking: false,
+  phases: [
+    { hold: 14, to: 27, dur: 0 },
+    { hold: 14, to: 19, dur: 9 },
+    { hold: 12, to: 14, dur: 8 },
+    { hold: 10, to: 10, dur: 8 },
+    { hold: 9, to: 6.5, dur: 7 },
+    { hold: 9999, to: 4, dur: 7 },
+  ],
+  dmg: 3.2,
+};
+
+/* ---------------- input ---------------- */
+const input = { mx: 0, my: 0, attack: false, camYaw: Math.PI, camPitch: 0.30, dragging: false };
+const joyEl = $('#joy');
+const knob = $('#joyKnob');
+const atkEl = $('#atk');
+let joyId = null, joyStart = { x: 0, y: 0 };
+let dragId = null, dragPrev = { x: 0, y: 0 };
+let autoAlignPause = 0;
+
+function resetJoy() {
+  joyId = null;
+  input.mx = input.my = 0;
+  joyEl.classList.remove('on');
+  knob.style.transform = 'translate(0,0)';
+}
+
+document.addEventListener('pointerdown', (e) => {
+  if (game.state !== 'playing') return;
+  const x = e.clientX, y = e.clientY;
+  if (e.target.closest('#atk')) return;
+  if (x < window.innerWidth * 0.46 && joyId === null) {
+    joyId = e.pointerId;
+    joyStart = { x, y };
+    joyEl.style.left = x - 66 + 'px';
+    joyEl.style.top = y - 66 + 'px';
+    joyEl.classList.add('on');
+  } else if (dragId === null) {
+    dragId = e.pointerId;
+    dragPrev = { x, y };
+    input.dragging = true;
+  }
+}, { passive: true });
+
+document.addEventListener('pointermove', (e) => {
+  if (e.pointerId === joyId) {
+    const dx = e.clientX - joyStart.x, dy = e.clientY - joyStart.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, d / 52);
+    knob.style.transform = `translate(${(dx / d) * k * 40}px,${(dy / d) * k * 40}px)`;
+    input.mx = clamp(dx / 52, -1, 1);
+    input.my = clamp(-dy / 52, -1, 1);
+  } else if (e.pointerId === dragId) {
+    const dx = e.clientX - dragPrev.x, dy = e.clientY - dragPrev.y;
+    dragPrev = { x: e.clientX, y: e.clientY };
+    input.camYaw -= dx * 0.007;
+    input.camPitch = clamp(input.camPitch + dy * 0.003, -0.05, 0.85);
+    autoAlignPause = 1.6;
+  }
+}, { passive: true });
+
+function endPointer(e) {
+  if (e.pointerId === joyId) resetJoy();
+  if (e.pointerId === dragId) { dragId = null; input.dragging = false; }
+}
+document.addEventListener('pointerup', endPointer, { passive: true });
+document.addEventListener('pointercancel', endPointer, { passive: true });
+
+atkEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  input.attack = true;
+  atkEl.classList.add('hit');
+  sfx.resume();
+}, { passive: false });
+atkEl.addEventListener('pointerup', () => { input.attack = false; atkEl.classList.remove('hit'); }, { passive: true });
+atkEl.addEventListener('pointerleave', () => { input.attack = false; atkEl.classList.remove('hit'); }, { passive: true });
+
+// كيبورد للتجربة على الكمبيوتر
+const keys = {};
+window.addEventListener('keydown', (e) => {
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' ') input.attack = true;
+});
+window.addEventListener('keyup', (e) => {
+  keys[e.key.toLowerCase()] = false;
+  if (e.key === ' ') input.attack = false;
+});
+function applyKeys() {
+  let mx = 0, my = 0;
+  if (keys['a'] || keys['arrowleft']) mx -= 1;
+  if (keys['d'] || keys['arrowright']) mx += 1;
+  if (keys['w'] || keys['arrowup']) my += 1;
+  if (keys['s'] || keys['arrowdown']) my -= 1;
+  if (mx || my) { input.mx = mx; input.my = my; }
+  if (keys['q']) input.camYaw += 0.03;
+  if (keys['e']) input.camYaw -= 0.03;
+}
+
+/* ---------------- combat fx ---------------- */
+const sparkGeo = new THREE.SphereGeometry(0.085, 6, 4);
+const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffd36e, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false });
+const sparks = [];
+for (let i = 0; i < 10; i++) {
+  const m = new THREE.Mesh(sparkGeo, sparkMat.clone());
+  m.visible = false;
+  m.userData.life = 0;
+  scene.add(m);
+  sparks.push(m);
+}
+function spawnSpark(pos) {
+  const s = sparks.find((x) => !x.visible) || sparks[0];
+  s.position.set(pos.x, terrainH(pos.x, pos.z) + 1.15, pos.z);
+  s.visible = true;
+  s.userData.life = 0.2;
+  s.scale.setScalar(1);
+}
+function updateSparks(dt) {
+  for (const s of sparks) {
+    if (!s.visible) continue;
+    s.userData.life -= dt;
+    const k = Math.max(0, s.userData.life / 0.2);
+    s.scale.setScalar(1 + (1 - k) * 1.7);
+    s.material.opacity = k * 0.95;
+    if (s.userData.life <= 0) s.visible = false;
+  }
+}
+
+/* ---------------- HUD ---------------- */
+const ui = {
+  hud: $('#hud'), alive: $('#alive'), kills: $('#kills'), ringT: $('#ringT'), ringPill: $('#ringPill'),
+  hpBar: $('#hpBar'), hpText: $('#hpText'), toast: $('#toast'), vig: $('#vignette'),
+  start: $('#screen-start'), end: $('#screen-end'), endTitle: $('#endTitle'), endStats: $('#endStats'),
+  loading: $('#loading'), bar: $('#bar'), loadMsg: $('#loadMsg'), countdown: $('#countdown'),
+};
+let toastT = 0;
+function toast(text, time = 1.4) {
+  ui.toast.textContent = text;
+  ui.toast.classList.add('on');
+  toastT = time;
+}
+function setHudVisible(on) { ui.hud.classList.toggle('on', on); }
+
+/* ---------------- fighters ---------------- */
+function clearFighters() {
+  for (const f of game.fighters) f.dispose();
+  game.fighters = [];
+  game.player = null;
+}
+
+async function spawnRound() {
+  clearFighters();
+  const names = shuffle(CHARACTERS).slice(0, OPPONENTS + 1);
+  let done = 0;
+  const gltfs = await Promise.all(names.map((n) =>
+    loadCharacter(n).then((g) => { done++; ui.bar.style.width = (done / names.length) * 100 + '%'; return g; })
+  ));
+
+  const startAngle = Math.random() * Math.PI * 2;
+  for (let i = 0; i < gltfs.length; i++) {
+    const isPlayer = i === 0;
+    const f = new Fighter({ file: names[i], gltf: gltfs[i], isPlayer, shadowTex: world.shadowTex, scene });
+    const a = startAngle + (i / gltfs.length) * Math.PI * 2;
+    const rad = isPlayer ? 13 : 13.5;
+    f.place(Math.cos(a) * rad, Math.sin(a) * rad, Math.atan2(-Math.cos(a), -Math.sin(a)));
+    if (!isPlayer) {
+      f.ai = {
+        target: null, retarget: rnd(0.5, 2), strafe: Math.random() < 0.5 ? 1 : -1,
+        range: rnd(1.7, 2.5), aggr: rnd(0.55, 1), stuck: 0, stuckT: 0,
+      };
+      f.attackCd = rnd(0.3, 1.2);
+    } else {
+      game.player = f;
+    }
+    game.fighters.push(f);
+  }
+  // سهم أخضر فوق اللاعب عشان تعرف نفسك
+  if (game.player && !game.player.marker) {
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(0.115, 0.24, 4),
+      new THREE.MeshBasicMaterial({ color: 0x66ffa6, transparent: true, opacity: 0.85 })
+    );
+    cone.rotation.x = Math.PI;
+    cone.position.y = 2.12;
+    game.player.marker = cone;
+    game.player.root.add(cone);
+  }
+  game.kills = 0;
+  game.alive = game.fighters.length;
+  game.won = false;
+  game.placement = 0;
+  game.roundEndT = -1;
+  RING.r = RING.from = RING.to = 27;
+  RING.phase = 0; RING.hold = RING.phases[0].hold; RING.shrinking = false; RING.t = 0;
+  input.camYaw = Math.PI;
+  updateHud();
+}
+
+function updateHud() {
+  ui.alive.textContent = String(game.alive);
+  ui.kills.textContent = String(game.kills);
+  const p = game.player;
+  if (p) {
+    const pct = Math.max(0, p.hp) / p.maxHp;
+    ui.hpBar.style.width = pct * 100 + '%';
+    ui.hpBar.classList.toggle('low', pct < 0.35);
+    ui.hpText.textContent = String(Math.max(0, Math.ceil(p.hp)));
+  }
+}
+
+/* ---------------- targeting / damage ---------------- */
+function nearestEnemy(f, maxDist = 999) {
+  let best = null, bd = maxDist * maxDist;
+  for (const o of game.fighters) {
+    if (o === f || !o.alive) continue;
+    const dx = o.pos.x - f.pos.x, dz = o.pos.z - f.pos.z;
+    // الخصوم بيميلوا يهجموا على اللاعب شوية
+    const d2 = (dx * dx + dz * dz) * (o.isPlayer ? 0.55 : 1);
+    if (d2 < bd) { bd = d2; best = o; }
+  }
+  return best;
+}
+
+function resolveSwing(attacker, dmg, range) {
+  const fx = Math.sin(attacker.yaw), fz = Math.cos(attacker.yaw);
+  let best = null, bestScore = -1;
+  for (const o of game.fighters) {
+    if (o === attacker || !o.alive) continue;
+    const dx = o.pos.x - attacker.pos.x, dz = o.pos.z - attacker.pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d > range + o.radius) continue;
+    const dot = (dx * fx + dz * fz) / (d || 1);
+    if (dot < 0.25) continue;
+    const score = dot - d * 0.1;
+    if (score > bestScore) { bestScore = score; best = o; }
+  }
+  if (!best) return;
+  const died = best.takeDamage(dmg, attacker.pos);
+  spawnSpark(best.pos);
+  sfx.hit();
+  if (best.isPlayer) {
+    game.shake = 0.45;
+    ui.vig.classList.add('on');
+    setTimeout(() => ui.vig.classList.remove('on'), 140);
+  }
+  if (died) {
+    sfx.death();
+    if (attacker.isPlayer) { game.kills++; updateHud(); toast('قتلة!'); }
+    game.alive--;
+    updateHud();
+    if (best.isPlayer) onPlayerDeath();
+    checkRoundEnd();
+  }
+}
+
+function onPlayerDeath() {
+  game.placement = game.alive + 1;
+  if (game.player && game.player.marker) game.player.marker.visible = false;
+  setTimeout(() => { if (game.state === 'playing') endRound(false); }, 1500);
+}
+
+function checkRoundEnd() {
+  if (game.alive <= 1 && game.state === 'playing') {
+    const survivor = game.fighters.find((f) => f.alive);
+    if (survivor) survivor.celebrate();
+    game.won = !!(survivor && survivor.isPlayer);
+    setTimeout(() => { if (game.state === 'playing') endRound(game.won); }, game.won ? 900 : 1200);
+  }
+}
+
+function endRound(won) {
+  if (game.state === 'over') return;
+  game.state = 'over';
+  input.attack = false;
+  sfx.ambient(false);
+  if (won) { sfx.win(); game.placement = 1; } else { sfx.lose(); }
+  ui.endTitle.textContent = won ? 'آخر واحد واقف!' : 'خرجت من الميدان';
+  ui.endTitle.style.filter = won ? '' : 'grayscale(.35)';
+  ui.endStats.innerHTML = `
+    <div><b>${won ? '1' : String(game.placement)}</b>المركز</div>
+    <div><b>${game.kills}</b>قتلات</div>
+    <div><b>${Math.max(0, Math.round((game.player ? game.player.hp : 0)))}</b>صحة</div>`;
+  ui.end.classList.remove('hidden');
+  setHudVisible(false);
+}
+
+/* ---------------- player ---------------- */
+let playerSwing = -1;
+function updatePlayer(dt) {
+  const p = game.player;
+  if (!p || !p.alive) return;
+  applyKeys();
+
+  // اتجاه الكاميرا
+  const fx = -Math.sin(input.camYaw), fz = -Math.cos(input.camYaw);
+  const rx = Math.cos(input.camYaw), rz = -Math.sin(input.camYaw);
+  let mx = input.mx, my = input.my;
+  const mag = Math.hypot(mx, my);
+  let dirX = 0, dirZ = 0;
+  if (mag > 0.12) {
+    const k = Math.min(1, mag);
+    dirX = (fx * my + rx * mx) / (Math.hypot(fx * my + rx * mx, fz * my + rz * mx) || 1);
+    dirZ = (fz * my + rz * mx) / (Math.hypot(fx * my + rx * mx, fz * my + rz * mx) || 1);
+    dirX *= k; dirZ *= k;
+  }
+
+  const attacking = p.attackWindup > 0;
+  const spd = attacking ? 1.5 : PLAYER_SPEED;
+  p.vel.x = dirX * spd;
+  p.vel.z = dirZ * spd;
+
+  if (Math.hypot(dirX, dirZ) > 0.2) {
+    const targetYaw = Math.atan2(dirX, dirZ);
+    let d = ((targetYaw - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    p.yaw += d * Math.min(1, 14 * dt);
+    if (autoAlignPause <= 0) {
+      let cd = ((p.yaw + Math.PI - input.camYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      input.camYaw += clamp(cd, -1.6 * dt, 1.6 * dt);
+    }
+  }
+
+  // ضرب
+  if (input.attack && p.attackCd <= 0) {
+    const near = nearestEnemy(p, 3.4);
+    if (near) {
+      const ang = Math.atan2(near.pos.x - p.pos.x, near.pos.z - p.pos.z);
+      let d = ((ang - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      if (Math.abs(d) < 1.2) p.yaw += d * Math.min(1, 20 * dt);
+    }
+    if (p.attack()) { sfx.shot(); p.shootFx(); game.shake = 0.16; playerSwing = 0.17; }
+  }
+  if (playerSwing > 0) {
+    playerSwing -= dt;
+    if (playerSwing <= 0) { playerSwing = -1; resolveSwing(p, PLAYER_DMG, PLAYER_RANGE); }
+  }
+}
+
+/* ---------------- AI ---------------- */
+const tmpV = new THREE.Vector3();
+function updateAI(f, dt) {
+  if (!f.alive) return;
+  const a = f.ai;
+  a.retarget -= dt;
+  if (!a.target || !a.target.alive || a.retarget <= 0) {
+    a.target = nearestEnemy(f);
+    a.retarget = rnd(1.5, 3.2);
+  }
+  const t = a.target;
+  let dx = 0, dz = 0;
+  let dist = 999;
+  if (t) {
+    const tx = t.pos.x - f.pos.x, tz = t.pos.z - f.pos.z;
+    dist = Math.hypot(tx, tz) || 0.001;
+    const nx = tx / dist, nz = tz / dist;
+    const lowHp = f.hp < 34;
+    const want = a.range + (lowHp ? 2.4 : 0);
+    let radial = 0;
+    if (dist > want + 0.45) radial = 1;
+    else if (dist < want - 0.5) radial = -0.95;
+    dx += nx * radial;
+    dz += nz * radial;
+    dx += -nz * a.strafe * 0.85;
+    dz += nx * a.strafe * 0.85;
+    if (dist < 2.35 && f.attackCd <= 0) {
+      const ang = Math.atan2(tx, tz);
+      let d = ((ang - f.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      f.yaw += clamp(d, -10 * dt, 10 * dt);
+      if (f.attack()) { sfx.shot(); f.shootFx(); f.pendingSwing = 0.17; }
+    }
+  }
+  // بره الدائرة → ارجع للنص
+  const r = Math.hypot(f.pos.x, f.pos.z) || 0.001;
+  if (r > RING.r - 2.2) {
+    const k = 2.0 + Math.max(0, r - RING.r) * 0.6;
+    dx -= (f.pos.x / r) * k;
+    dz -= (f.pos.z / r) * k;
+  }
+  // تباعد
+  for (const o of game.fighters) {
+    if (o === f || !o.alive) continue;
+    const ox = f.pos.x - o.pos.x, oz = f.pos.z - o.pos.z;
+    const d2 = ox * ox + oz * oz;
+    if (d2 < 2.4 && d2 > 0.0001) {
+      const d = Math.sqrt(d2);
+      dx += (ox / d) * 1.0;
+      dz += (oz / d) * 1.0;
+    }
+  }
+  // تفادي العوائق
+  for (const p of game.props) {
+    const ox = f.pos.x - p.x, oz = f.pos.z - p.z;
+    const d = Math.hypot(ox, oz);
+    const need = p.r + 1.0;
+    if (d < need && d > 0.001) {
+      const k = (need - d) * 2.6;
+      dx += (ox / d) * k;
+      dz += (oz / d) * k;
+    }
+  }
+  const len = Math.hypot(dx, dz);
+  if (len > 0.001) {
+    const speed = (t && dist < 3.2) ? 2.7 : 3.9;
+    f.vel.x = (dx / len) * speed;
+    f.vel.z = (dz / len) * speed;
+    const targetYaw = Math.atan2(dx, dz);
+    let d = ((targetYaw - f.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    f.yaw += d * Math.min(1, 9 * dt);
+  }
+  // لو واقف مكانه — غيّر اتجاه الالتفاف
+  if (f.speed < 0.4) {
+    a.stuckT += dt;
+    if (a.stuckT > 0.7) { a.strafe *= -1; a.stuckT = 0; a.retarget = 0.2; }
+  } else a.stuckT = 0;
+}
+
+/* ---------------- camera ---------------- */
+const camPos = new THREE.Vector3(0, 8, 20);
+const camLook = new THREE.Vector3(0, 1, 0);
+const tmpA = new THREE.Vector3();
+const tmpB = new THREE.Vector3();
+function updateCamera(dt, menu) {
+  if (menu) {
+    const a = game.t * 0.14;
+    const dist = 15, h = 6.2;
+    const tx = Math.cos(a) * dist, tz = Math.sin(a) * dist;
+    camPos.lerp(tmpA.set(tx, h, tz), 1 - Math.exp(-3 * dt));
+    camLook.lerp(tmpB.set(0, 1.4, 0), 1 - Math.exp(-4 * dt));
+    camera.position.copy(camPos);
+    camera.lookAt(camLook);
+    return;
+  }
+  const p = game.player;
+  if (!p) return;
+  const py = terrainH(p.pos.x, p.pos.z);
+  const target = tmpA.set(p.pos.x, py + 2.05, p.pos.z);
+  const dist = 6.0;
+  const cp = Math.cos(input.camPitch);
+  const desiredX = p.pos.x + Math.sin(input.camYaw) * dist * cp;
+  const desiredZ = p.pos.z + Math.cos(input.camYaw) * dist * cp;
+  const desiredY = py + 1.5 + dist * Math.sin(input.camPitch) + 0.55;
+  const k = 1 - Math.exp(-9 * dt);
+  camPos.lerp(tmpB.set(desiredX, Math.max(desiredY, py + 0.9), desiredZ), k);
+  camLook.lerp(target, 1 - Math.exp(-12 * dt));
+  let sx = 0, sy = 0, sz = 0;
+  if (game.shake > 0) {
+    game.shake = Math.max(0, game.shake - dt * 2.2);
+    const m = game.shake * 0.28;
+    sx = (Math.random() - 0.5) * m; sy = (Math.random() - 0.5) * m; sz = (Math.random() - 0.5) * m;
+  }
+  camera.position.set(camPos.x + sx, camPos.y + sy, camPos.z + sz);
+  camera.lookAt(camLook.x + sx * 0.5, camLook.y + sy * 0.5, camLook.z + sz * 0.5);
+}
+
+/* ---------------- ring ---------------- */
+let ringWarnT = 0;
+function updateRing(dt) {
+  const ph = RING.phases[RING.phase];
+  if (!RING.shrinking) {
+    if (RING.phase < RING.phases.length - 1) {
+      RING.hold -= dt;
+      if (RING.hold <= 0) {
+        RING.phase++;
+        RING.shrinking = true;
+        RING.t = 0;
+        RING.from = RING.r;
+        RING.to = RING.phases[RING.phase].to;
+        RING.dur = RING.phases[RING.phase].dur;
+        sfx.ringWarn();
+        toast('الدائرة بتقفل!');
+      }
+    }
+  } else {
+    RING.t += dt;
+    const k = Math.min(1, RING.t / RING.dur);
+    RING.r = lerp(RING.from, RING.to, k);
+    if (k >= 1) {
+      RING.shrinking = false;
+      RING.hold = RING.phases[RING.phase].hold;
+    }
+  }
+  world.wall.scale.set(RING.r, 1, RING.r);
+  world.line.scale.set(RING.r, 1, RING.r);
+  const pulse = 0.85 + Math.sin(game.t * 3) * 0.12;
+  world.lineMat.opacity = pulse;
+
+  // ضرر بره الدائرة
+  for (const f of game.fighters) {
+    if (!f.alive) continue;
+    const r = Math.hypot(f.pos.x, f.pos.z);
+    if (r > RING.r) {
+      f.zoneT = (f.zoneT || 0) + dt;
+      if (f.zoneT >= 0.5) {
+        f.zoneT = 0;
+        const died = f.takeDamage(RING.dmg * 0.5 * (1 + RING.phase * 0.25), null);
+        if (f.isPlayer) {
+          game.shake = 0.25;
+          ui.vig.classList.add('on');
+          if (ringWarnT <= 0) { sfx.ringWarn(); ringWarnT = 1.1; }
+        }
+        if (died) {
+          game.alive--;
+          updateHud();
+          sfx.death();
+          if (f.isPlayer) onPlayerDeath();
+          checkRoundEnd();
+        }
+      }
+    } else {
+      f.zoneT = 0;
+      if (f.isPlayer) ui.vig.classList.remove('on');
+    }
+  }
+  if (ringWarnT > 0) ringWarnT -= dt;
+
+  const p = game.player;
+  const outside = p && p.alive && Math.hypot(p.pos.x, p.pos.z) > RING.r;
+  ui.ringPill.classList.toggle('warn', !!outside);
+  if (RING.shrinking) ui.ringT.textContent = 'بتقفل';
+  else ui.ringT.textContent = '0:' + String(Math.max(0, Math.ceil(RING.hold))).padStart(2, '0');
+}
+
+/* ---------------- round flow ---------------- */
+function setState(s) { game.state = s; }
+
+async function newRound() {
+  ui.end.classList.add('hidden');
+  ui.loading.classList.remove('hidden');
+  ui.bar.style.width = '0%';
+  ui.loadMsg.textContent = 'بجهّز المقاتلين…';
+  setState('boot');
+  await spawnRound();
+  ui.loading.classList.add('hidden');
+  await countdown();
+}
+
+function countdown() {
+  return new Promise((resolve) => {
+    setState('countdown');
+    let n = 3;
+    const step = () => {
+      if (n > 0) {
+        ui.countdown.textContent = String(n);
+        ui.countdown.classList.remove('go');
+        void ui.countdown.offsetWidth;
+        ui.countdown.classList.add('go');
+        sfx.countdown(false);
+        n--;
+        setTimeout(step, 700);
+      } else {
+        ui.countdown.textContent = 'يلا!';
+        ui.countdown.classList.remove('go');
+        void ui.countdown.offsetWidth;
+        ui.countdown.classList.add('go');
+        sfx.countdown(true);
+        setTimeout(() => {
+          setState('playing');
+          setHudVisible(true);
+          updateHud();
+          sfx.ambient(true);
+          resolve();
+        }, 550);
+      }
+    };
+    step();
+  });
+}
+
+function showMenu() {
+  setState('menu');
+  ui.start.classList.remove('hidden');
+  ui.end.classList.add('hidden');
+  setHudVisible(false);
+}
+
+/* ---------------- loop ---------------- */
+let last = performance.now();
+let fpsAcc = 0, fpsN = 0, fpsCheck = 0, quality = 2;
+let fpsAvg = 60;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, Math.max(0.0005, (now - last) / 1000));
+  last = now;
+  game.t += dt;
+
+  // قياس الأداء
+  fpsAcc += dt; fpsN++;
+  if (fpsAcc > 1) {
+    fpsAvg = fpsN / fpsAcc;
+    fpsAcc = 0; fpsN = 0;
+    if (fpsAvg < 34) {
+      fpsCheck++;
+      if (fpsCheck >= 2 && pixelRatio > 0.76) {
+        pixelRatio = Math.max(0.75, pixelRatio - 0.5);
+        renderer.setPixelRatio(pixelRatio);
+        fpsCheck = 0;
+      }
+    } else fpsCheck = 0;
+  }
+
+  if (game.state === 'playing') {
+    updatePlayer(dt);
+    for (const f of game.fighters) {
+      if (!f.isPlayer && f.alive) updateAI(f, dt);
+      if (f.pendingSwing > 0) {
+        f.pendingSwing -= dt;
+        if (f.pendingSwing <= 0) {
+          f.pendingSwing = -1;
+          resolveSwing(f, 13 + f.ai.aggr * 6, 2.2);
+        }
+      }
+      f.update(dt);
+    }
+    // تدافع بين اللاعبين
+    for (let i = 0; i < game.fighters.length; i++) {
+      const a = game.fighters[i];
+      if (!a.alive) continue;
+      for (let j = i + 1; j < game.fighters.length; j++) {
+        const b = game.fighters[j];
+        if (!b.alive) continue;
+        const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z;
+        const d = Math.hypot(dx, dz);
+        const min = a.radius + b.radius;
+        if (d < min && d > 0.0001) {
+          const push = (min - d) * 0.5;
+          a.pos.x -= (dx / d) * push; a.pos.z -= (dz / d) * push;
+          b.pos.x += (dx / d) * push; b.pos.z += (dz / d) * push;
+        }
+      }
+    }
+    if (game.player && game.player.marker) {
+      game.player.marker.position.y = 2.12 + Math.sin(game.t * 3) * 0.05;
+      game.player.marker.rotation.y = game.t * 1.5;
+    }
+    updateRing(dt);
+    updateHud();
+  } else if (game.state === 'menu' || game.state === 'countdown') {
+    for (const f of game.fighters) f.update(dt);
+  } else if (game.state === 'over') {
+    for (const f of game.fighters) f.update(dt);
+    updateRing(dt * 0.35);
+  }
+
+  if (autoAlignPause > 0) autoAlignPause -= dt;
+  updateSparks(dt);
+  updateCamera(dt, game.state === 'menu');
+  if (toastT > 0) {
+    toastT -= dt;
+    if (toastT <= 0) ui.toast.classList.remove('on');
+  }
+  renderer.render(scene, camera);
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  resize();
+  ui.loadMsg.textContent = 'بجهّز الميدان…';
+  await spawnRound();
+  ui.loading.classList.add('hidden');
+  showMenu();
+  requestAnimationFrame(frame);
+  // تحميل باقي الشخصيات في الخلفية عشان اللعب أوفلاين والجولات الجاية تبقى أسرع
+  setTimeout(prefetchRest, 2500);
+}
+
+async function prefetchRest() {
+  for (const n of CHARACTERS) {
+    try { await fetch('./models/' + n, { cache: 'force-cache' }); } catch (e) {}
+  }
+}
+
+$('#btnStart').addEventListener('click', () => {
+  sfx.resume();
+  sfx.ui();
+  ui.start.classList.add('hidden');
+  countdown();
+});
+$('#btnAgain').addEventListener('click', () => {
+  sfx.ui();
+  newRound();
+});
+$('#btnMenu').addEventListener('click', () => {
+  sfx.ui();
+  ui.end.classList.add('hidden');
+  showMenu();
+});
+
+// تشغيل الصوت عند أول لمسة
+window.addEventListener('pointerdown', () => sfx.resume(), { once: true });
+
+// واجهة اختبار
+window.__game = {
+  get state() { return game.state; },
+  get fps() { return fpsAvg; },
+  get alive() { return game.alive; },
+  get kills() { return game.kills; },
+  get player() { return game.player; },
+  get fighters() { return game.fighters; },
+  get ring() { return RING; },
+  start: () => { ui.start.classList.add('hidden'); countdown(); },
+  attack: (v) => { input.attack = v; },
+  move: (x, y) => { input.mx = x; input.my = y; },
+  camYaw: (v) => { input.camYaw = v; },
+  killAll: () => {
+    for (const f of game.fighters) {
+      if (!f.isPlayer && f.alive) { f.takeDamage(999, game.player.pos); game.alive--; }
+    }
+    updateHud(); checkRoundEnd();
+  },
+  hurtPlayer: (n) => { game.player.takeDamage(n, null); },
+  skipRing: () => { RING.hold = 0.1; },
+  warpToNearestEnemy: () => {
+    const p = game.player;
+    const t = nearestEnemy(p);
+    if (!t) return null;
+    const a = Math.random() * Math.PI * 2;
+    p.pos.set(t.pos.x + Math.cos(a) * 1.6, 0, t.pos.z + Math.sin(a) * 1.6);
+    p.yaw = Math.atan2(t.pos.x - p.pos.x, t.pos.z - p.pos.z);
+    return { enemy: t.file, hp: Math.round(t.hp) };
+  },
+  enemyHps: () => game.fighters.filter((f) => !f.isPlayer).map((f) => ({ f: f.file.slice(0, 16), hp: Math.round(f.hp), alive: f.alive })),
+  version: VERSION + ' / ' + BUILD,
+};
+window.__dbg = { game, scene, camera, renderer, world, THREE, RING };
+
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+  });
+}
+
+boot();

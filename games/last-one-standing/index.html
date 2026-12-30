@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-build="20261231-1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>آخر واحد واقف</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1230'/%3E%3Cpath d='M16 6l4 8h-8z' fill='%23ffce54'/%3E%3Ccircle cx='16' cy='22' r='4' fill='%23ff5a3c'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --gold:#ffce54;
+    --danger:#ff5a3c;
+    --ok:#4ade80;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1230;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;
+    -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none;color:#fff}
+  #c{position:fixed;inset:0;width:100%;height:100%;display:block}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .25s}
+  #hud.on{opacity:1}
+  #top{position:absolute;top:calc(8px + env(safe-area-inset-top));left:0;right:0;
+    display:flex;justify-content:space-between;align-items:center;padding:0 10px;gap:6px}
+  .pill{background:rgba(8,14,34,.62);border:1px solid rgba(255,255,255,.14);
+    border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;
+    display:flex;align-items:center;gap:5px;backdrop-filter:blur(6px);white-space:nowrap}
+  .pill b{font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .pill.warn{border-color:rgba(255,90,60,.8);background:rgba(70,10,10,.7);animation:pulse .8s infinite}
+  @keyframes pulse{50%{opacity:.55}}
+
+  #hpWrap{position:absolute;left:50%;transform:translateX(-50%);
+    bottom:calc(20px + env(safe-area-inset-bottom));width:min(46vw,210px);height:12px;
+    background:rgba(8,14,34,.7);border:1px solid rgba(255,255,255,.18);border-radius:999px;
+    overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+  #hpBar{height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,#4ade80,#22c55e);transition:width .18s linear}
+  #hpBar.low{background:linear-gradient(90deg,#ff8a3c,#ff3b30)}
+  #hpText{position:absolute;left:0;right:0;top:-19px;text-align:center;font-size:11px;
+    font-weight:700;color:#dfe7ff;text-shadow:0 1px 3px #000}
+
+  /* joystick */
+  #joy{position:absolute;width:132px;height:132px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);
+    left:0;top:0;opacity:0;transition:opacity .12s;will-change:transform}
+  #joy.on{opacity:1}
+  #joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;
+    border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9fb4ff 60%,#5b74d6);
+    box-shadow:0 3px 12px rgba(0,0,0,.45)}
+
+  /* attack button */
+  #atk{position:absolute;right:calc(16px + env(safe-area-inset-right));
+    bottom:calc(26px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;
+    border:2px solid rgba(255,255,255,.35);color:#fff;font-size:19px;font-weight:800;
+    font-family:inherit;pointer-events:auto;background:radial-gradient(circle at 40% 32%,#ff7a5c,#c9271a 70%);
+    box-shadow:0 6px 18px rgba(200,30,20,.45),inset 0 2px 0 rgba(255,255,255,.25);
+    transition:transform .07s;display:flex;align-items:center;justify-content:center;line-height:1}
+  #atk:active,#atk.hit{transform:scale(.92);filter:brightness(1.25)}
+
+  #ver{position:absolute;bottom:calc(3px + env(safe-area-inset-bottom));left:0;right:0;
+    text-align:center;font-size:10px;color:rgba(255,255,255,.42);letter-spacing:.4px}
+
+  #vignette{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+    box-shadow:inset 0 0 90px 30px rgba(255,40,30,.75)}
+  #vig2{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.42) 100%)}
+  #vignette.on{opacity:1}
+
+  #toast{position:absolute;top:34%;left:0;right:0;text-align:center;font-size:26px;
+    font-weight:900;color:var(--gold);text-shadow:0 3px 12px #000;opacity:0;transition:opacity .2s}
+  #toast.on{opacity:1}
+
+  /* ---------- screens ---------- */
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:14px;padding:24px;text-align:center;
+    background:radial-gradient(circle at 50% 40%,rgba(12,18,44,.35),rgba(4,7,20,.78));
+    backdrop-filter:blur(1px);transition:opacity .3s}
+  .screen.hidden{opacity:0;pointer-events:none}
+  h1{margin:0;font-size:clamp(30px,9vw,46px);font-weight:900;letter-spacing:-.5px;
+    background:linear-gradient(180deg,#fff,#ffce54 55%,#ff8a3c);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 14px rgba(255,140,60,.35))}
+  .sub{margin:0;font-size:14px;color:#c7d2ee;line-height:1.7;max-width:330px}
+  .rules{display:flex;flex-direction:column;gap:7px;font-size:13px;color:#dfe7ff;
+    background:rgba(8,14,34,.5);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 16px}
+  .rules div{display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:right}
+  .rules i{font-style:normal;font-size:16px}
+  .dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;display:inline-block}
+  .dot.blue{background:#6f8dff;box-shadow:0 0 8px #6f8dff}
+  .dot.red{background:#ff4b3a;box-shadow:0 0 8px #ff4b3a}
+  .dot.gold{background:#ffce54;box-shadow:0 0 8px #ffce54}
+  .btn{pointer-events:auto;border:none;font-family:inherit;font-weight:900;font-size:19px;
+    color:#1a1206;padding:15px 46px;border-radius:999px;cursor:pointer;
+    background:linear-gradient(180deg,#ffe08a,#ffb52e 60%,#f09500);
+    box-shadow:0 8px 22px rgba(240,150,0,.4),inset 0 2px 0 rgba(255,255,255,.6);
+    transition:transform .08s}
+  .btn:active{transform:scale(.95)}
+  .btn.ghost{background:rgba(255,255,255,.1);color:#fff;box-shadow:none;
+    border:1px solid rgba(255,255,255,.25);font-size:15px;padding:11px 26px}
+
+  #endTitle{font-size:clamp(26px,8vw,40px)}
+  #endStats{font-size:15px;color:#dfe7ff;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+  #endStats div{background:rgba(8,14,34,.6);border:1px solid rgba(255,255,255,.12);
+    border-radius:12px;padding:8px 16px}
+  #endStats b{display:block;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums}
+
+  /* loading */
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:16px;background:#0b1230;z-index:50;transition:opacity .35s}
+  #loading.hidden{opacity:0;pointer-events:none}
+  #loadTitle{font-size:20px;font-weight:800;color:#ffce54}
+  #barWrap{width:min(70vw,260px);height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+  #bar{height:100%;width:0%;background:linear-gradient(90deg,#ffce54,#ff8a3c);transition:width .2s}
+  #loadMsg{font-size:12px;color:#9fb0d8;min-height:16px}
+
+  #countdown{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    pointer-events:none;font-size:clamp(60px,26vw,140px);font-weight:900;color:#fff;
+    text-shadow:0 6px 30px rgba(0,0,0,.7),0 0 40px rgba(255,206,84,.6);opacity:0;transform:scale(.6)}
+  #countdown.go{animation:cd .85s ease-out}
+  @keyframes cd{0%{opacity:0;transform:scale(1.6)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.85)}}
+
+  @media (max-height:520px){
+    h1{font-size:30px}
+    .rules{font-size:12px;padding:9px 12px;gap:4px}
+    .sub{font-size:12px;line-height:1.5}
+    .btn{padding:11px 34px;font-size:16px}
+    .screen{gap:9px}
+    #joy{width:112px;height:112px}
+    #atk{width:82px;height:82px;font-size:17px}
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="vignette"></div>
+<div id="vig2"></div>
+
+<div id="hud">
+  <div id="top">
+    <div class="pill">أحياء <b id="alive">9</b></div>
+    <div class="pill" id="ringPill">الدائرة <b id="ringT">0:15</b></div>
+    <div class="pill">قتلات <b id="kills">0</b></div>
+  </div>
+  <div id="hpText">100</div>
+  <div id="hpWrap"><div id="hpBar"></div></div>
+  <div id="joy"><div id="joyKnob"></div></div>
+  <button id="atk" aria-label="اضرب">اضرب</button>
+  <div id="toast"></div>
+  <div id="ver">الإصدار 1.0.0</div>
+</div>
+
+<div id="countdown"></div>
+
+<div id="screen-start" class="screen">
+  <h1>آخر واحد واقف</h1>
+  <p class="sub">٩ لاعبين. دائرة بتقفل. اللي يفضل واقف للأخير يكسب.</p>
+  <div class="rules">
+    <div><span class="dot blue"></span> جويستيك على الشمال للحركة</div>
+    <div><span class="dot red"></span> زرار أحمر على اليمين للضرب</div>
+    <div><span class="dot gold"></span> برّه الدائرة بتاخد ضرر</div>
+  </div>
+  <button class="btn" id="btnStart">ابدأ</button>
+</div>
+
+<div id="screen-end" class="screen hidden">
+  <h1 id="endTitle">آخر واحد واقف!</h1>
+  <div id="endStats"></div>
+  <button class="btn" id="btnAgain">العب تاني</button>
+  <button class="btn ghost" id="btnMenu">القائمة</button>
+</div>
+
+<div id="loading">
+  <div id="loadTitle">آخر واحد واقف</div>
+  <div id="barWrap"><div id="bar"></div></div>
+  <div id="loadMsg">بجهّز الميدان…</div>
+</div>
+
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+<script type="module" src="./game.js"></script>
+<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 149</div></body>
+</html>
