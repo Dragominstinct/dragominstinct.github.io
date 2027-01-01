@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -143,6 +144,7 @@ function buildProps(scene) {
   rocks.instanceMatrix.needsUpdate = true;
   if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
   scene.add(rocks);
+  blockers.push(rocks);
 
   // شجر ميت — جزع + تاج
   const trunkGeo = new THREE.CylinderGeometry(0.13, 0.24, 3.1, 5);
@@ -173,6 +175,7 @@ function buildProps(scene) {
   leaves.instanceMatrix.needsUpdate = true;
   if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
   scene.add(trunks, leaves);
+  blockers.push(trunks, leaves);
 
   // صناديق
   const crateGeo = new THREE.BoxGeometry(1, 1, 1);
@@ -196,6 +199,7 @@ function buildProps(scene) {
   crates.instanceMatrix.needsUpdate = true;
   if (crates.instanceColor) crates.instanceColor.needsUpdate = true;
   scene.add(crates);
+  blockers.push(crates);
 
   // براميل
   const barGeo = new THREE.CylinderGeometry(0.42, 0.42, 1.15, 8);
@@ -218,6 +222,7 @@ function buildProps(scene) {
   barrels.instanceMatrix.needsUpdate = true;
   if (barrels.instanceColor) barrels.instanceColor.needsUpdate = true;
   scene.add(barrels);
+  blockers.push(barrels);
 
   // نباتات صغيرة لكسر رتابة الأرض
   const tuftGeo = new THREE.ConeGeometry(0.13, 0.34, 4);
@@ -300,4 +305,98 @@ export function buildWorld(scene) {
   const shadowTex = shadowTexture();
 
   return { props, wall, wallMat, line, lineMat, shadowTex, sun };
+}
+
+
+/* ================= موديلات حمو: ديكور وغنائم ================= */
+const glLoader = new GLTFLoader();
+
+// ديكور ثابت في الميدان
+const DRESSING = [
+  { f: 'm725_ambulance.glb',  x: 19.5, z: -11.5, yaw: 0.6,  len: 5.6 },
+  { f: 'old_rusty_car_2.glb', x: -16.5, z: 14.5, yaw: -1.05, len: 4.9 },
+];
+
+// غنائم على الأرض: تقرب منها تاخدها وتحلّي ضربتك
+const LOOT_DEF = [
+  { f: 'greatsword.glb', x: 6.2,  z: -5.8, len: 1.45, name: 'سيف',  mul: 1.6, handScale: 0.78, handRot: [0.45, 0, -0.75], handOff: [0.36, -0.05, 0.08] },
+  { f: 'lance.glb',      x: -6.8, z: -3.4, len: 2.10, name: 'رمح',  mul: 1.45, handScale: 0.70, handRot: [0.15, 0.15, -0.55], handOff: [0.20, -0.05, 0.05] },
+];
+
+export const loot = [];
+export const blockers = [];
+
+function fitModel(obj, targetLen) {
+  const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3());
+  const k = targetLen / Math.max(size.x, size.z, 0.001);
+  obj.scale.setScalar(k);
+  obj.position.y = -box.min.y * k;
+  return { k, size };
+}
+
+function blobShadow(tex, w, h) {
+  const g = new THREE.PlaneGeometry(w, h);
+  g.rotateX(-Math.PI / 2);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.75 }));
+  m.renderOrder = 1;
+  return m;
+}
+
+export async function loadSetDressing(scene, shadowTex) {
+  for (const d of DRESSING) {
+    try {
+      const g = await glLoader.loadAsync('./models/' + d.f);
+      const m = g.scene;
+      m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; if (o.material) o.material.envMapIntensity = 0.6; } });
+      fitModel(m, d.len);
+      const y = terrainH(d.x, d.z);
+      m.position.x = d.x; m.position.z = d.z; m.position.y += y;
+      m.rotation.y = d.yaw;
+      scene.add(m);
+      blockers.push(m);
+      const sh = blobShadow(shadowTex, d.len * 0.9, d.len * 0.62);
+      sh.position.set(d.x, y + 0.04, d.z);
+      sh.rotation.y = d.yaw;
+      scene.add(sh);
+    } catch (e) { console.warn('dressing failed', d.f, e); }
+  }
+
+  for (const def of LOOT_DEF) {
+    try {
+      const g = await glLoader.loadAsync('./models/' + def.f);
+      const m = g.scene;
+      fitModel(m, def.len);
+      const y = terrainH(def.x, def.z);
+      const holder = new THREE.Group();
+      holder.position.set(def.x, y + 0.35, def.z);
+      const inner = new THREE.Group();
+      inner.add(m);
+      m.rotation.z = Math.PI * 0.5;
+      m.position.y += 0.0;
+      holder.add(inner);
+      // هالة تحت السلاح
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.5, 0.66, 32),
+        new THREE.MeshBasicMaterial({ color: 0xffce54, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -0.3;
+      holder.add(ring);
+      const sh = blobShadow(shadowTex, 1.1, 1.1);
+      sh.position.set(def.x, y + 0.05, def.z);
+      scene.add(sh);
+      scene.add(holder);
+      loot.push({ ...def, mesh: m, holder, inner, ring, taken: false, pos: new THREE.Vector3(def.x, y, def.z) });
+    } catch (e) { console.warn('loot failed', def.f, e); }
+  }
+}
+
+export function updateLoot(dt, t) {
+  for (const l of loot) {
+    if (l.taken) continue;
+    l.inner.rotation.y = t * 0.9;
+    l.holder.position.y = l.pos.y + 0.45 + Math.sin(t * 1.8) * 0.06;
+    l.ring.material.opacity = 0.35 + Math.sin(t * 3) * 0.15;
+  }
 }

@@ -1,11 +1,11 @@
 import * as THREE from 'three';
-import { buildWorld, terrainH } from './world.js';
+import { buildWorld, terrainH, loadSetDressing, loot, updateLoot, blockers } from './world.js';
 import { Fighter, loadCharacter, shuffle } from './fighter.js';
 import { Sfx } from './audio.js';
 import { CHARACTERS } from './models-manifest.js';
 
-const VERSION = '1.0.0';
-const BUILD = '20261231-1';
+const VERSION = '1.1.1';
+const BUILD = '20270101-2';
 const OPPONENTS = 8; // + اللاعب = 9
 const PLAYER_SPEED = 4.3;
 const PLAYER_DMG = 26;
@@ -216,6 +216,8 @@ function clearFighters() {
 async function spawnRound() {
   clearFighters();
   const names = shuffle(CHARACTERS).slice(0, OPPONENTS + 1);
+  // شخصيات حمو: تروفيل + مالفو كأعداء في كل جولة
+  if (names.length > 2) { names[1] = 'truffle_man.glb'; names[2] = 'malfoy.glb'; }
   let done = 0;
   const gltfs = await Promise.all(names.map((n) =>
     loadCharacter(n).then((g) => { done++; ui.bar.style.width = (done / names.length) * 100 + '%'; return g; })
@@ -300,7 +302,7 @@ function resolveSwing(attacker, dmg, range) {
     if (score > bestScore) { bestScore = score; best = o; }
   }
   if (!best) return;
-  const died = best.takeDamage(dmg, attacker.pos);
+  const died = best.takeDamage(dmg * (attacker.meleeMul || 1), attacker.pos);
   spawnSpark(best.pos);
   sfx.hit();
   if (best.isPlayer) {
@@ -483,6 +485,10 @@ const camPos = new THREE.Vector3(0, 8, 20);
 const camLook = new THREE.Vector3(0, 1, 0);
 const tmpA = new THREE.Vector3();
 const tmpB = new THREE.Vector3();
+const tmpC = new THREE.Vector3();
+const camRay = new THREE.Raycaster();
+camRay.far = 7;
+let camCollide = true;
 function updateCamera(dt, menu) {
   if (menu) {
     const a = game.t * 0.14;
@@ -505,6 +511,32 @@ function updateCamera(dt, menu) {
   const desiredY = py + 1.5 + dist * Math.sin(input.camPitch) + 0.55;
   const k = 1 - Math.exp(-9 * dt);
   camPos.lerp(tmpB.set(desiredX, Math.max(desiredY, py + 0.9), desiredZ), k);
+  // تصادم الكاميرا: لو في صخرة/شجرة بينها وبين اللاعب، قرّبها
+  if (camCollide && blockers.length) {
+    let near = -1;
+    for (const oy of [0.6, 2.3]) {           // من عند الرجلين ومن عند الصدر
+      tmpB.set(p.pos.x, py + oy, p.pos.z);
+      tmpC.subVectors(camPos, tmpB);
+      const wantD = tmpC.length();
+      if (wantD < 0.6) continue;
+      tmpC.multiplyScalar(1 / wantD);
+      camRay.set(tmpB, tmpC);
+      camRay.far = wantD;
+      const hit = camRay.intersectObjects(blockers, true)[0];
+      // العوائق اللازقة في اللاعب بنسيبها (السحب جواها أسوأ من التغطية)
+      if (hit && hit.distance > 1.8 && hit.distance < wantD - 0.05) {
+        const d = Math.max(1.9, hit.distance - 0.30);
+        if (near < 0 || d < near) { near = d; tmpA.copy(tmpB); }
+      }
+    }
+    if (near > 0) {
+      tmpC.subVectors(camPos, tmpA).normalize();
+      camPos.copy(tmpA).addScaledVector(tmpC, near);
+      camPos.y = Math.max(camPos.y, terrainH(camPos.x, camPos.z) + 0.65);
+    }
+  }
+  const gh = terrainH(camPos.x, camPos.z) + 0.65;
+  if (camPos.y < gh) camPos.y = gh;
   camLook.lerp(target, 1 - Math.exp(-12 * dt));
   let sx = 0, sy = 0, sz = 0;
   if (game.shake > 0) {
@@ -637,6 +669,35 @@ function showMenu() {
   setHudVisible(false);
 }
 
+/* ---------------- غنائم ---------------- */
+function checkLoot() {
+  const p = game.player;
+  if (!p || !p.alive) return;
+  for (const l of loot) {
+    if (l.taken) continue;
+    if (Math.hypot(l.pos.x - p.pos.x, l.pos.z - p.pos.z) < 1.6) takeLoot(l);
+  }
+}
+
+function takeLoot(l) {
+  l.taken = true;
+  l.holder.visible = false;
+  const p = game.player;
+  p.meleeMul = l.mul;
+  if (p.rifle) p.rifle.visible = false;
+  if (p.weapon && p.weapon.parent) p.weapon.parent.remove(p.weapon);
+  const w = l.mesh.clone(true);
+  w.userData.baseScale = w.scale.clone();
+  p.weapon = w;
+  w.position.set(0, 0, 0);
+  w.rotation.set(l.handRot[0], l.handRot[1], l.handRot[2]);
+  w.scale.multiplyScalar(l.handScale);
+  w.userData.off = { x: l.handOff[0], y: l.handOff[1], z: l.handOff[2] };
+  p.root.add(w);
+  toast('خدت ' + l.name + '! ضربتك أقوى');
+  sfx.hit();
+}
+
 /* ---------------- loop ---------------- */
 let last = performance.now();
 let fpsAcc = 0, fpsN = 0, fpsCheck = 0, quality = 2;
@@ -698,6 +759,8 @@ function frame(now) {
       game.player.marker.rotation.y = game.t * 1.5;
     }
     updateRing(dt);
+    updateLoot(dt, game.t);
+    checkLoot();
     updateHud();
   } else if (game.state === 'menu' || game.state === 'countdown') {
     for (const f of game.fighters) f.update(dt);
@@ -720,6 +783,7 @@ function frame(now) {
 async function boot() {
   resize();
   ui.loadMsg.textContent = 'بجهّز الميدان…';
+  await loadSetDressing(scene, world.shadowTex);
   await spawnRound();
   ui.loading.classList.add('hidden');
   showMenu();
@@ -786,7 +850,8 @@ window.__game = {
   enemyHps: () => game.fighters.filter((f) => !f.isPlayer).map((f) => ({ f: f.file.slice(0, 16), hp: Math.round(f.hp), alive: f.alive })),
   version: VERSION + ' / ' + BUILD,
 };
-window.__dbg = { game, scene, camera, renderer, world, THREE, RING };
+window.__dbg = { game, scene, camera, renderer, world, THREE, RING, loot,
+  setCamCollide: (v) => { camCollide = !!v; } };
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('load', () => {

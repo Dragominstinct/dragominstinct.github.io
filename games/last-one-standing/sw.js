@@ -1,5 +1,5 @@
 // يخلي اللعبة تشتغل أوفلاين بعد أول تحميل
-const CACHE = 'last-one-standing-v150';
+const CACHE = 'last-one-standing-v3';
 const CORE = [
   './',
   './index.html',
@@ -9,6 +9,14 @@ const CORE = [
   './audio.js',
   './rifle.js',
   './models-manifest.js',
+  './lobby.css',
+  './lobby.js',
+  './fonts/cairo-arabic.woff2',
+  './lobby-img/lobby-portrait.webp',
+  './lobby-img/lobby-landscape.webp',
+  './lobby-img/avatar.webp',
+  './lobby-img/card-sky.webp',
+  './lobby-img/map-thumb.webp',
   './vendor/three.module.min.js',
   './vendor/jsm/loaders/GLTFLoader.js',
   './vendor/jsm/utils/BufferGeometryUtils.js',

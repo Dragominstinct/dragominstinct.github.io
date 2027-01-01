@@ -7,9 +7,39 @@ import { makeRifle } from './rifle.js';
 const loader = new GLTFLoader();
 const cache = new Map();
 
+// موديلات حمو مش بنفس مقياس شخصيات الباك — بنظبط طولها هنا
+const FIXED_HEIGHT = { 'truffle_man.glb': 1.55, 'malfoy.glb': 1.68 };
+
 export function loadCharacter(file) {
   if (cache.has(file)) return Promise.resolve(cache.get(file));
   return loader.loadAsync('./models/' + file).then((g) => {
+    const target = FIXED_HEIGHT[file];
+    if (target) {
+      // مقياس الشخصيات دي مش موثوق من الهندسة (skinned) — بنقيس من العظام
+      g.scene.updateMatrixWorld(true);
+      const v = new THREE.Vector3();
+      let mnY = 1e9, mxY = -1e9, bones = 0;
+      g.scene.traverse((o) => {
+        if (!o.isBone) return;
+        bones++;
+        o.getWorldPosition(v);
+        if (v.y < mnY) mnY = v.y;
+        if (v.y > mxY) mxY = v.y;
+      });
+      let h = mxY - mnY;
+      if (bones < 2 || !(h > 0.05)) {
+        const bb = new THREE.Box3().setFromObject(g.scene);
+        h = Math.max(0.001, bb.max.y - bb.min.y);
+        mnY = bb.min.y;
+      } else {
+        h *= 1.12; // العظام جوه الجسم
+      }
+      const k = target / h;
+      g.scene.scale.setScalar(k);
+      g.scene.position.y = -mnY * k;
+      window.__fit = window.__fit || {};
+      window.__fit[file] = { bones, h: +h.toFixed(3), k: +k.toFixed(3) };
+    }
     cache.set(file, g);
     return g;
   });
@@ -105,6 +135,17 @@ export class Fighter {
       this.actions[k] = a;
     }
     this.current = null;
+    // موديل من غير أنيميشن (زي malfoy): ننزّل الإيدين من وضع T
+    if (!this.actions.idle) {
+      model.traverse((o) => {
+        if (!o.isBone) return;
+        const n = o.name || '';
+        if (/^Left[ _]arm/i.test(n)) o.rotation.z -= 1.05;
+        else if (/^Right[ _]arm/i.test(n)) o.rotation.z += 1.05;
+        else if (/^Left[ _]elbow/i.test(n)) o.rotation.z -= 0.22;
+        else if (/^Right[ _]elbow/i.test(n)) o.rotation.z += 0.22;
+      });
+    }
     this.play('idle', 0.01);
 
     // بندقية في إيد اليمين
@@ -123,12 +164,15 @@ export class Fighter {
       this.rifle.position.set(0.03, -0.03, 0.03);
       this.handBone.add(this.rifle);
     } else {
-      this.rifle.position.set(0.22, 1.0, 0.28);
-      model.add(this.rifle);
+      // مفيش عظمة إيد: البندقية تتحط على الجسم نفسه (مش على الموديل عشان مقياسه)
+      this.rifle.position.set(0.34, 1.02, 0.3);
+      this.rifle.rotation.y = 0.25;
+      this.root.add(this.rifle);
     }
     this._q1 = new THREE.Quaternion();
     this._q2 = new THREE.Quaternion();
     this._q3 = new THREE.Quaternion();
+    this._v1 = new THREE.Vector3();
     this._aimTilt = new THREE.Quaternion();
     this._tiltEuler = new THREE.Euler(-0.10, 0.34, 0);
     this._q4 = new THREE.Quaternion();
@@ -278,7 +322,19 @@ export class Fighter {
     }
 
     this.updateRifle(dt);
+    this.updateWeapon(dt);
     this.mixer.update(dt);
+  }
+
+  // السلاح الملتقط بيتحرك مع الإيد، لكن اتجاهه ثابت مع جسم اللاعب
+  updateWeapon(dt) {
+    const w = this.weapon;
+    if (!w || !this.handBone) return;
+    this.handBone.updateWorldMatrix(true, false);
+    this.handBone.getWorldPosition(this._v1);
+    this.root.worldToLocal(this._v1);
+    const o = w.userData.off || { x: 0, y: 0, z: 0 };
+    w.position.set(this._v1.x + o.x, this._v1.y + o.y, this._v1.z + o.z);
   }
 
   updateRifle(dt) {

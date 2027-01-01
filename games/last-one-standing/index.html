@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-build="20261231-1">
+<html lang="ar" dir="rtl" data-build="20270101-2">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -8,6 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>آخر واحد واقف</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1230'/%3E%3Cpath d='M16 6l4 8h-8z' fill='%23ffce54'/%3E%3Ccircle cx='16' cy='22' r='4' fill='%23ff5a3c'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./lobby.css">
 <style>
   :root{
     --gold:#ffce54;
@@ -16,7 +17,7 @@
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0b1230;
-    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;
+    font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;
     -webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none;color:#fff}
   #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 
@@ -150,20 +151,104 @@
   <div id="joy"><div id="joyKnob"></div></div>
   <button id="atk" aria-label="اضرب">اضرب</button>
   <div id="toast"></div>
-  <div id="ver">الإصدار 1.0.0</div>
+  <div id="ver">الإصدار 1.1.1</div>
 </div>
 
 <div id="countdown"></div>
 
-<div id="screen-start" class="screen">
-  <h1>آخر واحد واقف</h1>
-  <p class="sub">9 لاعبين. دائرة بتقفل. اللي يفضل واقف للأخير يكسب.</p>
-  <div class="rules">
-    <div><span class="dot blue"></span> جويستيك على الشمال للحركة</div>
-    <div><span class="dot red"></span> زرار أحمر على اليمين للضرب</div>
-    <div><span class="dot gold"></span> برّه الدائرة بتاخد ضرر</div>
+<div id="screen-start" class="screen lobby">
+  <div class="lb-bg"></div>
+  <div class="lb-shade"></div>
+
+  <svg class="lb-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <linearGradient id="gCoin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset=".5" stop-color="#ffc12b"/><stop offset="1" stop-color="#e09200"/></linearGradient>
+      <linearGradient id="gGem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe3ff"/><stop offset=".55" stop-color="#38a9ff"/><stop offset="1" stop-color="#1d5fd6"/></linearGradient>
+    </defs>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M2.6 4.2h2.2l2.1 9.2a2 2 0 0 0 2 1.55h7.3a2 2 0 0 0 1.95-1.55L19.6 7H6.1"/><circle cx="9.8" cy="19.4" r="1.5"/><circle cx="17" cy="19.4" r="1.5"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="17.2" height="17.2" rx="4"/><path d="M7.6 9.2l1.6 1.6 2.8-3M7.6 15.4l1.6 1.6 2.8-3M14.6 10h3.2M14.6 16.2h3.2"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5.2a4 4 0 0 1-8 0z"/><path d="M8 5.2H5.4v1.6a3 3 0 0 0 3 3M16 5.2h2.6v1.6a3 3 0 0 1-3 3"/><path d="M12 13.4V17M9 20.4h6M10 17h4l.6 3.4h-5.2z"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 8.6h12a1.4 1.4 0 0 1 1.4 1.4v8.6a1.4 1.4 0 0 1-1.4 1.4H6a1.4 1.4 0 0 1-1.4-1.4V10A1.4 1.4 0 0 1 6 8.6z"/><path d="M9 8.6V6.4a3 3 0 0 1 6 0v2.2M9.4 12.4h5.2"/></symbol>
+    <symbol id="i-rank" viewBox="0 0 24 24"><path d="M4.6 20V13M9.6 20V9M14.6 20V5.6M19.4 20v-4.6"/></symbol>
+    <symbol id="i-friends" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.2"/><path d="M3.4 19.4c0-3.1 2.5-5.2 5.6-5.2s5.6 2.1 5.6 5.2"/><circle cx="17.2" cy="9.6" r="2.4"/><path d="M16 14.4c2.7 0 4.6 1.8 4.6 4.4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.4" width="18" height="13.2" rx="2.6"/><path d="M3.8 7.2L12 13l8.2-5.8"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1"/><path d="M12 3.2l1.5 2.2 2.6-.6.5 2.6 2.4 1.1-1.3 2.4 1.3 2.4-2.4 1.1-.5 2.6-2.6-.6L12 20.8l-1.5-2.2-2.6.6-.5-2.6-2.4-1.1 1.3-2.4-1.3-2.4 2.4-1.1.5-2.6 2.6.6z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3 1.8"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6.6 9.4L12 14.6l5.4-5.2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5.4 20c0-3.6 3-6 6.6-6s6.6 2.4 6.6 6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4.2-1 9.6-9.6a2.2 2.2 0 0 0 0-3.1l-.1-.1a2.2 2.2 0 0 0-3.1 0L5 15.8z"/></symbol>
+    <symbol id="i-chest" viewBox="0 0 24 24"><rect x="3.4" y="8" width="17.2" height="11.4" rx="2"/><path d="M3.4 12.4h17.2M10.4 12.4h3.2v2.4h-3.2z"/><path d="M6.6 8V6.2a1.6 1.6 0 0 1 1.6-1.6h7.6a1.6 1.6 0 0 1 1.6 1.6V8"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.1" fill="url(#gCoin)" stroke="#8a5a00" stroke-width="1.1"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#fff2c4" stroke-width="1.1" opacity=".8"/><path d="M12 8.3l1.15 2.4 2.65.36-1.95 1.85.5 2.6L12 14.3l-2.35 1.2.5-2.6-1.95-1.85 2.65-.36z" fill="#fff8de" stroke="none"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24"><path d="M12 2.6l7.1 5.2L12 21.4 4.9 7.8z" fill="url(#gGem)" stroke="#1a4f92" stroke-width="1"/><path d="M12 2.6l7.1 5.2H4.9z" fill="#d5f0ff" opacity=".6" stroke="none"/><path d="M12 21.4L4.9 7.8h14.2z" fill="none" stroke="#eaf7ff" stroke-width=".6" opacity=".45"/></symbol>
+  </svg>
+
+  <div class="lb-top">
+    <div class="lb-prof lb-panel">
+      <div class="lb-av"><img src="./lobby-img/avatar.webp" alt="صورة اللاعب"></div>
+      <div>
+        <div class="lb-pname">Mohamed <svg><use href="#i-edit"/></svg></div>
+        <div class="lb-lvl"><span>المستوى 12</span><i class="lb-xp"><b></b></i></div>
+      </div>
+    </div>
+    <div class="lb-cur">
+      <div class="lb-pill lb-panel"><svg><use href="#i-coin"/></svg><span id="lbCoins">48,750</span><button class="lb-plus" data-t="المتجر" aria-label="زود">+</button></div>
+      <div class="lb-pill lb-panel"><svg><use href="#i-gem"/></svg><span id="lbGems">1,250</span><button class="lb-plus" data-t="المتجر" aria-label="زود">+</button></div>
+    </div>
   </div>
-  <button class="btn" id="btnStart">ابدأ</button>
+
+  <div class="lb-ver">v1.1.1 · build 20270101-2</div>
+
+  <div class="lb-tools">
+    <button class="lb-round lb-panel" data-t="الأصدقاء"><svg><use href="#i-friends"/></svg></button>
+    <button class="lb-round lb-panel" data-t="الرسايل"><svg><use href="#i-mail"/></svg><i class="lb-badge">3</i></button>
+    <button class="lb-round lb-panel" data-t="الإعدادات"><svg><use href="#i-gear"/></svg></button>
+  </div>
+
+  <nav class="lb-menu">
+    <button class="lb-mi lb-panel on" data-t="المتجر"><svg><use href="#i-cart"/></svg>المتجر</button>
+    <button class="lb-mi lb-panel" data-t="المهام"><svg><use href="#i-task"/></svg>المهام</button>
+    <button class="lb-mi lb-panel" data-t="التحديات"><svg><use href="#i-trophy"/></svg>التحديات</button>
+    <button class="lb-mi lb-panel" data-t="الشنطة"><svg><use href="#i-bag"/></svg>الشنطة</button>
+    <button class="lb-mi lb-panel" data-t="الترتيب"><svg><use href="#i-rank"/></svg>الترتيب</button>
+  </nav>
+
+  <aside class="lb-cards">
+    <div class="lb-card" data-t="معركة البقاء">
+      <img class="lb-art" src="./lobby-img/card-sky.webp" alt="">
+      <div class="lb-veil"></div>
+      <b>معركة البقاء</b>
+      <small>أقوى اللاعبين… وأكبر جائزة</small>
+    </div>
+    <div class="lb-card lb-card-b" data-t="الحدث اليومي">
+      <svg class="lb-chest" style="color:#ffd24a"><use href="#i-chest"/></svg>
+      <b>الحدث اليومي</b>
+      <small>العب واحصل على الجوائز</small>
+      <div class="lb-timer"><svg><use href="#i-clock"/></svg><span id="lbTimer">12:45:32</span></div>
+    </div>
+  </aside>
+
+  <div class="lb-bottom">
+    <div class="lb-meta">
+      <div class="lb-map lb-panel" data-t="اختيار الخريطة">
+        <img src="./lobby-img/map-thumb.webp" alt="خريطة">
+        <div class="lb-t"><b>باتل رويال</b><span>جزيرة المعركة</span></div>
+        <svg><use href="#i-chev"/></svg>
+      </div>
+      <div class="lb-mode lb-panel" data-t="وضع اللعب">
+        <svg><use href="#i-users"/></svg><span>فردي</span>
+        <svg class="lb-ch"><use href="#i-chev"/></svg>
+      </div>
+    </div>
+    <button class="lb-play" id="btnStart">ابدأ اللعب</button>
+  </div>
+
+  <nav class="lb-tabs">
+    <button class="lb-tab on" data-t="الأصدقاء"><svg><use href="#i-friends"/></svg>الأصدقاء</button>
+    <button class="lb-tab" data-t="المجتمع"><svg><use href="#i-users"/></svg>المجتمع</button>
+    <button class="lb-tab" data-t="الإعدادات"><svg><use href="#i-gear"/></svg>الإعدادات</button>
+  </nav>
+
+  <div class="lb-toast" id="lbToast"></div>
 </div>
 
 <div id="screen-end" class="screen hidden">
@@ -183,5 +268,6 @@
 { "imports": { "three": "./vendor/three.module.min.js" } }
 </script>
 <script type="module" src="./game.js"></script>
-<div class="build-tag" id="buildTag" style="position:fixed;bottom:1px;left:50%;transform:translateX(-50%);font:600 9px/1.5 system-ui,-apple-system,Segoe UI,Tahoma,sans-serif;color:#fff;background:rgba(0,0,0,.42);padding:1px 7px;border-radius:7px;opacity:.7;pointer-events:none;z-index:99999;letter-spacing:.02em;white-space:nowrap">النسخة 150</div></body>
+<script type="module" src="./lobby.js"></script>
+</body>
 </html>
