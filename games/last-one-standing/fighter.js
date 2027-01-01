@@ -13,6 +13,9 @@ const FIXED_HEIGHT = { 'truffle_man.glb': 1.55, 'malfoy.glb': 1.68 };
 
 // سوكت السلاح: مكان ثابت في مساحة جسم الشخصية (مش محسوب رياضي كل فريم)
 // pos: [يمين, فوق, قدام] — rot: [pitch, yaw, roll]
+const _AXIS_X = new THREE.Vector3(1, 0, 0);
+const _AXIS_Y = new THREE.Vector3(0, 1, 0);
+const _AXIS_Z = new THREE.Vector3(0, 0, 1);
 const GUN_SOCKET = {
   'truffle_man.glb': { pos: [0.16, 1.02, 0.30], rot: [-0.05, 0.06, 0], s: 1.0 },
   'malfoy.glb':      { pos: [0.18, 1.22, 0.24], rot: [-0.05, 0.06, 0], s: 1.0 },
@@ -441,6 +444,7 @@ export class Fighter {
       }
     } else if (this.hitFlash === 0 && !this._cleared) {
       this._cleared = true;
+      for (const m of this.mats) if (m.emissive) m.emissive.setRGB(0, 0, 0);
     }
 
     this.updateRifle(dt);
@@ -482,19 +486,40 @@ export class Fighter {
       const sw = this.weapon;
       sw.visible = true;
       if (this.rifle) this.rifle.visible = false;
-      sw.position.set(0.44, 1.06, 0.22);
-      let sx = -0.95, sy = 0, sz = 0;
+      // المقبض على جنب الإيد اليمين (متقاس من كتف اليمين)، والنصل لتحت-قدام ٤٥°
+      const grip = this._swGrip || (this._swGrip = new THREE.Vector3());
+      const sh = this._swSh || (this._swSh = new THREE.Vector3());
+      if (this.rig && this.rig.bones && this.rig.bones.uaR) {
+        this.rig.bones.uaR.getWorldPosition(sh);
+        this.root.worldToLocal(sh);
+      } else sh.set(-0.18, 1.38, 0);
+      grip.set(sh.x * 0.75, sh.y - 0.15, sh.z + 0.30);
+      const dir = this._swDir || (this._swDir = new THREE.Vector3());
+      dir.set(Math.sign(sh.x || -1) * 0.80, -0.52, 0.30).normalize();
+      if (this._swDirOv) dir.set(this._swDirOv[0], this._swDirOv[1], this._swDirOv[2]).normalize();
       if (this.swingT > 0) {
         const k = 1 - this.swingT / this.swingDur;
-        sy = -1.15 + k * 2.3;
-        sx = -0.95 - Math.sin(k * Math.PI) * 0.55;
-        sz = Math.sin(k * Math.PI) * 0.4;
+        const pitch = -1.15 + k * 2.15;                  // من فوق لتحت
+        dir.set(Math.sign(sh.x || -1) * 0.30, 0, 1).normalize().applyAxisAngle(_AXIS_X, pitch);
+        dir.applyAxisAngle(_AXIS_Y, 0.30 - k * 0.60);
+        dir.normalize();
+        grip.y += Math.sin(k * Math.PI) * 0.34;          // الإيد بتطلع مع الضربة
+        grip.z += Math.sin(k * Math.PI) * 0.12;
       }
-      sw.rotation.set(sx, sy, sz);
-      sw.rotateZ(0.30);
+      sw.position.copy(grip);
+      // الوش العريض في مستوى عمودي على اتجاه نظر اللاعب: normal الوش = forward (Z المحلي)
+      const nrm = this._swN || (this._swN = new THREE.Vector3());
+      nrm.set(0, 0, 1).addScaledVector(dir, -dir.z);
+      if (nrm.lengthSq() < 1e-4) nrm.set(0, 0, 1);
+      nrm.normalize();
+      const wax = this._swW || (this._swW = new THREE.Vector3());
+      wax.crossVectors(nrm, dir).normalize();
+      if (this._swM) this._swM.makeBasis(wax, nrm, dir);
+      else this._swM = new THREE.Matrix4().makeBasis(wax, nrm, dir);
+      sw.quaternion.setFromRotationMatrix(this._swM);
       this.swordHands = {
-        r: new THREE.Vector3(0.40, 1.04, 0.20),
-        l: new THREE.Vector3(0.34, 1.12, 0.14),
+        r: grip.clone(),
+        l: grip.clone().addScaledVector(dir, 0.17),
       };
       return;
     }

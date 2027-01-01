@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-build="20270101-15">
+<html lang="ar" dir="rtl" data-build="20270101-20">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -102,11 +102,9 @@
     background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,rgba(0,0,0,.42) 100%)}
   #vignette.on{opacity:1}
 
-  #dmgdir{position:absolute;left:50%;top:50%;width:210px;height:210px;margin:-105px 0 0 -105px;
-    pointer-events:none;opacity:0;transition:opacity .16s linear;z-index:6}
-  #dmgdir::before{content:'';position:absolute;left:50%;top:-6px;width:64px;height:11px;margin-left:-32px;
-    border-radius:6px;background:linear-gradient(90deg,rgba(255,59,48,0),#ff3b30,rgba(255,59,48,0));
-    box-shadow:0 0 16px rgba(255,59,48,.85)}
+  #dmgdir{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .16s linear;z-index:6}
+  #dmgdir::before{content:'';position:absolute;left:50%;top:9px;width:46px;height:5px;margin-left:-23px;
+    border-radius:3px;background:rgba(255,75,58,.8)}
   #dmgdir.on{opacity:1}
   #hitmark{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;
     transform:rotate(45deg) scale(.65);opacity:0;pointer-events:none;z-index:5;
@@ -207,7 +205,7 @@
   <div id="toast"></div>
   <button id="btnMute">🔊</button>
   <div id="dmgLayer"></div>
-  <div id="ver">الإصدار 1.5.4</div>
+  <div id="ver">الإصدار 1.5.5</div>
 </div>
 
 <div id="countdown"></div>
@@ -252,7 +250,7 @@
     </div>
   </div>
 
-  <div class="lb-ver">v1.5.4 · build 20270101-15</div>
+  <div class="lb-ver">v1.5.5 · build 20270101-20</div>
 
   <div class="lb-tools">
     <button class="lb-round lb-panel" data-t="الأصدقاء"><svg><use href="#i-friends"/></svg></button>

@@ -4,8 +4,8 @@ import { Fighter, loadCharacter, shuffle } from './fighter.js';
 import { Sfx } from './audio.js';
 import { CHARACTERS } from './models-manifest.js';
 
-const VERSION = '1.5.4';
-const BUILD = '20270101-15';
+const VERSION = '1.5.5';
+const BUILD = '20270101-20';
 const OPPONENTS = ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) ? 10 : 14; // ١١ على الأجهزة الضعيفة، ١٥ على غيرها
 const PLAYER_SPEED = 4.6;
 const PLAYER_DMG = 26;
@@ -40,6 +40,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.24;
 const FORCE_SHADOWS = /shadows=1/.test(location.search);
+const DBG_SWORD = /dbg=sword/.test(location.search);   // للتجربة: الجولة تبدأ بالسيف
 const LOW_END = !FORCE_SHADOWS && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4);
 let pixelRatio = Math.min(window.devicePixelRatio || 1, LOW_END ? 1 : 1.25);
 renderer.setPixelRatio(pixelRatio);
@@ -457,25 +458,16 @@ async function spawnRound() {
       f.attackCd = rnd(0.3, 1.2);
     } else {
       game.player = f;
+      if (DBG_SWORD) { f.mode = 'sword'; f.pendingMode = 'sword'; }
       // السيف الحقيقي في إيد اللاعب من أول الجولة بدل المكعب
       const sw = loot.find((l) => l.name === 'سيف' && l.mesh);
       if (sw) {
-        // السيف الحقيقي: أطول محور في الموديل هو النصل (Y) — نلفّه لقدام ونحط المقبض عند الأصل
-        const inner = sw.mesh.clone(true);
-        const box = new THREE.Box3().setFromObject(inner);
-        const size = box.getSize(new THREE.Vector3());
-        const k = 1.45 / Math.max(size.x, size.y, size.z);
-        inner.scale.multiplyScalar(k);
-        inner.rotation.set(Math.PI / 2, 0, 0);          // +Y (النصل) → +Z (قدام)
-        inner.position.set(0, 0, -box.min.y * k);       // المقبض عند الأصل
-        const w = new THREE.Group();
-        w.add(inner);
-        w.userData.baseScale = new THREE.Vector3(1, 1, 1);
+        const w = buildSwordModel(sw.mesh, 0);
         f.weapon = w;
         f.root.add(w);
         w.visible = false;
         f.swordMul = sw.mul;
-        window.__sword = { size: [+size.x.toFixed(1), +size.y.toFixed(1), +size.z.toFixed(1)], k: +k.toFixed(4), minY: +box.min.y.toFixed(1) };
+        window.__sword = w.userData.fit;
       }
     }
     game.fighters.push(f);
@@ -1223,6 +1215,104 @@ function showMenu() {
   setHudVisible(false);
 }
 
+
+/* ---------------- السيف الحقيقي: تصحيح اتجاه النصل من الـbounding box في المشهد ---------------- */
+function buildSwordModel(src, flipDeg) {
+  const inner = src.clone(true);
+  let mesh = null;
+  inner.traverse((o) => { if (!mesh && o.isMesh && o.geometry && o.geometry.attributes.position) mesh = o; });
+  if (!mesh) return null;
+  inner.updateWorldMatrix(true, true);
+  // محور النصل = المحور الأساسي لسحابة رؤوس الميش (power iteration على مصفوفة التغاير)
+  const g = mesh.geometry;
+  const pos = g.attributes.position;
+  const mw = mesh.matrixWorld;
+  const P = [];
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) P.push(v.fromBufferAttribute(pos, i).clone().applyMatrix4(mw));
+  const c = new THREE.Vector3();
+  for (const q of P) c.add(q);
+  c.multiplyScalar(1 / P.length);
+  const cov = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  for (const q of P) {
+    const dx = q.x - c.x, dy = q.y - c.y, dz = q.z - c.z;
+    cov[0] += dx * dx; cov[1] += dx * dy; cov[2] += dx * dz;
+    cov[3] += dy * dx; cov[4] += dy * dy; cov[5] += dy * dz;
+    cov[6] += dz * dx; cov[7] += dz * dy; cov[8] += dz * dz;
+  }
+  const axis = new THREE.Vector3(1, 0, 0);
+  const mul = (m, a) => new THREE.Vector3(
+    m[0] * a.x + m[1] * a.y + m[2] * a.z,
+    m[3] * a.x + m[4] * a.y + m[5] * a.z,
+    m[6] * a.x + m[7] * a.y + m[8] * a.z
+  );
+  for (let i = 0; i < 40; i++) { axis.copy(mul(cov, axis)).normalize(); }
+  // الإشارة: خليها ناحية أبعد رأس (طرف النصل)
+  let far = -1, farV = null;
+  for (const q of P) { const d = q.distanceToSquared(c); if (d > far) { far = d; farV = q; } }
+  if (axis.dot(farV.clone().sub(c)) < 0) axis.negate();
+  const bladeDir = axis.clone().normalize();
+  const mq = mesh.getWorldQuaternion(new THREE.Quaternion());
+  const fix = new THREE.Quaternion().setFromUnitVectors(bladeDir, new THREE.Vector3(0, 0, 1));
+  // لفّة حول محور النصل عشان العرض يقع على X والسُمك على Y بالظبط
+  g.computeBoundingBox();
+  const gsz = g.boundingBox.getSize(new THREE.Vector3());
+  const axes = [['x', gsz.x], ['y', gsz.y], ['z', gsz.z]].sort((a, b) => b[1] - a[1]);
+  const widGeo = new THREE.Vector3(
+    axes[1][0] === 'x' ? 1 : 0,
+    axes[1][0] === 'y' ? 1 : 0,
+    axes[1][0] === 'z' ? 1 : 0
+  ).applyQuaternion(mq).normalize();
+  const widF = widGeo.clone().applyQuaternion(fix);
+  const roll = -Math.atan2(widF.y, widF.x);
+  const alignQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll).multiply(fix);
+
+  const alignG = new THREE.Group();
+  alignG.quaternion.copy(alignQ);
+  alignG.add(inner);
+  const scaleG = new THREE.Group();
+  scaleG.add(alignG);
+  const w = new THREE.Group();
+  w.add(scaleG);
+  w.updateMatrixWorld(true);
+  let box = new THREE.Box3().setFromObject(scaleG);
+  let size = box.getSize(new THREE.Vector3());
+  const k = 1.45 / Math.max(size.z, 0.001);      // الطول ١.٤٥ م
+  inner.scale.multiplyScalar(k);
+  w.updateMatrixWorld(true);
+  box = new THREE.Box3().setFromObject(scaleG);
+  size = box.getSize(new THREE.Vector3());
+  // مقطع النصل: عرض ~٠.١٤ وسُمك ~٠.٠٥ (مش scale متساوي)
+  const sx = Math.min(1, 0.21 / Math.max(size.x, 1e-4));
+  const sy = Math.min(1, 0.07 / Math.max(size.y, 1e-4));
+  scaleG.scale.set(sx, sy, 1);
+  w.updateMatrixWorld(true);
+  box = new THREE.Box3().setFromObject(scaleG);
+  // المقبض عند الأصل: توسيط X/Y، وطرف المقبض تحت الأصل بـ 16 سم
+  const delta = new THREE.Vector3(
+    -(box.min.x + box.max.x) / 2,
+    -(box.min.y + box.max.y) / 2,
+    -box.min.z - 0.16
+  );
+  inner.position.add(delta.applyQuaternion(alignQ.clone().invert()));
+  w.updateMatrixWorld(true);
+  const fb = new THREE.Box3().setFromObject(scaleG);
+  const fs = fb.getSize(new THREE.Vector3());
+  const wrap = new THREE.Group();
+  wrap.rotation.y = (flipDeg || 0) * Math.PI / 180;
+  wrap.add(w);
+  w.userData.wrap = wrap;
+  w.userData.inner = inner;
+  w.userData.baseScale = new THREE.Vector3(1, 1, 1);
+  w.userData.fit = {
+    blade: [+bladeDir.x.toFixed(2), +bladeDir.y.toFixed(2), +bladeDir.z.toFixed(2)],
+    k: +k.toFixed(4), len: +fs.z.toFixed(2),
+    width: +fs.x.toFixed(3), thick: +fs.y.toFixed(3),
+    sx: +sx.toFixed(3), sy: +sy.toFixed(3), roll: +roll.toFixed(2),
+  };
+  return w;
+}
+
 /* ---------------- غنائم ---------------- */
 function checkLoot() {
   const p = game.player;
@@ -1239,13 +1329,9 @@ function takeLoot(l) {
   const p = game.player;
   p.swordMul = (p.swordMul || 1) + (l.mul - 1);      // تزوّد ضرر السيف بدل ما تحوّل السلاح
   if (p.weapon && p.weapon.parent) p.weapon.parent.remove(p.weapon);
-  const w = l.mesh.clone(true);
-  w.userData.baseScale = w.scale.clone();
+  const w = buildSwordModel(l.mesh, 0);
   p.weapon = w;
   w.position.set(0, 0, 0);
-  w.rotation.set(l.handRot[0], l.handRot[1], l.handRot[2]);
-  w.scale.multiplyScalar(l.handScale);
-  w.userData.off = { x: l.handOff[0], y: l.handOff[1], z: l.handOff[2] };
   p.root.add(w);
   if (p.swordMesh) { p.swordMesh.visible = p.mode === 'sword'; }
   w.visible = false;   // السيف المرئي بقى هو سيف اللاعب
@@ -1439,6 +1525,7 @@ if (btnAds) btnAds.addEventListener('pointerdown', (e) => { e.preventDefault(); 
 
 // واجهة اختبار
 window.__game = {
+  THREE,
   aerial: (v) => { game.aerial = !!v; },
   calls: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
   camProbe: () => {
@@ -1513,6 +1600,10 @@ window.__game = {
     return { enemy: s.enemy ? s.enemy.file.split('/').pop() : null, dist: +s.dist.toFixed(2), hitY: +s.hitY.toFixed(2), aimUp: +(p.aimUp||0).toFixed(2), aimYaw: +(p.aimYaw||0).toFixed(2) }; },
   aim: (up) => { input.camPitch = clamp(0.14 - (up || 0) / 3.2, -0.05, 0.85); },
   mode: (m) => { requestMode(game.player, m); },
+  forceMode: (m) => { const p = game.player; if (!p) return; p.switchT = 0; p.mode = m; p.pendingMode = m; syncWButtons(); },
+  swRoll: (deg) => { const p = game.player; if (p) p._swRoll = deg * Math.PI / 180; },
+  swDir: (x, y, z) => { const p = game.player; if (p) p._swDirOv = [x, y, z]; },
+  swordFlip: (deg) => { const w = game.player && game.player.weapon; if (w && w.userData.wrap) w.userData.wrap.rotation.y = (deg || 0) * Math.PI / 180; },
   ads: (v) => { game.ads = !!v; syncWButtons(); },
   dbg: () => ({ mode: game.player && game.player.mode, switchT: game.player && +(game.player.switchT || 0).toFixed(2),
     spread: +spreadDeg.toFixed(2), fov: +camera.fov.toFixed(1), ads: !!game.ads,

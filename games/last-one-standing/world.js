@@ -802,7 +802,7 @@ export async function loadSetDressing(scene, shadowTex) {
       fitModel(m, def.len);
       const y = terrainH(def.x, def.z);
       const holder = new THREE.Group();
-      holder.position.set(def.x, y + 0.35, def.z);
+      holder.position.set(def.x, y + 0.12, def.z);
       const inner = new THREE.Group();
       inner.add(m);
       m.rotation.z = Math.PI * 0.5;
@@ -814,7 +814,7 @@ export async function loadSetDressing(scene, shadowTex) {
         new THREE.MeshBasicMaterial({ color: 0xffce54, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.y = -0.3;
+      ring.position.y = -0.08;
       holder.add(ring);
       const sh = blobShadow(shadowTex, 1.1, 1.1);
       sh.position.set(def.x, y + 0.05, def.z);
@@ -829,7 +829,7 @@ export function updateLoot(dt, t) {
   for (const l of loot) {
     if (l.taken) continue;
     l.inner.rotation.y = t * 0.9;
-    l.holder.position.y = l.pos.y + 0.45 + Math.sin(t * 1.8) * 0.06;
+    l.holder.position.y = l.pos.y + 0.12 + Math.sin(t * 1.8) * 0.03;
     l.ring.material.opacity = 0.35 + Math.sin(t * 3) * 0.15;
   }
 }
