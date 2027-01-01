@@ -4,12 +4,15 @@ import { Fighter, loadCharacter, shuffle } from './fighter.js';
 import { Sfx } from './audio.js';
 import { CHARACTERS } from './models-manifest.js';
 
-const VERSION = '1.1.1';
-const BUILD = '20270101-2';
-const OPPONENTS = 8; // + اللاعب = 9
-const PLAYER_SPEED = 4.3;
+const VERSION = '1.3.1';
+const BUILD = '20270101-6';
+const OPPONENTS = ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4) ? 10 : 14; // ١١ على الأجهزة الضعيفة، ١٥ على غيرها
+const PLAYER_SPEED = 4.6;
 const PLAYER_DMG = 26;
-const PLAYER_RANGE = 2.45;
+const PLAYER_RANGE = 2.45;      // السيف
+const RIFLE_RANGE = 30;        // الرصاص
+const SWORD_ARC = 0.5;         // ٦٠° من كل ناحية
+const AIM_ASSIST = 0.5;        // نصف متر مساعدة تصويب
 
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -20,8 +23,14 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const canvas = $('#c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-let pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+const FORCE_SHADOWS = /shadows=1/.test(location.search);
+const LOW_END = !FORCE_SHADOWS && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4);
+let pixelRatio = Math.min(window.devicePixelRatio || 1, LOW_END ? 1 : 1.25);
 renderer.setPixelRatio(pixelRatio);
+renderer.shadowMap.enabled = !LOW_END;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 420);
@@ -56,21 +65,21 @@ const game = {
 };
 
 const RING = {
-  r: 27,
-  from: 27,
-  to: 27,
+  r: 48,
+  from: 48,
+  to: 48,
   phase: 0,
-  hold: 14,
+  hold: 20,
   t: 0,
   dur: 0,
   shrinking: false,
   phases: [
-    { hold: 14, to: 27, dur: 0 },
-    { hold: 14, to: 19, dur: 9 },
-    { hold: 12, to: 14, dur: 8 },
-    { hold: 10, to: 10, dur: 8 },
-    { hold: 9, to: 6.5, dur: 7 },
-    { hold: 9999, to: 4, dur: 7 },
+    { hold: 22, to: 48, dur: 0 },
+    { hold: 18, to: 34, dur: 14 },
+    { hold: 14, to: 24, dur: 12 },
+    { hold: 12, to: 16, dur: 10 },
+    { hold: 10, to: 9, dur: 9 },
+    { hold: 9999, to: 4, dur: 8 },
   ],
   dmg: 3.2,
 };
@@ -173,13 +182,134 @@ for (let i = 0; i < 10; i++) {
   scene.add(m);
   sparks.push(m);
 }
-function spawnSpark(pos) {
+const tracers = [];
+function initTracers(sc) {
+  const geo = new THREE.BoxGeometry(0.03, 0.03, 1);
+  geo.translate(0, 0, 0.5);
+  for (let i = 0; i < 12; i++) {
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      color: 0xfff2c0, transparent: true, opacity: 1,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    m.visible = false; m.userData.life = 0; m.renderOrder = 3;
+    sc.add(m); tracers.push(m);
+  }
+}
+const _trFrom = new THREE.Vector3(), _trTo = new THREE.Vector3();
+function spawnTracer(from, to) {
+  const t = tracers.find((x) => !x.visible) || tracers[0];
+  t.visible = true;
+  t.position.copy(from);
+  t.lookAt(to);
+  const d = from.distanceTo(to);
+  t.scale.set(1, 1, Math.max(0.5, d));
+  t.userData.life = 0.06;
+  t.material.opacity = 0.95;
+}
+function updateTracers(dt) {
+  for (const t of tracers) {
+    if (!t.visible) continue;
+    t.userData.life -= dt;
+    t.material.opacity = Math.max(0, t.userData.life / 0.06) * 0.95;
+    if (t.userData.life <= 0) t.visible = false;
+  }
+}
+// شعاع الضرب: أول حاجة قدامك هي اللي بتاخد الرصاصة (مع مساعدة تصويب صغيرة)
+const shotRay = new THREE.Raycaster();
+const _sv = new THREE.Vector3(), _sd = new THREE.Vector3();
+function castShot(shooter, yaw) {
+  const dx = Math.sin(yaw), dz = Math.cos(yaw);
+  const ox = shooter.pos.x + dx * 0.45, oz = shooter.pos.z + dz * 0.45;
+  const oy = terrainH(shooter.pos.x, shooter.pos.z) + 1.32;
+  shotRay.set(_sv.set(ox, oy, oz), _sd.set(dx, 0, dz));
+  shotRay.far = RIFLE_RANGE;
+  let wallD = RIFLE_RANGE;
+  if (blockers.length) {
+    const bh = shotRay.intersectObjects(blockers, true);
+    if (bh.length) wallD = bh[0].distance;
+  }
+  let best = null, bestT = Infinity;
+  for (const o of game.fighters) {
+    if (o === shooter || !o.alive) continue;
+    const ex = o.pos.x - ox, ez = o.pos.z - oz;
+    const t = ex * dx + ez * dz;
+    if (t <= 0 || t > Math.min(wallD, RIFLE_RANGE)) continue;
+    const px = ex - dx * t, pz = ez - dz * t;
+    if (Math.hypot(px, pz) > AIM_ASSIST + o.radius * 0.4) continue;
+    if (t < bestT) { bestT = t; best = o; }
+  }
+  const reach = best ? bestT : Math.min(wallD, RIFLE_RANGE);
+  const end = new THREE.Vector3(ox + dx * reach, oy, oz + dz * reach);
+  if (best) end.set(best.pos.x, terrainH(best.pos.x, best.pos.z) + 1.15, best.pos.z);
+  return { enemy: best, dist: reach, end, hitWall: !best && wallD < RIFLE_RANGE };
+}
+
+// ترايسر من الفوهة لنهاية الشعاع الحقيقي
+function fireTracerTo(shooter, shot) {
+  (shooter.rifle || shooter.root).getWorldPosition(_trFrom);
+  spawnTracer(_trFrom, shot.end);
+  if (!shot.enemy) spawnSpark({ x: shot.end.x, z: shot.end.z }, shot.end.y);
+  // لمعة فوهة
+  muzzleLight.position.copy(_trFrom);
+  muzzleLight.intensity = 5.5;
+  muzzleT = 0.05;
+}
+
+// ترايسر للذكاء الاصطناعي (بدون شعاع كامل)
+function fireTracerAI(f) {
+  const shot = castShot(f, f.yaw);
+  fireTracerTo(f, shot);
+}
+let muzzleT = 0;
+const muzzleLight = new THREE.PointLight(0xffd08a, 0, 9, 2);
+
+let hitmarkT = 0;
+function flashHitmark(kill) {
+  const el = document.getElementById('hitmark');
+  if (!el) return;
+  el.classList.toggle('kill', !!kill);
+  el.classList.add('on');
+  hitmarkT = kill ? 0.22 : 0.14;
+}
+
+function spawnSpark(pos, yOff) {
   const s = sparks.find((x) => !x.visible) || sparks[0];
-  s.position.set(pos.x, terrainH(pos.x, pos.z) + 1.15, pos.z);
+  s.position.set(pos.x, yOff != null ? yOff : terrainH(pos.x, pos.z) + 1.15, pos.z);
   s.visible = true;
   s.userData.life = 0.2;
   s.scale.setScalar(1);
 }
+let dmgDirT = 0;
+function showDmgDir(from) {
+  const el = document.getElementById('dmgdir');
+  const p = game.player;
+  if (!el || !p || !from) return;
+  const dx = from.x - p.pos.x, dz = from.z - p.pos.z;
+  const fx = -Math.sin(input.camYaw), fz = -Math.cos(input.camYaw);
+  const rx = Math.cos(input.camYaw), rz = -Math.sin(input.camYaw);
+  const sx = dx * rx + dz * rz;
+  const sy = dx * fx + dz * fz;
+  el.style.transform = 'rotate(' + (Math.atan2(sx, sy) * 180 / Math.PI).toFixed(1) + 'deg)';
+  el.classList.add('on');
+  dmgDirT = 0.9;
+}
+function updateDmgDir(dt) {
+  if (dmgDirT <= 0) return;
+  dmgDirT -= dt;
+  if (dmgDirT <= 0) {
+    const el = document.getElementById('dmgdir');
+    if (el) el.classList.remove('on');
+  }
+}
+function updateHitmark(dt) {
+  if (hitmarkT <= 0) return;
+  hitmarkT -= dt;
+  if (hitmarkT <= 0) {
+    const el = document.getElementById('hitmark');
+    if (el) el.classList.remove('on');
+  }
+}
+
 function updateSparks(dt) {
   for (const s of sparks) {
     if (!s.visible) continue;
@@ -228,7 +358,7 @@ async function spawnRound() {
     const isPlayer = i === 0;
     const f = new Fighter({ file: names[i], gltf: gltfs[i], isPlayer, shadowTex: world.shadowTex, scene });
     const a = startAngle + (i / gltfs.length) * Math.PI * 2;
-    const rad = isPlayer ? 13 : 13.5;
+    const rad = isPlayer ? 22 : 22.5;
     f.place(Math.cos(a) * rad, Math.sin(a) * rad, Math.atan2(-Math.cos(a), -Math.sin(a)));
     if (!isPlayer) {
       f.ai = {
@@ -243,21 +373,23 @@ async function spawnRound() {
   }
   // سهم أخضر فوق اللاعب عشان تعرف نفسك
   if (game.player && !game.player.marker) {
-    const cone = new THREE.Mesh(
-      new THREE.ConeGeometry(0.115, 0.24, 4),
-      new THREE.MeshBasicMaterial({ color: 0x66ffa6, transparent: true, opacity: 0.85 })
+    // حلقة رقيقة تحت رجلي اللاعب بدل الكورن اللي كان بيقع على الكروسهير
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.52, 0.7, 28),
+      new THREE.MeshBasicMaterial({ color: 0x66ffa6, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide })
     );
-    cone.rotation.x = Math.PI;
-    cone.position.y = 2.12;
-    game.player.marker = cone;
-    game.player.root.add(cone);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.06;
+    ring.renderOrder = 3;
+    game.player.marker = ring;
+    game.player.root.add(ring);
   }
   game.kills = 0;
   game.alive = game.fighters.length;
   game.won = false;
   game.placement = 0;
   game.roundEndT = -1;
-  RING.r = RING.from = RING.to = 27;
+  RING.r = RING.from = RING.to = 48;
   RING.phase = 0; RING.hold = RING.phases[0].hold; RING.shrinking = false; RING.t = 0;
   input.camYaw = Math.PI;
   updateHud();
@@ -288,35 +420,57 @@ function nearestEnemy(f, maxDist = 999) {
   return best;
 }
 
-function resolveSwing(attacker, dmg, range) {
+// ضربة قريبة: قوس قصير، من الأقرب للأبعد
+function resolveMelee(attacker, dmg, range, arcDot) {
   const fx = Math.sin(attacker.yaw), fz = Math.cos(attacker.yaw);
-  let best = null, bestScore = -1;
+  const hits = [];
   for (const o of game.fighters) {
     if (o === attacker || !o.alive) continue;
     const dx = o.pos.x - attacker.pos.x, dz = o.pos.z - attacker.pos.z;
     const d = Math.hypot(dx, dz);
     if (d > range + o.radius) continue;
-    const dot = (dx * fx + dz * fz) / (d || 1);
-    if (dot < 0.25) continue;
-    const score = dot - d * 0.1;
-    if (score > bestScore) { bestScore = score; best = o; }
+    if ((dx * fx + dz * fz) / (d || 1) < arcDot) continue;
+    hits.push({ o, d });
   }
-  if (!best) return;
-  const died = best.takeDamage(dmg * (attacker.meleeMul || 1), attacker.pos);
-  spawnSpark(best.pos);
-  sfx.hit();
-  if (best.isPlayer) {
+  if (!hits.length) return;
+  hits.sort((a, b) => a.d - b.d);
+  for (const { o } of hits) applyHit(attacker, o, dmg * (attacker.meleeMul || 1), 0.4, true);
+  checkRoundEnd();
+}
+
+// رصاصة: شعاع واحد، أول هدف ياخده
+function resolveShot(attacker, yaw, dmg) {
+  const shot = castShot(attacker, yaw);
+  fireTracerTo(attacker, shot);
+  if (shot.enemy) {
+    const falloff = Math.max(0.5, 1 - 0.5 * (shot.dist / RIFLE_RANGE));
+    applyHit(attacker, shot.enemy, dmg * falloff, 0.15, false);
+  }
+  checkRoundEnd();
+}
+
+function applyHit(attacker, o, dmg, kb, melee) {
+  const died = o.takeDamage(dmg, attacker.pos, kb);
+  spawnSpark(o.pos);
+  if (o.isPlayer) {
+    showDmgDir(attacker.pos);
+    sfx.hurt();
     game.shake = 0.45;
     ui.vig.classList.add('on');
     setTimeout(() => ui.vig.classList.remove('on'), 140);
   }
+  if (attacker.isPlayer) {
+    if (died) { sfx.death(); game.kills++; updateHud(); toast('قتلة!'); }
+    else sfx.hit();
+    flashHitmark(!!died);
+    game.hitstop = Math.max(game.hitstop || 0, 0.07);
+    game.shake = Math.max(game.shake || 0, melee ? 0.3 : 0.2);
+  }
   if (died) {
-    sfx.death();
-    if (attacker.isPlayer) { game.kills++; updateHud(); toast('قتلة!'); }
+    if (!attacker.isPlayer) sfx.death();
     game.alive--;
     updateHud();
-    if (best.isPlayer) onPlayerDeath();
-    checkRoundEnd();
+    if (o.isPlayer) onPlayerDeath();
   }
 }
 
@@ -353,6 +507,7 @@ function endRound(won) {
 
 /* ---------------- player ---------------- */
 let playerSwing = -1;
+let stepAcc = 1.15;
 function updatePlayer(dt) {
   const p = game.player;
   if (!p || !p.alive) return;
@@ -371,10 +526,16 @@ function updatePlayer(dt) {
     dirX *= k; dirZ *= k;
   }
 
+  const spdNow = Math.hypot(p.vel.x, p.vel.z);
+  if (spdNow > 1.1) {
+    stepAcc += spdNow * dt;
+    if (stepAcc > 1.15) { stepAcc = 0; sfx.step(spdNow > 4.2); }
+  } else stepAcc = 1.15;
   const attacking = p.attackWindup > 0;
   const spd = attacking ? 1.5 : PLAYER_SPEED;
-  p.vel.x = dirX * spd;
-  p.vel.z = dirZ * spd;
+  const acc = 1 - Math.exp(-11 * dt);
+  p.vel.x += (dirX * spd - p.vel.x) * acc;
+  p.vel.z += (dirZ * spd - p.vel.z) * acc;
 
   if (Math.hypot(dirX, dirZ) > 0.2) {
     const targetYaw = Math.atan2(dirX, dirZ);
@@ -394,11 +555,20 @@ function updatePlayer(dt) {
       let d = ((ang - p.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       if (Math.abs(d) < 1.2) p.yaw += d * Math.min(1, 20 * dt);
     }
-    if (p.attack()) { sfx.shot(); p.shootFx(); game.shake = 0.16; playerSwing = 0.17; }
+    const melee = (p.meleeMul || 1) > 1;
+    p.aimYaw = input.camYaw + Math.PI;       // التصويب في اتجاه الكاميرا (قدامها)
+    if (p.attack()) {
+      sfx.shot(); p.shootFx(); game.shake = 0.16; playerSwing = 0.17;
+      if (!melee) fireTracerTo(p, castShot(p, p.aimYaw));   // الترايسر الحقيقي فورًا
+    }
   }
   if (playerSwing > 0) {
     playerSwing -= dt;
-    if (playerSwing <= 0) { playerSwing = -1; resolveSwing(p, PLAYER_DMG, PLAYER_RANGE); }
+    if (playerSwing <= 0) {
+      playerSwing = -1;
+      if ((p.meleeMul || 1) > 1) resolveMelee(p, PLAYER_DMG, PLAYER_RANGE, SWORD_ARC);
+      else resolveShot(p, p.aimYaw != null ? p.aimYaw : p.yaw, PLAYER_DMG);
+    }
   }
 }
 
@@ -432,7 +602,7 @@ function updateAI(f, dt) {
       const ang = Math.atan2(tx, tz);
       let d = ((ang - f.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
       f.yaw += clamp(d, -10 * dt, 10 * dt);
-      if (f.attack()) { sfx.shot(); f.shootFx(); f.pendingSwing = 0.17; }
+      if (f.attack()) { sfx.shot(); f.shootFx(); fireTracerAI(f); f.pendingSwing = 0.17; }
     }
   }
   // بره الدائرة → ارجع للنص
@@ -467,11 +637,12 @@ function updateAI(f, dt) {
   const len = Math.hypot(dx, dz);
   if (len > 0.001) {
     const speed = (t && dist < 3.2) ? 2.7 : 3.9;
-    f.vel.x = (dx / len) * speed;
-    f.vel.z = (dz / len) * speed;
+    const facc = 1 - Math.exp(-9 * dt);
+    f.vel.x += ((dx / len) * speed - f.vel.x) * facc;
+    f.vel.z += ((dz / len) * speed - f.vel.z) * facc;
     const targetYaw = Math.atan2(dx, dz);
     let d = ((targetYaw - f.yaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-    f.yaw += d * Math.min(1, 9 * dt);
+    f.yaw += d * Math.min(1, 12 * dt);
   }
   // لو واقف مكانه — غيّر اتجاه الالتفاف
   if (f.speed < 0.4) {
@@ -724,18 +895,26 @@ function frame(now) {
     } else fpsCheck = 0;
   }
 
+  if (window.__dust) {
+    window.__dust.rotation.y += dt * 0.012;
+    window.__dust.position.y = Math.sin(game.t * 0.35) * 0.18;
+  }
+  if (window.__cloudTex) { window.__cloudTex.offset.x += dt * 0.004; window.__cloudTex.offset.y += dt * 0.0022; }
+  if (muzzleT > 0) { muzzleT -= dt; if (muzzleT <= 0) muzzleLight.intensity = 0; else muzzleLight.intensity *= 0.7; }
+  let dt2 = dt;
+  if (game.hitstop > 0) { game.hitstop -= dt; dt2 = dt * 0.06; }   // وقفة لحظة الإصابة
   if (game.state === 'playing') {
-    updatePlayer(dt);
+    updatePlayer(dt2);
     for (const f of game.fighters) {
-      if (!f.isPlayer && f.alive) updateAI(f, dt);
+      if (!f.isPlayer && f.alive) updateAI(f, dt2);
       if (f.pendingSwing > 0) {
-        f.pendingSwing -= dt;
+        f.pendingSwing -= dt2;
         if (f.pendingSwing <= 0) {
           f.pendingSwing = -1;
-          resolveSwing(f, 13 + f.ai.aggr * 6, 2.2);
+          resolveMelee(f, 13 + f.ai.aggr * 6, 2.2, SWORD_ARC);
         }
       }
-      f.update(dt);
+      f.update(dt2);
     }
     // تدافع بين اللاعبين
     for (let i = 0; i < game.fighters.length; i++) {
@@ -755,8 +934,9 @@ function frame(now) {
       }
     }
     if (game.player && game.player.marker) {
-      game.player.marker.position.y = 2.12 + Math.sin(game.t * 3) * 0.05;
-      game.player.marker.rotation.y = game.t * 1.5;
+      // الحلقة تحت الرجلين — نبضة خفيفة في الشفافية بس
+      game.player.marker.position.y = 0.06;
+      game.player.marker.material.opacity = 0.28 + Math.sin(game.t * 2.2) * 0.09;
     }
     updateRing(dt);
     updateLoot(dt, game.t);
@@ -771,6 +951,9 @@ function frame(now) {
 
   if (autoAlignPause > 0) autoAlignPause -= dt;
   updateSparks(dt);
+  updateTracers(dt);
+  updateHitmark(dt);
+  updateDmgDir(dt);
   updateCamera(dt, game.state === 'menu');
   if (toastT > 0) {
     toastT -= dt;
@@ -829,6 +1012,7 @@ window.__game = {
   start: () => { ui.start.classList.add('hidden'); countdown(); },
   attack: (v) => { input.attack = v; },
   move: (x, y) => { input.mx = x; input.my = y; },
+  camYaw: (v) => { input.camYaw = v; autoAlignPause = 0.6; },
   camYaw: (v) => { input.camYaw = v; },
   killAll: () => {
     for (const f of game.fighters) {
@@ -837,6 +1021,7 @@ window.__game = {
     updateHud(); checkRoundEnd();
   },
   hurtPlayer: (n) => { game.player.takeDamage(n, null); },
+  hurtFrom: (x, z, n) => { showDmgDir({ x, z }); sfx.hurt(); game.shake = 0.45; game.player.takeDamage(n || 8, { x, z }); },
   skipRing: () => { RING.hold = 0.1; },
   warpToNearestEnemy: () => {
     const p = game.player;
@@ -849,6 +1034,10 @@ window.__game = {
   },
   enemyHps: () => game.fighters.filter((f) => !f.isPlayer).map((f) => ({ f: f.file.slice(0, 16), hp: Math.round(f.hp), alive: f.alive })),
   version: VERSION + ' / ' + BUILD,
+  info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: pixelRatio, low: LOW_END, fighters: game.fighters.length }),
+  shotInfo: (yaw) => { const s = castShot(game.player, yaw != null ? yaw : input.camYaw);
+    return { enemy: s.enemy ? s.enemy.file.split('/').pop() : null, dist: +s.dist.toFixed(2), wall: !!s.hitWall,
+      end: [+s.end.x.toFixed(1), +s.end.y.toFixed(1), +s.end.z.toFixed(1)] }; },
 };
 window.__dbg = { game, scene, camera, renderer, world, THREE, RING, loot,
   setCamCollide: (v) => { camCollide = !!v; } };
@@ -859,4 +1048,51 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   });
 }
 
+initTracers(scene);
+scene.add(muzzleLight);
+
+/* ---------------- الجو: غبار وظل سحاب ---------------- */
+function buildAtmos() {
+  // ظل سحاب بيتحرك على الأرض
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#000';
+  x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 26; i++) {
+    const cx = Math.random() * 256, cy = Math.random() * 256, r = 26 + Math.random() * 54;
+    const gr = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+    gr.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = gr;
+    x.beginPath(); x.arc(cx, cy, r, 0, 6.283); x.fill();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  const cloud = new THREE.Mesh(
+    new THREE.PlaneGeometry(240, 240),
+    new THREE.MeshBasicMaterial({ color: 0x121a2c, alphaMap: tex, transparent: true, opacity: 0.3, depthWrite: false })
+  );
+  cloud.rotation.x = -Math.PI / 2;
+  cloud.position.y = 0.12;
+  cloud.renderOrder = 2;
+  scene.add(cloud);
+  window.__cloudTex = tex;
+
+  // غبار خفيف
+  const N = LOW_END ? 60 : 140;
+  const pos = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    pos[i * 3] = (Math.random() - 0.5) * 70;
+    pos[i * 3 + 1] = 0.4 + Math.random() * 4.5;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 70;
+  }
+  const pg = new THREE.BufferGeometry();
+  pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xf0e6c8, size: 0.09, transparent: true, opacity: 0.55, depthWrite: false, sizeAttenuation: true }));
+  scene.add(dust);
+  window.__dust = dust;
+}
+buildAtmos();
 boot();

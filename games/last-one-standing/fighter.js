@@ -101,6 +101,7 @@ export class Fighter {
     model.traverse((o) => {
       if (o.isMesh || o.isSkinnedMesh) {
         o.frustumCulled = false;
+        o.castShadow = true;
         if (Array.isArray(o.material)) {
           o.material = o.material.map((m) => m.clone());
           o.material.forEach((m) => this.mats.push(m));
@@ -111,6 +112,7 @@ export class Fighter {
       }
     });
     this.model = model;
+    this.baseModelY = model ? model.position.y : 0;
     this.root = new THREE.Group();
     this.root.add(model);
     const box = new THREE.Box3().setFromObject(model);
@@ -136,6 +138,39 @@ export class Fighter {
     }
     this.current = null;
     // موديل من غير أنيميشن (زي malfoy): ننزّل الإيدين من وضع T
+    // موديلات من غير كليبات (زي truffle_man و malfoy): حركة إجرائية
+    this.rigless = !this.actions.walk && !this.actions.run;
+    this.armL = null; this.armR = null;
+    if (this.rigless) {
+      const findBone = (re) => { let hit = null; this.model.traverse((o) => { if (!hit && o.isBone && re.test(o.name)) hit = o; }); return hit; };
+      this.armL = findBone(/(left[_. ]?shoulder|shoulder[_. ]?l|arm1[_. ]?l|left[_. ]?arm)/i);
+      this.armR = findBone(/(right[_. ]?shoulder|shoulder[_. ]?r|arm1[_. ]?r|right[_. ]?arm)/i);
+      // نزّل الدراعات جنب الجسم: دوّر عظمة الكتف عالميًا لحد ما الدراع يبقى لتحت
+      const dropArm = (bone) => {
+        if (!bone) return null;
+        bone.updateWorldMatrix(true, true);
+        const p0 = new THREE.Vector3(); bone.getWorldPosition(p0);
+        let far = null, fd = 0;
+        bone.traverse((o) => {
+          if (o === bone || !o.isBone) return;
+          const q = new THREE.Vector3(); o.getWorldPosition(q);
+          const d = q.distanceTo(p0);
+          if (d > fd) { fd = d; far = q; }
+        });
+        if (!far || fd < 0.05) return bone.quaternion.clone();
+        const dir = far.sub(p0).normalize();
+        const target = new THREE.Vector3(0, -1, 0.12).normalize();
+        const axis = new THREE.Vector3().crossVectors(dir, target);
+        if (axis.length() < 1e-4) return bone.quaternion.clone();
+        axis.normalize();
+        const ang = Math.acos(Math.max(-1, Math.min(1, dir.dot(target))));
+        bone.rotateOnWorldAxis(axis, ang * 0.92);
+        return bone.quaternion.clone();
+      };
+      this.armBaseL = dropArm(this.armL);
+      this.armBaseR = dropArm(this.armR);
+    }
+    this.gait = 0; this.bobY = 0; this.leanX = 0; this.swayZ = 0;
     if (!this.actions.idle) {
       model.traverse((o) => {
         if (!o.isBone) return;
@@ -160,6 +195,8 @@ export class Fighter {
     }
     this.rifle = makeRifle(0.85);
     this.recoil = 0;
+    this.swingT = 0;
+    this.swingDur = 0.26;
     if (this.handBone) {
       this.rifle.position.set(0.03, -0.03, 0.03);
       this.handBone.add(this.rifle);
@@ -177,8 +214,8 @@ export class Fighter {
     this._tiltEuler = new THREE.Euler(-0.10, 0.34, 0);
     this._q4 = new THREE.Quaternion();
     // مزامنة سرعة المشي مع طول الحركة
-    this.walkSpeed = 1.4;
-    this.runSpeed = 3.3;
+    this.walkSpeed = 2.2;
+    this.runSpeed = 4.6;
   }
 
   play(key, fade = 0.18, once = false, timeScale = 1) {
@@ -209,19 +246,23 @@ export class Fighter {
     if (!this.alive || this.attackCd > 0) return false;
     this.attackCd = this.isPlayer ? 0.55 : 0.95;
     this.attackWindup = 0.17;
+    if ((this.meleeMul || 1) > 1) this.swingT = this.swingDur;
     this.play('attack', 0.07, true, 1.9);
     return true;
   }
 
-  takeDamage(amount, fromPos) {
+  takeDamage(amount, fromPos, kb) {
     if (!this.alive) return false;
     this.hp -= amount;
-    this.hitFlash = 0.22;
+    this.hitFlash = 0.11;
+    this.hitFirst = true;
+    this.flinchT = 0.2;
     if (fromPos) {
       const dx = this.pos.x - fromPos.x, dz = this.pos.z - fromPos.z;
       const d = Math.hypot(dx, dz) || 1;
-      this.vel.x += (dx / d) * 2.4;
-      this.vel.z += (dz / d) * 2.4;
+      const imp = (kb != null ? kb : 0.3) * 7;   // المسافة بالمتر × معامل التخميد
+      this.vel.x += (dx / d) * imp;
+      this.vel.z += (dz / d) * imp;
     }
     if (this.hp <= 0) {
       this.hp = 0;
@@ -292,7 +333,51 @@ export class Fighter {
     }
 
     this.root.position.set(this.pos.x, terrainH(this.pos.x, this.pos.z), this.pos.z);
-    this.root.rotation.y = this.yaw;
+    // لف ناعم للكل (اللاعب والذكاء الاصطناعي)
+    if (this.visYaw === undefined) this.visYaw = this.yaw;
+    let dyaw = ((this.yaw - this.visYaw + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    this.visYaw += dyaw * Math.min(1, 13 * dt);
+    this.root.rotation.y = this.visYaw;
+
+    // حركة إجرائية للموديلات اللي مالهاش كليبات: بوب + ميل + تمايل
+    if (this.rigless && this.model) {
+      const moving = sp > 0.35;
+      const amp = moving ? Math.min(1, sp / 3.4) : 0;
+      this.gait += dt * (3.2 + sp * 2.6);
+      const bobTarget = moving ? Math.abs(Math.sin(this.gait * 2)) * 0.075 * amp : 0;
+      const leanTarget = moving ? -0.05 - 0.16 * Math.min(1, sp / 4.4) : 0;
+      const swayTarget = moving ? Math.sin(this.gait * 2) * 0.075 * amp : 0;
+      const k1 = Math.min(1, dt * 16), k2 = Math.min(1, dt * 9), k3 = Math.min(1, dt * 10);
+      this.bobY += (bobTarget - this.bobY) * k1;
+      this.leanX += (leanTarget - this.leanX) * k2;
+      this.swayZ += (swayTarget - this.swayZ) * k3;
+      this.model.position.y = this.baseModelY + this.bobY;
+      this.model.rotation.x = this.leanX;
+      this.model.rotation.z = this.swayZ;
+      // تأرجح الدراعات مع الخطوة
+      const sw = Math.sin(this.gait * 2) * 0.5 * amp;
+      // الدراعات بتنزل جنب الجسم: دوران حوالين محور الجسم الأمامي
+      this._fwd = this._fwd || new THREE.Vector3();
+      this._rgt = this._rgt || new THREE.Vector3();
+      this._fwd.set(Math.sin(this.visYaw), 0, Math.cos(this.visYaw));
+      this._rgt.set(Math.cos(this.visYaw), 0, -Math.sin(this.visYaw));
+      if (this.armL && this.armBaseL) {
+        this.armL.quaternion.copy(this.armBaseL);
+        this.armL.rotateOnWorldAxis(this._rgt, sw);
+      }
+      if (this.armR && this.armBaseR) {
+        this.armR.quaternion.copy(this.armBaseR);
+        this.armR.rotateOnWorldAxis(this._rgt, -sw);
+      }
+    }
+
+    // ارتداد الجسم لورا لحظة الإصابة
+    if (this.flinchT > 0) {
+      this.flinchT = Math.max(0, this.flinchT - dt);
+      const fk = this.flinchT / 0.2;
+      const baseX = this.rigless ? this.leanX : 0;
+      if (this.model) this.model.rotation.x = baseX + 0.42 * fk;
+    }
     this.shadow.position.set(this.pos.x, terrainH(this.pos.x, this.pos.z) + 0.03, this.pos.z);
 
     // حركة/وقوف
@@ -311,11 +396,11 @@ export class Fighter {
     // فلاش أحمر عند الإصابة
     if (this.hitFlash > 0) {
       this.hitFlash = Math.max(0, this.hitFlash - dt);
-      const k = this.hitFlash / 0.22;
+      const k = this.hitFlash / 0.11;
+      const a = this.hitFirst ? 1 : k * k;   // أول فريم كامل، بعدها تنازل تربيعي
+      this.hitFirst = false;
       for (const m of this.mats) {
-        if (m.emissive) {
-          m.emissive.setRGB(0.85 * k, 0.06 * k, 0.04 * k);
-        }
+        if (m.emissive) m.emissive.setRGB(0.19 * a, 0.012 * a, 0.01 * a);
       }
     } else if (this.hitFlash === 0 && !this._cleared) {
       this._cleared = true;
@@ -335,6 +420,18 @@ export class Fighter {
     this.root.worldToLocal(this._v1);
     const o = w.userData.off || { x: 0, y: 0, z: 0 };
     w.position.set(this._v1.x + o.x, this._v1.y + o.y, this._v1.z + o.z);
+    // سوينج: السيف يمسح قوس قدام اللاعب
+    const b = w.userData.rot || { x: 0, y: 0, z: 0 };
+    let sy = 0, sx = 0, sz = 0;
+    if (this.swingT > 0) {
+      this.swingT = Math.max(0, this.swingT - dt);
+      const k = 1 - this.swingT / this.swingDur;
+      const a = Math.sin(k * Math.PI);
+      sy = (-1.05 + k * 2.1);
+      sx = -0.55 * a;
+      sz = 0.35 * a;
+    }
+    w.rotation.set(b.x + sx, b.y + sy, b.z + sz);
   }
 
   updateRifle(dt) {

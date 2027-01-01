@@ -62,6 +62,10 @@ export class Sfx {
   }
 
   swing() { this._noise(0.16, 1700, 1.2, 0.16); }
+  step(hard) {
+    this._noise(0.075, hard ? 1100 : 700, 1.3, hard ? 0.13 : 0.075);
+    this._tone(72, 0.075, hard ? 0.11 : 0.06, 'sine', 42);
+  }
   shot() {
     this._noise(0.09, 2400, 0.8, 0.42);
     this._noise(0.22, 320, 0.6, 0.3);

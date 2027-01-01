@@ -38,15 +38,16 @@ function buildSky(scene) {
     depthWrite: false,
     fog: false,
     uniforms: {
-      top: { value: new THREE.Color(0x0a1338) },
-      mid: { value: new THREE.Color(0x40598f) },
-      bot: { value: new THREE.Color(0xe0904f) },
+      top: { value: new THREE.Color(0x16243f) },
+      mid: { value: new THREE.Color(0xb3bdca) },
+      bot: { value: new THREE.Color(0xb3bdca) },
     },
     vertexShader: `varying float vh; void main(){ vh = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying float vh;
       void main(){
         float t = clamp(vh * 0.5 + 0.5, 0.0, 1.0);
-        vec3 c = t > 0.5 ? mix(mid, top, (t - 0.5) * 2.0) : mix(bot, mid, t * 2.0);
+        float up = clamp((t - 0.5) * 2.0, 0.0, 1.0);
+        vec3 c = mix(mid, top, pow(up, 0.85));
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -56,7 +57,7 @@ function buildSky(scene) {
 }
 
 function buildGround(scene) {
-  const g = new THREE.PlaneGeometry(170, 170, 60, 60);
+  const g = new THREE.PlaneGeometry(460, 460, 120, 120);
   g.rotateX(-Math.PI / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -75,17 +76,49 @@ function buildGround(scene) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const n = (Math.sin(x * 0.31) * Math.cos(z * 0.27) + Math.sin((x - z) * 0.14)) * 0.5 + 0.5;
     tmp.copy(cA).lerp(cB, clamp(n * 0.9, 0, 1));
-    if (n > 0.72) tmp.lerp(cC, (n - 0.72) * 1.6);
+    if (n > 0.72) tmp.lerp(cC, (n - 0.72) * 0.8);
     if (y > 1.6) tmp.lerp(cD, clamp((y - 1.6) / 4, 0, 0.85));
+    // مسارين ترابيين بيتقاطعوا
+    const d1 = Math.abs(z - Math.sin(x * 0.055) * 9);
+    const d2 = Math.abs(x - Math.cos(z * 0.05) * 11);
+    const path = Math.min(d1, d2);
+    if (path < 3.4) tmp.lerp(cB, clamp((3.4 - path) / 3.4, 0, 1) * 0.85);
     const v = 0.92 + Math.random() * 0.16;
     colors[i * 3] = tmp.r * v;
     colors[i * 3 + 1] = tmp.g * v;
     colors[i * 3 + 2] = tmp.b * v;
   }
   geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  // تيكستشر عشب/تراب
+  const tex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const x = c.getContext('2d');
+    x.fillStyle = '#d8dcbc';
+    x.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 14000; i++) {
+      const px = Math.random() * 512, py = Math.random() * 512;
+      const r = 0.6 + Math.random() * 1.7;
+      const g = 165 + Math.random() * 80;
+      x.fillStyle = 'rgba(' + Math.round(g * 0.78) + ',' + Math.round(g) + ',' + Math.round(g * 0.6) + ',' + (0.05 + Math.random() * 0.12) + ')';
+      x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill();
+    }
+    for (let i = 0; i < 1600; i++) {
+      const px = Math.random() * 512, py = Math.random() * 512;
+      x.strokeStyle = 'rgba(140,160,105,' + (0.18 + Math.random() * 0.25) + ')';
+      x.lineWidth = 1;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + (Math.random() - 0.5) * 4, py - 2 - Math.random() * 4); x.stroke();
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(60, 60);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  })();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, map: tex });
   const mesh = new THREE.Mesh(geo, mat);
-  mesh.receiveShadow = false;
+  mesh.receiveShadow = true;
   scene.add(mesh);
 }
 
@@ -147,11 +180,35 @@ function buildProps(scene) {
   blockers.push(rocks);
 
   // شجر ميت — جزع + تاج
-  const trunkGeo = new THREE.CylinderGeometry(0.13, 0.24, 3.1, 5);
-  trunkGeo.translate(0, 1.55, 0);
+  const trunkGeo = new THREE.CylinderGeometry(0.12, 0.26, 3.4, 6);
+  trunkGeo.translate(0, 1.7, 0);
   const trunkMat = new THREE.MeshLambertMaterial({ color: 0x4a3626, flatShading: true });
-  const leafGeo = new THREE.ConeGeometry(1.5, 3.4, 6);
-  leafGeo.translate(0, 3.9, 0);
+  // تاج من ٣ طبقات بدل مخروط واحد
+  const leafGeo = (() => {
+    const tiers = [
+      { r: 1.62, h: 2.3, y: 1.75 },
+      { r: 1.24, h: 2.0, y: 3.05 },
+      { r: 0.82, h: 1.7, y: 4.25 },
+    ];
+    const parts = tiers.map((t) => {
+      const g = new THREE.ConeGeometry(t.r, t.h, 7);
+      g.translate(0, t.y + t.h * 0.5, 0);
+      return g.toNonIndexed();
+    });
+    let vc = 0;
+    for (const g of parts) vc += g.attributes.position.count;
+    const pos = new Float32Array(vc * 3), nor = new Float32Array(vc * 3);
+    let o = 0;
+    for (const g of parts) {
+      pos.set(g.attributes.position.array, o * 3);
+      nor.set(g.attributes.normal.array, o * 3);
+      o += g.attributes.position.count;
+    }
+    const out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    return out;
+  })();
   const leafMat = new THREE.MeshLambertMaterial({ color: 0x2f4a2c, flatShading: true });
   const trunks = instanced(trunkGeo, trunkMat, 30);
   const leaves = instanced(leafGeo, leafMat, 30);
@@ -224,10 +281,124 @@ function buildProps(scene) {
   scene.add(barrels);
   blockers.push(barrels);
 
+  // ==== غطاء ميدان: كونتينرات وحواجز خرسانة وحوائط وأكوام صناديق ====
+  const coverDefs = [];
+  const CONC = [0x9aa3ad, 0x8b95a0, 0xa4adb6];
+  const CONT = [0x3f6f8f, 0x8f4a3f, 0x466b4a, 0x8a7a4a];
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.55;
+    const rad = 20 + (i % 3) * 8;
+    const cx = Math.cos(a) * rad, cz = Math.sin(a) * rad;
+    const tx = -Math.sin(a), tz = Math.cos(a);
+    coverDefs.push({ type: 'container', x: cx, z: cz, yaw: a + Math.PI / 2, color: CONT[i % CONT.length], r: 3.2 });
+    coverDefs.push({ type: 'barrier', x: cx + tx * 5.0, z: cz + tz * 5.0, yaw: a + Math.PI / 2, color: CONC[i % 3], r: 1.4 });
+    coverDefs.push({ type: 'barrier', x: cx - tx * 5.0, z: cz - tz * 5.0, yaw: a + Math.PI / 2, color: CONC[(i + 1) % 3], r: 1.4 });
+    if (i % 2 === 0) coverDefs.push({ type: 'wall', x: cx + Math.cos(a) * 6.0, z: cz + Math.sin(a) * 6.0, yaw: a + Math.PI / 2, color: CONC[2], r: 3.6 });
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const rad = 11 + Math.random() * 28;
+    coverDefs.push({ type: 'crates', x: Math.cos(a) * rad, z: Math.sin(a) * rad, yaw: Math.random() * 6.28, r: 1.3 });
+  }
+  const coverGeos = {
+    container: new THREE.BoxGeometry(6.4, 2.6, 2.5),
+    barrier: new THREE.BoxGeometry(2.6, 1.05, 0.45),
+    wall: new THREE.BoxGeometry(7.6, 2.3, 0.42),
+    crates: new THREE.BoxGeometry(1.15, 1.15, 1.15),
+  };
+  coverGeos.container.translate(0, 1.3, 0);
+  coverGeos.barrier.translate(0, 0.525, 0);
+  coverGeos.wall.translate(0, 1.15, 0);
+  coverGeos.crates.translate(0, 0.575, 0);
+  const mkTex = (draw, rep) => {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    draw(c.getContext('2d'));
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rep[0], rep[1]);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  const contTex = mkTex((x) => {
+    for (let i = 0; i < 32; i++) {
+      const g = 150 + (i % 2 ? -38 : 26);
+      x.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')';
+      x.fillRect(i * 4, 0, 4, 128);
+    }
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.fillRect(0, 0, 128, 7); x.fillRect(0, 121, 128, 7);
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, 7, 128); x.fillRect(121, 0, 7, 128);
+    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(10, 14, 44, 3); x.fillRect(10, 108, 44, 3);
+  }, [3, 1]);
+  const crateTex = mkTex((x) => {
+    x.fillStyle = '#b98b52'; x.fillRect(0, 0, 128, 128);
+    for (let i = 0; i < 6; i++) {
+      x.fillStyle = 'rgba(90,58,26,' + (0.15 + Math.random() * 0.2) + ')';
+      x.fillRect(0, i * 21 + Math.random() * 4, 128, 2 + Math.random() * 3);
+    }
+    x.strokeStyle = 'rgba(70,44,18,.75)'; x.lineWidth = 6;
+    x.strokeRect(3, 3, 122, 122);
+    x.fillStyle = 'rgba(60,60,66,.85)';
+    x.fillRect(0, 0, 16, 16); x.fillRect(112, 0, 16, 16); x.fillRect(0, 112, 16, 16); x.fillRect(112, 112, 16, 16);
+  }, [1, 1]);
+  const coverMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const coverMatCont = new THREE.MeshLambertMaterial({ color: 0xffffff, map: contTex });
+  const coverMatCrate = new THREE.MeshLambertMaterial({ color: 0xffffff, map: crateTex });
+  const byType = {};
+  for (const c of coverDefs) (byType[c.type] = byType[c.type] || []).push(c);
+  for (const type in byType) {
+    const list = byType[type];
+    const n = type === 'crates' ? list.length * 3 : list.length;
+    const mat = type === 'container' ? coverMatCont : (type === 'crates' ? coverMatCrate : coverMat);
+    const mesh = instanced(coverGeos[type], mat, n);
+    let k = 0;
+    for (const c of list) {
+      const y = terrainH(c.x, c.z);
+      const copies = type === 'crates' ? 3 : 1;
+      for (let j = 0; j < copies; j++) {
+        const ox = type === 'crates' ? (j === 0 ? 0 : (Math.random() - 0.5) * 0.9) : 0;
+        const oz = type === 'crates' ? (j === 0 ? 0 : (Math.random() - 0.5) * 0.9) : 0;
+        const oy = type === 'crates' ? j * 1.15 * (j === 2 ? 0.0 : 1) : 0;
+        q.setFromEuler(new THREE.Euler(0, c.yaw + (type === 'crates' ? j * 0.5 : 0), 0));
+        v.set(c.x + ox, y + oy, c.z + oz);
+        s.set(1, 1, 1);
+        m4.compose(v, q, s);
+        mesh.setMatrixAt(k, m4);
+        mesh.setColorAt(k, col.setHex(c.color != null ? c.color : 0x8a8a7a));
+        k++;
+      }
+      props.push({ x: c.x, z: c.z, r: c.r });
+    }
+    mesh.count = k;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh);
+    blockers.push(mesh);
+  }
+
   // نباتات صغيرة لكسر رتابة الأرض
-  const tuftGeo = new THREE.ConeGeometry(0.13, 0.34, 4);
-  tuftGeo.translate(0, 0.17, 0);
-  const tuftMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  // خصلات حشيش: ٦ ورقات مائلة بدل مخروط
+  const tuftGeo = (() => {
+    const pos = [];
+    const N = 6;
+    for (let b = 0; b < N; b++) {
+      const a = (b / N) * Math.PI * 2 + Math.random() * 0.5;
+      const lean = 0.22 + Math.random() * 0.3;
+      const h = 0.26 + Math.random() * 0.22;
+      const wdt = 0.032;
+      const dx = Math.cos(a), dz = Math.sin(a);
+      const px = Math.cos(a + Math.PI / 2) * wdt, pz = Math.sin(a + Math.PI / 2) * wdt;
+      const tipX = dx * lean * h, tipZ = dz * lean * h;
+      pos.push(-px, 0, -pz, px, 0, pz, tipX, h, tipZ);
+      pos.push(px, 0, pz, -px, 0, -pz, tipX, h, tipZ);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    return g;
+  })();
+  const tuftMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true, side: THREE.DoubleSide });
   const tufts = instanced(tuftGeo, tuftMat, 420);
   let un = 0;
   for (let i = 0; i < 420; i++) {
@@ -253,15 +424,22 @@ function buildProps(scene) {
 }
 
 export function buildWorld(scene) {
-  scene.fog = new THREE.Fog(0x5a6f9e, 58, 148);
+  scene.fog = new THREE.Fog(0x5a6f9e, 34, 140);
   buildSky(scene);
 
-  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x6d5a3d, 1.5);
+  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x6d5a3d, 0.5);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe0b0, 2.1);
+  const sun = new THREE.DirectionalLight(0xffe2b8, 2.6);
   sun.position.set(38, 55, -26);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 160;
+  sun.shadow.camera.left = -55; sun.shadow.camera.right = 55;
+  sun.shadow.camera.top = 55; sun.shadow.camera.bottom = -55;
+  sun.shadow.bias = -0.0015;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0x7f9bff, 0.55);
+  const fill = new THREE.DirectionalLight(0x7f9bff, 0.2);
   fill.position.set(-30, 22, 30);
   scene.add(fill);
 
@@ -315,6 +493,7 @@ const glLoader = new GLTFLoader();
 const DRESSING = [
   { f: 'm725_ambulance.glb',  x: 19.5, z: -11.5, yaw: 0.6,  len: 5.6 },
   { f: 'old_rusty_car_2.glb', x: -16.5, z: 14.5, yaw: -1.05, len: 4.9 },
+  { f: 'nfs_garage.glb',      x: -26,   z: -22,   yaw: 0.85,  len: 13 },
 ];
 
 // غنائم على الأرض: تقرب منها تاخدها وتحلّي ضربتك
@@ -348,7 +527,17 @@ export async function loadSetDressing(scene, shadowTex) {
     try {
       const g = await glLoader.loadAsync('./models/' + d.f);
       const m = g.scene;
-      m.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; if (o.material) o.material.envMapIntensity = 0.6; } });
+      m.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        o.castShadow = false; o.receiveShadow = false;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const mt of mats) {
+          if (mt.metalness !== undefined) mt.metalness = Math.min(mt.metalness, 0.55);
+          if (mt.roughness !== undefined) mt.roughness = Math.max(0.28, Math.min(0.95, mt.roughness));
+          mt.envMapIntensity = 1.0;
+          mt.needsUpdate = true;
+        }
+      });
       fitModel(m, d.len);
       const y = terrainH(d.x, d.z);
       m.position.x = d.x; m.position.z = d.z; m.position.y += y;
