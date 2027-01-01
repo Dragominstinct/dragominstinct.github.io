@@ -1,5 +1,5 @@
 // يخلي اللعبة تشتغل أوفلاين بعد أول تحميل
-const CACHE = 'last-one-standing-v7';
+const CACHE = 'last-one-standing-v12';
 const CORE = [
   './',
   './index.html',

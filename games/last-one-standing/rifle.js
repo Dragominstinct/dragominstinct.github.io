@@ -106,11 +106,11 @@ export function makeRifle(scale = 1) {
       transparent: true,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
-      depthTest: false,
+      depthTest: true,
     })
   );
   flash.position.set(0, 0.012, 0.80);
-  flash.scale.setScalar(0.42);
+  flash.scale.setScalar(0.26);
   flash.visible = false;
   mesh.add(flash);
   mesh.userData.flash = flash;

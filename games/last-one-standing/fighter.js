@@ -113,11 +113,32 @@ export class Fighter {
     });
     this.model = model;
     this.baseModelY = model ? model.position.y : 0;
+    model.updateMatrixWorld(true);
+    const bb = new THREE.Box3().setFromObject(model);
+    this.height = Math.max(0.9, bb.max.y - bb.min.y);
     this.root = new THREE.Group();
     this.root.add(model);
     const box = new THREE.Box3().setFromObject(model);
-    this.height = Math.max(1.3, box.max.y - box.min.y);
+    this.height = Math.max(0.9, box.max.y - box.min.y);
     scene.add(this.root);
+    // سيف اللاعب (مرئي في وضع السيف)
+    if (isPlayer) {
+      const sword = new THREE.Group();
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0xdfe6ee, metalness: 0.85, roughness: 0.3 });
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.022, 0.78), bladeMat);
+      blade.position.z = 0.46;
+      const guard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 0.06), new THREE.MeshStandardMaterial({ color: 0x9a7a30, metalness: 0.7, roughness: 0.45 }));
+      guard.position.z = 0.10;
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.2, 8), new THREE.MeshStandardMaterial({ color: 0x3a2a1c, roughness: 0.95 }));
+      grip.rotation.x = Math.PI / 2; grip.position.z = -0.02;
+      sword.add(blade, guard, grip);
+      sword.visible = false;
+      sword.userData.rot = { x: 0.1, y: 0, z: -0.55 };
+      sword.userData.off = { x: 0.34, y: 0.06, z: 0.1 };
+      this.root.add(sword);
+      this.swordMesh = sword;
+    }
+
 
     // ظل بيضاوي تحت الشخصية
     this.shadow = new THREE.Mesh(
@@ -246,7 +267,7 @@ export class Fighter {
     if (!this.alive || this.attackCd > 0) return false;
     this.attackCd = this.isPlayer ? 0.55 : 0.95;
     this.attackWindup = 0.17;
-    if ((this.meleeMul || 1) > 1) this.swingT = this.swingDur;
+    if (this.mode === 'sword') { this.swingDur = 0.28; this.swingT = this.swingDur; }
     this.play('attack', 0.07, true, 1.9);
     return true;
   }
@@ -413,7 +434,7 @@ export class Fighter {
 
   // السلاح الملتقط بيتحرك مع الإيد، لكن اتجاهه ثابت مع جسم اللاعب
   updateWeapon(dt) {
-    const w = this.weapon;
+    const w = this.mode === 'sword' ? (this.swordMesh || this.weapon) : this.weapon;
     if (!w || !this.handBone) return;
     this.handBone.updateWorldMatrix(true, false);
     this.handBone.getWorldPosition(this._v1);

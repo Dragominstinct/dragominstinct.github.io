@@ -177,6 +177,7 @@ function buildProps(scene) {
   rocks.instanceMatrix.needsUpdate = true;
   if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
   scene.add(rocks);
+  rocks.castShadow = false;
   blockers.push(rocks);
 
   // شجر ميت — جزع + تاج
@@ -232,6 +233,7 @@ function buildProps(scene) {
   leaves.instanceMatrix.needsUpdate = true;
   if (leaves.instanceColor) leaves.instanceColor.needsUpdate = true;
   scene.add(trunks, leaves);
+  leaves.castShadow = false;
   blockers.push(trunks, leaves);
 
   // صناديق
@@ -256,6 +258,7 @@ function buildProps(scene) {
   crates.instanceMatrix.needsUpdate = true;
   if (crates.instanceColor) crates.instanceColor.needsUpdate = true;
   scene.add(crates);
+  crates.castShadow = false;
   blockers.push(crates);
 
   // براميل
@@ -279,6 +282,7 @@ function buildProps(scene) {
   barrels.instanceMatrix.needsUpdate = true;
   if (barrels.instanceColor) barrels.instanceColor.needsUpdate = true;
   scene.add(barrels);
+  barrels.castShadow = false;
   blockers.push(barrels);
 
   // ==== غطاء ميدان: كونتينرات وحواجز خرسانة وحوائط وأكوام صناديق ====
@@ -301,14 +305,14 @@ function buildProps(scene) {
     coverDefs.push({ type: 'crates', x: Math.cos(a) * rad, z: Math.sin(a) * rad, yaw: Math.random() * 6.28, r: 1.3 });
   }
   const coverGeos = {
-    container: new THREE.BoxGeometry(6.4, 2.6, 2.5),
+    container: new THREE.BoxGeometry(6.4, 1.75, 2.5),
     barrier: new THREE.BoxGeometry(2.6, 1.05, 0.45),
-    wall: new THREE.BoxGeometry(7.6, 2.3, 0.42),
+    wall: new THREE.BoxGeometry(7.6, 1.6, 0.42),
     crates: new THREE.BoxGeometry(1.15, 1.15, 1.15),
   };
-  coverGeos.container.translate(0, 1.3, 0);
+  coverGeos.container.translate(0, 0.875, 0);
   coverGeos.barrier.translate(0, 0.525, 0);
-  coverGeos.wall.translate(0, 1.15, 0);
+  coverGeos.wall.translate(0, 0.8, 0);
   coverGeos.crates.translate(0, 0.575, 0);
   const mkTex = (draw, rep) => {
     const c = document.createElement('canvas');
@@ -418,18 +422,224 @@ function buildProps(scene) {
   tufts.count = un;
   tufts.instanceMatrix.needsUpdate = true;
   if (tufts.instanceColor) tufts.instanceColor.needsUpdate = true;
+  tufts.castShadow = false;
   scene.add(tufts);
 
   return props;
+}
+
+
+/* ================= الساحة: ورشة + مبنى تاني + بيوت + عربيات + طرق ================= */
+export const paths = [];
+
+function segDist(px, pz, s) {
+  const dx = s.x2 - s.x1, dz = s.z2 - s.z1;
+  const L = dx * dx + dz * dz || 1;
+  let t = ((px - s.x1) * dx + (pz - s.z1) * dz) / L;
+  t = clamp(t, 0, 1);
+  return Math.hypot(px - (s.x1 + dx * t), pz - (s.z1 + dz * t));
+}
+
+// نوع الأرضية تحت رجل اللاعب: تراب على الطرق، حشيش في الباقي
+export function surfaceAt(x, z) {
+  for (const s of paths) if (segDist(x, z, s) < s.w * 0.5 + 0.35) return 'dirt';
+  return 'grass';
+}
+
+export function buildArena(scene, props, blockers) {
+  const boxes = [];   // {x,y,z,w,h,d,yaw,color}
+  const add = (x, y, z, w, h, d, yaw, color) => boxes.push({ x, y, z, w, h, d, yaw, color });
+
+  const CONC = 0x9c968a, CONC_D = 0x7d776c, ROOF = 0x9aa0a8, WOOD = 0x8a6a4a,
+    WALL1 = 0xbda98c, WALL2 = 0xa89c86, WALL3 = 0xc2b49a, GLASS = 0x2b3644, TRIM = 0x4a4438;
+
+  // ورشة (nfs_garage): قاعة كبيرة بباب قدام واسع + سقف + لافتة
+  function garage(cx, cz, yaw) {
+    const y = terrainH(cx, cz);
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const at = (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c];
+    const W = 11, D = 8, H = 4.8;
+    // حيطة ورا + جنبين
+    let p = at(0, -D / 2); add(p[0], y + H / 2, p[1], W, H, 0.5, yaw, CONC_D);
+    p = at(-W / 2, 0); add(p[0], y + H / 2, p[1], 0.5, H, D, yaw, CONC);
+    p = at(W / 2, 0); add(p[0], y + H / 2, p[1], 0.5, H, D, yaw, CONC);
+    // واجهة ببابين (عمودين + كوبري فوق)
+    p = at(-W / 2 + 1.6, D / 2); add(p[0], y + H / 2, p[1], 3.2, H, 0.5, yaw, CONC);
+    p = at(W / 2 - 1.6, D / 2); add(p[0], y + H / 2, p[1], 3.2, H, 0.5, yaw, CONC);
+    p = at(0, D / 2); add(p[0], y + H - 0.55, p[1], W - 6.4, 1.1, 0.5, yaw, CONC);
+    // سقف + لافتة
+    p = at(0, 0); add(p[0], y + H + 0.15, p[1], W + 0.8, 0.35, D + 0.8, yaw, ROOF);
+    p = at(0, D / 2 + 0.1); add(p[0], y + H + 0.75, p[1], W * 0.62, 0.9, 0.3, yaw, 0xd9a13a);
+    // رفوف جوّه (حواجز تغطي)
+    p = at(-2.4, -1.2); add(p[0], y + 0.9, p[1], 3.4, 1.8, 1.0, yaw, WOOD);
+    p = at(2.6, -1.4); add(p[0], y + 0.8, p[1], 3.0, 1.6, 1.0, yaw, WOOD);
+    props.push({ x: cx, z: cz, r: 7.0 });
+    return { cx, cz, yaw, H, W, D };
+  }
+
+  // مبنى دورين
+  function tower(cx, cz, yaw) {
+    const y = terrainH(cx, cz);
+    const W = 8.5, D = 7, H = 6.4;
+    add(cx, y + H / 2, cz, W, H, D, yaw, WALL2);
+    add(cx, y + H + 0.2, cz, W + 0.9, 0.4, D + 0.9, yaw, ROOF);
+    // شرايط شبابيك على الواجهتين
+    for (let f = 0; f < 2; f++) {
+      for (let i = 0; i < 3; i++) {
+        const lx = -W / 2 + 1.6 + i * 2.6, ly = y + 1.5 + f * 2.6;
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        add(cx + lx * c + (D / 2 + 0.08) * s, ly, cz - lx * s + (D / 2 + 0.08) * c, 1.3, 1.1, 0.2, yaw, GLASS);
+        add(cx + lx * c - (D / 2 + 0.08) * s, ly, cz - lx * s - (D / 2 + 0.08) * c, 1.3, 1.1, 0.2, yaw, GLASS);
+      }
+    }
+    // مدخل بارز
+    add(cx, y + 1.3, cz + (D / 2 + 0.5), 2.0, 2.6, 1.1, yaw, TRIM);
+    props.push({ x: cx, z: cz, r: 6.0 });
+    return { cx, cz, yaw };
+  }
+
+  // بيت صغير بسقف جمالون
+  function house(cx, cz, yaw, col) {
+    const y = terrainH(cx, cz);
+    const W = 4.6, D = 3.8, H = 3.0;
+    add(cx, y + H / 2, cz, W, H, D, yaw, col);
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    add(cx + 0.9 * s, y + H + 0.42, cz + 0.9 * c, W + 0.5, 0.22, D * 0.62, yaw, 0x8b4a3a);
+    add(cx - 0.9 * s, y + H + 0.42, cz - 0.9 * c, W + 0.5, 0.22, D * 0.62, yaw, 0x7a4234);
+    add(cx + (D / 2 + 0.05) * s, y + 1.15, cz + (D / 2 + 0.05) * c, 1.0, 1.9, 0.18, yaw, TRIM);
+    props.push({ x: cx, z: cz, r: 3.2 });
+  }
+
+  // عربية محطمة (بودي + كابينة + عجل)
+  const wheels = [];
+  function car(cx, cz, yaw, col) {
+    const y = terrainH(cx, cz);
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    add(cx, y + 0.62, cz, 1.9, 0.72, 4.2, yaw, col);
+    add(cx - 0.1 * s, y + 1.16, cz - 0.1 * c, 1.7, 0.62, 2.1, yaw, col);
+    add(cx + 0.0, y + 1.02, cz, 1.72, 0.5, 2.0, yaw, GLASS);
+    for (const sx of [-0.95, 0.95]) for (const sz of [-1.35, 1.35]) {
+      wheels.push({ x: cx + sx * c + sz * s, y: y + 0.34, z: cz - sx * s + sz * c, yaw });
+    }
+    props.push({ x: cx, z: cz, r: 2.1 });
+  }
+
+  garage(-40.0, 13.0, 0.9);
+  tower(37.5, -9.0, -1.1);
+  // تجمعين سكن
+  house(6.0, -41.0, 0.2, WALL1); house(10.4, -44.2, 0.75, WALL3); house(1.8, -44.6, -0.5, WALL2);
+  // عربيات على الطرق
+  car(2.6, -3.4, 0.5, 0x7d3a34); car(-4.2, 4.0, 1.9, 0x35506b); car(7.4, 3.2, -0.9, 0x6a6a5a);
+  car(-6.0, -6.6, 2.6, 0x4a5a44); car(18.0, 2.0, 0.2, 0x8a6a3a);
+
+  // طريق واحد متعرّج — شريط واحد مستمر (ribbon) بحواف ناعمة، مش مضلعات متقاطعة
+  const P = [[-1, -30], [2, -21], [-3, -12], [-1.5, -4], [2.5, 4], [1.5, 12], [-3, 20], [0, 29]];
+  const HALF = 2.4;                       // نص العرض المرئي (٦ م مع التلاشي)
+  const pts = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const [x1, z1] = P[i], [x2, z2] = P[i + 1];
+    const steps = 4;
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      pts.push([x1 + (x2 - x1) * t, z1 + (z2 - z1) * t]);
+    }
+  }
+  pts.push(P[P.length - 1]);
+  const pos = [], uv = [], idx = [];
+  let run = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const q = pts[Math.min(i + 1, pts.length - 1)];
+    const o = pts[Math.max(i - 1, 0)];
+    let dx = q[0] - o[0], dz = q[1] - o[1];
+    const L = Math.hypot(dx, dz) || 1;
+    dx /= L; dz /= L;
+    const nx = -dz, nz = dx;
+    if (i > 0) run += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1]);
+    for (const sgn of [-1, 1]) {
+      const wx = p[0] + nx * HALF * sgn, wz = p[1] + nz * HALF * sgn;
+      pos.push(wx, terrainH(wx, wz) + 0.05, wz);
+      uv.push(sgn < 0 ? 0 : 1, run / 6);
+    }
+    if (i < pts.length - 1) {
+      const a = i * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
+  const roadGeo = new THREE.BufferGeometry();
+  roadGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  roadGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  roadGeo.setIndex(idx);
+  roadGeo.computeVertexNormals();
+  const roadAlpha = (() => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 8;
+    const x = c.getContext('2d');
+    const g = x.createLinearGradient(0, 0, 64, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.34, 'rgba(255,255,255,0.92)');
+    g.addColorStop(0.66, 'rgba(255,255,255,0.92)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 8);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  })();
+  const roadMat = new THREE.MeshLambertMaterial({
+    color: 0xa89a7c, alphaMap: roadAlpha, transparent: true, opacity: 0.85,
+    depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    side: THREE.DoubleSide,
+  });
+  const roads = new THREE.Mesh(roadGeo, roadMat);
+  roads.receiveShadow = false;
+  roads.frustumCulled = false;
+  scene.add(roads);
+  paths.length = 0;
+  for (let i = 0; i < P.length - 1; i++) paths.push({ x1: P[i][0], z1: P[i][1], x2: P[i + 1][0], z2: P[i + 1][1], w: HALF * 2 });
+
+  // كل المباني في draw call واحد (صندوق واحد بمقاسات مختلفة)
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+  const boxMat = new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true });
+  const mesh = new THREE.InstancedMesh(boxGeo, boxMat, boxes.length);
+  const col = new THREE.Color();
+  boxes.forEach((b, i) => {
+    q.setFromEuler(new THREE.Euler(0, b.yaw, 0));
+    v.set(b.x, b.y, b.z); sc.set(b.w, b.h, b.d);
+    m4.compose(v, q, sc);
+    mesh.setMatrixAt(i, m4);
+    mesh.setColorAt(i, col.setHex(b.color));
+  });
+  mesh.instanceMatrix.needsUpdate = true;
+  if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh);
+  blockers.push(mesh);
+
+  // العجل
+  const wheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.22, 8);
+  wheelGeo.rotateZ(Math.PI / 2);
+  const wheelMat = new THREE.MeshLambertMaterial({ color: 0x22242a });
+  const wm = new THREE.InstancedMesh(wheelGeo, wheelMat, wheels.length);
+  wheels.forEach((wh, i) => {
+    q.setFromEuler(new THREE.Euler(0, wh.yaw, 0));
+    v.set(wh.x, wh.y, wh.z); sc.set(1, 1, 1);
+    m4.compose(v, q, sc);
+    wm.setMatrixAt(i, m4);
+  });
+  wm.instanceMatrix.needsUpdate = true;
+  scene.add(wm);
+
+  return { boxes: boxes.length };
 }
 
 export function buildWorld(scene) {
   scene.fog = new THREE.Fog(0x5a6f9e, 34, 140);
   buildSky(scene);
 
-  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x6d5a3d, 0.5);
+  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x7a6a4d, 1.05);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2b8, 2.6);
+  const sun = new THREE.DirectionalLight(0xffe2b8, 2.15);
   sun.position.set(38, 55, -26);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -439,12 +649,13 @@ export function buildWorld(scene) {
   sun.shadow.camera.top = 55; sun.shadow.camera.bottom = -55;
   sun.shadow.bias = -0.0015;
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0x7f9bff, 0.2);
+  const fill = new THREE.DirectionalLight(0x8fa8ff, 0.5);
   fill.position.set(-30, 22, 30);
   scene.add(fill);
 
   buildGround(scene);
   const props = buildProps(scene);
+  buildArena(scene, props, blockers);
 
   // جدار الدائرة
   const wallGeo = new THREE.CylinderGeometry(1, 1, 30, 80, 1, true);
@@ -493,7 +704,7 @@ const glLoader = new GLTFLoader();
 const DRESSING = [
   { f: 'm725_ambulance.glb',  x: 19.5, z: -11.5, yaw: 0.6,  len: 5.6 },
   { f: 'old_rusty_car_2.glb', x: -16.5, z: 14.5, yaw: -1.05, len: 4.9 },
-  { f: 'nfs_garage.glb',      x: -26,   z: -22,   yaw: 0.85,  len: 13 },
+
 ];
 
 // غنائم على الأرض: تقرب منها تاخدها وتحلّي ضربتك
@@ -555,6 +766,14 @@ export async function loadSetDressing(scene, shadowTex) {
     try {
       const g = await glLoader.loadAsync('./models/' + def.f);
       const m = g.scene;
+      // منع أي توهج أحمر قوي من الموديل — الآيتم يبان عادي على الأرض
+      m.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const mt of mats) {
+          if (mt.emissive) { mt.emissiveIntensity = Math.min(mt.emissiveIntensity || 1, 0.3); mt.needsUpdate = true; }
+        }
+      });
       fitModel(m, def.len);
       const y = terrainH(def.x, def.z);
       const holder = new THREE.Group();

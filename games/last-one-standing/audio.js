@@ -62,9 +62,62 @@ export class Sfx {
   }
 
   swing() { this._noise(0.16, 1700, 1.2, 0.16); }
-  step(hard) {
-    this._noise(0.075, hard ? 1100 : 700, 1.3, hard ? 0.13 : 0.075);
-    this._tone(72, 0.075, hard ? 0.11 : 0.06, 'sine', 42);
+  // خطوة: grass = حشيش ناعم، dirt = تراب/حجر أصلب
+  step(hard, surface) {
+    const dirt = surface === 'dirt';
+    const f = dirt ? (hard ? 1500 : 1050) : (hard ? 900 : 560);
+    this._noise(0.075, f, 1.3, (hard ? 0.13 : 0.075) * (dirt ? 1.15 : 1));
+    this._tone(dirt ? 92 : 68, 0.07, hard ? 0.1 : 0.055, 'sine', dirt ? 60 : 40);
+    if (dirt) this._noise(0.05, 3400, 2.4, 0.035);
+  }
+  // طلقة عدت جنب ودنك
+  whizz() {
+    if (!this.ctx || this.muted) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = this.noiseBuf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.Q.value = 3.2;
+    const t = this.t;
+    f.frequency.setValueAtTime(2600, t);
+    f.frequency.exponentialRampToValueAtTime(700, t + 0.16);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t); src.stop(t + 0.2);
+  }
+  // ريح الميدان — لوب هادي
+  wind(on) {
+    if (!this.ctx) return;
+    if (on && !this._wind) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf; src.loop = true;
+      const f = this.ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = 620;
+      const g = this.ctx.createGain(); g.gain.value = 0;
+      g.gain.linearRampToValueAtTime(0.05, this.t + 2.5);
+      const lfo = this.ctx.createOscillator(); lfo.frequency.value = 0.09;
+      const lg = this.ctx.createGain(); lg.gain.value = 0.022;
+      lfo.connect(lg); lg.connect(g.gain);
+      src.connect(f); f.connect(g); g.connect(this.master);
+      src.start(); lfo.start();
+      this._wind = { src, g, lfo };
+    } else if (!on && this._wind) {
+      const w = this._wind;
+      w.g.gain.linearRampToValueAtTime(0, this.t + 1.2);
+      setTimeout(() => { try { w.src.stop(); w.lfo.stop(); } catch (e) {} }, 1500);
+      this._wind = null;
+    }
+  }
+  // نبضة قلب — لما الصحة تحت
+  heartbeat(hard) {
+    this._tone(hard ? 62 : 54, 0.11, hard ? 0.3 : 0.2, 'sine', 38);
+    this._tone(hard ? 54 : 46, 0.13, hard ? 0.24 : 0.15, 'sine', 32, 0.19);
+  }
+  setMuted(on) {
+    this.muted = !!on;
+    if (this.master) this.master.gain.value = on ? 0 : 0.55;
   }
   shot() {
     this._noise(0.09, 2400, 0.8, 0.42);
@@ -74,6 +127,14 @@ export class Sfx {
   hit() {
     this._noise(0.13, 420, 0.9, 0.34);
     this._tone(150, 0.13, 0.3, 'sine', 60);
+  }
+  head() {
+    this._tone(1180, 0.1, 0.22, 'triangle', 1500);
+    this._noise(0.06, 2600, 1.6, 0.16);
+  }
+  kill() {
+    this._tone(880, 0.09, 0.2, 'triangle', 1320);
+    this._tone(1320, 0.16, 0.18, 'sine', null, 0.07);
   }
   hurt() {
     this._tone(320, 0.18, 0.22, 'square', 140);
