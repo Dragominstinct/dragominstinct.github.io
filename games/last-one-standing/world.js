@@ -32,22 +32,22 @@ function shadowTexture() {
 }
 
 function buildSky(scene) {
-  const geo = new THREE.SphereGeometry(280, 20, 14);
+  const geo = new THREE.SphereGeometry(280, 40, 28);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
     uniforms: {
-      top: { value: new THREE.Color(0x16243f) },
-      mid: { value: new THREE.Color(0xb3bdca) },
-      bot: { value: new THREE.Color(0xb3bdca) },
+      top: { value: new THREE.Color(0x5b96d4) },
+      mid: { value: new THREE.Color(0xbcd2e8) },
+      bot: { value: new THREE.Color(0xcfd9c8) },
     },
     vertexShader: `varying float vh; void main(){ vh = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
     fragmentShader: `uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying float vh;
       void main(){
         float t = clamp(vh * 0.5 + 0.5, 0.0, 1.0);
         float up = clamp((t - 0.5) * 2.0, 0.0, 1.0);
-        vec3 c = mix(mid, top, pow(up, 0.85));
+        vec3 c = mix(mid, top, pow(up, 1.05));
         gl_FragColor = vec4(c, 1.0);
       }`,
   });
@@ -288,7 +288,7 @@ function buildProps(scene) {
   // ==== غطاء ميدان: كونتينرات وحواجز خرسانة وحوائط وأكوام صناديق ====
   const coverDefs = [];
   const CONC = [0x9aa3ad, 0x8b95a0, 0xa4adb6];
-  const CONT = [0x3f6f8f, 0x8f4a3f, 0x466b4a, 0x8a7a4a];
+  const CONT = [0x6f9ab8, 0xb0705f, 0x74a077, 0xb8a06a];
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2 + 0.55;
     const rad = 20 + (i % 3) * 8;
@@ -510,17 +510,10 @@ export function buildArena(scene, props, blockers) {
     props.push({ x: cx, z: cz, r: 3.2 });
   }
 
-  // عربية محطمة (بودي + كابينة + عجل)
+  // عربية محطمة: موديل حمو الحقيقي (old_rusty_car_2) بيتحط في الأماكن دي
   const wheels = [];
   function car(cx, cz, yaw, col) {
-    const y = terrainH(cx, cz);
-    const c = Math.cos(yaw), s = Math.sin(yaw);
-    add(cx, y + 0.62, cz, 1.9, 0.72, 4.2, yaw, col);
-    add(cx - 0.1 * s, y + 1.16, cz - 0.1 * c, 1.7, 0.62, 2.1, yaw, col);
-    add(cx + 0.0, y + 1.02, cz, 1.72, 0.5, 2.0, yaw, GLASS);
-    for (const sx of [-0.95, 0.95]) for (const sz of [-1.35, 1.35]) {
-      wheels.push({ x: cx + sx * c + sz * s, y: y + 0.34, z: cz - sx * s + sz * c, yaw });
-    }
+    carSpots.push({ x: cx, z: cz, yaw, col });
     props.push({ x: cx, z: cz, r: 2.1 });
   }
 
@@ -637,9 +630,9 @@ export function buildWorld(scene) {
   scene.fog = new THREE.Fog(0x5a6f9e, 34, 140);
   buildSky(scene);
 
-  const hemi = new THREE.HemisphereLight(0xbcd2ff, 0x7a6a4d, 1.05);
+  const hemi = new THREE.HemisphereLight(0xc6d8ff, 0x8a7a58, 1.5);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffe2b8, 2.15);
+  const sun = new THREE.DirectionalLight(0xffe6c4, 2.0);
   sun.position.set(38, 55, -26);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -715,6 +708,7 @@ const LOOT_DEF = [
 
 export const loot = [];
 export const blockers = [];
+export const carSpots = [];
 
 function fitModel(obj, targetLen) {
   const box = new THREE.Box3().setFromObject(obj);
@@ -740,6 +734,9 @@ export async function loadSetDressing(scene, shadowTex) {
       const m = g.scene;
       m.traverse((o) => {
         if (!o.isMesh || !o.material) return;
+        o.geometry.computeBoundingBox();
+        const bs = o.geometry.boundingBox.getSize(new THREE.Vector3());
+        if (bs.y < 0.03) { o.visible = false; return; }
         o.castShadow = false; o.receiveShadow = false;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const mt of mats) {
@@ -761,6 +758,34 @@ export async function loadSetDressing(scene, shadowTex) {
       scene.add(sh);
     } catch (e) { console.warn('dressing failed', d.f, e); }
   }
+
+  // عربيات حمو: كلونات من نفس الموديل في أماكن العربيات القديمة
+  try {
+    const g = await glLoader.loadAsync('./models/old_rusty_car_2.glb');
+    for (const sp of carSpots) {
+      const m = g.scene.clone(true);
+      m.traverse((o) => {
+        if (!o.isMesh || !o.material) return;
+        // نرمي أي بلاك مدمج في الموديل (ظل مسطح) — بيطلع مستطيل أبيض
+        o.geometry.computeBoundingBox();
+        const bs = o.geometry.boundingBox.getSize(new THREE.Vector3());
+        if (bs.y < 0.03) { o.visible = false; return; }
+        o.castShadow = true; o.receiveShadow = false;
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const mt of mats) { if (mt.roughness !== undefined) mt.roughness = Math.max(0.4, mt.roughness); }
+      });
+      fitModel(m, 4.4);
+      const y = terrainH(sp.x, sp.z);
+      m.position.x = sp.x; m.position.z = sp.z; m.position.y += y;
+      m.rotation.y = sp.yaw + Math.PI / 2;
+      scene.add(m);
+      blockers.push(m);
+      const sh = blobShadow(shadowTex, 4.4 * 0.85, 4.4 * 0.55);
+      sh.position.set(sp.x, y + 0.04, sp.z);
+      sh.rotation.y = sp.yaw;
+      scene.add(sh);
+    }
+  } catch (e) { console.warn('cars failed', e && e.message); }
 
   for (const def of LOOT_DEF) {
     try {

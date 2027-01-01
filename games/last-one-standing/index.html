@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-build="20270101-11">
+<html lang="ar" dir="rtl" data-build="20270101-15">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -82,6 +82,11 @@
     transition:transform .07s;display:flex;align-items:center;justify-content:center;line-height:1}
   #atk:active,#atk.hit{transform:scale(.92);filter:brightness(1.25)}
 
+  #dmgLayer{position:fixed;inset:0;pointer-events:none;z-index:22;overflow:hidden}
+  .dmgnum{position:absolute;left:0;top:0;font-weight:900;font-size:17px;color:#ffe07a;
+    text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;
+    will-change:transform,opacity}
+  .dmgnum.crit{color:#ff6b5e;font-size:22px}
   #btnMute{position:absolute;bottom:calc(150px + env(safe-area-inset-bottom));left:calc(14px + env(safe-area-inset-left));
     width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.28);
     background:rgba(10,16,34,.55);color:#fff;font-size:17px;line-height:1;display:none;
@@ -201,7 +206,8 @@
   <div id="dmgdir"></div>
   <div id="toast"></div>
   <button id="btnMute">🔊</button>
-  <div id="ver">الإصدار 1.5.3</div>
+  <div id="dmgLayer"></div>
+  <div id="ver">الإصدار 1.5.4</div>
 </div>
 
 <div id="countdown"></div>
@@ -246,7 +252,7 @@
     </div>
   </div>
 
-  <div class="lb-ver">v1.5.3 · build 20270101-11</div>
+  <div class="lb-ver">v1.5.4 · build 20270101-15</div>
 
   <div class="lb-tools">
     <button class="lb-round lb-panel" data-t="الأصدقاء"><svg><use href="#i-friends"/></svg></button>

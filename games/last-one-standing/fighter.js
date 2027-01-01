@@ -3,12 +3,21 @@ import { GLTFLoader } from './vendor/jsm/loaders/GLTFLoader.js';
 import { clone as skeletonClone } from './vendor/jsm/utils/SkeletonUtils.js';
 import { terrainH } from './world.js';
 import { makeRifle } from './rifle.js';
+import { Rig } from './rig.js';
 
 const loader = new GLTFLoader();
 const cache = new Map();
 
 // موديلات حمو مش بنفس مقياس شخصيات الباك — بنظبط طولها هنا
 const FIXED_HEIGHT = { 'truffle_man.glb': 1.55, 'malfoy.glb': 1.68 };
+
+// سوكت السلاح: مكان ثابت في مساحة جسم الشخصية (مش محسوب رياضي كل فريم)
+// pos: [يمين, فوق, قدام] — rot: [pitch, yaw, roll]
+const GUN_SOCKET = {
+  'truffle_man.glb': { pos: [0.16, 1.02, 0.30], rot: [-0.05, 0.06, 0], s: 1.0 },
+  'malfoy.glb':      { pos: [0.18, 1.22, 0.24], rot: [-0.05, 0.06, 0], s: 1.0 },
+  default:           { pos: [0.19, 1.22, 0.20], rot: [-0.05, 0.08, 0], s: 1.0 },
+};
 
 export function loadCharacter(file) {
   if (cache.has(file)) return Promise.resolve(cache.get(file));
@@ -69,13 +78,13 @@ function buildActions(clips) {
   return out;
 }
 
-const shadowGeo = new THREE.PlaneGeometry(1.6, 1.6);
+const shadowGeo = new THREE.PlaneGeometry(1.95, 1.95);
 shadowGeo.rotateX(-Math.PI / 2);
 
 let nextId = 1;
 
 export class Fighter {
-  constructor({ file, gltf, isPlayer, shadowTex, scene, name }) {
+  constructor({ file, gltf, isPlayer, shadowTex, scene, name, tint }) {
     this.id = nextId++;
     this.file = file;
     this.name = name || file.replace('.glb', '');
@@ -111,6 +120,11 @@ export class Fighter {
         }
       }
     });
+    if (tint) {
+      for (const m of this.mats) {
+        if (m.color) m.color.offsetHSL(tint, 0.06, 0.02);
+      }
+    }
     this.model = model;
     this.baseModelY = model ? model.position.y : 0;
     model.updateMatrixWorld(true);
@@ -121,6 +135,10 @@ export class Fighter {
     const box = new THREE.Box3().setFromObject(model);
     this.height = Math.max(0.9, box.max.y - box.min.y);
     scene.add(this.root);
+    try {
+      this.rig = new Rig(model);
+      if (window.__rigs) window.__rigs[file] = this.rig.report();
+    } catch (e) { this.rig = null; console.warn('rig fail', file, e && e.message); }
     // سيف اللاعب (مرئي في وضع السيف)
     if (isPlayer) {
       const sword = new THREE.Group();
@@ -133,6 +151,7 @@ export class Fighter {
       grip.rotation.x = Math.PI / 2; grip.position.z = -0.02;
       sword.add(blade, guard, grip);
       sword.visible = false;
+      this.cubeSword = sword;
       sword.userData.rot = { x: 0.1, y: 0, z: -0.55 };
       sword.userData.off = { x: 0.34, y: 0.06, z: 0.1 };
       this.root.add(sword);
@@ -143,7 +162,7 @@ export class Fighter {
     // ظل بيضاوي تحت الشخصية
     this.shadow = new THREE.Mesh(
       shadowGeo,
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.8 })
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, opacity: 0.95 })
     );
     this.shadow.renderOrder = 1;
     scene.add(this.shadow);
@@ -207,26 +226,23 @@ export class Fighter {
     // بندقية في إيد اليمين
     this.handBone = null;
     model.traverse((o) => {
-      if (o.isBone && !this.handBone && /^Mao_D$/i.test(o.name)) this.handBone = o;
+      if (o.isBone && !this.handBone && /^(Mao_D|Hand_R|Right_wrist|Hand_R_024)$/i.test(o.name)) this.handBone = o;
     });
     if (!this.handBone) {
       model.traverse((o) => {
-        if (o.isBone && /mao|hand/i.test(o.name)) this.handBone = this.handBone || o;
+        if (o.isBone && /mao|hand|wrist/i.test(o.name)) this.handBone = this.handBone || o;
       });
     }
     this.rifle = makeRifle(0.85);
     this.recoil = 0;
     this.swingT = 0;
     this.swingDur = 0.26;
-    if (this.handBone) {
-      this.rifle.position.set(0.03, -0.03, 0.03);
-      this.handBone.add(this.rifle);
-    } else {
-      // مفيش عظمة إيد: البندقية تتحط على الجسم نفسه (مش على الموديل عشان مقياسه)
-      this.rifle.position.set(0.34, 1.02, 0.3);
-      this.rifle.rotation.y = 0.25;
-      this.root.add(this.rifle);
-    }
+    // السلاح على سوكت ثابت في جسم الشخصية — بيبان من ورا ومن قدام ومش بيختفي جوه الجسم
+    this.socket = GUN_SOCKET[file] || GUN_SOCKET.default;
+    this.root.add(this.rifle);
+    this.rifle.position.set(this.socket.pos[0], this.socket.pos[1], this.socket.pos[2]);
+    this.rifle.rotation.set(this.socket.rot[0], this.socket.rot[1], this.socket.rot[2]);
+    this.rifle.scale.setScalar(this.socket.s || 1);
     this._q1 = new THREE.Quaternion();
     this._q2 = new THREE.Quaternion();
     this._q3 = new THREE.Quaternion();
@@ -361,7 +377,7 @@ export class Fighter {
     this.root.rotation.y = this.visYaw;
 
     // حركة إجرائية للموديلات اللي مالهاش كليبات: بوب + ميل + تمايل
-    if (this.rigless && this.model) {
+    if (this.rigless && this.model && !(this.rig && this.rig.ok)) {
       const moving = sp > 0.35;
       const amp = moving ? Math.min(1, sp / 3.4) : 0;
       this.gait += dt * (3.2 + sp * 2.6);
@@ -429,12 +445,62 @@ export class Fighter {
 
     this.updateRifle(dt);
     this.updateWeapon(dt);
+    if (this.rig && this.rig.ok) {
+      this.rig.update(dt, {
+        speed: sp,
+        aiming: !!this.aiming,
+        ads: !!this.ads,
+        shootT: this.recoil > 0 ? this.recoil : 0,
+        hitT: this.flinchT || 0,
+        dead: !this.alive,
+      });
+    }
     this.mixer.update(dt);
+    if (this.rig && this.rig.bones && this.rig.bones.uaR) {
+      // IK: الإيد اليمين على المقبض والشمال على مقدمة السلاح (نقاط في مساحة الجسم)
+      const b = this.socket || GUN_SOCKET.default;
+      const aimK = this.adsMode ? 1 : (this.aiming ? 0.35 : 0);
+      const gx = b.pos[0] * (1 - 0.42 * aimK);
+      const gy = b.pos[1] + 0.08 * aimK;
+      const gz = b.pos[2];
+      if (this.mode === 'sword' && this.swordHands) {
+        this.rig.ikHands(this.swordHands.r, this.swordHands.l);
+      } else {
+        this.rig.ikHands(
+          new THREE.Vector3(gx, gy, gz),
+          new THREE.Vector3(gx * 0.40, gy + 0.03, gz + 0.34)
+        );
+      }
+    }
   }
 
   // السلاح الملتقط بيتحرك مع الإيد، لكن اتجاهه ثابت مع جسم اللاعب
   updateWeapon(dt) {
-    const w = this.mode === 'sword' ? (this.swordMesh || this.weapon) : this.weapon;
+    if (this.cubeSword && this.weapon) this.cubeSword.visible = false;
+    if (this.mode === 'sword' && this.weapon && this.weapon.isGroup) {
+      // السيف بيتشال على الجنب، النصل لتحت-قدام، والإيدين على المقبض
+      const sw = this.weapon;
+      sw.visible = true;
+      if (this.rifle) this.rifle.visible = false;
+      sw.position.set(0.44, 1.06, 0.22);
+      let sx = -0.95, sy = 0, sz = 0;
+      if (this.swingT > 0) {
+        const k = 1 - this.swingT / this.swingDur;
+        sy = -1.15 + k * 2.3;
+        sx = -0.95 - Math.sin(k * Math.PI) * 0.55;
+        sz = Math.sin(k * Math.PI) * 0.4;
+      }
+      sw.rotation.set(sx, sy, sz);
+      sw.rotateZ(0.30);
+      this.swordHands = {
+        r: new THREE.Vector3(0.40, 1.04, 0.20),
+        l: new THREE.Vector3(0.34, 1.12, 0.14),
+      };
+      return;
+    }
+    if (this.mode !== 'sword' && this.weapon && this.weapon.isGroup) this.weapon.visible = false;
+    if (this.rifle && this.mode !== 'sword') this.rifle.visible = true;
+    const w = this.mode === 'sword' ? (this.weapon || this.swordMesh) : this.weapon;
     if (!w || !this.handBone) return;
     this.handBone.updateWorldMatrix(true, false);
     this.handBone.getWorldPosition(this._v1);
@@ -459,20 +525,15 @@ export class Fighter {
     if (!this.rifle) return;
     if (this.recoil > 0) this.recoil = Math.max(0, this.recoil - dt * 6);
     const k = this.recoil / 0.18;
-    this.rifle.position.z = 0.03 - k * 0.055;
-    this.rifle.position.y = -0.03 + k * 0.012;
-    if (this.handBone) {
-      // البندقية تفضل أفقية في اتجاه وش الشخصية مهما اتحركت الإيد
-      this.handBone.updateWorldMatrix(true, false);
-      this.handBone.getWorldQuaternion(this._q1);
-      this.root.getWorldQuaternion(this._q2);
-      this._tiltEuler.set(-0.10 + k * 0.10, 0.34 * (1 - k), 0);
-      this._aimTilt.setFromEuler(this._tiltEuler);
-      this._q2.multiply(this._aimTilt);
-      if (k > 0) this._q2.multiply(this._q3.setFromEuler(new THREE.Euler(k * 0.5, 0, 0)));
-      this._q3.copy(this._q1).invert().multiply(this._q2);
-      this.rifle.quaternion.copy(this._q3);
-    }
+    const b = this.socket || GUN_SOCKET.default;
+    // تصويب: البندقية تطلع على الكتف وتتقرب من نص الجسم
+    const aimK = this.adsMode ? 1 : (this.aiming ? 0.35 : 0);
+    this.rifle.position.set(
+      b.pos[0] * (1 - 0.45 * aimK),
+      b.pos[1] + 0.10 * aimK - k * 0.012,
+      b.pos[2] - k * 0.06
+    );
+    this.rifle.rotation.set(b.rot[0] + k * 0.16, b.rot[1] * (1 - 0.7 * aimK), b.rot[2]);
     const flash = this.rifle.userData.flash;
     if (flash) {
       if (this.flashT > 0) {

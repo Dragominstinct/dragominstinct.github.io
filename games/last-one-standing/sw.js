@@ -1,11 +1,12 @@
 // يخلي اللعبة تشتغل أوفلاين بعد أول تحميل
-const CACHE = 'last-one-standing-v12';
+const CACHE = 'last-one-standing-v13';
 const CORE = [
   './',
   './index.html',
   './game.js',
   './world.js',
   './fighter.js',
+  './rig.js',
   './audio.js',
   './rifle.js',
   './models-manifest.js',
