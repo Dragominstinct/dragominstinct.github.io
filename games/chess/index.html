@@ -150,6 +150,9 @@ body { display: flex; flex-direction: column; }
 .chips { display: grid; gap: 6px; grid-template-columns: repeat(3, 1fr); }
 .chips.c5 { grid-template-columns: repeat(5, 1fr); }
 .chips.c4 { grid-template-columns: repeat(4, 1fr); }
+.chips.c6 { grid-template-columns: repeat(6, 1fr); }
+.chip.swatch-only { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 2px; }
+.chip.swatch-only .swatch { width: 22px; height: 22px; margin: 0; vertical-align: 0; border-radius: 6px; }
 .chip {
   min-height: 44px; padding: 6px 3px;
   border-radius: 13px; border: 1px solid var(--panel-line);
@@ -291,7 +294,15 @@ button.ghost {
 .sq::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: background 0.12s ease; }
 .sq.last::after { background: var(--hl-last); }
 .sq.sel::after { background: var(--hl-sel); box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35); }
-.sq.check::after { background: radial-gradient(circle at 50% 50%, rgba(226, 70, 50, 0.95) 0%, rgba(226, 70, 50, 0.45) 45%, transparent 72%); }
+.sq.check::after {
+  background: radial-gradient(circle at 50% 50%, rgba(232, 60, 40, 0.98) 0%, rgba(232, 60, 40, 0.62) 38%, rgba(232, 60, 40, 0.16) 58%, transparent 70%);
+  box-shadow: inset 0 0 0 3px rgba(240, 70, 48, 0.9);
+  animation: checkPulse 1.15s ease-in-out infinite;
+}
+@keyframes checkPulse {
+  0%, 100% { box-shadow: inset 0 0 0 3px rgba(240, 70, 48, 0.9); }
+  50% { box-shadow: inset 0 0 0 5px rgba(240, 70, 48, 0.55); }
+}
 .sq.hint::after { background: rgba(116, 211, 143, 0.42); }
 
 .pc {
@@ -311,7 +322,8 @@ button.ghost {
   background: var(--dot); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22); }
 .cap-ring { position: absolute; inset: 4%; border-radius: 50%; border: 5px solid var(--capring); z-index: 3; pointer-events: none; }
 
-.ghost { position: fixed; z-index: 60; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.5)); }
+/* شبح السحب/التحريك: div بس — أزرار .ghost لازم تفضل في مكانها وقابلة للضغط */
+div.ghost { position: fixed; z-index: 60; pointer-events: none; filter: drop-shadow(0 10px 12px rgba(0,0,0,0.5)); }
 
 /* ---------------- اللوحة الجانبية ---------------- */
 #panel { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; width: 100%; min-height: 0; }
@@ -716,7 +728,7 @@ button.ghost {
           <div class="chips" id="times"></div>
         </div>
         <div class="opt-group">
-          <span class="opt-label">شكل اللوحة</span>
+          <span class="opt-label" id="themeLabel">شكل اللوحة</span>
           <div class="chips" id="themes"></div>
         </div>
         <label class="switch"><input type="checkbox" id="coachToggle" checked><span>المدرّب — يحلّل حركتك ويقولك لو خسرت حاجة</span></label>
@@ -1780,6 +1792,18 @@ button.ghost {
 
   var PUID = 0;
 
+  /* خلط لونين — بيستخدم لتدرّج القطعة (فاتح فوق، غامق تحت) */
+  function mixHex(hex, target, amt) {
+    var h = hex.replace('#', ''), t = target.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+    var tr = parseInt(t.slice(0, 2), 16), tg = parseInt(t.slice(2, 4), 16), tb = parseInt(t.slice(4, 6), 16);
+    function m(a, c) { return Math.round(a + (c - a) * amt); }
+    return '#' + [m(r, tr), m(g, tg), m(b, tb)].map(function (v) {
+      v = Math.max(0, Math.min(255, v)); return ('0' + v.toString(16)).slice(-2);
+    }).join('');
+  }
+
   function pieceSVG(type, color, extra) {
     var white = color === E.WHITE;
     var pal = white ? PIECE_PAL.w : PIECE_PAL.b;
@@ -1787,21 +1811,39 @@ button.ghost {
     if (!sh) return '';
     var sw = pal.sw || 2.4;
     var uid = 'pm' + (++PUID);
-    var mask = sh.holes
-      ? '<defs><mask id="' + uid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">' +
-        '<rect x="0" y="0" width="100" height="100" fill="#000"/>' +
-        '<g fill="#fff">' + sh.body + '</g><g fill="#000">' + sh.holes + '</g></mask></defs>'
-      : '';
-    var wrap = sh.holes ? ' mask="url(#' + uid + ')"' : '';
-    return '<svg viewBox="0 0 100 100" width="100%" height="100%" class="' + (extra || '') + '" data-p="' + type + '" data-c="' + (white ? 'w' : 'b') + '" aria-hidden="true">' + mask +
-      '<g' + wrap + '>' +
+    var gid = 'pf' + uid, oid = 'po' + uid;
+    var topFill = white ? '#ffffff' : mixHex(pal.fill, '#ffffff', 0.22);
+    var botFill = white ? mixHex(pal.fill, '#8d9298', 0.13) : mixHex(pal.fill, '#000000', 0.32);
+    var defs =
+      '<defs>' +
+        '<linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="' + topFill + '"/>' +
+          '<stop offset="0.52" stop-color="' + pal.fill + '"/>' +
+          '<stop offset="1" stop-color="' + botFill + '"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + oid + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="rgba(255,255,255,' + (white ? '0.42' : '0.26') + ')"/>' +
+          '<stop offset="0.34" stop-color="rgba(255,255,255,0.04)"/>' +
+          '<stop offset="0.62" stop-color="rgba(0,0,0,0)"/>' +
+          '<stop offset="1" stop-color="rgba(0,0,0,0.16)"/>' +
+        '</linearGradient>' +
+        '<mask id="' + uid + '" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">' +
+          '<rect x="0" y="0" width="100" height="100" fill="#000"/>' +
+          '<g fill="#fff">' + sh.body + '</g>' +
+          (sh.holes ? '<g fill="#000">' + sh.holes + '</g>' : '') +
+        '</mask>' +
+      '</defs>';
+    return '<svg viewBox="0 0 100 100" width="100%" height="100%" class="' + (extra || '') + '" data-p="' + type + '" data-c="' + (white ? 'w' : 'b') + '" aria-hidden="true">' + defs +
       '<g fill="' + pal.stroke + '" stroke="' + pal.stroke + '" stroke-width="' + (sw * 2) + '" stroke-linejoin="round" stroke-linecap="round">' + sh.body + '</g>' +
-      '<g fill="' + pal.fill + '" stroke="none">' + sh.body + '</g>' +
-      (sh.detail ? '<g stroke="' + pal.detail + '" fill="none" style="color:' + pal.detail + '">' + sh.detail + '</g>' : '') +
+      '<g mask="url(#' + uid + ')">' +
+        '<g fill="url(#' + gid + ')" stroke="none">' + sh.body + '</g>' +
+        '<rect x="0" y="0" width="100" height="100" fill="url(#' + oid + ')"/>' +
+        (sh.detail ? '<g stroke="' + pal.detail + '" fill="none" style="color:' + pal.detail + '">' + sh.detail + '</g>' : '') +
       '</g>' +
       (sh.holes ? '<g fill="none" stroke="' + pal.stroke + '" stroke-width="' + (sw * 2) + '" stroke-linejoin="round" stroke-linecap="round">' + sh.holes + '</g>' : '') +
       '</svg>';
   }
+
 
   /* ---------------- الصوت ---------------- */
   var Sound = {
@@ -2049,6 +2091,22 @@ button.ghost {
       swatch: ['#e7ecf7', '#5a78a8'],
       w: { fill: '#ffffff', stroke: '#22304a', sw: 2.6, detail: 'rgba(34,48,74,.8)' },
       b: { fill: '#26344f', stroke: '#e8eefb', sw: 2.6, detail: 'rgba(255,255,255,.5)' }
+    },
+    plum: {
+      name: 'بنفسجي', light: '#efe6f7', dark: '#6f4f96', frame: '#3a2a55', coord: '#e9e2f2',
+      last: 'rgba(186,146,255,.5)', sel: 'rgba(214,186,255,.68)',
+      dot: 'rgba(40,20,60,.42)', capring: 'rgba(226,80,60,.55)',
+      swatch: ['#efe6f7', '#6f4f96'],
+      w: { fill: '#ffffff', stroke: '#2b1f3a', sw: 2.6, detail: 'rgba(43,31,58,.8)' },
+      b: { fill: '#2e2440', stroke: '#efe6fb', sw: 2.6, detail: 'rgba(255,255,255,.5)' }
+    },
+    teal: {
+      name: 'فيروزي', light: '#dceff2', dark: '#2e7280', frame: '#173f47', coord: '#dff0f3',
+      last: 'rgba(150,232,248,.5)', sel: 'rgba(186,244,255,.68)',
+      dot: 'rgba(12,40,46,.42)', capring: 'rgba(226,80,60,.55)',
+      swatch: ['#dceff2', '#2e7280'],
+      w: { fill: '#ffffff', stroke: '#123a40', sw: 2.6, detail: 'rgba(18,58,64,.8)' },
+      b: { fill: '#1d4b53', stroke: '#dff3f6', sw: 2.6, detail: 'rgba(255,255,255,.5)' }
     }
   };
 
@@ -2130,16 +2188,22 @@ button.ghost {
         settings.quickTime = t[0]; saveSettings(); buildQuickOptions();
       }));
     });
-    var themes = $('themes'); themes.innerHTML = ''; themes.className = 'chips c4';
+    var themes = $('themes'); themes.innerHTML = ''; themes.className = 'chips c6';
     Object.keys(THEMES).forEach(function (k) {
       var t = THEMES[k];
-      var b = chipButton(t.name, null, settings.theme === k, function () {
-        settings.theme = k; saveSettings(); buildQuickOptions(); applyTheme();
+      var b = el('button', 'chip swatch-only');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', settings.theme === k ? 'true' : 'false');
+      b.setAttribute('aria-label', t.name);
+      b.title = t.name;
+      b.innerHTML = '<span class="swatch"><i style="background:' + t.swatch[0] + '"></i><i style="background:' + t.swatch[1] + '"></i></span>';
+      b.addEventListener('click', function () {
+        Sound.play('ui'); settings.theme = k; saveSettings(); buildQuickOptions(); applyTheme();
       });
-      var sw = el('span', 'swatch', '<i style="background:' + t.swatch[0] + '"></i><i style="background:' + t.swatch[1] + '"></i>');
-      b.insertBefore(sw, b.firstChild);
       themes.appendChild(b);
     });
+    var tlab = $('themeLabel');
+    if (tlab) tlab.textContent = 'شكل اللوحة — ' + ((THEMES[settings.theme] && THEMES[settings.theme].name) || '');
   }
 
   var FACE_TYPE = { 1: E.PAWN, 2: E.KNIGHT, 3: E.BISHOP, 4: E.ROOK, 5: E.QUEEN };
@@ -3424,7 +3488,7 @@ button.ghost {
   window.ChessGame = { G: G, startGame: startGame, settings: settings, progress: progress };
 })();
 </script>
-<script data-build="151">
+<script data-build="152">
 (function(){try{var el=document.currentScript,b=el&&el.getAttribute('data-build');
 fetch('../../build.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
 if(!j||!j.build)return;var n=String(j.build);if(n===b)return;var u=new URL(location.href);
@@ -3433,5 +3497,5 @@ if(u.searchParams.get('v')===n)return;u.searchParams.set('v',n);location.replace
 <script>
 (function(){try{if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){})}}catch(e){}})();
 </script>
-<footer class="build-tag"><span id="buildTag">النسخة 146</span></footer></body>
+<footer class="build-tag"><span id="buildTag">النسخة 152</span></footer></body>
 </html>
